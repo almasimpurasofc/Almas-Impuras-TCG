@@ -165,6 +165,19 @@ test('Incapacitante acumula e depois acaba', () => {
   assert.strictEqual(a.lock, null);
 });
 
+test('efeitos: subida de nível, morte e magia são percebidas', () => {
+  const fx = require('./src/fx.js');
+  const s = game(); unit(s, 0, 'baldric'); const ava = unit(s, 0, 'ava'); run(s);
+  const before = fx.snapshot(s);
+  assert.deepStrictEqual(fx.diff(before, fx.snapshot(s), E.CARDS), []);
+  const m = card(s, 0, 'mun_fogo'); s.priority = 0;
+  act(s, { type: 'play', player: 0, card: m.uid, target: ava.uid }); act(s, { type: 'ok', player: 0 });
+  while (s.stack.length) act(s, { type: 'ok', player: s.priority });
+  const names = fx.diff(before, fx.snapshot(s), E.CARDS).map(e => e[0]);
+  for (const n of ['level', 'death', 'spell']) assert(names.includes(n), n + ' em ' + names);
+  assert.deepStrictEqual(fx.diff(null, fx.snapshot(s), E.CARDS), []);
+});
+
 /* partidas aleatórias: nada pode travar nem quebrar os limites */
 let finished = 0;
 for (let g = 0; g < 600; g++) {

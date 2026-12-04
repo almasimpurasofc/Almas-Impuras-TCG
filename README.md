@@ -18,6 +18,7 @@ GitHub: Settings > Pages > *Deploy from a branch* > `main` / `/docs`.
 | `src/engine.js` | regras e cartas |
 | `src/ui.js`, `src/style.css` | telas |
 | `src/net.js` | conexão online |
+| `src/fx.js` | efeitos sonoros e animação de nível |
 | `assets/cartas/<id>.jpg` | imagem de cada carta |
 
 Depois de alterar: `python3 assets.py` (só se mudou imagem), `node test.js`, `python3 build.py`, e envie para o GitHub (incluindo `docs/`).

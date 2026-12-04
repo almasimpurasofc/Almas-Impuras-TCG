@@ -10,7 +10,7 @@ version=hashlib.sha1((r('src/engine.js')+r('assets/cards.js')+r('src/net.js')).e
 head=('<title>Almas Impuras</title>\n'
  '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=Montserrat:wght@400;600;700&display=swap">\n'
  '<style>\n'+r('src/style.css')+'</style>\n')
-body=lambda net:('<div id="app"></div>\n'+js("const BUILD='%s';\n"%version)+js(r('assets/cards.js'))+js(r('src/engine.js'))+net+js(r('src/ui.js')))
+body=lambda net:('<div id="app"></div>\n'+js("const BUILD='%s';\n"%version)+js(r('assets/cards.js'))+js(r('src/engine.js'))+net+js(r('src/fx.js'))+js(r('src/ui.js')))
 local='<meta name="claude:viewport-fit-sides" content="cover">\n'+head+body('')
 net='<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>\n'+js(r('src/net.js'))
 site=('<!doctype html>\n<html lang="pt-BR">\n<head>\n<meta charset="utf-8">\n'

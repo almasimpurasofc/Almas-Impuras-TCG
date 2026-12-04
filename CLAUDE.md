@@ -13,6 +13,8 @@ Ao mudar o formato do estado da partida, subir `v` em `createGame` e as checagen
 
 Carta que cita, cria ou se transforma em outra: incluir em `RELATED` (`src/ui.js`) para aparecer ao deslizar na carta ampliada.
 
+Sons e animação de subida de nível ficam em `src/fx.js` (campeão novo: incluir em `LEVEL`; magia nova: em `SPELL`).
+
 ## Regras definidas pelo dono
 - 20 Pontos de Alma; baralho de 30; mão inicial 4 com uma troca; mana até 9, até 3 reservada para magias.
 - Ficha de ataque alterna; ações alternadas com resposta; até 5 unidades por lado.

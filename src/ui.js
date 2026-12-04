@@ -30,6 +30,9 @@
   const img = (id, cls) => `<img class="${cls || ''}" src="${IMG_FULL[id]}" alt="${esc(C[id].name)}, custo ${C[id].cost}">`;
   const btn = (act, label, extra) => `<button type="button" data-act="${act}" ${extra || ''}>${label}</button>`;
 
+  const soundBtn = short => btn('sound', short ? '♪' : `Som: ${window.Fx.muted() ? 'desligado' : 'ligado'}`,
+    `aria-label="Efeitos sonoros" aria-pressed="${!window.Fx.muted()}"${short && window.Fx.muted() ? ' class="off"' : ''}`);
+
   function clearSelection() { ui.attackers = []; ui.blocker = null; ui.blocks = {}; ui.targeting = null; ui.zoom = null; ui.mull = []; ui.error = ''; }
 
   function save() { if (state && !ui.net) store.set('save', state.phase === 'over' ? null : { state, seen: ui.seen }); }
@@ -216,7 +219,7 @@
     const logo = `<h1><img class="logo" src="${IMG_LOGO}" alt="Almas Impuras"></h1>`;
     if (!online) {
       return `<main class="home">${logo}${resume}${seat(0, 'Nome do jogador 1')}${seat(1, 'Nome do jogador 2')}${hideBox}
-        <div class="row center">${btn('start', 'Começar partida', saved ? '' : 'class="main"')}${btn('rules', 'Regras')}</div></main>`;
+        <div class="row center">${btn('start', 'Começar partida', saved ? '' : 'class="main"')}${btn('rules', 'Regras')}${soundBtn()}</div></main>`;
     }
     const room = savedRoom();
     return `<main class="home">${logo}
@@ -229,7 +232,7 @@
       </div>
       <details ${ui.local ? 'open' : ''}><summary data-act="local">Jogar no mesmo aparelho</summary>
         ${resume}${seat(1, 'Nome do segundo jogador')}${hideBox}${btn('start', 'Começar partida')}</details>
-      ${btn('rules', 'Regras')}</main>`;
+      <div class="row center">${btn('rules', 'Regras')}${soundBtn()}</div></main>`;
   }
 
   function deckScreen() {
@@ -362,7 +365,7 @@
 
   function board() {
     const me = ui.viewer, foe = 1 - me;
-    return `<div class="top"><img src="${IMG_ICON}" alt="" width="30" height="30"><h2>Rodada ${state.round} · vez de ${esc(state.players[ui.net ? E.whoActs(state) : me].name)}</h2>${btn('log', 'Registro')}${btn('rules', 'Regras')}${btn('quit', 'Sair')}</div>
+    return `<div class="top"><img src="${IMG_ICON}" alt="" width="30" height="30"><h2>Rodada ${state.round} · vez de ${esc(state.players[ui.net ? E.whoActs(state) : me].name)}</h2>${btn('log', 'Registro')}${btn('rules', 'Regras')}${soundBtn(true)}${btn('quit', 'Sair')}</div>
       ${hud(foe)}${bench(foe)}${arena()}${bench(me)}${hud(me)}${hand()}${actions()}`;
   }
 
@@ -514,6 +517,8 @@
     if (hand1) hand1.scrollLeft = scroll;
     const g = app.querySelector('.gallery');
     if (g && ui.zoom.i) g.scrollLeft = ui.zoom.i * g.clientWidth;
+    if (ui.screen === 'game' && state) window.Fx.update(state, ui.net ? ui.net.me : null);
+    else window.Fx.reset();
   }
 
   /* ---------- toques ---------- */
@@ -560,6 +565,7 @@
       navigator.clipboard?.writeText(inviteLink()).then(() => { ui.copied = true; render(); }, () => {});
     },
     local: () => { ui.local = !ui.local; },
+    sound: () => window.Fx.toggle(),
     continue: () => {
       const saved = savedGame();
       if (!saved) return;
