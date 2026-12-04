@@ -11,6 +11,8 @@ TCG do dono do repositório, inspirado em Legends of Runeterra. Responder em por
 `node simular.js` roda partidas entre jogadores automáticos simples (ritmo; só indício).
 Ao mudar o formato do estado da partida, subir `v` em `createGame` e as checagens em `src/ui.js`.
 
+Carta que cita, cria ou se transforma em outra: incluir em `RELATED` (`src/ui.js`) para aparecer ao deslizar na carta ampliada.
+
 ## Regras definidas pelo dono
 - 20 Pontos de Alma; baralho de 30; mão inicial 4 com uma troca; mana até 9, até 3 reservada para magias.
 - Ficha de ataque alterna; ações alternadas com resposta; até 5 unidades por lado.

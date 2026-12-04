@@ -120,6 +120,13 @@ details[open]{display:flex;flex-direction:column;gap:10px;align-items:center}
 .link{word-break:break-all;user-select:all;margin:0}
 .banner{background:var(--panel);border:1px solid var(--gold);border-radius:8px;padding:8px 12px;text-align:center}
 div.banner{position:fixed;left:16px;right:16px;top:calc(8px + env(safe-area-inset-top,0px));z-index:25;max-width:600px;margin:0 auto}
+.gallery{display:flex;width:100%;min-width:0;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.gallery::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;min-width:0;margin:0;scroll-snap-align:center;scroll-snap-stop:always;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px}
+.slide .bigcard{width:min(100%,380px,48vh + 20px)}
+.swipehint{margin:0;font-size:12px}
+.pager button{font-size:20px;line-height:1;padding:6px 18px}
+.pager .count{min-width:64px;text-align:center;font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
@@ -1469,6 +1476,43 @@ const IMG_BACK="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBAUEB
       <div class="row center">${btn('answer', text[2], 'class="main" data-c="yes"')}${btn('answer', 'Não usar', 'data-c="no"')}</div>`);
   }
 
+  /* Cartas citadas na descrição de cada carta: [carta, legenda]. */
+  const munitions = label => E.MUNITIONS.map(id => [id, label]);
+  const RELATED = {
+    alfred: munitions('Reduz o custo desta'),
+    arthon: munitions('Pode criar'),
+    ava: munitions('Pode criar').concat([['pocao', 'Pode criar']]),
+    baldric: [['baldric_up', 'Sobe de nível para'], ['criar_mun', 'Cópia na mão vira']].concat(munitions('Pode criar')),
+    baldric_up: [['baldric', 'Antes de subir de nível'], ['criar_mun', 'Cópia na mão vira']].concat(munitions('Pode criar')),
+    criar_mun: [['baldric', 'Coloca no baralho']].concat(munitions('Pode criar')),
+    isabel: [['troca', 'Cria'], ['amanda', 'Junto com'], ['fusao', 'As duas se tornam']],
+    amanda: [['isabel', 'Junto com'], ['fusao', 'As duas se tornam']],
+    fusao: [['isabel', 'Formada por'], ['amanda', 'Formada por']],
+    troca: [['isabel', 'Criada por']],
+    pocao: [['ava', 'Criada por']],
+    sold_valandur: [['baldric', 'Família Eldrac'], ['isabel', 'Família Eldrac'], ['fusao', 'Família Eldrac']]
+  };
+
+  /* A carta e, ao lado dela, as relacionadas: desliza com o dedo ou pelas setas. */
+  function gallery(id) {
+    const related = RELATED[id];
+    if (!related) return img(id, 'bigcard');
+    const slides = [[id, 'Esta carta']].concat(related);
+    const i = Math.min(ui.zoom.i || 0, slides.length - 1);
+    return `<p class="muted swipehint">Deslize para ver as cartas relacionadas</p>
+      <div class="gallery" tabindex="0" aria-label="Carta e relacionadas">${slides.map(([cid, label]) =>
+        `<figure class="slide"><figcaption>${label}${label === 'Esta carta' ? '' : ': <b>' + esc(C[cid].short) + '</b>'}</figcaption>${img(cid, 'bigcard')}</figure>`).join('')}</div>
+      <div class="row center pager">${btn('slide', '‹', 'data-d="-1" aria-label="Carta anterior"')}<span class="count" aria-live="polite">${i + 1} de ${slides.length}</span>${btn('slide', '›', 'data-d="1" aria-label="Próxima carta"')}</div>`;
+  }
+
+  function slideTo(delta) {
+    const g = app.querySelector('.gallery');
+    if (!g) return;
+    const i = Math.max(0, Math.min(g.children.length - 1, Math.round(g.scrollLeft / g.clientWidth) + delta));
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    g.scrollTo({ left: i * g.clientWidth, behavior: calm ? 'auto' : 'smooth' });
+  }
+
   function zoom() {
     const z = ui.zoom;
     let id = z.id, extra = '', action = '';
@@ -1483,11 +1527,11 @@ const IMG_BACK="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBAUEB
           id = card.id;
           const check = E.canPlay(state, ui.viewer, card.uid);
           extra = check.ok ? `<p>Custo agora: <b>${E.costOf(card)}</b></p>` : `<p class="muted">${esc(check.reason)}</p>`;
-          action = btn('play', 'Jogar', `class="main" data-uid="${card.uid}" ${check.ok && myTurn() ? '' : 'disabled'}`);
+          action = btn('play', `Jogar ${esc(C[card.id].short)}`, `class="main" data-uid="${card.uid}" ${check.ok && myTurn() ? '' : 'disabled'}`);
         }
       }
     }
-    return overlay(`${img(id, 'bigcard')}${extra}<div class="row center">${action}${btn('close', 'Fechar')}</div>`);
+    return overlay(`${gallery(id)}${extra}<div class="row center">${action}${btn('close', 'Fechar')}</div>`);
   }
 
   function rules() {
@@ -1539,6 +1583,8 @@ const IMG_BACK="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBAUEB
     app.innerHTML = out;
     const hand1 = app.querySelector('.hand');
     if (hand1) hand1.scrollLeft = scroll;
+    const g = app.querySelector('.gallery');
+    if (g && ui.zoom.i) g.scrollLeft = ui.zoom.i * g.clientWidth;
   }
 
   /* ---------- toques ---------- */
@@ -1635,12 +1681,22 @@ const IMG_BACK="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBAUEB
   app.addEventListener('click', ev => {
     const el = ev.target.closest('[data-act]');
     if (!el || el.disabled) return;
+    if (el.dataset.act === 'slide') { slideTo(+el.dataset.d); return; }
     handlers[el.dataset.act](el.dataset);
     render();
   });
   app.addEventListener('keydown', ev => {
     if (ev.key === 'Enter' && ev.target.id === 'code') { handlers.join(); render(); return; }
     if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.matches('div[data-act]')) { ev.preventDefault(); ev.target.click(); }
+  });
+  app.addEventListener('scroll', ev => {
+    const g = ev.target;
+    if (!ui.zoom || !g.classList || !g.classList.contains('gallery') || !g.clientWidth) return;
+    ui.zoom.i = Math.round(g.scrollLeft / g.clientWidth);
+    app.querySelector('.pager .count').textContent = `${ui.zoom.i + 1} de ${g.children.length}`;
+  }, true);
+  app.addEventListener('keydown', ev => {
+    if (ui.zoom && (ev.key === 'ArrowLeft' || ev.key === 'ArrowRight') && app.querySelector('.gallery')) { ev.preventDefault(); slideTo(ev.key === 'ArrowLeft' ? -1 : 1); }
   });
   app.addEventListener('input', ev => {
     const t = ev.target;
