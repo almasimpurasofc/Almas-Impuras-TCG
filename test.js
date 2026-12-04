@@ -93,6 +93,12 @@ test('Troca Rápida redireciona o golpe', () => {
   act(s, { type: 'answer', player: 1, choice: 'yes' });
   assert(!alive(s, i)); assert.strictEqual(b.barrier, 3);
 });
+test('Troca Rápida vale com Isabel também no combate', () => {
+  const s = game(), a = unit(s, 0, 'gorrion'), a2 = unit(s, 0, 'alfred'), b = unit(s, 1, 'amalia'), i = unit(s, 1, 'isabel'); card(s, 1, 'troca');
+  fight(s, [a, a2], { 0: b.uid, 1: i.uid }); assert.strictEqual(s.prompt.type, 'troca');
+  act(s, { type: 'answer', player: 1, choice: 'yes' });
+  assert(!alive(s, i)); assert.strictEqual(b.barrier, 3);
+});
 test('Amanda reduz o ataque uma vez', () => {
   const s = game(), a = unit(s, 0, 'amalia'), m = unit(s, 1, 'amanda'); fight(s, [a], { 0: m.uid });
   assert.strictEqual(E.power(a), 2); assert(a.barrier === 1);

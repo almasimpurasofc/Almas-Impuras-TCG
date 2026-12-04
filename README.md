@@ -18,7 +18,13 @@ GitHub: Settings > Pages > *Deploy from a branch* > `main` / `/docs`.
 | `src/engine.js` | regras e cartas |
 | `src/ui.js`, `src/style.css` | telas |
 | `src/net.js` | conexão online |
-| `src/fx.js` | efeitos sonoros e animação de nível |
+| `src/fx.js` | sons, música e animações |
+| `assets/sfx/`, `docs/audio/` | efeitos e músicas |
 | `assets/cartas/<id>.jpg` | imagem de cada carta |
 
 Depois de alterar: `python3 assets.py` (só se mudou imagem), `node test.js`, `python3 build.py`, e envie para o GitHub (incluindo `docs/`).
+
+## Créditos de áudio
+- Menu: "Dark Fantasy Main Menu Theme", Zac Ivand.
+- Partida: "The Long Duel", Cindermoor.
+- Efeitos: pacote de sons do Cockatrice.

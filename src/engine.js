@@ -331,8 +331,7 @@
       const p = t.owner;
       if (hit.stage === 0) {
         if (s.combat && hit.kind === 'strike' && hit.fromAttacker && findReaction(s, p, 'troca')) {
-          const inCombat = new Set(s.combat.lanes.map(l => l.b));
-          const isabel = s.players[p].board.find(u => u.id === 'isabel' && u.uid !== t.uid && !inCombat.has(u.uid) && health(u) > 0);
+          const isabel = s.players[p].board.find(u => u.id === 'isabel' && u.uid !== t.uid && health(u) > 0);
           if (isabel) return { type: 'troca', player: p, index, target: t.uid, other: isabel.uid, amount: hit.amt, source: hit.src };
         }
         hit.stage = 1;

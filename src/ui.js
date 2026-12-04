@@ -30,8 +30,10 @@
   const img = (id, cls) => `<img class="${cls || ''}" src="${IMG_FULL[id]}" alt="${esc(C[id].name)}, custo ${C[id].cost}">`;
   const btn = (act, label, extra) => `<button type="button" data-act="${act}" ${extra || ''}>${label}</button>`;
 
-  const soundBtn = short => btn('sound', short ? '♪' : `Som: ${window.Fx.muted() ? 'desligado' : 'ligado'}`,
-    `aria-label="Efeitos sonoros" aria-pressed="${!window.Fx.muted()}"${short && window.Fx.muted() ? ' class="off"' : ''}`);
+  const soundToggles = () => `${btn('sound', `Efeitos: ${window.Fx.muted() ? 'desligados' : 'ligados'}`, `aria-pressed="${!window.Fx.muted()}"`)}${
+    window.Fx.hasMusic() ? btn('music', `Música: ${window.Fx.musicOff() ? 'desligada' : 'ligada'}`, `aria-pressed="${!window.Fx.musicOff()}"`) : ''}`;
+  const soundMenuBtn = () => btn('soundmenu', '♪', 'aria-label="Som e música"');
+  let lastError = null;
 
   function clearSelection() { ui.attackers = []; ui.blocker = null; ui.blocks = {}; ui.targeting = null; ui.zoom = null; ui.mull = []; ui.error = ''; }
 
@@ -219,7 +221,7 @@
     const logo = `<h1><img class="logo" src="${IMG_LOGO}" alt="Almas Impuras"></h1>`;
     if (!online) {
       return `<main class="home">${logo}${resume}${seat(0, 'Nome do jogador 1')}${seat(1, 'Nome do jogador 2')}${hideBox}
-        <div class="row center">${btn('start', 'Começar partida', saved ? '' : 'class="main"')}${btn('rules', 'Regras')}${soundBtn()}</div></main>`;
+        <div class="row center">${btn('start', 'Começar partida', saved ? '' : 'class="main"')}${btn('rules', 'Regras')}${soundToggles()}</div></main>`;
     }
     const room = savedRoom();
     return `<main class="home">${logo}
@@ -232,7 +234,7 @@
       </div>
       <details ${ui.local ? 'open' : ''}><summary data-act="local">Jogar no mesmo aparelho</summary>
         ${resume}${seat(1, 'Nome do segundo jogador')}${hideBox}${btn('start', 'Começar partida')}</details>
-      <div class="row center">${btn('rules', 'Regras')}${soundBtn()}</div></main>`;
+      <div class="row center">${btn('rules', 'Regras')}${soundToggles()}</div></main>`;
   }
 
   function deckScreen() {
@@ -365,7 +367,7 @@
 
   function board() {
     const me = ui.viewer, foe = 1 - me;
-    return `<div class="top"><img src="${IMG_ICON}" alt="" width="30" height="30"><h2>Rodada ${state.round} · vez de ${esc(state.players[ui.net ? E.whoActs(state) : me].name)}</h2>${btn('log', 'Registro')}${btn('rules', 'Regras')}${soundBtn(true)}${btn('quit', 'Sair')}</div>
+    return `<div class="top"><img src="${IMG_ICON}" alt="" width="30" height="30"><h2>Rodada ${state.round} · vez de ${esc(state.players[ui.net ? E.whoActs(state) : me].name)}</h2>${btn('log', 'Registro')}${btn('rules', 'Regras')}${soundMenuBtn()}${btn('quit', 'Sair')}</div>
       ${hud(foe)}${bench(foe)}${arena()}${bench(me)}${hud(me)}${hand()}${actions()}`;
   }
 
@@ -473,7 +475,7 @@
       ${sec('Combate', ['Até 5 unidades por lado. Quem tem a ficha ataca uma vez por rodada.', 'Atacante bloqueado não fere a Alma, a não ser com Atropelar. O dano nas unidades permanece.', 'Resolve da esquerda para a direita.'])}
       ${sec('Velocidades', ['Lento: fora de combate; o oponente pode responder.', 'Foco: fora de combate; resolve na hora.', 'Rápido: também em combate; pode ser respondido.', 'Instantâneo: também em combate; resolve na hora.', 'Reação: o jogo oferece quando a condição acontece.'])}
       ${sec('Palavras-chave', ['Barreira: vida extra até ser destruída; não soma, vale a maior.', 'Ataque Rápido: ao atacar, golpeia primeiro.', 'Atropelar: o dano que sobra vai para a Alma.', 'Roubo de Vida: o dano causado cura sua Alma.', 'Elusivo: só é bloqueado por Elusivo.', 'Fúria: +1/+1 com menos da metade da vida.', 'Temporal: recupera toda a vida no início da rodada.', 'Fugaz: sai da mão no fim da rodada.', 'Consumível: usado uma vez.'])}
-      ${sec('Como o jogo interpreta as cartas', ['Troca Rápida vale quando um atacante vai acertar um bloqueador seu. Isabel precisa estar fora do combate.', 'Poção de Cura é usada fora de combate, sem passar a vez, em aliados ou na sua Alma (máximo 20).', 'Ava: você escolhe entre Poção ou uma Munição sorteada.', 'Munição sem tipo definido é sorteada entre as três.', 'Incapacitante acumula (+1 de mana por uso) e dura até o próximo ataque do lado da unidade.', 'Soldados de Valandur ganham +1/+1 só com um Eldrac aliado em campo (Baldric, Isabel ou Isabel e Amanda). Se perderem o bônus já feridos, podem cair.', 'Reduções de ataque e o bônus de Amalia são permanentes.', 'Baldric conta criaturas abatidas dos dois lados enquanto está em campo. Ao subir de nível, todas as cópias sobem.', 'Com um Baldric em campo, as outras cópias na mão viram Criar Munição Alquímica.', 'Com o campo cheio não dá para invocar.'])}
+      ${sec('Como o jogo interpreta as cartas', ['Troca Rápida vale quando um atacante vai acertar uma unidade sua. Basta Isabel estar em campo, no combate ou não.', 'Poção de Cura é usada fora de combate, sem passar a vez, em aliados ou na sua Alma (máximo 20).', 'Ava: você escolhe entre Poção ou uma Munição sorteada.', 'Munição sem tipo definido é sorteada entre as três.', 'Incapacitante acumula (+1 de mana por uso) e dura até o próximo ataque do lado da unidade.', 'Soldados de Valandur ganham +1/+1 só com um Eldrac aliado em campo (Baldric, Isabel ou Isabel e Amanda). Se perderem o bônus já feridos, podem cair.', 'Reduções de ataque e o bônus de Amalia são permanentes.', 'Baldric conta criaturas abatidas dos dois lados enquanto está em campo. Ao subir de nível, todas as cópias sobem.', 'Com um Baldric em campo, as outras cópias na mão viram Criar Munição Alquímica.', 'Com o campo cheio não dá para invocar.'])}
       ${btn('closerules', 'Fechar', 'class="main"')}`, 'solid', 'wide');
   }
 
@@ -510,6 +512,7 @@
       if (ui.quit) out += overlay(`<h2>Sair da partida?</h2><p class="muted">${!ui.net ? 'Ela fica salva neste aparelho para continuar depois.' : ui.net.me === 0 ? 'Você pode voltar à sala pela tela inicial.' : `Para voltar, entre de novo com o código ${ui.net.code}.`}</p><div class="row center">${btn('home', 'Sair', 'class="main"')}${btn('stay', 'Voltar ao jogo')}</div>`);
     }
     out += netBanner();
+    if (ui.soundMenu) out += overlay(`<h2>Som</h2><div class="row center">${soundToggles()}</div>${btn('soundmenu', 'Fechar', 'class="main"')}`);
     if (ui.zoom) out += zoom();
     if (ui.rules) out += rules();
     app.innerHTML = out;
@@ -519,6 +522,9 @@
     if (g && ui.zoom.i) g.scrollLeft = ui.zoom.i * g.clientWidth;
     if (ui.screen === 'game' && state) window.Fx.update(state, ui.net ? ui.net.me : null);
     else window.Fx.reset();
+    window.Fx.music(ui.screen === 'game' ? 'game' : 'menu');
+    if (ui.error && ui.error !== lastError) window.Fx.error();
+    lastError = ui.error;
   }
 
   /* ---------- toques ---------- */
@@ -565,7 +571,9 @@
       navigator.clipboard?.writeText(inviteLink()).then(() => { ui.copied = true; render(); }, () => {});
     },
     local: () => { ui.local = !ui.local; },
-    sound: () => window.Fx.toggle(),
+    sound: () => window.Fx.toggle('sfx'),
+    music: () => window.Fx.toggle('music'),
+    soundmenu: () => { ui.soundMenu = !ui.soundMenu; },
     continue: () => {
       const saved = savedGame();
       if (!saved) return;
