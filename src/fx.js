@@ -277,6 +277,8 @@
 
   const pause = ms => new Promise(done => setTimeout(done, ms));
   const center = r => ({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
+  /* a carta da magia no centro sai antes de a mesa se mexer */
+  async function settled() { while (document.querySelector('.fx-spell')) await pause(80); }
 
   function burst(at) {
     const el = make('fx-burst');
@@ -288,6 +290,7 @@
   /* Cópias dos atacantes avançam sobre os alvos. hooks.impact redesenha no primeiro choque
      e hooks.through no choque do que sobra na Alma (Atropelar). hidden: quem está "no ar". */
   async function strike(app, hits, viewer, hidden, hooks) {
+    await settled();
     const unit = uid => app.querySelector('.unit[data-uid="' + uid + '"]');
     const alma = side => { const h = app.querySelectorAll('.hud')[side === viewer ? 1 : 0]; return h && h.querySelector('.alma'); };
     const movers = [];
@@ -337,6 +340,72 @@
     }
   }
 
+  const GEM = '<svg viewBox="0 0 100 100" aria-hidden="true">';
+  const DOME = GEM + '<path d="M50 4 90 27V73L50 96 10 73V27Z"/><path d="M50 4V96M10 27 90 73M90 27 10 73" opacity=".45"/></svg>';
+  const SHIELD = ['M50 8 22 18V50C24 66 34 80 46 88L40 62 52 46 42 30Z', 'M50 8 78 18V50C76 70 62 86 50 92L46 88 40 62 52 46 42 30Z'];
+
+  /* Efeitos que seguram uma unidade em campo. swap redesenha a mesa já com o resultado. */
+  async function effect(app, kind, uid, hidden, swap) {
+    const unit = () => app.querySelector('.unit[data-uid="' + uid + '"]');
+    await settled();
+    const el = unit();
+    if (!el) { swap(); return; }
+    const r = el.getBoundingClientRect();
+    const rect = { left: r.left, top: r.top, width: r.width, height: r.height };
+
+    if (kind === 'renasce') {
+      /* racha, começa a se despedaçar, para no ar e volta a se juntar */
+      hidden.add(uid);
+      el.style.visibility = 'hidden';
+      play('death');
+      const pieces = SHARDS.map((shape, i) => {
+        const piece = make('fx-ghost');
+        piece.appendChild(el.cloneNode(true));
+        piece.firstChild.style.visibility = 'visible';
+        piece.style.clipPath = 'polygon(' + shape + ')';
+        put(piece, rect, 2600);
+        const [x, y, turn] = FLY[i], out = 'translate(' + x * 0.8 + 'px,' + y * 0.8 + 'px) rotate(' + turn * 0.8 + 'deg)';
+        piece.animate([
+          { transform: 'none', filter: 'brightness(3) saturate(0)' },
+          { transform: 'translate(' + x * 0.08 + 'px,' + y * 0.08 + 'px)', filter: 'sepia(1) saturate(4) hue-rotate(-40deg)', offset: 0.16 },
+          { transform: out, filter: 'grayscale(1) brightness(.6)', offset: 0.42 },
+          { transform: out + ' translateY(5px)', filter: 'sepia(1) saturate(5) hue-rotate(210deg)', offset: 0.6 },
+          { transform: 'none', filter: 'brightness(2.2) saturate(1.5) drop-shadow(0 0 8px #b48cff)', offset: 0.9 },
+          { transform: 'none', filter: 'none' }
+        ], { duration: 1900, easing: 'ease-in-out', fill: 'forwards' });
+        return piece;
+      });
+      await pause(1100);
+      play('level');
+      await pause(800);
+      hidden.delete(uid);
+      swap();
+      for (const piece of pieces) piece.remove();
+      const aura = make('fx-aura');
+      put(aura, rect, 800);
+      await pause(450);
+      return;
+    }
+
+    swap();
+    if (kind === 'resiliencia') {
+      play('barrier');
+      put(make('fx-dome', DOME), rect, 1300);
+      const now = unit();
+      if (now) shake(now);
+      await pause(1250);
+      return;
+    }
+    /* escudo: aparece na frente, segura o golpe e se parte em dois */
+    play('barrier');
+    const shield = make('fx-shield', SHIELD.map(d => GEM + '<path d="' + d + '"/></svg>').join(''));
+    put(shield, rect, 1600);
+    await pause(650);
+    play('death');
+    burst(center(r));
+    await pause(800);
+  }
+
   const showLevel = (id, playerName) => new Promise(done => levelUp(id, playerName, root.Engine.CARDS, done));
 
   /* a carta abatida pisca, racha e os pedaços caem */
@@ -371,7 +440,7 @@
     for (const p of state.players) for (const u of p.board) {
       const el = app.querySelector('.unit[data-uid="' + u.uid + '"]');
       const r = el && el.getBoundingClientRect();
-      units.set(u.uid, { id: u.id, damage: u.damage, barrier: u.barrier, max: E.maxHealth(u), el: el && el.cloneNode(true), rect: r && { left: r.left + sx, top: r.top + sy, width: r.width, height: r.height } });
+      units.set(u.uid, { id: u.id, stun: u.stun, damage: u.damage, barrier: u.barrier, max: E.maxHealth(u), el: el && el.cloneNode(true), rect: r && { left: r.left + sx, top: r.top + sy, width: r.width, height: r.height } });
       if (!el || quiet || !old) continue;
       const was = old.units.get(u.uid);
       if (!was) {
@@ -385,6 +454,7 @@
         const dx = was.rect.left - sx - r.left, dy = was.rect.top - sy - r.top;
         if (dx || dy) el.animate([{ transform: 'translate(' + dx + 'px,' + dy + 'px)' }, { transform: 'none' }], { duration: 420, easing: 'ease-in-out' });
       }
+      if (u.stun && !was.stun) { play('attack'); burst(center(r)); shake(el); }
       const hurt = Math.max(0, u.damage - was.damage) + Math.max(0, was.barrier - u.barrier);
       if (hurt) { floater(el, '−' + hurt, 'bad'); shake(el); }
       if (u.damage < was.damage) floater(el, '+' + (was.damage - u.damage), 'good');
@@ -502,5 +572,5 @@
   /* alguns navegadores deixam tocar sem toque (site já visitado, atalho na tela inicial) */
   startMusic();
 
-  root.Fx = { update, reset, table, strike, showLevel, calm, pull, shuffle: shuffleScene, toggle, music, error: () => play('error'), muted: () => muted, musicOff: () => noMusic, hasMusic: () => !!MUSIC };
+  root.Fx = { update, reset, table, strike, effect, showLevel, calm, pull, shuffle: shuffleScene, toggle, music, error: () => play('error'), muted: () => muted, musicOff: () => noMusic, hasMusic: () => !!MUSIC };
 })(typeof window !== 'undefined' ? window : globalThis);

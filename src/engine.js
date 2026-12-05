@@ -488,8 +488,8 @@
     }
   }
 
-  /* Roteiro do combate: cada golpe (e subida de nível) na ordem, com o campo antes e depois,
-     para a tela animar um de cada vez. Não influencia as regras. */
+  /* Roteiro para a tela animar na ordem: golpes e subidas de nível do combate, e efeitos que
+     salvam uma unidade (Baldric, Resiliência, Escudo), com o campo daquele momento. Não influencia as regras. */
   const snap = s => JSON.parse(JSON.stringify({ units: s.players.map(p => p.board), alma: s.players.map(p => p.alma), combat: s.combat }));
   function record(s, frame) {
     s.replayN = (s.replayN || 0) + 1;
@@ -527,6 +527,8 @@
     /* 1. Baldric nível 2 se recusa a cair uma vez */
     for (const u of allUnits(s)) {
       if (health(u) > 0 || u.id !== 'baldric_up' || u.saveUsed) continue;
+      const before = snap(s);
+      let fallen = null;
       u.saveUsed = true;
       u.damage = maxHealth(u) - 1;
       u.killer = null;
@@ -537,7 +539,9 @@
         victim.damage = maxHealth(victim);
         victim.killer = u.uid;
         log(s, 'Baldric abate ' + def(victim).short + '.');
+        fallen = victim.uid;
       }
+      record(s, { type: 'effect', kind: 'renasce', uid: u.uid, victim: fallen, before, after: snap(s) });
     }
     /* 2. Escudo da Ignorância: o dono decide antes de a unidade cair */
     const shielded = allUnits(s).find(u => health(u) <= 0 && u.equip.includes('escudo') && !u.declined);
@@ -852,6 +856,7 @@
         const before = strikes.length && snap(s);
         applyHits(s, op.hits);
         if (before) record(s, { type: 'strike', before, after: snap(s), hits: strikes.map(h => ({ src: h.src, tgt: h.tgt, through: h.through || 0, side: 1 - h.srcOwner })) });
+        for (const h of op.hits) if (h.resilient && findUnit(s, h.tgt)) record(s, { type: 'effect', kind: 'resiliencia', uid: h.tgt, after: snap(s) });
       } else {
         s.queue.shift();
         OPS[op.op](s, op);
@@ -971,6 +976,7 @@
         t.killer = null;
         updateFury(t);
         log(s, 'Escudo da Ignorância se quebra: ' + def(t).short + ' fica com 1 de vida.');
+        record(s, { type: 'effect', kind: 'escudo', uid: t.uid, after: snap(s) });
       } else t.declined = true;
       return;
     }
@@ -1014,12 +1020,15 @@
     if (s.phase === 'over') return fail('A partida acabou.');
     if (a.player !== whoActs(s)) return fail('Não é a sua vez.');
 
+    let answered = false;
     if (s.prompt) {
       if (a.type !== 'answer') return fail('Responda ao aviso primeiro.');
       const pr = s.prompt;
       const valid = pr.type === 'ava' ? ['municao', 'pocao'] : pr.type === 'equip' ? PAIR
         : pr.type === 'target' ? pr.targets.concat(pr.optional ? ['skip'] : []) : ['yes', 'no'];
       if (!valid.includes(a.choice)) return fail('Resposta inválida.');
+      s.replay = [];
+      answered = true;
       answer(s, a);
     } else if (s.phase === 'mulligan') {
       if (a.type !== 'mulligan') return fail('Escolha a mão inicial primeiro.');
@@ -1106,7 +1115,7 @@
       doOk(s);
     } else return fail('Ação desconhecida.');
 
-    s.replay = [];
+    if (!answered) s.replay = [];
     run(s);
     autoAdvance(s);
     return { ok: true };

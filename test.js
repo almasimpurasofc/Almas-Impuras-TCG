@@ -303,6 +303,21 @@ test('roteiro do combate: ordem da esquerda para a direita, Ataque Rápido e Atr
   assert.deepStrictEqual(f.map(r => r.hits.map(h => h.src)), [[a.uid], [x.uid], [b.uid, y.uid]]);
   assert.strictEqual(f[2].hits[0].through, 2, 'sobra do Gorrion vai para a Alma');
 });
+test('roteiro de efeitos: Escudo da Ignorância e Baldric que se reconstrói', () => {
+  const s = game(), t = unit(s, 0, 'timur'), x = unit(s, 1, 'victor');
+  x.bless = 9;
+  t.equip.push('escudo'); t.damage = 3;
+  fight(s, [t], { 0: x.uid });
+  let n = 0; while (!s.prompt && s.combat && n++ < 10) act(s, { type: 'ok', player: s.priority });
+  act(s, { type: 'answer', player: s.prompt.player, choice: 'yes' });
+  assert(s.replay.some(f => f.kind === 'escudo' && f.uid === t.uid));
+  const r = game(), b = unit(r, 0, 'baldric_up'), y = unit(r, 1, 'victor');
+  b.damage = E.maxHealth(b) - 1;
+  fight(r, [b], { 0: y.uid });
+  n = 0; while (r.combat && !r.prompt && n++ < 10) act(r, { type: 'ok', player: r.priority });
+  const f = r.replay.find(g => g.kind === 'renasce');
+  assert(f && f.uid === b.uid && f.victim === y.uid && E.health(f.after.units[0][0]) === 1);
+});
 test('Ataque Duplo golpeia duas vezes', () => {
   const s = game(), a = unit(s, 0, 'gorrion'), b = unit(s, 1, 'victor');
   play(s, 0, 'ritmo', a.uid); act(s, { type: 'ok', player: 0 }); settle(s);

@@ -298,6 +298,9 @@
 
   const splash = () => `<button type="button" class="splash" data-act="enter"><img class="logo" src="${IMG_LOGO}" alt="Almas Impuras"><span>Toque para entrar</span></button>`;
 
+  /* pequenos raios em volta de quem está paralisado */
+  const BOLTS = `<span class="raios" aria-hidden="true">${Array.from({ length: 6 }, (_, i) => `<svg class="r${i}" viewBox="0 0 12 24"><path d="M8 0 2 11h4L3 24 11 9H7l3-9z"/></svg>`).join('')}</span>`;
+
   function unitHTML(u, opts) {
     const d = C[u.id], p = E.power(u), h = E.health(u);
     const pc = p > d.power ? 'up' : p < d.power ? 'down' : '';
@@ -314,8 +317,8 @@
     if ((d.keywords || []).includes('atropelar')) tags.push('<span title="Atropelar">Atrop.</span>');
     if (u.id === 'baldric') tags.push(`<span>${u.seen}/3</span>`);
     if (opts.order) tags.push(`<span>${opts.order}º</span>`);
-    return `<div class="unit ${elClass(u.id)} ${opts.cls || ''}" data-act="unit" data-uid="${u.uid}" tabindex="0" role="button" aria-label="${esc(d.short)}, ataque ${p}, vida ${h}">
-      <img src="${IMG_ART[u.id]}" alt=""><div class="tag">${tags.join('')}</div>
+    return `<div class="unit ${elClass(u.id)} ${opts.cls || ''} ${u.stun ? 'paralisado' : ''}" data-act="unit" data-uid="${u.uid}" tabindex="0" role="button" aria-label="${esc(d.short)}, ataque ${p}, vida ${h}">
+      <img src="${IMG_ART[u.id]}" alt="">${u.stun ? BOLTS : ''}<div class="tag">${tags.join('')}</div>
       ${btn('info', 'i', `class="info" data-uid="${u.uid}" aria-label="Ver carta de ${esc(d.short)}"`)}
       <div class="nm">${esc(d.short)}</div><div class="stat p ${pc}">${p}</div><div class="stat h ${hc}">${Math.max(0, h)}</div></div>`;
   }
@@ -404,7 +407,7 @@
   }
 
   function actions() {
-    if (ui.playing) return `<div class="actions row center"><div class="hint">Combate em andamento…</div>${btn('skipreplay', 'Pular animação')}</div>`;
+    if (ui.playing) return `<div class="actions row center"><div class="hint">${state.combat ? 'Combate' : 'Efeito'} em andamento…</div>${btn('skipreplay', 'Pular animação')}</div>`;
     const me = ui.viewer, ctx = E.context(state);
     let hint = '', buttons = '';
     if (!myTurn()) {
@@ -638,6 +641,18 @@
         for (const uid of hidden) { const el = app.querySelector(`.unit[data-uid="${uid}"]`); if (el) el.style.visibility = 'hidden'; }
       } finally { state = real; ui.viewer = mine; }
     };
+    /* cai quem ficou sem vida e não aparece mais depois (Baldric e o Escudo podem salvar) */
+    const fall = async (f, i) => {
+      if (!live()) return;
+      const later = frames[i + 1];
+      const next = later ? (later.before || later.after).units : state.players.map(p => p.board);
+      const alive = new Set(next.flat().map(u => u.uid));
+      const dead = u => E.health(u) <= 0 && !alive.has(u.uid);
+      if (f.after.units.flat().some(dead)) {
+        show(Object.assign({}, f.after, { units: f.after.units.map(list => list.filter(u => !dead(u))) }));
+        await wait(750);
+      }
+    };
     try {
       for (let i = 0; i < frames.length; i++) {
         const f = frames[i];
@@ -645,6 +660,14 @@
         if (f.type === 'level') {
           show(f.after);
           await window.Fx.showLevel(f.id, state.players[f.p].name);
+          continue;
+        }
+        if (f.type === 'effect') {
+          show(f.before || f.after);
+          await wait(160);
+          if (!live()) break;
+          await window.Fx.effect(app, f.kind, f.uid, hidden, () => show(f.after));
+          await fall(f, i);
           continue;
         }
         show(f.before);
@@ -655,15 +678,7 @@
         await window.Fx.strike(app, f.hits, viewer, hidden, { impact: () => show(f.after, over ? f.before.alma : null), through: () => show(f.after) });
         await wait(220);
         if (!live()) break;
-        /* cai quem ficou sem vida e não aparece mais depois (Baldric e o Escudo podem salvar) */
-        const later = frames[i + 1];
-        const next = later ? (later.before || later.after).units : state.players.map(p => p.board);
-        const alive = new Set(next.flat().map(u => u.uid));
-        const dead = u => E.health(u) <= 0 && !alive.has(u.uid);
-        if (f.after.units.flat().some(dead)) {
-          show(Object.assign({}, f.after, { units: f.after.units.map(list => list.filter(u => !dead(u))) }));
-          await wait(750);
-        }
+        await fall(f, i);
       }
     } finally {
       if (ui.playing === token) {
@@ -968,8 +983,18 @@
     } else if (backToBench && old !== undefined) delete ui.blocks[old];
   }
 
+  const skipReplay = () => {
+    ui.playing = null;
+    ui.shown = [];
+    window.Fx.reset();
+    render();
+  };
+  let swallow = false;
   app.addEventListener('pointerdown', ev => {
     cancelDrag();
+    swallow = false;
+    /* o botão é redesenhado a cada golpe: responde já no toque, e o clique que sobra não conta */
+    if (ui.playing && ev.target.closest('[data-act=skipreplay]')) { swallow = true; skipReplay(); return; }
     if (ev.button) return;
     const found = grab(ev.target);
     if (found) drag = Object.assign(found, { id: ev.pointerId, x: ev.clientX, y: ev.clientY, touch: ev.pointerType !== 'mouse' });
@@ -1002,14 +1027,12 @@
   app.addEventListener('click', ev => {
     /* o toque que sobra depois de soltar não conta */
     if (Date.now() - dropped < 250) return;
+    if (swallow) { swallow = false; return; }
     const el = ev.target.closest('[data-act]');
     if (!el || el.disabled) return;
     if (ui.playing) {
-      if (el.dataset.act !== 'skipreplay') return;
-      ui.playing = null;
-      ui.shown = [];
-      window.Fx.reset();
-      render();
+      /* pelo teclado não há toque antes do clique */
+      if (el.dataset.act === 'skipreplay') skipReplay();
       return;
     }
     if (el.dataset.act === 'slide') { slideTo(+el.dataset.d); return; }
