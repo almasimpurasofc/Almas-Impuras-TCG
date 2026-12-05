@@ -9,7 +9,8 @@
     set(k, v) { try { if (v === null) localStorage.removeItem('almas:' + k); else localStorage.setItem('almas:' + k, JSON.stringify(v)); } catch (e) { /* sem armazenamento: segue sem salvar */ } }
   };
 
-  const validDeck = d => d && E.checkDeck(d).ok ? d : Object.assign({}, E.DEFAULT_DECK);
+  /* a magia do Timur saiu da montagem: quem a tinha salva passa para o deck pronto atual */
+  const validDeck = d => d && E.checkDeck(d).ok ? d : Object.assign({}, d && d.espada_escudo ? E.PRESETS[1].cards : E.DEFAULT_DECK);
   /* partida salva por uma versão antiga das cartas não é retomada */
   const savedGame = () => { const g = store.get('save', null); return g && g.state && g.state.v === 3 ? g : null; };
   let state = null;
@@ -309,7 +310,8 @@
     if (ask) return ask.targets.includes(u.uid) ? 'target' : '';
     if (ui.targeting) {
       if (ui.targeting.picked.includes(u.uid)) return 'sel';
-      return ui.targeting.targets.includes(u.uid) ? 'target' : '';
+      const full = ui.targeting.chain && ui.targeting.picked.length >= 4;
+      return !full && ui.targeting.targets.includes(u.uid) ? 'target' : '';
     }
     if (ui.attackers.includes(u.uid)) return 'sel';
     if (ui.blocker === u.uid) return 'sel';
@@ -491,8 +493,8 @@
     troca: [['isabel', 'Criada por']],
     pocao: [['ava', 'Criada por']],
     sold_valandur: [['baldric', 'Família Eldrac'], ['isabel', 'Família Eldrac'], ['fusao', 'Família Eldrac']],
-    timur: [['timur_up', 'Sobe de nível para'], ['escudo', 'Cria'], ['espada', 'Cria']],
-    timur_up: [['timur', 'Antes de subir de nível'], ['escudo', 'Usa'], ['espada', 'Usa']],
+    timur: [['timur_up', 'Sobe de nível para'], ['espada_escudo', 'Cópia na mão vira'], ['escudo', 'Cria'], ['espada', 'Cria']],
+    timur_up: [['timur', 'Antes de subir de nível'], ['espada_escudo', 'Cópia na mão vira'], ['escudo', 'Usa'], ['espada', 'Usa']],
     espada_escudo: [['escudo', 'Pode comprar'], ['espada', 'Pode comprar'], ['timur', 'Coloca no baralho']],
     espada: [['escudo', 'Combina com'], ['timur', 'Criada por'], ['espada_escudo', 'Comprada por']],
     escudo: [['espada', 'Combina com'], ['timur', 'Criado por'], ['espada_escudo', 'Comprado por']],
@@ -549,8 +551,9 @@
       ${sec('Combate', ['Até 5 unidades por lado. Quem tem a ficha ataca uma vez por rodada.', 'Atacante bloqueado não fere a Alma, a não ser com Atropelar. O dano nas unidades permanece.', 'Resolve da esquerda para a direita.'])}
       ${sec('Velocidades', ['Lento: fora de combate; o oponente pode responder.', 'Foco: fora de combate; resolve na hora.', 'Rápido: também em combate; pode ser respondido.', 'Instantâneo: também em combate; resolve na hora.', 'Reação: o jogo oferece quando a condição acontece.'])}
       ${sec('Palavras-chave', ['Barreira: vida extra até ser destruída; não soma, vale a maior.', 'Ataque Rápido: ao atacar, golpeia primeiro.', 'Atropelar: o dano que sobra vai para a Alma.', 'Roubo de Vida: o dano causado cura sua Alma.', 'Elusivo: só é bloqueado por Elusivo.', 'Fúria: +1/+1 com menos da metade da vida.', 'Temporal: recupera toda a vida no início da rodada.', 'Ataque Duplo: ao atacar, golpeia primeiro e depois outra vez junto com o bloqueador.', 'Paralisado: não ataca nem bloqueia até a próxima rodada.', 'Fugaz: sai da mão no fim da rodada.', 'Consumível: usado uma vez. Outros equipamentos ficam na unidade até ela sair do campo.'])}
-      ${sec('Como o jogo interpreta as cartas', ['Troca Rápida vale quando um atacante vai acertar uma unidade sua. Basta Isabel estar em campo, no combate ou não.', 'Poção de Cura é usada fora de combate, sem passar a vez, em aliados ou na sua Alma (máximo 20).', 'Ava: você escolhe entre Poção ou uma Munição sorteada.', 'Munição sem tipo definido é sorteada entre as três.', 'Incapacitante acumula (+1 de mana por uso) e dura até o próximo ataque do lado da unidade.', 'Soldados de Valandur ganham +1/+1 só com um Eldrac aliado em campo (Baldric, Isabel ou Isabel e Amanda). Se perderem o bônus já feridos, podem cair.', 'Reduções de ataque e o bônus de Amalia são permanentes.', 'Baldric conta criaturas abatidas dos dois lados enquanto está em campo. Ao subir de nível, todas as cópias sobem.', 'Com um Baldric em campo, as outras cópias na mão viram Criar Munição Alquímica.', 'Com o campo cheio não dá para invocar.'])}
-      ${sec('Interpretações do deck do Timur', ['Equipar é como a Poção: fora de combate, sem passar a vez. Uma unidade leva um equipamento; só Espada e Escudo vão juntos.', 'A "Espada da Glória" citada no Timur é a Espada da Honra.', 'Espada e Escudo: compra do baralho o equipamento escolhido; se não houver, cria um na mão.', 'Comprar Equipamento e a magia Espada e Escudo são lentas.', 'Paralisar (Timur nível 2) é obrigatório e só em inimigos. A Barreira 1 é opcional.', 'Com um Timur em campo, outro Timur não pode ser jogado (ainda falta a magia de campeão dele).', 'Luxan dá uma ficha de ataque se você não tiver uma pronta; o oponente não perde a dele.', 'Frederick: "à direita" vale na faixa de combate ou, fora dele, no banco. O bônus não derruba ninguém ao acabar. Ele só protege aliados.', 'Lobo Atroz entra já atacando, ao lado de Filipe, se houver espaço.', 'Carlos: a escolha vale na rodada; o bloqueio é obrigatório se a unidade puder bloquear.', 'Ritmo Acelerado dá Ataque Duplo para sempre.', 'Corrente de Trovões: golpes simultâneos, um inimigo por vez, até o aliado cair.'])}
+      ${sec('Como o jogo interpreta as cartas', ['Troca Rápida vale quando um atacante vai acertar uma unidade sua. Basta Isabel estar em campo, no combate ou não.', 'Poção de Cura é usada fora de combate, sem passar a vez, em aliados ou na sua Alma (máximo 20).', 'Ava: você escolhe entre Poção ou uma Munição sorteada.', 'Munição sem tipo definido é sorteada entre as três.', 'Incapacitante acumula (+1 de mana por uso) e dura até o próximo ataque do lado da unidade.', 'Soldados de Valandur ganham +1/+1 só com um Eldrac aliado em campo (Baldric, Isabel ou Isabel e Amanda). Se perderem o bônus já feridos, podem cair.', 'Reduções de ataque e o bônus de Amalia são permanentes.', 'Baldric conta criaturas abatidas dos dois lados enquanto está em campo. Ao subir de nível, todas as cópias sobem.', 'Com o campeão em campo, as outras cópias na mão viram a magia dele: Baldric, Criar Munição Alquímica; Timur, Espada da Honra e Escudo da Ignorância.', 'Com o campo cheio não dá para invocar.'])}
+      ${sec('Equipamentos', ['Equipar é como invocar: fora de combate, e a vez passa para o oponente.', 'Uma unidade leva um equipamento; só Espada e Escudo vão juntos.', 'Se a unidade for abatida, os equipamentos voltam para a mão. O Escudo usado para salvá-la é destruído.'])}
+      ${sec('Interpretações do deck do Timur', ['A "Espada da Glória" citada no Timur é a Espada da Honra.', 'Espada e Escudo (magia do Timur) é lenta: compra do baralho o equipamento escolhido; se não houver, cria um na mão.', 'Paralisar (Timur nível 2) é obrigatório e só em inimigos. A Barreira 1 é opcional.', 'Luxan dá uma ficha de ataque se você não tiver uma pronta; o oponente não perde a dele.', 'Frederick: vale durante a fase de ataque, atacando ou defendendo; "à direita" é na faixa de combate ou, fora dela, no banco. O bônus não derruba ninguém ao acabar. Ele só protege aliados.', 'Lobo Atroz entra já atacando, ao lado de Filipe. Sem espaço, é destruído e não conta como criatura abatida.', 'Carlos: a escolha vale na rodada; o bloqueio é obrigatório se a unidade puder bloquear.', 'Ritmo Acelerado dá Ataque Duplo para sempre.', 'Corrente de Trovões: golpes simultâneos, um inimigo por vez, até o aliado cair.'])}
       ${btn('closerules', 'Fechar', 'class="main"')}`, 'solid', 'wide');
   }
 

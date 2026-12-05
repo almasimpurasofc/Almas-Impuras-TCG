@@ -23,7 +23,7 @@ const alive = (s, u) => !!E.findUnit(s, u.uid);
 
 test('baralho padrão válido e sem cartas criadas', () => {
   assert(E.checkDeck(E.DEFAULT_DECK).ok);
-  assert.strictEqual(E.deckable().length, 22);
+  assert.strictEqual(E.deckable().length, 21);
   assert(!E.checkDeck(Object.assign({}, E.DEFAULT_DECK, { criar_mun: 1 })).ok);
 });
 test('ava custa 2', () => assert.strictEqual(E.CARDS.ava.cost, 2));
@@ -196,7 +196,7 @@ test('decks prontos válidos e limite de duas regiões', () => {
   assert.deepStrictEqual(E.regionsOf(E.DEFAULT_DECK), ['Valandur', 'Crimson']);
   const mix = Object.assign({}, E.DEFAULT_DECK, { resiliencia: 0, ritmo: 3 });
   assert(!E.checkDeck(mix).ok && /regiões/.test(E.checkDeck(mix).errors.join()));
-  for (const id of ['timur_up', 'espada', 'escudo', 'lobo']) assert(!E.deckable().includes(id), id);
+  for (const id of ['timur_up', 'espada', 'escudo', 'lobo', 'espada_escudo']) assert(!E.deckable().includes(id), id);
 });
 test('valores das cartas de Panko e Fordoho', () => {
   const v = { sold_panko: [1, 2, 1], luxan: [3, 2, 2], frederick: [3, 1, 4], carlos: [4, 3, 2], filipe: [4, 3, 2], victor: [6, 5, 4], timur: [4, 4, 3], timur_up: [4, 5, 4], lobo: [2, 2, 2] };
@@ -208,13 +208,14 @@ test('Timur cria os equipamentos, equipa os dois e sobe de nível', () => {
   play(s, 0, 'timur');
   assert.strictEqual(s.players[0].deck.length, before + 2);
   const t = s.players[0].board[0];
-  play(s, 0, 'espada', t.uid); assert.strictEqual(s.priority, 0, 'equipar não passa a vez'); assert.strictEqual(t.id, 'timur');
+  play(s, 0, 'espada', t.uid); assert.strictEqual(s.priority, 1, 'equipar passa a vez'); assert.strictEqual(t.id, 'timur');
   const again = card(s, 0, 'espada'); assert(!E.canPlay(s, 0, again.uid).ok, 'duas espadas não');
   s.players[0].mana = 9;
   play(s, 0, 'escudo', t.uid);
   assert.strictEqual(t.id, 'timur_up'); assert.strictEqual(E.power(t), 5); assert.strictEqual(E.health(t), 5);
   assert(s.players[0].leveled.includes('timur'));
-  const second = card(s, 0, 'timur_up'); s.priority = 0; assert(!E.canPlay(s, 0, second.uid).ok);
+  const second = card(s, 0, 'timur_up'); run(s); assert.strictEqual(second.id, 'espada_escudo');
+  s.players[0].board = []; run(s); assert.strictEqual(second.id, 'timur_up');
 });
 test('Timur: Barreira opcional e Paralisar no início da rodada', () => {
   const s = game(), t = unit(s, 0, 'timur_up'), foe = unit(s, 1, 'gorrion');
@@ -307,16 +308,56 @@ test('Corrente de Trovões: golpes em ordem até o aliado cair', () => {
   act(s, { type: 'ok', player: 0 }); settle(s);
   assert(!alive(s, a) && !alive(s, b)); assert(!alive(s, me), 'caiu no segundo golpe'); assert(alive(s, c));
 });
-test('Comprar Equipamento e Espada e Escudo', () => {
+test('Comprar Equipamento é rápido', () => {
   const s = game(); const pl = s.players[0];
-  play(s, 0, 'comprar_equip'); act(s, { type: 'ok', player: 0 }); settle(s); assert.strictEqual(pl.hand.length, 0);
+  assert.strictEqual(E.CARDS.comprar_equip.speed, 'rapido');
   pl.deck.unshift(makeCard(s, 'espada'));
   play(s, 0, 'comprar_equip'); act(s, { type: 'ok', player: 0 }); settle(s); assert.deepStrictEqual(pl.hand.map(c => c.id), ['espada']);
+  const a = unit(s, 0, 'gorrion'), k = card(s, 0, 'comprar_equip'); unit(s, 1, 'alfred'); s.priority = 0;
+  act(s, { type: 'attack', player: 0, units: [a.uid] });
+  if (s.priority === 1) act(s, { type: 'block', player: 1, blocks: {} });
+  assert(E.canPlay(s, 0, k.uid).ok, 'vale em combate');
+});
+test('cópia do Timur vira a magia dele e volta', () => {
+  const s = game(), pl = s.players[0], c = card(s, 0, 'timur'), d = card(s, 0, 'timur');
+  act(s, { type: 'play', player: 0, card: c.uid });
+  assert.strictEqual(d.id, 'espada_escudo');
   const before = pl.deck.length;
-  play(s, 0, 'espada_escudo'); act(s, { type: 'ok', player: 0 }); settle(s);
+  s.priority = 0; act(s, { type: 'play', player: 0, card: d.uid }); act(s, { type: 'ok', player: 0 }); settle(s);
   assert.strictEqual(s.prompt.type, 'equip'); answer(s, 'escudo');
-  assert(pl.hand.some(c => c.id === 'escudo')); assert.strictEqual(pl.deck.length, before + 1);
-  assert(pl.deck.some(c => c.id === 'timur'));
+  assert.deepStrictEqual(pl.hand.map(x => x.id), ['escudo']);
+  assert(pl.deck.some(x => x.id === 'timur')); assert(pl.deck.length <= before + 1);
+  const e = card(s, 0, 'timur'); run(s); assert.strictEqual(e.id, 'espada_escudo');
+  pl.board = []; run(s); assert.strictEqual(e.id, 'timur');
+});
+test('equipamentos voltam para a mão quando a unidade cai', () => {
+  const s = game(), a = unit(s, 0, 'victor'), b = unit(s, 1, 'alfred'); b.equip = ['espada'];
+  fight(s, [a], { 0: b.uid }); assert.deepStrictEqual(s.players[1].hand.map(c => c.id), ['espada']);
+  const s2 = game(), a2 = unit(s2, 0, 'victor'), b2 = unit(s2, 1, 'alfred'); b2.equip = ['espada', 'escudo'];
+  fight(s2, [a2], { 0: b2.uid }); answer(s2, 'no');
+  assert.deepStrictEqual(s2.players[1].hand.map(c => c.id).sort(), ['escudo', 'espada']);
+});
+test('Lobo sem espaço é destruído', () => {
+  const s = game(), f = unit(s, 0, 'filipe'); for (let i = 0; i < 4; i++) unit(s, 0, 'alfred');
+  act(s, { type: 'attack', player: 0, units: [f.uid] });
+  assert.strictEqual(s.players[0].board.length, 5); assert(!s.players[0].board.some(u => u.id === 'lobo'));
+  assert(s.log.some(l => /Lobo Atroz é destruído/.test(l.text)));
+});
+test('Frederick vale desde a declaração do ataque e acaba depois', () => {
+  const s = game(), f = unit(s, 0, 'frederick'), r = unit(s, 0, 'alfred'); unit(s, 1, 'gorrion'); card(s, 1, 'mun_fogo');
+  act(s, { type: 'attack', player: 0, units: [f.uid, r.uid] });
+  assert.strictEqual(E.health(r), 2, 'antes dos bloqueios');
+  act(s, { type: 'block', player: 1, blocks: {} });
+  let n = 0; while (s.combat && n++ < 10) act(s, { type: 'ok', player: s.priority });
+  assert.strictEqual(r.ward, 0); assert.strictEqual(E.health(r), 1);
+});
+test('Escudo salva quem tinha o bônus do Frederick', () => {
+  const s = game(); unit(s, 0, 'gorrion');
+  const f = unit(s, 1, 'frederick'), r = unit(s, 1, 'carlos'), a2 = unit(s, 0, 'alfred');
+  r.equip = ['escudo']; r.damage = 2;
+  fight(s, [s.players[0].board[0], a2], { 0: r.uid, 1: f.uid });
+  let n = 0; while ((s.prompt || s.combat) && n++ < 10) { if (s.prompt) answer(s, s.prompt.type === 'escudo' ? 'yes' : 'no'); else act(s, { type: 'ok', player: s.priority }); }
+  assert(alive(s, r)); assert(E.health(r) >= 1);
 });
 
 /* partidas aleatórias: nada pode travar nem quebrar os limites */

@@ -38,8 +38,8 @@
     carlos:        { name: 'Carlos Martel', short: 'Carlos', type: 'criatura', cost: 4, power: 3, health: 2, elements: ['Trevas'], region: 'Panko' },
     filipe:        { name: 'Filipe Constantino', short: 'Filipe', type: 'criatura', cost: 4, power: 3, health: 2, elements: ['Terra'], region: 'Panko' },
     victor:        { name: 'Victor Reynard', short: 'Victor', type: 'criatura', cost: 6, power: 5, health: 4, keywords: ['atropelar'], elements: ['Neutro'], region: 'Panko' },
-    comprar_equip: { name: 'Comprar Equipamento', short: 'Comprar Equip.', type: 'magia', cost: 1, speed: 'lento', elements: ['Neutro'], region: 'Panko' },
-    espada_escudo: { name: 'Espada da Honra e Escudo da Ignorância', short: 'Espada e Escudo', type: 'magia', cost: 2, speed: 'lento', elements: ['Neutro'], region: 'Panko' },
+    comprar_equip: { name: 'Comprar Equipamento', short: 'Comprar Equip.', type: 'magia', cost: 1, speed: 'rapido', elements: ['Neutro'], region: 'Panko' },
+    espada_escudo: { name: 'Espada da Honra e Escudo da Ignorância', short: 'Espada e Escudo', type: 'magia', cost: 2, speed: 'lento', elements: ['Neutro'], region: 'Panko', created: true },
     ritmo:         { name: 'Ritmo Acelerado', short: 'Ritmo Acelerado', type: 'magia', cost: 4, speed: 'rapido', target: 'unit', elements: ['Eletricidade'], region: 'Fordoho' },
     corrente:      { name: 'Corrente de Trovões', short: 'Corrente', type: 'magia', cost: 7, speed: 'lento', target: 'chain', elements: ['Eletricidade'], region: 'Fordoho' },
 
@@ -63,8 +63,8 @@
   };
 
   const TIMUR_DECK = {
-    sold_panko: 2, comprar_equip: 2, corrente: 2, espada_escudo: 3, luxan: 3, frederick: 3,
-    timur: 3, carlos: 3, filipe: 3, ritmo: 3, victor: 3
+    sold_panko: 3, comprar_equip: 3, luxan: 3, frederick: 3, timur: 3, carlos: 3,
+    filipe: 3, ritmo: 3, victor: 3, corrente: 3
   };
 
   const PRESETS = [
@@ -266,7 +266,6 @@
     if ((speed === 'unidade' || speed === 'lento' || speed === 'foco') && context(s) !== 'main') return no('Só pode ser usada fora de combate e sem magias pendentes.');
     if (costOf(card) > manaFor(pl, card.id)) return no('Mana insuficiente.');
     if (speed === 'unidade' && pl.board.length >= RULES.boardSize) return no('Seu campo está cheio.');
-    if (isTimur(card.id) && pl.board.some(u => isTimur(u.id))) return no('Já há um Timur seu em campo.');
     const targets = d.target ? validTargets(s, p, card.id) : null;
     if (targets && !targets.length) return no('Não há alvo disponível.');
     return { ok: true, targets, chain: d.target === 'chain' ? s.players[1 - p].board.map(u => u.uid) : null };
@@ -313,14 +312,17 @@
     pl.deck.splice(Math.floor(rand(s) * (pl.deck.length + 1)), 0, makeCard(s, id));
   }
 
-  /* Com um Baldric em campo, as cópias na mão viram a magia dele; sem ele, voltam a ser o campeão. */
-  const isBaldric = id => id === 'baldric' || id === 'baldric_up';
+  /* Com o campeão em campo, as cópias na mão viram a magia dele; sem ele, voltam a ser o campeão. */
+  const CHAMPION_SPELL = { baldric: 'criar_mun', timur: 'espada_escudo' };
   function syncChampionSpells(s) {
     for (const pl of s.players) {
-      const onBoard = pl.board.some(u => isBaldric(u.id));
-      for (const c of pl.hand) {
-        if (onBoard && isBaldric(c.id)) { c.id = 'criar_mun'; c.discount = 0; }
-        else if (!onBoard && c.id === 'criar_mun') { c.id = championId(pl, 'baldric'); c.discount = 0; }
+      for (const [base, spell] of Object.entries(CHAMPION_SPELL)) {
+        const isIt = id => id === base || id === LEVEL[base];
+        const onBoard = pl.board.some(u => isIt(u.id));
+        for (const c of pl.hand) {
+          if (onBoard && isIt(c.id)) { c.id = spell; c.discount = 0; }
+          else if (!onBoard && c.id === spell) { c.id = championId(pl, base); c.discount = 0; }
+        }
       }
     }
   }
@@ -496,6 +498,17 @@
     }
   }
 
+  function returnToHand(s, p, id) {
+    const pl = s.players[p];
+    if (pl.hand.length >= RULES.handLimit) {
+      pl.graveyard.push(id);
+      log(s, 'A mão de ' + pl.name + ' está cheia: ' + CARDS[id].name + ' se perdeu.');
+      return;
+    }
+    pl.hand.push(makeCard(s, id));
+    log(s, CARDS[id].name + ' volta para a mão de ' + pl.name + '.');
+  }
+
   function processDeaths(s) {
     /* 1. Baldric nível 2 se recusa a cair uma vez */
     for (const u of allUnits(s)) {
@@ -527,6 +540,7 @@
       for (const u of pl.board) if (gone.has(u.uid)) { pl.graveyard.push(u.id); log(s, def(u).short + ' de ' + pl.name + ' foi abatido(a).'); }
       pl.board = pl.board.filter(u => !gone.has(u.uid));
     }
+    for (const u of dying) for (const id of u.equip) returnToHand(s, u.owner, id);
     /* Espada da Honra: +1/+1 por abate, até +3/+3 */
     for (const u of dying) {
       const k = u.killer ? findUnit(s, u.killer) : null;
@@ -557,7 +571,10 @@
       if (!i || !a) return;
       const at = pl.board.indexOf(i);
       const merged = makeUnit(s, 'fusao', p);
-      for (const e of i.equip.concat(a.equip)) if (canEquip(merged, e)) merged.equip.push(e);
+      for (const e of i.equip.concat(a.equip)) {
+        if (canEquip(merged, e)) merged.equip.push(e);
+        else returnToHand(s, p, e);
+      }
       merged.honor = Math.max(i.honor, a.honor);
       pl.board.splice(at, 1, merged);
       pl.board = pl.board.filter(u => u.uid !== a.uid);
@@ -647,7 +664,7 @@
         const u = findUnit(s, uid);
         if (u.id === 'sold_panko') { log(s, 'Soldados de Panko ferem a Alma inimiga.'); damageAlma(s, 1 - p, 1); }
         if (u.id === 'filipe' && !u.attacked) {
-          if (pl.board.length >= RULES.boardSize) log(s, 'Sem espaço no campo para o Lobo Atroz.');
+          if (pl.board.length >= RULES.boardSize) log(s, 'Sem espaço no campo de ataque: o Lobo Atroz é destruído.');
           else {
             const wolf = makeUnit(s, 'lobo', p);
             pl.board.splice(pl.board.indexOf(u) + 1, 0, wolf);
@@ -657,6 +674,7 @@
         }
         u.attacked = true;
       }
+      setWards(s);
     },
 
     lane: (s, op) => {
@@ -704,10 +722,8 @@
         if (!u.lock) continue;
         u.lock = u.lock.next ? { n: u.lock.next, next: 0 } : null;
       }
-      /* o +0/+1 do Frederick some; o dano que ele absorveu vai junto */
       for (const u of allUnits(s)) {
-        if (u.ward) u.damage -= Math.min(u.ward, Math.max(0, u.damage - u.wardBase));
-        u.ward = 0;
+        changeWard(s, u, 0);
         u.guardUsed = false;
       }
       s.combat = null;
@@ -866,16 +882,17 @@
       const uid = blocks[i];
       if (uid) { lane.b = uid; lane.blocked = true; count++; }
     });
-    grantWards(s);
+    setWards(s);
     c.step = 'respond';
     s.priority = c.attacker;
     s.added = false;
     log(s, name(s, defender) + (count ? ' bloqueia com ' + count + (count > 1 ? ' unidades.' : ' unidade.') : ' não bloqueia.'));
   }
 
-  /* Frederick: +0/+1, durante a batalha, para o aliado à direita dele (na faixa ou no banco). */
-  function grantWards(s) {
-    const c = s.combat;
+  /* Frederick: +0/+1 durante a fase de ataque para o aliado à direita dele (na faixa ou no banco).
+     É recalculado na declaração do ataque e nos bloqueios; ao sair, leva junto o dano que absorveu. */
+  function setWards(s) {
+    const c = s.combat, wards = new Map();
     for (let p = 0; p < 2; p++) {
       const lanes = c.lanes.map(l => c.attacker === p ? l.a : l.b);
       const bench = s.players[p].board.map(u => u.uid).filter(uid => !lanes.includes(uid));
@@ -883,12 +900,25 @@
         if (f.id !== 'frederick') continue;
         const row = lanes.includes(f.uid) ? lanes : bench;
         const right = findUnit(s, row[row.indexOf(f.uid) + 1]);
-        if (!right) continue;
-        if (!right.ward) right.wardBase = right.damage;
-        right.ward += 1;
-        log(s, 'Frederick concede +0/+1 a ' + def(right).short + '.');
+        if (right) wards.set(right.uid, (wards.get(right.uid) || 0) + 1);
       }
     }
+    for (const u of allUnits(s)) changeWard(s, u, wards.get(u.uid) || 0);
+  }
+
+  function changeWard(s, u, n) {
+    if (n > u.ward) {
+      if (!u.ward) u.wardBase = u.damage;
+      log(s, 'Frederick concede +0/+1 a ' + def(u).short + '.');
+      u.ward = n;
+      return;
+    }
+    if (n === u.ward) return;
+    const alive = health(u) > 0;
+    u.damage -= Math.min(u.ward - n, Math.max(0, u.damage - u.wardBase));
+    u.ward = n;
+    /* quem estava de pé (por exemplo, salvo pelo Escudo) não cai por perder o bônus */
+    if (alive && health(u) <= 0) u.damage = maxHealth(u) - 1;
   }
 
   /* Pula janelas de resposta em que o jogador não tem nada para fazer. */
@@ -1026,8 +1056,9 @@
       } else if (d.type === 'equipamento' && !d.consumable) {
         const unit = findUnit(s, a.target);
         unit.equip.push(card.id);
+        s.passes = 0;
         log(s, pl.name + ' equipa ' + def(unit).short + ' com ' + d.short + '.');
-        s.queue.push({ op: 'deaths' });
+        s.queue.push({ op: 'deaths' }, { op: 'priority', to: 1 - a.player });
       } else {
         pl.graveyard.push(card.id);
         const item = { uid: card.uid, id: card.id, owner: a.player, target: !d.target ? null : Array.isArray(a.target) ? a.target.slice() : a.target };

@@ -24,6 +24,10 @@ Sons, música e animações ficam em `src/fx.js` (campeão novo: incluir em `LEV
 - Cópia de campeão em mãos vira a magia dele enquanto há um em campo.
 - Barreira: vida temporária, não soma, vale a maior. Fúria: +1/+1 abaixo de metade da vida.
 - Temporal: recupera a vida no início do turno. Poções somem ao usar; outros equipamentos persistem.
+- Equipar é como invocar unidade: passa a vez. Unidade abatida devolve os equipamentos para a mão.
+- Magia de campeão do Timur: "Espada da Honra e Escudo da Ignorância" (não entra na montagem).
+- Frederick: bônus vale durante a fase de ataque. Luxan: ganha ficha de ataque sem tirar a do oponente.
+- Lobo Atroz sem espaço no ataque é destruído.
 - Baralho com no máximo 2 regiões: Fordoho, Valandur, Crimson, Panko.
 - Elementos: Ar, Fogo, Terra, Água, Eletricidade, Trevas, Criação, Maldição de Mana (sem elemento); cartas também usam Luz e Neutro.
 
@@ -31,8 +35,7 @@ Sons, música e animações ficam em `src/fx.js` (campeão novo: incluir em `LEV
 `E.PRESETS` (`src/engine.js`): Baldric (Valandur e Crimson) e Timur (Panko e Fordoho). Subida de nível: `LEVEL` em `src/engine.js` e em `src/fx.js`.
 
 ## Ainda não implementado
-- Magia de campeão do Timur (o dono não enviou): hoje a cópia fica na mão e não pode ser jogada com um Timur em campo.
-- Magia de campeão fixa no Baldric (`syncChampionSpells`).
+- Nada pendente das cartas atuais. Campeão novo: incluir em `LEVEL` e `CHAMPION_SPELL` (`src/engine.js`).
 
 ## Interpretações a confirmar com o dono
 Estão na tela "Regras" do jogo, seção "Como o jogo interpreta as cartas".
