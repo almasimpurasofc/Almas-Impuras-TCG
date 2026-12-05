@@ -297,3 +297,4 @@ div.banner{position:fixed;left:16px;right:16px;top:calc(8px + env(safe-area-inse
 @media (prefers-reduced-motion:reduce){.aura,.aura::after,.unit.kw-elusivo>img,.unit.kw-roubo_de_vida,.hcard.fugaz img{animation:none}}
 .legend{gap:12px;font-size:12px;margin-bottom:6px}
 .legend span{display:inline-flex;align-items:center;gap:5px}
+.unit.previa{border-style:dashed;box-shadow:0 0 10px var(--gold)}

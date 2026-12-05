@@ -129,6 +129,45 @@
     return res;
   }
 
+  /* ---------- escolhas ao vivo, como no LoR ----------
+     Quem está montando o ataque ou os bloqueios manda a escolha para o outro aparelho antes de confirmar.
+     É só visual: não passa pelas regras, e só trata de unidades que já estão na mesa. */
+  function sharePreview() {
+    const n = ui.net;
+    if (!state || ui.screen !== 'game' || state.phase !== 'play' || !myTurn()) return;
+    const blocking = !state.prompt && E.context(state) === 'block' && state.combat.attacker !== n.me;
+    const msg = { t: 'preview', n: state.logCount, attackers: stagedNow(), blocks: blocking ? blocksNow() : {} };
+    const text = JSON.stringify(msg);
+    if (text === n.sent) return;
+    n.sent = text;
+    n.session.send(msg);
+  }
+
+  /* o que o oponente está escolhendo agora, conferido contra a mesa */
+  function foePreview() {
+    const out = { attackers: [], blocks: {} }, n = ui.net, m = n && n.foe;
+    if (!m || !state || state.phase !== 'play' || state.prompt || m.n !== state.logCount || E.whoActs(state) === n.me) return out;
+    const theirs = new Set(state.players[1 - n.me].board.map(u => u.uid));
+    if (!state.combat) out.attackers = [...new Set(Array.isArray(m.attackers) ? m.attackers : [])].filter(uid => theirs.has(uid)).slice(0, 5);
+    else if (E.context(state) === 'block') for (const [i, uid] of Object.entries(m.blocks || {}))
+      if (state.combat.lanes[i] && theirs.has(uid) && !Object.values(out.blocks).includes(uid)) out.blocks[i] = uid;
+    return out;
+  }
+
+  /* redesenha deslizando as cartas do lugar antigo para o novo */
+  function gotPreview(m) {
+    ui.net.foe = m;
+    if (ui.playing || !state) return;
+    const places = () => [...app.querySelectorAll('.unit[data-uid]')].map(el => [el.dataset.uid, el, el.getBoundingClientRect()]);
+    const old = new Map(places().map(([uid, , r]) => [uid, r]));
+    render();
+    if (window.Fx.calm()) return;
+    for (const [uid, el, r] of places()) {
+      const was = old.get(uid);
+      if (was && (was.left !== r.left || was.top !== r.top)) el.animate([{ transform: `translate(${was.left - r.left}px,${was.top - r.top}px)` }, { transform: 'none' }], { duration: 280, easing: 'ease-out' });
+    }
+  }
+
   function openRoom(saved) {
     leaveNet();
     const n = ui.net = { me: 0, code: saved ? saved.code : window.Net.code(), status: 'connecting', waiting: false,
@@ -137,7 +176,7 @@
     if (saved) n.guestName = state.players[1].name;
     clearSelection(); ui.notice = ''; ui.screen = state ? 'game' : 'room'; ui.viewer = 0; ui.covered = false;
     n.session = window.Net.session('host', n.code, {
-      status: s => { n.status = s; render(); },
+      status: s => { n.status = s; n.sent = ''; render(); },
       hello: m => {
         if (m.v !== BUILD) return 'As versões do jogo são diferentes. Os dois precisam recarregar a página.';
         if (n.guest && n.guest !== m.token) return 'Esta sala já tem dois jogadores.';
@@ -146,8 +185,9 @@
         if (!state) { n.guestName = String(m.name || 'Convidado').slice(0, 18); n.decks = m.deck; }
         return null;
       },
-      welcome: () => { if (state) { pushState(); render(); } else { newOnlineGame(); render(); } },
+      welcome: () => { n.sent = ''; n.foe = null; if (state) { pushState(); render(); } else { newOnlineGame(); render(); } },
       message: m => {
+        if (m.t === 'preview') { gotPreview(m); return; }
         if (m.t !== 'action' || !state || !m.action) return;
         const res = hostApply(Object.assign({}, m.action, { player: 1 }));
         if (res.ok) refresh(E.whoActs(state) === 0);
@@ -163,10 +203,11 @@
     const n = ui.net = { me: 1, code, status: 'connecting', waiting: false };
     state = null; clearSelection(); ui.notice = ''; ui.screen = 'room'; ui.viewer = 1; ui.covered = false;
     n.session = window.Net.session('guest', code, {
-      status: s => { n.status = s; if (s !== 'on') n.waiting = false; render(); },
+      status: s => { n.status = s; n.sent = ''; if (s !== 'on') n.waiting = false; render(); },
       helloMsg: () => ({ t: 'hello', v: BUILD, token: token(), name: myName(), deck: ui.decks[0] }),
       message: m => {
         if (m.t === 'rejected') { n.waiting = false; ui.error = String(m.msg); render(); return; }
+        if (m.t === 'preview') { gotPreview(m); return; }
         if (m.t !== 'state') return;
         const changed = !state || state.logCount !== m.state.logCount || n.waiting;
         state = m.state; n.waiting = false; ui.screen = 'game';
@@ -388,8 +429,9 @@
     if (state.combat) state.combat.lanes.forEach(l => { inLane.add(l.a); if (l.b) inLane.add(l.b); });
     const mine = state.combat && E.context(state) === 'block' && state.combat.attacker !== ui.viewer && myTurn() ? blocksNow() : ui.blocks;
     Object.values(mine).forEach(uid => inLane.add(uid));
-    const staged = stagedNow();
-    staged.forEach(uid => inLane.add(uid));
+    const foe = foePreview();
+    Object.values(foe.blocks).forEach(uid => inLane.add(uid));
+    stagedNow().concat(foe.attackers).forEach(uid => inLane.add(uid));
     const units = state.players[p].board.filter(u => !inLane.has(u.uid));
     let out = units.map(u => unitHTML(u, { cls: unitClass(u), order: (ui.targeting && ui.targeting.chain ? ui.targeting.picked.slice(1).indexOf(u.uid) : ui.attackers.indexOf(u.uid)) + 1 })).join('');
     for (let i = units.length; i < 5; i++) out += '<div class="slot"></div>';
@@ -401,7 +443,8 @@
     const c = state.combat;
     if (c) {
       const me = ui.viewer, blocking = E.context(state) === 'block' && c.attacker !== me && !state.prompt && myTurn();
-      const marked = blocking ? blocksNow() : ui.blocks;
+      const theirs = foePreview().blocks;
+      const marked = blocking ? blocksNow() : Object.assign({}, ui.blocks, theirs);
       const lanes = c.lanes.map((l, i) => {
         const a = E.findUnit(state, l.a);
         const bUid = l.b || marked[i];
@@ -409,7 +452,7 @@
         const top = a ? unitHTML(a, { cls: unitClass(a) + ' atacante' }) : '<div class="slot">saiu</div>';
         const open = blocking && ui.blocker && !marked[i] && E.canBlock(state, ui.blocker, l.a);
         let bot;
-        if (b) bot = unitHTML(b, { cls: unitClass(b) });
+        if (b) bot = unitHTML(b, { cls: unitClass(b) + (theirs[i] === b.uid ? ' previa' : '') });
         else if (open) bot = btn('lane', 'bloquear aqui', `class="slot open" data-i="${i}"`);
         else bot = `<div class="slot">${l.blocked ? 'bloqueador saiu' : 'sem bloqueio'}</div>`;
         return `<div class="lane">${c.attacker === me ? bot + top : top + bot}</div>`;
@@ -419,6 +462,11 @@
     const staged = stagedNow();
     if (!c && staged.length) {
       const lanes = staged.map((uid, i) => `<div class="lane"><div class="slot">${i + 1}º golpe</div>${unitHTML(E.findUnit(state, uid), { cls: 'sel' })}</div>`).join('');
+      out += `<div class="lanes staged" style="--n:5">${lanes}</div>`;
+    }
+    const coming = foePreview().attackers;
+    if (coming.length) {
+      const lanes = coming.map((uid, i) => `<div class="lane">${unitHTML(E.findUnit(state, uid), { cls: 'previa' })}<div class="slot">${i + 1}º golpe</div></div>`).join('');
       out += `<div class="lanes staged" style="--n:5">${lanes}</div>`;
     }
     out += state.stack.slice().reverse().map((it, i) => {
@@ -436,6 +484,9 @@
     if (!myTurn()) {
       const who = esc(state.players[E.whoActs(state)].name);
       hint = ui.net.status !== 'on' ? 'Aguardando a conexão.' : ui.net.waiting ? 'Enviando…' : `Vez de ${who}.`;
+      const pv = foePreview(), a = pv.attackers.length, b = Object.keys(pv.blocks).length;
+      if (ui.net.status === 'on' && a) hint = `${who} está montando o ataque: ${a} atacante${a > 1 ? 's' : ''}.`;
+      else if (ui.net.status === 'on' && b) hint = `${who} está escolhendo os bloqueios: ${b} até agora.`;
       return `<div class="actions row center"><div class="hint">${ui.error ? `<b style="color:var(--bad)">${esc(ui.error)}</b>` : hint}</div></div>`;
     }
     const ask = asking();
@@ -776,6 +827,7 @@
     window.Fx.music(ui.screen === 'game' ? 'game' : 'menu');
     if (ui.error && ui.error !== lastError) window.Fx.error();
     lastError = ui.error;
+    if (ui.net) sharePreview();
   }
 
   /* ---------- toques ---------- */

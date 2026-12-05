@@ -17,6 +17,8 @@ Sons, música e animações ficam em `src/fx.js` (campeão novo: incluir em `LEV
 
 Palavra-chave nova: ícone em `KEYWORDS` (`src/ui.js`), nome em `KW_NAMES` (`src/fx.js`) e cores/efeito em `src/style.css`. Decisões durante o combate podem ser ocultadas ("Ver o campo") antes de responder.
 
+Online, o ataque e os bloqueios ainda não confirmados aparecem no outro aparelho (mensagem `preview`, `sharePreview`/`foePreview` em `src/ui.js`; só visual).
+
 ## Regras definidas pelo dono
 - 20 Pontos de Alma; baralho de 30; mão inicial 4 com uma troca; mana até 9, até 3 reservada para magias.
 - Ficha de ataque alterna; ações alternadas com resposta; até 5 unidades por lado.
