@@ -25,7 +25,8 @@
     hide: store.get('hide', true),
     net: null, joinCode: invited, notice: '', copied: false,
     splash: !(window.Fx.muted() && window.Fx.musicOff()), presets: null,
-    filters: { region: [], element: [], cost: [], type: [] }, showFilters: true, dealt: ''
+    filters: { region: [], element: [], cost: [], type: [] }, showFilters: true, dealt: '',
+    playing: null, played: null, lastViewer: 0, shown: null
   };
 
   const sameDeck = (a, b) => E.deckable().every(id => (a[id] || 0) === (b[id] || 0));
@@ -52,7 +53,7 @@
     if (actor !== ui.viewer) { clearSelection(); ui.viewer = actor; ui.covered = ui.hide; }
   }
 
-  const myTurn = () => !ui.net || (E.whoActs(state) === ui.net.me && ui.net.status === 'on' && !ui.net.waiting);
+  const myTurn = () => !ui.playing && (!ui.net || (E.whoActs(state) === ui.net.me && ui.net.status === 'on' && !ui.net.waiting));
 
   function send(action) {
     if (ui.net) { sendOnline(action); return; }
@@ -73,6 +74,7 @@
     state = E.createGame({ names, decks: ui.decks });
     clearSelection();
     ui.seen = [0, 0];
+    ui.played = null;
     ui.screen = 'game';
     ui.viewer = 0;
     ui.covered = ui.hide;
@@ -115,7 +117,7 @@
     const n = ui.net, names = [myName(), n.guestName];
     if (names[0] === names[1]) names[1] += ' (2)';
     state = E.createGame({ names, decks: [ui.decks[0], n.decks] });
-    ui.screen = 'game'; ui.viewer = 0; ui.covered = false;
+    ui.screen = 'game'; ui.viewer = 0; ui.covered = false; ui.played = null;
     clearSelection();
     saveRoom();
     pushState();
@@ -315,7 +317,7 @@
     return `<div class="unit ${elClass(u.id)} ${opts.cls || ''}" data-act="unit" data-uid="${u.uid}" tabindex="0" role="button" aria-label="${esc(d.short)}, ataque ${p}, vida ${h}">
       <img src="${IMG_ART[u.id]}" alt=""><div class="tag">${tags.join('')}</div>
       ${btn('info', 'i', `class="info" data-uid="${u.uid}" aria-label="Ver carta de ${esc(d.short)}"`)}
-      <div class="nm">${esc(d.short)}</div><div class="stat p ${pc}">${p}</div><div class="stat h ${hc}">${h}</div></div>`;
+      <div class="nm">${esc(d.short)}</div><div class="stat p ${pc}">${p}</div><div class="stat h ${hc}">${Math.max(0, h)}</div></div>`;
   }
 
   /* escolha pedida por um efeito (Timur, Carlos, Filipe): feita tocando no campo */
@@ -392,6 +394,7 @@
   }
 
   function actions() {
+    if (ui.playing) return `<div class="actions row center"><div class="hint">Combate em andamento…</div>${btn('skipreplay', 'Pular animação')}</div>`;
     const me = ui.viewer, ctx = E.context(state);
     let hint = '', buttons = '';
     if (!myTurn()) {
@@ -593,9 +596,80 @@
       <div class="row center">${ui.net && ui.net.me === 1 ? '' : btn('start', 'Jogar de novo', 'class="main"')}${btn('home', 'Início')}</div>`, 'solid');
   }
 
+  /* ---------- combate golpe a golpe ---------- */
+
+  /* golpes que ainda não foram mostrados */
+  function pending() {
+    if (ui.screen !== 'game' || !state) { ui.played = null; return []; }
+    const last = state.replayN || 0;
+    /* partida recém-aberta (ou nova): nada para repetir */
+    if (ui.played === null || last < ui.played) ui.played = last;
+    const frames = (state.replay || []).filter(f => f.n > ui.played);
+    ui.played = last;
+    return window.Fx.calm() ? [] : frames;
+  }
+
+  async function playback(frames) {
+    const token = ui.playing = { skip: false }, viewer = ui.lastViewer, hidden = new Set();
+    const wait = ms => new Promise(done => setTimeout(done, ms));
+    const live = () => !token.skip && ui.playing === token && state && ui.screen === 'game';
+    /* desenha a mesa como estava naquele momento do combate */
+    const show = (at, alma) => {
+      if (!live()) return;
+      const real = state, mine = ui.viewer;
+      state = Object.assign({}, real, { phase: 'play', prompt: null, stack: [], log: [], combat: at.combat,
+        players: real.players.map((p, i) => Object.assign({}, p, { board: at.units[i], alma: (alma || at.alma)[i] })) });
+      ui.viewer = viewer;
+      ui.blocks = {};
+      try {
+        app.innerHTML = board();
+        window.Fx.table(app, state, viewer);
+        for (const uid of hidden) { const el = app.querySelector(`.unit[data-uid="${uid}"]`); if (el) el.style.visibility = 'hidden'; }
+      } finally { state = real; ui.viewer = mine; }
+    };
+    try {
+      let end = null;
+      for (const f of frames) {
+        if (!live()) break;
+        end = f.after;
+        if (f.type === 'level') {
+          show(f.after);
+          await window.Fx.showLevel(f.id, state.players[f.p].name);
+          continue;
+        }
+        show(f.before);
+        await wait(140);
+        if (!live()) break;
+        const over = f.hits.some(h => h.through > 0);
+        /* com Atropelar, a Alma só cai no segundo choque */
+        await window.Fx.strike(app, f.hits, viewer, hidden, { impact: () => show(f.after, over ? f.before.alma : null), through: () => show(f.after) });
+        await wait(260);
+      }
+      /* quem ficou sem vida cai antes de os outros voltarem para a mesa */
+      if (end && live() && !state.prompt) {
+        show(Object.assign({}, end, { units: end.units.map(list => list.filter(u => E.health(u) > 0)) }));
+        await wait(600);
+      }
+    } finally {
+      if (ui.playing === token) {
+        ui.playing = null;
+        ui.shown = frames.filter(f => f.type === 'level').map(f => f.id);
+        render();
+      }
+    }
+  }
+
   let renders = 0;
   function render() {
     renders++;
+    /* durante a animação a mesa é dela; ao terminar, redesenha com o estado atual */
+    if (ui.playing) return;
+    const frames = pending();
+    if (frames.length) {
+      ui.zoom = null;
+      playback(frames);
+      return;
+    }
     const hand0 = app.querySelector('.hand');
     const scroll = hand0 ? hand0.scrollLeft : 0;
     let out = '';
@@ -627,9 +701,10 @@
     if (hand1) hand1.scrollLeft = scroll;
     const g = app.querySelector('.gallery');
     if (g && ui.zoom.i) g.scrollLeft = ui.zoom.i * g.clientWidth;
-    if (ui.screen === 'game' && state) window.Fx.update(state, ui.net ? ui.net.me : null);
+    if (ui.screen === 'game' && state) window.Fx.update(state, ui.net ? ui.net.me : null, ui.shown);
     else window.Fx.reset();
-    if (ui.screen === 'game' && state && app.querySelector('.bench')) window.Fx.table(app, state, ui.viewer);
+    if (ui.screen === 'game' && state && app.querySelector('.bench')) { window.Fx.table(app, state, ui.viewer); ui.lastViewer = ui.viewer; }
+    ui.shown = null;
     window.Fx.music(ui.screen === 'game' ? 'game' : 'menu');
     if (ui.error && ui.error !== lastError) window.Fx.error();
     lastError = ui.error;
@@ -762,6 +837,14 @@
   app.addEventListener('click', ev => {
     const el = ev.target.closest('[data-act]');
     if (!el || el.disabled) return;
+    if (ui.playing) {
+      if (el.dataset.act !== 'skipreplay') return;
+      ui.playing = null;
+      ui.shown = [];
+      window.Fx.reset();
+      render();
+      return;
+    }
     if (el.dataset.act === 'slide') { slideTo(+el.dataset.d); return; }
     const reading = !!ui.zoom;
     const source = (el.closest('.unit, .hcard, .pickcard, figure, .stackline') || el).getBoundingClientRect();

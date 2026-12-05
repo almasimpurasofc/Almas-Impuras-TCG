@@ -175,7 +175,7 @@
   let showing = null;
 
   function nextScene() {
-    if (showing) { clearTimeout(showing.timer); showing.el.remove(); showing = null; }
+    if (showing) { const done = showing.done; clearTimeout(showing.timer); showing.el.remove(); showing = null; if (done) done(); }
     const scene = waiting.shift();
     if (!scene) return;
     const el = document.createElement('button');
@@ -185,7 +185,7 @@
     el.innerHTML = scene.html;
     el.addEventListener('click', nextScene);
     document.body.appendChild(el);
-    showing = { el, timer: setTimeout(nextScene, scene.time) };
+    showing = { el, done: scene.done, timer: setTimeout(nextScene, scene.time) };
     play(scene.sound, 0.15);
   }
 
@@ -197,8 +197,9 @@
   const picture = (cls, id) => '<img class="' + cls + '" alt="" src="' + IMG_FULL[id] + '">';
   const escape = t => String(t).replace(/[&<>"]/g, c => '&#' + c.charCodeAt(0) + ';');
 
-  function levelUp(id, playerName, cards) {
+  function levelUp(id, playerName, cards, done) {
     scene({
+      done,
       kind: 'levelup', sound: 'level', time: 4200, label: cards[id].short + ' subiu de nível',
       html: '<span class="lv-title">Subiu de nível!</span><span class="lv-stage"><span class="lv-card">' + picture('lv-front', id) + picture('lv-back', LEVEL[id]) +
         '</span></span><span class="lv-who">' + escape(cards[id].short + ' de ' + playerName) + '</span>'
@@ -272,6 +273,72 @@
     put(el, null, 1500);
   }
 
+  /* ---------- combate golpe a golpe ---------- */
+
+  const pause = ms => new Promise(done => setTimeout(done, ms));
+  const center = r => ({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
+
+  function burst(at) {
+    const el = make('fx-burst');
+    el.style.left = at.x + 'px';
+    el.style.top = at.y + 'px';
+    put(el, null, 420);
+  }
+
+  /* Cópias dos atacantes avançam sobre os alvos. hooks.impact redesenha no primeiro choque
+     e hooks.through no choque do que sobra na Alma (Atropelar). hidden: quem está "no ar". */
+  async function strike(app, hits, viewer, hidden, hooks) {
+    const unit = uid => app.querySelector('.unit[data-uid="' + uid + '"]');
+    const alma = side => { const h = app.querySelectorAll('.hud')[side === viewer ? 1 : 0]; return h && h.querySelector('.alma'); };
+    const movers = [];
+    for (const h of hits) {
+      const el = unit(h.src), target = h.tgt === 'alma' ? alma(h.side) : unit(h.tgt);
+      if (!el || !target) continue;
+      const r = el.getBoundingClientRect(), a = center(r), b = center(target.getBoundingClientRect());
+      /* quem bate ao mesmo tempo se encontra no meio do caminho */
+      const k = hits.some(o => o.src === h.tgt && o.tgt === h.src) ? 0.42 : 0.8;
+      const ghost = make('fx-lunge');
+      ghost.appendChild(el.cloneNode(true));
+      put(ghost, r, 2500);
+      hidden.add(h.src);
+      el.style.visibility = 'hidden';
+      movers.push({ h, ghost, a, at: { x: (b.x - a.x) * k, y: (b.y - a.y) * k }, point: { x: a.x + (b.x - a.x) * (k < 0.5 ? 0.5 : 1), y: a.y + (b.y - a.y) * (k < 0.5 ? 0.5 : 1) } });
+    }
+    const move = (m, frames, duration, easing) => m.ghost.animate(frames, { duration, easing, fill: 'forwards' });
+    const to = (p, scale) => 'translate(' + p.x + 'px,' + p.y + 'px) scale(' + scale + ')';
+    for (const m of movers) move(m, [{ transform: 'none' }, { transform: to({ x: -m.at.x * 0.14, y: -m.at.y * 0.14 }, 1.1), offset: 0.45 }, { transform: to(m.at, 1.12) }], 330, 'cubic-bezier(.5,0,.9,.5)');
+    play('attack');
+    await pause(320);
+    if (movers.length) play(movers.every(m => m.h.tgt === 'alma') ? 'soul' : 'hit');
+    for (const m of movers) burst(m.point);
+    hooks.impact();
+    await pause(150);
+    const over = movers.filter(m => m.h.through > 0 && alma(m.h.side));
+    if (over.length) {
+      for (const m of over) {
+        const b = center(alma(m.h.side).getBoundingClientRect());
+        m.far = { x: (b.x - m.a.x) * 0.85, y: (b.y - m.a.y) * 0.85 };
+        m.point = b;
+        move(m, [{ transform: to(m.at, 1.12) }, { transform: to(m.far, 1.2) }], 240, 'ease-in');
+      }
+      await pause(240);
+      play('soul');
+      for (const m of over) burst(m.point);
+      hooks.through();
+      await pause(140);
+    }
+    for (const m of movers) move(m, [{ transform: to(m.far || m.at, 1.12) }, { transform: 'none' }], 220, 'ease-out');
+    await pause(230);
+    for (const m of movers) {
+      m.ghost.remove();
+      hidden.delete(m.h.src);
+      const el = unit(m.h.src);
+      if (el) el.style.visibility = '';
+    }
+  }
+
+  const showLevel = (id, playerName) => new Promise(done => levelUp(id, playerName, root.Engine.CARDS, done));
+
   /* chamada depois de cada redesenho em que a mesa aparece */
   function table(app, state, viewer) {
     const E = root.Engine, key = state.players.map(p => p.name).join('|');
@@ -293,6 +360,10 @@
         const dust = make('fx-ring');
         put(dust, r, 900);
         continue;
+      }
+      if (old.combat && !state.combat && was.rect) {
+        const dx = was.rect.left - sx - r.left, dy = was.rect.top - sy - r.top;
+        if (dx || dy) el.animate([{ transform: 'translate(' + dx + 'px,' + dy + 'px)' }, { transform: 'none' }], { duration: 420, easing: 'ease-in-out' });
       }
       const hurt = Math.max(0, u.damage - was.damage) + Math.max(0, was.barrier - u.barrier);
       if (hurt) { floater(el, '−' + hurt, 'bad'); shake(el); }
@@ -363,7 +434,8 @@
   }
 
   /* chamada a cada redesenho da partida; viewer é null quando os dois dividem o aparelho */
-  function update(state, viewer) {
+  /* seen: combate já mostrado golpe a golpe (não repete sons nem a subida de nível) */
+  function update(state, viewer, seen) {
     const E = root.Engine;
     const next = snapshot(state, E.whoActs(state)), events = diff(last, next, E.CARDS);
     if (state.phase === 'mulligan' && (!last || last.phase !== 'mulligan')) shuffleScene();
@@ -371,6 +443,8 @@
     const done = new Set();
     let delay = 0;
     for (const [name, detail, extra] of events) {
+      if (seen && ['hit', 'death', 'soul', 'barrier', 'heal', 'attack'].includes(name)) continue;
+      if (name === 'level' && seen && seen.includes(extra)) continue;
       if (name === 'level') { levelUp(extra, state.players[detail].name, E.CARDS); continue; }
       if (name === 'fusion') { fuse(state.players[detail].name); continue; }
       if (name === 'prompt' && viewer !== null && detail !== viewer) continue;
@@ -410,5 +484,5 @@
   /* alguns navegadores deixam tocar sem toque (site já visitado, atalho na tela inicial) */
   startMusic();
 
-  root.Fx = { update, reset, table, pull, shuffle: shuffleScene, toggle, music, error: () => play('error'), muted: () => muted, musicOff: () => noMusic, hasMusic: () => !!MUSIC };
+  root.Fx = { update, reset, table, strike, showLevel, calm, pull, shuffle: shuffleScene, toggle, music, error: () => play('error'), muted: () => muted, musicOff: () => noMusic, hasMusic: () => !!MUSIC };
 })(typeof window !== 'undefined' ? window : globalThis);

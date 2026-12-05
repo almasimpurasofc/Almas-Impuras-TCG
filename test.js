@@ -295,6 +295,14 @@ test('Frederick leva o golpe no lugar de um aliado, uma vez por batalha', () => 
   fight(s, [a], { 0: b.uid }); assert.strictEqual(s.prompt.type, 'frederick'); answer(s, 'yes');
   assert(alive(s, b)); assert.strictEqual(f.damage, 3); assert.strictEqual(f.guardUsed, false);
 });
+test('roteiro do combate: ordem da esquerda para a direita, Ataque Rápido e Atropelar', () => {
+  const s = game(), a = unit(s, 0, 'carlos'), b = unit(s, 0, 'gorrion'), x = unit(s, 1, 'victor'), y = unit(s, 1, 'arthon');
+  fight(s, [a, b], { 0: x.uid, 1: y.uid });
+  let n = 0; while ((s.combat || s.prompt) && n++ < 10) act(s, { type: 'ok', player: s.priority });
+  const f = s.replay.filter(r => r.type === 'strike');
+  assert.deepStrictEqual(f.map(r => r.hits.map(h => h.src)), [[a.uid], [x.uid], [b.uid, y.uid]]);
+  assert.strictEqual(f[2].hits[0].through, 2, 'sobra do Gorrion vai para a Alma');
+});
 test('Ataque Duplo golpeia duas vezes', () => {
   const s = game(), a = unit(s, 0, 'gorrion'), b = unit(s, 1, 'victor');
   play(s, 0, 'ritmo', a.uid); act(s, { type: 'ok', player: 0 }); settle(s);

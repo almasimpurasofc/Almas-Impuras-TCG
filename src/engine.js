@@ -475,6 +475,7 @@
     for (const r of results) {
       const { hit, t, dealt, excess } = r;
       const through = hit.overwhelm ? excess : 0;
+      hit.through = through;
       if (through > 0) damageAlma(s, 1 - hit.srcOwner, through);
       if (hit.lifesteal && dealt + through > 0) healAlma(s, hit.srcOwner, dealt + through);
       const src = hit.src ? findUnit(s, hit.src) : null;
@@ -487,11 +488,21 @@
     }
   }
 
+  /* Roteiro do combate: cada golpe (e subida de nível) na ordem, com o campo antes e depois,
+     para a tela animar um de cada vez. Não influencia as regras. */
+  const snap = s => JSON.parse(JSON.stringify({ units: s.players.map(p => p.board), alma: s.players.map(p => p.alma), combat: s.combat }));
+  function record(s, frame) {
+    s.replayN = (s.replayN || 0) + 1;
+    (s.replay || (s.replay = [])).push(Object.assign({ n: s.replayN }, frame));
+  }
+
   function levelUp(s, p, base) {
     const pl = s.players[p], up = LEVEL[base];
-    if (!pl.leveled.includes(base)) pl.leveled.push(base);
+    const first = !pl.leveled.includes(base);
+    if (first) pl.leveled.push(base);
     for (const u of pl.board) if (u.id === base) { u.id = up; log(s, CARDS[base].short + ' de ' + pl.name + ' subiu de nível!'); }
     for (const c of pl.hand.concat(pl.deck)) if (c.id === base) c.id = up;
+    if (first && s.combat) record(s, { type: 'level', p, id: base, after: snap(s) });
   }
 
   /* Timur sobe de nível quando está com a Espada e o Escudo. */
@@ -802,8 +813,10 @@
 
   function hitAlma(s, a, defender) {
     const dmg = power(a);
+    const before = s.combat && dmg > 0 && snap(s);
     damageAlma(s, defender, dmg);
     if (hasKw(a, 'roubo_de_vida')) healAlma(s, a.owner, dmg);
+    if (before) record(s, { type: 'strike', before, after: snap(s), hits: [{ src: a.uid, tgt: 'alma', side: defender }] });
   }
 
   function attackHit(a, b) {
@@ -835,7 +848,10 @@
         for (let i = 0; i < op.hits.length && !s.prompt; i++) s.prompt = nextReaction(s, op.hits[i], i);
         if (s.prompt) break;
         s.queue.shift();
+        const strikes = s.combat ? op.hits.filter(h => h.kind === 'strike' && h.amt > 0 && findUnit(s, h.tgt)) : [];
+        const before = strikes.length && snap(s);
         applyHits(s, op.hits);
+        if (before) record(s, { type: 'strike', before, after: snap(s), hits: strikes.map(h => ({ src: h.src, tgt: h.tgt, through: h.through || 0, side: 1 - h.srcOwner })) });
       } else {
         s.queue.shift();
         OPS[op.op](s, op);
@@ -1090,6 +1106,7 @@
       doOk(s);
     } else return fail('Ação desconhecida.');
 
+    s.replay = [];
     run(s);
     autoAdvance(s);
     return { ok: true };
