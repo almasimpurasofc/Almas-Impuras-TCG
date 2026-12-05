@@ -339,6 +339,26 @@
 
   const showLevel = (id, playerName) => new Promise(done => levelUp(id, playerName, root.Engine.CARDS, done));
 
+  /* a carta abatida pisca, racha e os pedaços caem */
+  const SHARDS = ['0 0,55% 0,45% 38%,0 30%', '55% 0,100% 0,100% 34%,45% 38%', '0 30%,45% 38%,52% 68%,0 62%', '45% 38%,100% 34%,100% 70%,52% 68%', '0 62%,52% 68%,40% 100%,0 100%', '52% 68%,100% 70%,100% 100%,40% 100%'];
+  const FLY = [[-46, -22, -28], [44, -30, 24], [-58, 18, -40], [60, 12, 38], [-30, 58, -18], [34, 64, 30]];
+  function shatter(card, rect) {
+    SHARDS.forEach((shape, i) => {
+      const piece = make('fx-ghost');
+      piece.appendChild(card.cloneNode(true));
+      piece.style.clipPath = 'polygon(' + shape + ')';
+      put(piece, rect, 1100);
+      const [x, y, turn] = FLY[i];
+      piece.animate([
+        { transform: 'none', filter: 'brightness(3) saturate(0)' },
+        { transform: 'translate(' + x * 0.06 + 'px,' + y * 0.06 + 'px)', filter: 'brightness(1) sepia(1) saturate(4) hue-rotate(-40deg)', offset: 0.25 },
+        { transform: 'translate(' + x * 0.12 + 'px,' + y * 0.12 + 'px)', filter: 'brightness(.9) sepia(1) saturate(3) hue-rotate(-40deg)', opacity: 1, offset: 0.4 },
+        { transform: 'translate(' + x + 'px,' + (y + 40) + 'px) rotate(' + turn + 'deg) scale(.7)', filter: 'grayscale(1) brightness(.5)', opacity: 0 }
+      ], { duration: 1050, easing: 'ease-in', fill: 'forwards' });
+    });
+    burst({ x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 });
+  }
+
   /* chamada depois de cada redesenho em que a mesa aparece */
   function table(app, state, viewer) {
     const E = root.Engine, key = state.players.map(p => p.name).join('|');
@@ -374,9 +394,7 @@
     if (old && !quiet) {
       if (!fused) for (const [uid, u] of old.units) {
         if (units.has(uid) || !u.el) continue;
-        const ghost = make('fx-ghost');
-        ghost.appendChild(u.el);
-        put(ghost, { left: u.rect.left - sx, top: u.rect.top - sy, width: u.rect.width, height: u.rect.height }, 800);
+        shatter(u.el, { left: u.rect.left - sx, top: u.rect.top - sy, width: u.rect.width, height: u.rect.height });
       }
       state.players.forEach((p, i) => {
         const alma = hudOf(i) && hudOf(i).querySelector('.alma'), d = p.alma - old.alma[i];

@@ -38,8 +38,8 @@
   const btn = (act, label, extra) => `<button type="button" data-act="${act}" ${extra || ''}>${label}</button>`;
 
   const soundToggles = () => `${btn('sound', `Efeitos: ${window.Fx.muted() ? 'desligados' : 'ligados'}`, `aria-pressed="${!window.Fx.muted()}"`)}${
-    window.Fx.hasMusic() ? btn('music', `Música: ${window.Fx.musicOff() ? 'desligada' : 'ligada'}`, `aria-pressed="${!window.Fx.musicOff()}"`) : ''}`;
-  const soundMenuBtn = () => btn('soundmenu', '♪', 'aria-label="Som e música"');
+    window.Fx.hasMusic() ? btn('music', `Música: ${window.Fx.musicOff() ? 'desligada' : 'ligada'}`, `aria-pressed="${!window.Fx.musicOff()}"`) : ''}${btn('talk', `Diálogos: ${window.Talk.off() ? 'desligados' : 'ligados'}`, `aria-pressed="${!window.Talk.off()}"`)}`;
+  const soundMenuBtn = () => btn('soundmenu', '♪', 'aria-label="Som, música e diálogos"');
   let lastError = null;
 
   function clearSelection() { ui.attackers = []; ui.blocker = null; ui.blocks = {}; ui.targeting = null; ui.zoom = null; ui.mull = []; ui.error = ''; }
@@ -348,21 +348,26 @@
     const pl = state.players[p], mine = p === ui.viewer;
     const targetAlma = mine && ui.targeting && ui.targeting.targets.includes('alma');
     const alma = targetAlma ? btn('almatarget', `Alma ${pl.alma}`, 'class="alma target"') : `<span class="alma">Alma ${pl.alma}</span>`;
-    return `<div class="hud"><span class="who">${esc(pl.name)}</span>${alma}
+    return `<div class="hud ${mine ? 'mine' : ''}"><span class="who">${esc(pl.name)}</span>${alma}
       <span class="mana">Mana ${pl.mana}/${pl.maxMana}</span><span class="spell">Reserva ${pl.spellMana}</span>
       ${state.attackToken === p ? `<span class="token ${state.tokenUsed ? 'used' : ''}">${state.tokenUsed ? 'Ataque usado' : 'Ficha de ataque'}</span>` : ''}
       <span class="muted"><span class="back" style="background-image:url(${IMG_BACK})"></span> baralho ${pl.deck.length}${mine ? '' : ' · mão ' + pl.hand.length}</span></div>`;
   }
+
+  /* atacantes escolhidos mas ainda não confirmados, na ordem em que vão bater */
+  const stagedNow = () => state.combat || ui.targeting || state.prompt ? [] : ui.attackers.filter(uid => E.findUnit(state, uid));
 
   function bench(p) {
     const inLane = new Set();
     if (state.combat) state.combat.lanes.forEach(l => { inLane.add(l.a); if (l.b) inLane.add(l.b); });
     const mine = state.combat && E.context(state) === 'block' && state.combat.attacker !== ui.viewer && myTurn() ? blocksNow() : ui.blocks;
     Object.values(mine).forEach(uid => inLane.add(uid));
+    const staged = stagedNow();
+    staged.forEach(uid => inLane.add(uid));
     const units = state.players[p].board.filter(u => !inLane.has(u.uid));
     let out = units.map(u => unitHTML(u, { cls: unitClass(u), order: (ui.targeting && ui.targeting.chain ? ui.targeting.picked.slice(1).indexOf(u.uid) : ui.attackers.indexOf(u.uid)) + 1 })).join('');
     for (let i = units.length; i < 5; i++) out += '<div class="slot"></div>';
-    return `<div class="bench">${out}</div>`;
+    return `<div class="bench ${p === ui.viewer ? 'mine' : ''}">${out}</div>`;
   }
 
   function arena() {
@@ -384,6 +389,11 @@
         return `<div class="lane">${c.attacker === me ? bot + top : top + bot}</div>`;
       }).join('');
       out += `<div class="lanes" style="--n:${Math.max(5, c.lanes.length)}">${lanes}</div>`;
+    }
+    const staged = stagedNow();
+    if (!c && staged.length) {
+      const lanes = staged.map((uid, i) => `<div class="lane"><div class="slot">${i + 1}º golpe</div>${unitHTML(E.findUnit(state, uid), { cls: 'sel' })}</div>`).join('');
+      out += `<div class="lanes staged" style="--n:5">${lanes}</div>`;
     }
     out += state.stack.slice().reverse().map((it, i) => {
       const t = E.findUnit(state, Array.isArray(it.target) ? it.target[0] : it.target);
@@ -434,7 +444,7 @@
     } else {
       const canAtk = E.canAttack(state, me);
       const extra = E.lockCost(state, ui.attackers);
-      hint = canAtk ? 'Jogue uma carta, selecione atacantes ou passe.' : 'Jogue uma carta ou passe.';
+      hint = canAtk ? 'Arraste cartas para o campo. Para atacar, arraste ou toque nas suas unidades.' : 'Arraste ou toque numa carta para jogar, ou passe.';
       if (ui.attackers.length) buttons += btn('attack', `Atacar com ${ui.attackers.length}${extra ? ` (paga ${extra} de mana)` : ''}`, `class="main" ${extra > state.players[me].mana ? 'disabled' : ''}`);
       else if (canAtk) buttons += btn('all', 'Selecionar todos');
       buttons += btn('ok', state.passes ? 'Encerrar rodada' : 'Passar a vez', ui.attackers.length ? '' : 'class="main"');
@@ -624,14 +634,14 @@
       try {
         app.innerHTML = board();
         window.Fx.table(app, state, viewer);
+        window.Talk.watch(state);
         for (const uid of hidden) { const el = app.querySelector(`.unit[data-uid="${uid}"]`); if (el) el.style.visibility = 'hidden'; }
       } finally { state = real; ui.viewer = mine; }
     };
     try {
-      let end = null;
-      for (const f of frames) {
+      for (let i = 0; i < frames.length; i++) {
+        const f = frames[i];
         if (!live()) break;
-        end = f.after;
         if (f.type === 'level') {
           show(f.after);
           await window.Fx.showLevel(f.id, state.players[f.p].name);
@@ -643,12 +653,17 @@
         const over = f.hits.some(h => h.through > 0);
         /* com Atropelar, a Alma só cai no segundo choque */
         await window.Fx.strike(app, f.hits, viewer, hidden, { impact: () => show(f.after, over ? f.before.alma : null), through: () => show(f.after) });
-        await wait(260);
-      }
-      /* quem ficou sem vida cai antes de os outros voltarem para a mesa */
-      if (end && live() && !state.prompt) {
-        show(Object.assign({}, end, { units: end.units.map(list => list.filter(u => E.health(u) > 0)) }));
-        await wait(600);
+        await wait(220);
+        if (!live()) break;
+        /* cai quem ficou sem vida e não aparece mais depois (Baldric e o Escudo podem salvar) */
+        const later = frames[i + 1];
+        const next = later ? (later.before || later.after).units : state.players.map(p => p.board);
+        const alive = new Set(next.flat().map(u => u.uid));
+        const dead = u => E.health(u) <= 0 && !alive.has(u.uid);
+        if (f.after.units.flat().some(dead)) {
+          show(Object.assign({}, f.after, { units: f.after.units.map(list => list.filter(u => !dead(u))) }));
+          await wait(750);
+        }
       }
     } finally {
       if (ui.playing === token) {
@@ -664,6 +679,8 @@
     renders++;
     /* durante a animação a mesa é dela; ao terminar, redesenha com o estado atual */
     if (ui.playing) return;
+    /* a mesa vai mudar: o que estava sendo arrastado volta */
+    cancelDrag();
     const frames = pending();
     if (frames.length) {
       ui.zoom = null;
@@ -693,7 +710,7 @@
     }
     if (ui.presets !== null) out += presetsView();
     out += netBanner();
-    if (ui.soundMenu) out += overlay(`<h2>Som</h2><div class="row center">${soundToggles()}</div>${btn('soundmenu', 'Fechar', 'class="main"')}`);
+    if (ui.soundMenu) out += overlay(`<h2>Som e diálogos</h2><div class="row center">${soundToggles()}</div>${btn('soundmenu', 'Fechar', 'class="main"')}`);
     if (ui.zoom) out += zoom();
     if (ui.rules) out += rules();
     app.innerHTML = out;
@@ -702,7 +719,8 @@
     const g = app.querySelector('.gallery');
     if (g && ui.zoom.i) g.scrollLeft = ui.zoom.i * g.clientWidth;
     if (ui.screen === 'game' && state) window.Fx.update(state, ui.net ? ui.net.me : null, ui.shown);
-    else window.Fx.reset();
+    else { window.Fx.reset(); window.Talk.reset(); }
+    if (ui.screen === 'game' && state) window.Talk.watch(state);
     if (ui.screen === 'game' && state && app.querySelector('.bench')) { window.Fx.table(app, state, ui.viewer); ui.lastViewer = ui.viewer; }
     ui.shown = null;
     window.Fx.music(ui.screen === 'game' ? 'game' : 'menu');
@@ -775,6 +793,7 @@
     sound: () => window.Fx.toggle('sfx'),
     music: () => window.Fx.toggle('music'),
     soundmenu: () => { ui.soundMenu = !ui.soundMenu; },
+    talk: () => window.Talk.toggle(),
     continue: () => {
       const saved = savedGame();
       if (!saved) return;
@@ -834,7 +853,155 @@
     cancel: () => { ui.targeting = null; }
   };
 
+  /* ---------- arrastar e soltar ---------- */
+
+  let drag = null, dropped = 0;
+
+  /* o que pode ser arrastado: cartas da mão e unidades suas que atacam ou bloqueiam */
+  function grab(target) {
+    if (ui.screen !== 'game' || !state || ui.playing || ui.zoom || state.phase !== 'play' || state.prompt || !myTurn()) return null;
+    if (target.closest('.overlay,[data-act=info]')) return null;
+    const card = target.closest('.hand [data-act=hand]');
+    if (card) return { kind: 'card', uid: +card.dataset.uid, el: card.parentNode };
+    const el = target.closest('.unit[data-uid]');
+    if (!el || ui.targeting) return null;
+    const u = E.findUnit(state, +el.dataset.uid);
+    if (!u || u.owner !== ui.viewer || u.stun) return null;
+    if (E.context(state) === 'block') {
+      if (state.combat.attacker === ui.viewer || Object.values(E.forcedBlocks(state)).includes(u.uid)) return null;
+      return { kind: 'block', uid: u.uid, el };
+    }
+    return !state.combat && E.canAttack(state, ui.viewer) ? { kind: 'attack', uid: u.uid, el } : null;
+  }
+
+  /* destaca onde dá para soltar */
+  function markZones() {
+    const mark = (sel, cls) => app.querySelectorAll(sel).forEach(el => el.classList.add(cls || 'drop'));
+    if (drag.kind === 'card') {
+      const check = E.canPlay(state, ui.viewer, drag.uid);
+      if (!check.ok) return;
+      if (check.targets) {
+        for (const t of check.targets) mark(t === 'alma' ? '.hud.mine .alma' : `.unit[data-uid="${t}"]`, t === 'alma' ? 'drop' : 'target');
+        mark('.arena');
+      } else { mark('.arena'); mark('.bench.mine'); }
+    } else if (drag.kind === 'attack') mark('.arena');
+    else state.combat.lanes.forEach((lane, i) => {
+      if (E.canBlock(state, drag.uid, lane.a) && !E.forcedBlocks(state)[i]) app.querySelectorAll('.lane')[i]?.classList.add('drop');
+    });
+  }
+
+  function startDrag() {
+    const r = drag.el.getBoundingClientRect(), ghost = document.createElement('div');
+    ghost.className = 'dragging';
+    ghost.appendChild(drag.el.cloneNode(true));
+    ghost.style.width = r.width + 'px';
+    ghost.style.height = r.height + 'px';
+    document.body.appendChild(ghost);
+    drag.ghost = ghost;
+    drag.half = [r.width / 2, r.height * 0.65];
+    drag.el.style.opacity = '.3';
+    document.body.classList.add('arrastando');
+    markZones();
+  }
+
+  function moveDrag(x, y) {
+    drag.ghost.style.transform = `translate(${x - drag.half[0]}px,${y - drag.half[1]}px) rotate(${Math.max(-8, Math.min(8, (x - drag.x) / 18))}deg)`;
+    if (y < 50) window.scrollBy(0, -12);
+    else if (y > window.innerHeight - 30) window.scrollBy(0, 12);
+  }
+
+  function cancelDrag() {
+    if (!drag) return;
+    if (drag.ghost) {
+      drag.ghost.remove();
+      drag.el.style.opacity = '';
+      app.querySelectorAll('.drop').forEach(el => el.classList.remove('drop'));
+      document.body.classList.remove('arrastando');
+    }
+    drag = null;
+  }
+
+  /* devolve true se a jogada já foi desenhada */
+  function release(d, x, y) {
+    const under = document.elementFromPoint(x, y), hand = app.querySelector('.hand');
+    if (!under || !hand) return;
+    const me = ui.viewer, mine = app.querySelectorAll('.bench')[1];
+    ui.error = '';
+    if (d.kind === 'card') {
+      if (y > hand.getBoundingClientRect().top) return;
+      const check = E.canPlay(state, me, d.uid);
+      if (!check.ok) { ui.error = check.reason; return; }
+      if (!check.targets) { handlers.play({ uid: d.uid }); return; }
+      const unit = under.closest('.unit[data-uid]'), alma = under.closest('.hud.mine .alma');
+      const target = unit ? +unit.dataset.uid : alma ? 'alma' : null;
+      /* abre a escolha de alvo; se soltou em cima de um alvo válido, já escolhe */
+      handlers.play({ uid: d.uid });
+      if (!ui.targeting || target === null || !ui.targeting.targets.includes(target)) return;
+      if (target === 'alma') handlers.almatarget();
+      else tapUnit(target);
+      return;
+    }
+    const backToBench = y >= mine.getBoundingClientRect().top;
+    if (d.kind === 'attack') {
+      const rest = ui.attackers.filter(uid => uid !== d.uid);
+      if (!backToBench) {
+        if (!under.closest('.arena,.bench,.hud')) return;
+        /* a posição horizontal decide a ordem dos golpes */
+        const before = rest.filter(uid => {
+          const r = app.querySelector(`.lanes.staged .unit[data-uid="${uid}"]`)?.getBoundingClientRect();
+          return !r || r.left + r.width / 2 < x;
+        }).length;
+        rest.splice(before, 0, d.uid);
+      }
+      ui.attackers = rest;
+      return;
+    }
+    const old = Object.keys(ui.blocks).find(i => ui.blocks[i] === d.uid);
+    const lane = under.closest('.lane');
+    if (lane) {
+      const i = Array.prototype.indexOf.call(lane.parentNode.children, lane);
+      if (E.forcedBlocks(state)[i]) { ui.error = 'Este bloqueio é obrigatório (Carlos Martel).'; return; }
+      if (!E.canBlock(state, d.uid, state.combat.lanes[i].a)) { ui.error = 'Esta unidade não pode bloquear esse atacante.'; return; }
+      if (old !== undefined) delete ui.blocks[old];
+      ui.blocks[i] = d.uid;
+      ui.blocker = null;
+    } else if (backToBench && old !== undefined) delete ui.blocks[old];
+  }
+
+  app.addEventListener('pointerdown', ev => {
+    cancelDrag();
+    if (ev.button) return;
+    const found = grab(ev.target);
+    if (found) drag = Object.assign(found, { id: ev.pointerId, x: ev.clientX, y: ev.clientY, touch: ev.pointerType !== 'mouse' });
+  });
+  window.addEventListener('pointermove', ev => {
+    if (!drag || ev.pointerId !== drag.id) return;
+    if (!drag.ghost) {
+      const dx = ev.clientX - drag.x, dy = ev.clientY - drag.y;
+      if (Math.hypot(dx, dy) < 9) return;
+      /* no toque, movimento de lado continua rolando a mão */
+      if (drag.touch && drag.kind === 'card' && Math.abs(dx) > Math.abs(dy)) { drag = null; return; }
+      startDrag();
+    }
+    ev.preventDefault();
+    moveDrag(ev.clientX, ev.clientY);
+  }, { passive: false });
+  window.addEventListener('pointerup', ev => {
+    if (!drag || ev.pointerId !== drag.id) return;
+    const d = drag;
+    if (!d.ghost) { drag = null; return; }
+    cancelDrag();
+    dropped = Date.now();
+    const drawn = renders;
+    release(d, ev.clientX, ev.clientY);
+    if (renders === drawn) render();
+  });
+  window.addEventListener('pointercancel', cancelDrag);
+  app.addEventListener('dragstart', ev => ev.preventDefault());
+
   app.addEventListener('click', ev => {
+    /* o toque que sobra depois de soltar não conta */
+    if (Date.now() - dropped < 250) return;
     const el = ev.target.closest('[data-act]');
     if (!el || el.disabled) return;
     if (ui.playing) {
