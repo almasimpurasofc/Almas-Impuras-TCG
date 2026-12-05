@@ -3,15 +3,15 @@
 (function (root) {
   'use strict';
   /* campeão -> carta de nível 2 */
-  const LEVEL = { baldric: 'baldric_up' };
+  const LEVEL = { baldric: 'baldric_up', timur: 'timur_up' };
 
   const snapshot = (s, actor) => ({
     names: s.players.map(p => p.name).join('|'), log: s.logCount, round: s.round, winner: s.winner,
     phase: s.phase, actor: actor === undefined ? null : actor, prompt: s.prompt ? s.prompt.player : null,
     combat: !!s.combat,
     players: s.players.map(p => ({
-      alma: p.alma, leveled: p.leveled, grave: p.graveyard.slice(), hand: p.hand.length,
-      units: p.board.map(u => ({ uid: u.uid, id: u.id, damage: u.damage, barrier: u.barrier }))
+      alma: p.alma, leveled: p.leveled.slice(), grave: p.graveyard.slice(), hand: p.hand.length,
+      units: p.board.map(u => ({ uid: u.uid, id: u.id, damage: u.damage, barrier: u.barrier, equip: u.equip.length }))
     }))
   });
 
@@ -21,12 +21,13 @@
     if (!a || a.names !== b.names || b.log < a.log || b.round < a.round) return out;
     b.players.forEach((p, i) => {
       const o = a.players[i];
-      if (p.leveled && !o.leveled) out.push(['level', i]);
+      for (const id of p.leveled) if (!o.leveled.includes(id)) out.push(['level', i, id]);
       const before = new Map(o.units.map(u => [u.uid, u]));
       const now = new Set(p.units.map(u => u.uid));
       for (const u of p.units) {
         const old = before.get(u.uid);
         if (!old) out.push(u.id === 'fusao' ? ['fusion', i] : ['play', u.id]);
+        else if (u.equip > old.equip) out.push(['play', u.id]);
         else if (u.damage > old.damage) out.push(['hit', u.id]);
         else if (u.barrier < old.barrier) out.push(['barrier', u.id]);
         else if (u.barrier > old.barrier || u.damage < old.damage) out.push(['heal', u.id]);
@@ -154,7 +155,9 @@
     if (!MUSIC || noMusic || document.hidden) return;
     if (!player) { player = new Audio(); player.loop = true; }
     if (player.dataset.track !== track) { player.dataset.track = track; player.src = MUSIC[track]; }
-    if (player.paused) { const p = player.play(); if (p) p.catch(() => {}); }
+    /* chamar de novo com a música já tocando não faz nada */
+    const p = player.play();
+    if (p) p.catch(() => {});
   }
   function music(name) {
     if (name === track) return;
@@ -218,8 +221,8 @@
     last = next;
     const done = new Set();
     let delay = 0;
-    for (const [name, detail] of events) {
-      if (name === 'level') { levelUp(Object.keys(LEVEL)[0], state.players[detail].name, E.CARDS); continue; }
+    for (const [name, detail, extra] of events) {
+      if (name === 'level') { levelUp(extra, state.players[detail].name, E.CARDS); continue; }
       if (name === 'fusion') { fuse(state.players[detail].name); continue; }
       if (name === 'prompt' && viewer !== null && detail !== viewer) continue;
       let sound = name === 'end' ? (viewer !== null && detail !== viewer ? 'lose' : 'win') : name;
@@ -250,7 +253,10 @@
     if (!muted) { unlock(); play('play', 0.05); }
   }
 
-  for (const type of ['pointerdown', 'pointerup', 'click', 'keydown']) document.addEventListener(type, unlock, true);
+  for (const type of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) document.addEventListener(type, unlock, true);
+
+  /* alguns navegadores deixam tocar sem toque (site já visitado, atalho na tela inicial) */
+  startMusic();
 
   root.Fx = { update, reset, toggle, music, error: () => play('error'), muted: () => muted, musicOff: () => noMusic, hasMusic: () => !!MUSIC };
 })(typeof window !== 'undefined' ? window : globalThis);

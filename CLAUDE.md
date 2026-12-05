@@ -24,12 +24,15 @@ Sons, música e animações ficam em `src/fx.js` (campeão novo: incluir em `LEV
 - Cópia de campeão em mãos vira a magia dele enquanto há um em campo.
 - Barreira: vida temporária, não soma, vale a maior. Fúria: +1/+1 abaixo de metade da vida.
 - Temporal: recupera a vida no início do turno. Poções somem ao usar; outros equipamentos persistem.
+- Baralho com no máximo 2 regiões: Fordoho, Valandur, Crimson, Panko.
 - Elementos: Ar, Fogo, Terra, Água, Eletricidade, Trevas, Criação, Maldição de Mana (sem elemento); cartas também usam Luz e Neutro.
 
+## Decks prontos
+`E.PRESETS` (`src/engine.js`): Baldric (Valandur e Crimson) e Timur (Panko e Fordoho). Subida de nível: `LEVEL` em `src/engine.js` e em `src/fx.js`.
+
 ## Ainda não implementado
-- Equipamento permanente (só existe o consumível).
-- Subida de nível e magia de campeão estão fixas no Baldric.
-- Segundo baralho (ofensivo): o dono vai enviar as cartas; depois, escolha de baralho e simulação contra o de controle.
+- Magia de campeão do Timur (o dono não enviou): hoje a cópia fica na mão e não pode ser jogada com um Timur em campo.
+- Magia de campeão fixa no Baldric (`syncChampionSpells`).
 
 ## Interpretações a confirmar com o dono
 Estão na tela "Regras" do jogo, seção "Como o jogo interpreta as cartas".

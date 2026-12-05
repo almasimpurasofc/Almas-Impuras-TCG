@@ -11,7 +11,7 @@
 
   const validDeck = d => d && E.checkDeck(d).ok ? d : Object.assign({}, E.DEFAULT_DECK);
   /* partida salva por uma versão antiga das cartas não é retomada */
-  const savedGame = () => { const g = store.get('save', null); return g && g.state && g.state.v === 2 ? g : null; };
+  const savedGame = () => { const g = store.get('save', null); return g && g.state && g.state.v === 3 ? g : null; };
   let state = null;
   const online = window.Net && window.Net.available();
   const invited = (() => { try { return (new URLSearchParams(location.search).get('sala') || '').toUpperCase().slice(0, 5); } catch (e) { return ''; } })();
@@ -22,9 +22,13 @@
     names: store.get('names', ['Jogador 1', 'Jogador 2']),
     decks: store.get('decks', [null, null]).map(validDeck),
     hide: store.get('hide', true),
-    net: null, joinCode: invited, notice: '', copied: false
+    net: null, joinCode: invited, notice: '', copied: false,
+    splash: !(window.Fx.muted() && window.Fx.musicOff()), presets: null
   };
 
+  const sameDeck = (a, b) => E.deckable().every(id => (a[id] || 0) === (b[id] || 0));
+  const deckName = d => (E.PRESETS.find(p => sameDeck(p.cards, d)) || { name: 'Baralho personalizado' }).name;
+  const hasEquip = (u, id) => (u.equip || []).includes(id);
   const elClass = id => id === 'fusao' ? 'el-fusao' : C[id].type === 'campeao' ? 'el-champ'
     : 'el-' + C[id].elements[0].toLowerCase().normalize('NFD').replace(/[^a-z]/g, '');
   const img = (id, cls) => `<img class="${cls || ''}" src="${IMG_FULL[id]}" alt="${esc(C[id].name)}, custo ${C[id].cost}">`;
@@ -210,12 +214,10 @@
 
   function home() {
     const saved = savedGame();
-    const seat = (i, label) => {
-      const isDefault = JSON.stringify(Object.entries(ui.decks[i]).sort()) === JSON.stringify(Object.entries(E.DEFAULT_DECK).sort());
-      return `<div class="seat"><label for="name${i}" class="muted">${label}</label>
+    const seat = (i, label) => `<div class="seat"><label for="name${i}" class="muted">${label}</label>
         <input type="text" id="name${i}" maxlength="18" value="${esc(ui.names[i])}">
-        <div class="row"><span class="grow">${isDefault ? 'Baralho padrão' : 'Baralho personalizado'} · 30 cartas</span>${btn('deck', 'Montar baralho', `data-p="${i}"`)}</div></div>`;
-    };
+        <div><b>${deckName(ui.decks[i])}</b><div class="muted">${E.regionsOf(ui.decks[i]).join(' e ')} · 30 cartas</div></div>
+        <div class="row">${btn('presets', 'Decks prontos', `class="grow" data-p="${i}"`)}${btn('deck', 'Montar baralho', `class="grow" data-p="${i}"`)}</div></div>`;
     const hideBox = `<label class="check"><input type="checkbox" id="hide" ${ui.hide ? 'checked' : ''}><span>Esconder a mão entre as vezes (tela para passar o aparelho). Desmarque para testar sozinho.</span></label>`;
     const resume = saved ? btn('continue', 'Continuar partida salva', 'class="main"') : '';
     const logo = `<h1><img class="logo" src="${IMG_LOGO}" alt="Almas Impuras"></h1>`;
@@ -239,17 +241,37 @@
 
   function deckScreen() {
     const check = E.checkDeck(ui.draft);
-    const cards = E.deckable().map(id => {
+    const full = check.regions.length >= E.RULES.maxRegions;
+    const card = id => {
       const n = ui.draft[id] || 0;
+      const blocked = n >= 3 || check.total >= 30 || (full && !check.regions.includes(C[id].region));
       return `<div class="pickcard ${n ? '' : 'zero'}">${btn('zoomdeck', img(id), `class="img-btn" data-id="${id}"`)}
-        <div class="step">${btn('less', '−', `data-id="${id}" aria-label="Tirar ${esc(C[id].name)}" ${n ? '' : 'disabled'}`)}<b>${n}/3</b>${btn('more', '+', `data-id="${id}" aria-label="Pôr ${esc(C[id].name)}" ${n >= 3 || check.total >= 30 ? 'disabled' : ''}`)}</div></div>`;
+        <div class="step">${btn('less', '−', `data-id="${id}" aria-label="Tirar ${esc(C[id].name)}" ${n ? '' : 'disabled'}`)}<b>${n}/3</b>${btn('more', '+', `data-id="${id}" aria-label="Pôr ${esc(C[id].name)}" ${blocked ? 'disabled' : ''}`)}</div></div>`;
+    };
+    const groups = E.REGIONS.map(r => {
+      const ids = E.deckable().filter(id => C[id].region === r);
+      const note = check.regions.includes(r) ? 'no baralho' : full ? 'bloqueada: já há duas regiões' : '';
+      return `<h3 class="region">${r} <span class="muted">${note}</span></h3><div class="deckgrid">${ids.map(card).join('')}</div>`;
     }).join('');
     return `<h2>Baralho de ${esc(ui.names[ui.editing])}</h2>
-      <p class="muted">30 cartas, até 3 cópias e no máximo 6 campeões. Cartas criadas por efeitos não aparecem aqui. Toque numa carta para ler.</p>
-      <div class="deckgrid">${cards}</div>
-      <div class="stick row"><b class="grow">${check.total}/30 cartas · campeões ${check.champions}/6</b>
-      ${btn('defaultdeck', 'Usar padrão')}${btn('emptydeck', 'Esvaziar')}${btn('canceldeck', 'Cancelar')}${btn('savedeck', 'Salvar', `class="main" ${check.ok ? '' : 'disabled'}`)}</div>`;
+      <p class="muted">30 cartas, até 3 cópias, no máximo 6 campeões e 2 regiões. Cartas criadas por efeitos não aparecem aqui. Toque numa carta para ler.</p>
+      ${groups}
+      <div class="stick"><b>${check.total}/30 cartas · campeões ${check.champions}/6 · ${check.regions.join(' e ') || 'sem região'}</b>
+      <div class="row">${btn('presets', 'Decks prontos', `data-p="${ui.editing}"`)}${btn('emptydeck', 'Esvaziar')}${btn('canceldeck', 'Cancelar')}${btn('savedeck', 'Salvar', `class="main" ${check.ok ? '' : 'disabled'}`)}</div></div>`;
   }
+
+  /* lista de baralhos pré-criados; na montagem, preenche o rascunho para o jogador ajustar */
+  function presetsView() {
+    const list = E.PRESETS.map(pr => {
+      const cards = Object.entries(pr.cards).sort((a, b) => C[a[0]].cost - C[b[0]].cost);
+      return `<div class="preset"><div><b>${pr.name}</b><div class="muted">${E.regionsOf(pr.cards).join(' e ')} · ${pr.style}</div></div>
+        <div class="strip">${cards.map(([id, n]) => `<figure>${btn('zoomid', img(id), `class="img-btn" data-id="${id}"`)}<figcaption>${n}x</figcaption></figure>`).join('')}</div>
+        ${btn('usepreset', `Usar ${pr.name}`, `class="main" data-id="${pr.id}"`)}</div>`;
+    }).join('');
+    return overlay(`<h2>Decks prontos</h2>${list}${btn('closepresets', 'Fechar')}`, 'solid', 'wide');
+  }
+
+  const splash = () => `<button type="button" class="splash" data-act="enter"><img class="logo" src="${IMG_LOGO}" alt="Almas Impuras"><span>Toque para entrar</span></button>`;
 
   function unitHTML(u, opts) {
     const d = C[u.id], p = E.power(u), h = E.health(u);
@@ -257,6 +279,11 @@
     const hc = u.damage > 0 ? 'down' : E.maxHealth(u) > d.health ? 'up' : '';
     const tags = [];
     if (u.barrier) tags.push(`<span class="bar">Barreira ${u.barrier}</span>`);
+    if (u.stun) tags.push('<span class="stun" title="Paralisado">Paral.</span>');
+    if (u.taunt && state.players.some(p => p.board.some(x => x.uid === u.taunt))) tags.push('<span title="Obrigado a bloquear Carlos Martel">Obrig.</span>');
+    if ((u.extra || []).includes('ataque_duplo')) tags.push('<span title="Ataque Duplo">Duplo</span>');
+    if (hasEquip(u, 'espada')) tags.push(`<span class="eq">Espada${u.honor ? ' +' + u.honor : ''}</span>`);
+    if (hasEquip(u, 'escudo')) tags.push('<span class="eq">Escudo</span>');
     if (u.lock) tags.push(`<span>Incap. ${u.lock.n || u.lock.next}</span>`);
     if ((d.keywords || []).includes('atropelar')) tags.push('<span title="Atropelar">Atrop.</span>');
     if (u.id === 'baldric') tags.push(`<span>${u.seen}/3</span>`);
@@ -267,9 +294,23 @@
       <div class="nm">${esc(d.short)}</div><div class="stat p ${pc}">${p}</div><div class="stat h ${hc}">${h}</div></div>`;
   }
 
+  /* escolha pedida por um efeito (Timur, Carlos, Filipe): feita tocando no campo */
+  const asking = () => state && state.prompt && state.prompt.type === 'target' && myTurn() ? state.prompt : null;
+  /* bloqueios marcados na tela, incluindo os obrigatórios (Carlos Martel) */
+  const blocksNow = () => {
+    const forced = E.forcedBlocks(state), out = {};
+    for (const [i, uid] of Object.entries(ui.blocks)) if (!Object.values(forced).includes(uid)) out[i] = uid;
+    return Object.assign(out, forced);
+  };
+
   function unitClass(u) {
     const me = ui.viewer;
-    if (ui.targeting) return ui.targeting.targets.includes(u.uid) ? 'target' : '';
+    const ask = asking();
+    if (ask) return ask.targets.includes(u.uid) ? 'target' : '';
+    if (ui.targeting) {
+      if (ui.targeting.picked.includes(u.uid)) return 'sel';
+      return ui.targeting.targets.includes(u.uid) ? 'target' : '';
+    }
     if (ui.attackers.includes(u.uid)) return 'sel';
     if (ui.blocker === u.uid) return 'sel';
     if (u.owner === me && myTurn() && !state.prompt && (E.canAttack(state, me) || E.context(state) === 'block')) return 'can';
@@ -289,9 +330,10 @@
   function bench(p) {
     const inLane = new Set();
     if (state.combat) state.combat.lanes.forEach(l => { inLane.add(l.a); if (l.b) inLane.add(l.b); });
-    Object.values(ui.blocks).forEach(uid => inLane.add(uid));
+    const mine = state.combat && E.context(state) === 'block' && state.combat.attacker !== ui.viewer && myTurn() ? blocksNow() : ui.blocks;
+    Object.values(mine).forEach(uid => inLane.add(uid));
     const units = state.players[p].board.filter(u => !inLane.has(u.uid));
-    let out = units.map(u => unitHTML(u, { cls: unitClass(u), order: ui.attackers.indexOf(u.uid) + 1 })).join('');
+    let out = units.map(u => unitHTML(u, { cls: unitClass(u), order: (ui.targeting && ui.targeting.chain ? ui.targeting.picked.slice(1).indexOf(u.uid) : ui.attackers.indexOf(u.uid)) + 1 })).join('');
     for (let i = units.length; i < 5; i++) out += '<div class="slot"></div>';
     return `<div class="bench">${out}</div>`;
   }
@@ -301,22 +343,23 @@
     const c = state.combat;
     if (c) {
       const me = ui.viewer, blocking = E.context(state) === 'block' && c.attacker !== me && !state.prompt && myTurn();
+      const marked = blocking ? blocksNow() : ui.blocks;
       const lanes = c.lanes.map((l, i) => {
         const a = E.findUnit(state, l.a);
-        const bUid = l.b || ui.blocks[i];
+        const bUid = l.b || marked[i];
         const b = bUid ? E.findUnit(state, bUid) : null;
         const top = a ? unitHTML(a, { cls: unitClass(a) }) : '<div class="slot">saiu</div>';
-        const open = blocking && ui.blocker && E.canBlock(state, ui.blocker, l.a);
+        const open = blocking && ui.blocker && !marked[i] && E.canBlock(state, ui.blocker, l.a);
         let bot;
         if (b) bot = unitHTML(b, { cls: unitClass(b) });
         else if (open) bot = btn('lane', 'bloquear aqui', `class="slot open" data-i="${i}"`);
         else bot = `<div class="slot">${l.blocked ? 'bloqueador saiu' : 'sem bloqueio'}</div>`;
         return `<div class="lane">${c.attacker === me ? bot + top : top + bot}</div>`;
       }).join('');
-      out += `<div class="lanes">${lanes}</div>`;
+      out += `<div class="lanes" style="--n:${Math.max(5, c.lanes.length)}">${lanes}</div>`;
     }
     out += state.stack.slice().reverse().map((it, i) => {
-      const t = typeof it.target === 'number' ? E.findUnit(state, it.target) : null;
+      const t = E.findUnit(state, Array.isArray(it.target) ? it.target[0] : it.target);
       return `<div class="stackline">${btn('zoomid', `<img src="${IMG_FULL[it.id]}" alt="">`, `class="img-btn" data-id="${it.id}" aria-label="Ler ${esc(C[it.id].name)}"`)}<div>${i === 0 ? '<b>Próxima a resolver.</b> ' : ''}${esc(state.players[it.owner].name)}: ${esc(C[it.id].short)}${t ? ' em ' + esc(C[t.id].short) + ' de ' + esc(state.players[t.owner].name) : ''}</div></div>`;
     }).join('');
     out += `<div class="ticker" aria-live="polite">${state.log.slice(-3).map(l => `<div>${esc(l.text)}</div>`).join('')}</div>`;
@@ -331,12 +374,28 @@
       hint = ui.net.status !== 'on' ? 'Aguardando a conexão.' : ui.net.waiting ? 'Enviando…' : `Vez de ${who}.`;
       return `<div class="actions row center"><div class="hint">${ui.error ? `<b style="color:var(--bad)">${esc(ui.error)}</b>` : hint}</div></div>`;
     }
-    if (ui.targeting) {
+    const ask = asking();
+    if (ask) {
+      hint = {
+        barrier: 'Timur: toque num aliado para dar Barreira 1.',
+        stun: 'Timur: toque num inimigo para paralisar até a próxima rodada.',
+        taunt: 'Carlos Martel: toque no inimigo que será obrigado a bloqueá-lo.',
+        filipe: 'Filipe: toque no inimigo que vai sofrer 2 de dano.'
+      }[ask.kind];
+      if (ask.optional) buttons = btn('answer', 'Não usar', 'data-c="skip"');
+    } else if (state.prompt) {
+      hint = '';
+    } else if (ui.targeting && ui.targeting.chain) {
+      const n = ui.targeting.picked.length;
+      hint = !n ? 'Corrente: toque no seu aliado.' : `Toque nos inimigos na ordem dos golpes (${n - 1}/3).`;
+      if (n > 1) buttons = btn('chain', `Lançar em ${n - 1}`, 'class="main"');
+      buttons += btn('cancel', 'Cancelar');
+    } else if (ui.targeting) {
       hint = 'Escolha o alvo de ' + C[ui.targeting.id].short + '.';
       buttons = btn('cancel', 'Cancelar');
     } else if (ctx === 'block') {
-      const n = Object.keys(ui.blocks).length;
-      hint = ui.blocker ? 'Toque no espaço destacado embaixo do atacante.' : 'Defenda: toque numa unidade sua para bloquear. Toque de novo no bloqueador para tirar.';
+      const n = Object.keys(blocksNow()).length;
+      hint = Object.keys(E.forcedBlocks(state)).length && !ui.blocker ? 'Há um bloqueio obrigatório já marcado. Marque os outros e confirme.' : ui.blocker ? 'Toque no espaço destacado embaixo do atacante.' : 'Defenda: toque numa unidade sua para bloquear. Toque de novo no bloqueador para tirar.';
       buttons = btn('block', n ? `Confirmar ${n} bloqueio${n > 1 ? 's' : ''}` : 'Não bloquear', 'class="main"');
     } else if (ctx === 'combat') {
       hint = state.added ? 'Confirme para o oponente poder responder.' : 'Você pode usar magias rápidas antes do combate.';
@@ -399,12 +458,19 @@
         <div class="row center">${img('mun_fogo', 'mini')}${img('pocao', 'mini')}</div>
         <div class="row center">${btn('answer', 'Munição sorteada', 'class="main" data-c="municao"')}${btn('answer', 'Poção de Cura', 'class="main" data-c="pocao"')}</div>`);
     }
+    if (pr.type === 'equip') {
+      return overlay(`<h2>${who}: qual equipamento?</h2>
+        <div class="row center">${img('escudo', 'mini')}${img('espada', 'mini')}</div>
+        <div class="row center">${btn('answer', 'Escudo da Ignorância', 'class="main" data-c="escudo"')}${btn('answer', 'Espada da Honra', 'class="main" data-c="espada"')}</div>`);
+    }
     const t = E.findUnit(state, pr.target);
     const tn = esc(C[t.id].short);
     const text = {
       troca: [`${tn} vai levar ${pr.amount} de dano. Usar Troca Rápida para Isabel receber o golpe?`, 'troca', 'Usar Troca Rápida'],
       resiliencia: [`${tn} vai perder a Barreira (${pr.amount} de dano). Pagar 2 e usar Resiliência?`, 'resiliencia', 'Usar Resiliência'],
-      fusao: [`${tn} seria abatido(a) com ${pr.amount} de dano. Isabel e Amanda recebem no lugar?`, 'fusao', 'Proteger']
+      fusao: [`${tn} seria abatido(a) com ${pr.amount} de dano. Isabel e Amanda recebem no lugar?`, 'fusao', 'Proteger'],
+      frederick: [`${tn} seria abatido(a) com ${pr.amount} de dano. Frederick recebe no lugar?`, 'frederick', 'Proteger'],
+      escudo: [`${tn} vai ser abatido(a). Quebrar o Escudo da Ignorância para ficar com 1 de vida?`, 'escudo', 'Quebrar o escudo']
     }[pr.type];
     return overlay(`<h2>Reação de ${who}</h2>${img(text[1], 'mini')}<p>${text[0]}</p>
       <div class="row center">${btn('answer', text[2], 'class="main" data-c="yes"')}${btn('answer', 'Não usar', 'data-c="no"')}</div>`);
@@ -424,7 +490,15 @@
     fusao: [['isabel', 'Formada por'], ['amanda', 'Formada por']],
     troca: [['isabel', 'Criada por']],
     pocao: [['ava', 'Criada por']],
-    sold_valandur: [['baldric', 'Família Eldrac'], ['isabel', 'Família Eldrac'], ['fusao', 'Família Eldrac']]
+    sold_valandur: [['baldric', 'Família Eldrac'], ['isabel', 'Família Eldrac'], ['fusao', 'Família Eldrac']],
+    timur: [['timur_up', 'Sobe de nível para'], ['escudo', 'Cria'], ['espada', 'Cria']],
+    timur_up: [['timur', 'Antes de subir de nível'], ['escudo', 'Usa'], ['espada', 'Usa']],
+    espada_escudo: [['escudo', 'Pode comprar'], ['espada', 'Pode comprar'], ['timur', 'Coloca no baralho']],
+    espada: [['escudo', 'Combina com'], ['timur', 'Criada por'], ['espada_escudo', 'Comprada por']],
+    escudo: [['espada', 'Combina com'], ['timur', 'Criado por'], ['espada_escudo', 'Comprado por']],
+    comprar_equip: [['espada', 'Pode comprar'], ['escudo', 'Pode comprar']],
+    filipe: [['lobo', 'Invoca']],
+    lobo: [['filipe', 'Invocado por']]
   };
 
   /* A carta e, ao lado dela, as relacionadas: desliza com o dedo ou pelas setas. */
@@ -454,7 +528,7 @@
       const u = E.findUnit(state, z.uid);
       if (z.from === 'board' && u) {
         id = u.id;
-        extra = `<p>Agora: ataque <b>${E.power(u)}</b>, vida <b>${E.health(u)}</b>${u.barrier ? `, Barreira <b>${u.barrier}</b>` : ''}${u.lock ? `. Incapacitado: paga ${u.lock.n || u.lock.next} de mana para atacar` : ''}${u.id === 'baldric' ? `. Viu ${u.seen}/3 criaturas caírem` : ''}.</p>`;
+        extra = `<p>Agora: ataque <b>${E.power(u)}</b>, vida <b>${E.health(u)}</b>${u.barrier ? `, Barreira <b>${u.barrier}</b>` : ''}${u.lock ? `. Incapacitado: paga ${u.lock.n || u.lock.next} de mana para atacar` : ''}${u.id === 'baldric' ? `. Viu ${u.seen}/3 criaturas caírem` : ''}${u.stun ? '. Paralisado' : ''}${(u.extra || []).includes('ataque_duplo') ? '. Tem Ataque Duplo' : ''}${(u.equip || []).length ? '. Equipado: ' + u.equip.map(e => esc(C[e].short)).join(' e ') : ''}${u.honor ? ` (+${u.honor}/+${u.honor} da Espada)` : ''}.</p>`;
       } else if (z.from === 'hand') {
         const card = state.players[ui.viewer].hand.find(c => c.uid === z.uid);
         if (card) {
@@ -471,11 +545,12 @@
   function rules() {
     const sec = (t, items) => `<h3>${t}</h3><ul>${items.map(i => `<li>${i}</li>`).join('')}</ul>`;
     return overlay(`<h2>Regras</h2>
-      ${sec('Partida', ['Cada jogador tem 20 Pontos de Alma. Quem chegar a 0 perde.', 'Baralho de 30 cartas, até 3 cópias, até 6 campeões. Mão inicial de 4, com uma troca.', 'A cada rodada: +1 de mana (até 9), compra de 1 carta e a ficha de ataque muda de lado.', 'Até 3 de mana não usada ficam na reserva, só para magias.', 'Mão de no máximo 9; carta extra é descartada. Precisar comprar com o baralho vazio é derrota.', 'As ações se alternam. A rodada acaba quando os dois passam seguidos.'])}
+      ${sec('Partida', ['Cada jogador tem 20 Pontos de Alma. Quem chegar a 0 perde.', 'Baralho de 30 cartas, até 3 cópias, até 6 campeões e no máximo 2 regiões (Fordoho, Valandur, Crimson, Panko). Mão inicial de 4, com uma troca.', 'A cada rodada: +1 de mana (até 9), compra de 1 carta e a ficha de ataque muda de lado.', 'Até 3 de mana não usada ficam na reserva, só para magias.', 'Mão de no máximo 9; carta extra é descartada. Precisar comprar com o baralho vazio é derrota.', 'As ações se alternam. A rodada acaba quando os dois passam seguidos.'])}
       ${sec('Combate', ['Até 5 unidades por lado. Quem tem a ficha ataca uma vez por rodada.', 'Atacante bloqueado não fere a Alma, a não ser com Atropelar. O dano nas unidades permanece.', 'Resolve da esquerda para a direita.'])}
       ${sec('Velocidades', ['Lento: fora de combate; o oponente pode responder.', 'Foco: fora de combate; resolve na hora.', 'Rápido: também em combate; pode ser respondido.', 'Instantâneo: também em combate; resolve na hora.', 'Reação: o jogo oferece quando a condição acontece.'])}
-      ${sec('Palavras-chave', ['Barreira: vida extra até ser destruída; não soma, vale a maior.', 'Ataque Rápido: ao atacar, golpeia primeiro.', 'Atropelar: o dano que sobra vai para a Alma.', 'Roubo de Vida: o dano causado cura sua Alma.', 'Elusivo: só é bloqueado por Elusivo.', 'Fúria: +1/+1 com menos da metade da vida.', 'Temporal: recupera toda a vida no início da rodada.', 'Fugaz: sai da mão no fim da rodada.', 'Consumível: usado uma vez.'])}
+      ${sec('Palavras-chave', ['Barreira: vida extra até ser destruída; não soma, vale a maior.', 'Ataque Rápido: ao atacar, golpeia primeiro.', 'Atropelar: o dano que sobra vai para a Alma.', 'Roubo de Vida: o dano causado cura sua Alma.', 'Elusivo: só é bloqueado por Elusivo.', 'Fúria: +1/+1 com menos da metade da vida.', 'Temporal: recupera toda a vida no início da rodada.', 'Ataque Duplo: ao atacar, golpeia primeiro e depois outra vez junto com o bloqueador.', 'Paralisado: não ataca nem bloqueia até a próxima rodada.', 'Fugaz: sai da mão no fim da rodada.', 'Consumível: usado uma vez. Outros equipamentos ficam na unidade até ela sair do campo.'])}
       ${sec('Como o jogo interpreta as cartas', ['Troca Rápida vale quando um atacante vai acertar uma unidade sua. Basta Isabel estar em campo, no combate ou não.', 'Poção de Cura é usada fora de combate, sem passar a vez, em aliados ou na sua Alma (máximo 20).', 'Ava: você escolhe entre Poção ou uma Munição sorteada.', 'Munição sem tipo definido é sorteada entre as três.', 'Incapacitante acumula (+1 de mana por uso) e dura até o próximo ataque do lado da unidade.', 'Soldados de Valandur ganham +1/+1 só com um Eldrac aliado em campo (Baldric, Isabel ou Isabel e Amanda). Se perderem o bônus já feridos, podem cair.', 'Reduções de ataque e o bônus de Amalia são permanentes.', 'Baldric conta criaturas abatidas dos dois lados enquanto está em campo. Ao subir de nível, todas as cópias sobem.', 'Com um Baldric em campo, as outras cópias na mão viram Criar Munição Alquímica.', 'Com o campo cheio não dá para invocar.'])}
+      ${sec('Interpretações do deck do Timur', ['Equipar é como a Poção: fora de combate, sem passar a vez. Uma unidade leva um equipamento; só Espada e Escudo vão juntos.', 'A "Espada da Glória" citada no Timur é a Espada da Honra.', 'Espada e Escudo: compra do baralho o equipamento escolhido; se não houver, cria um na mão.', 'Comprar Equipamento e a magia Espada e Escudo são lentas.', 'Paralisar (Timur nível 2) é obrigatório e só em inimigos. A Barreira 1 é opcional.', 'Com um Timur em campo, outro Timur não pode ser jogado (ainda falta a magia de campeão dele).', 'Luxan dá uma ficha de ataque se você não tiver uma pronta; o oponente não perde a dele.', 'Frederick: "à direita" vale na faixa de combate ou, fora dele, no banco. O bônus não derruba ninguém ao acabar. Ele só protege aliados.', 'Lobo Atroz entra já atacando, ao lado de Filipe, se houver espaço.', 'Carlos: a escolha vale na rodada; o bloqueio é obrigatório se a unidade puder bloquear.', 'Ritmo Acelerado dá Ataque Duplo para sempre.', 'Corrente de Trovões: golpes simultâneos, um inimigo por vez, até o aliado cair.'])}
       ${btn('closerules', 'Fechar', 'class="main"')}`, 'solid', 'wide');
   }
 
@@ -494,6 +569,7 @@
     const hand0 = app.querySelector('.hand');
     const scroll = hand0 ? hand0.scrollLeft : 0;
     let out = '';
+    if (ui.splash && ui.screen !== 'game') { app.innerHTML = splash(); window.Fx.music('menu'); return; }
     if (ui.screen === 'home') out = home();
     else if (ui.screen === 'deck') out = deckScreen();
     else if (ui.screen === 'room') out = roomScreen();
@@ -506,11 +582,12 @@
       }
       else {
         out = board();
-        if (state.prompt && (!ui.net || state.prompt.player === ui.net.me)) out += prompt();
+        if (state.prompt && state.prompt.type !== 'target' && (!ui.net || state.prompt.player === ui.net.me)) out += prompt();
       }
       if (ui.logOpen) out += logView();
       if (ui.quit) out += overlay(`<h2>Sair da partida?</h2><p class="muted">${!ui.net ? 'Ela fica salva neste aparelho para continuar depois.' : ui.net.me === 0 ? 'Você pode voltar à sala pela tela inicial.' : `Para voltar, entre de novo com o código ${ui.net.code}.`}</p><div class="row center">${btn('home', 'Sair', 'class="main"')}${btn('stay', 'Voltar ao jogo')}</div>`);
     }
+    if (ui.presets !== null) out += presetsView();
     out += netBanner();
     if (ui.soundMenu) out += overlay(`<h2>Som</h2><div class="row center">${soundToggles()}</div>${btn('soundmenu', 'Fechar', 'class="main"')}`);
     if (ui.zoom) out += zoom();
@@ -534,21 +611,39 @@
     if (!u) return;
     const me = ui.viewer;
     if (!myTurn()) { ui.zoom = { id: u.id, uid, from: 'board' }; return; }
+    if (state.prompt) {
+      const ask = asking();
+      if (ask && ask.targets.includes(uid)) send({ type: 'answer', choice: uid });
+      return;
+    }
+    if (ui.targeting && ui.targeting.chain) {
+      const t = ui.targeting, at = t.picked.indexOf(uid);
+      if (at === 0) { t.picked = []; t.targets = t.allies; }
+      else if (at > 0) t.picked.splice(at, 1);
+      else if (t.targets.includes(uid) && t.picked.length < 4) {
+        t.picked.push(uid);
+        if (t.picked.length === 1) t.targets = t.chain;
+      }
+      return;
+    }
     if (ui.targeting) {
       if (ui.targeting.targets.includes(uid)) send({ type: 'play', card: ui.targeting.card, target: uid });
       return;
     }
     if (E.context(state) === 'block') {
+      const forced = E.forcedBlocks(state);
+      if (Object.values(forced).includes(uid)) { ui.error = 'Este bloqueio é obrigatório (Carlos Martel).'; return; }
+      if (u.stun && u.owner === me) { ui.error = 'Unidade paralisada não bloqueia.'; return; }
       const lane = Object.keys(ui.blocks).find(i => ui.blocks[i] === uid);
       if (lane !== undefined) { delete ui.blocks[lane]; return; }
       if (u.owner === me) {
-        const free = state.combat.lanes.map((l, i) => i).filter(i => !ui.blocks[i] && E.canBlock(state, uid, state.combat.lanes[i].a));
+        const free = state.combat.lanes.map((l, i) => i).filter(i => !ui.blocks[i] && !forced[i] && E.canBlock(state, uid, state.combat.lanes[i].a));
         if (free.length === 1) { ui.blocks[free[0]] = uid; ui.blocker = null; }
         else ui.blocker = ui.blocker === uid ? null : uid;
         return;
       }
     }
-    if (u.owner === me && E.canAttack(state, me)) {
+    if (u.owner === me && !u.stun && E.canAttack(state, me)) {
       const i = ui.attackers.indexOf(uid);
       if (i >= 0) ui.attackers.splice(i, 1); else ui.attackers.push(uid);
       return;
@@ -583,10 +678,19 @@
     home: () => { leaveNet(); ui.screen = 'home'; ui.quit = false; clearSelection(); },
     quit: () => { ui.quit = true; },
     stay: () => { ui.quit = false; },
+    enter: () => { ui.splash = false; },
+    presets: d => { ui.presets = +d.p; },
+    closepresets: () => { ui.presets = null; },
+    usepreset: d => {
+      const cards = Object.assign({}, E.PRESETS.find(p => p.id === d.id).cards);
+      if (ui.screen === 'deck') ui.draft = cards;
+      else { ui.decks[ui.presets] = cards; store.set('decks', ui.decks); }
+      ui.presets = null;
+    },
+    chain: () => send({ type: 'play', card: ui.targeting.card, target: ui.targeting.picked.slice() }),
     deck: d => { ui.editing = +d.p; ui.draft = Object.assign({}, ui.decks[ui.editing]); ui.screen = 'deck'; },
     more: d => { ui.draft[d.id] = (ui.draft[d.id] || 0) + 1; },
     less: d => { ui.draft[d.id] -= 1; },
-    defaultdeck: () => { ui.draft = Object.assign({}, E.DEFAULT_DECK); },
     emptydeck: () => { ui.draft = {}; },
     canceldeck: () => { ui.screen = 'home'; },
     savedeck: () => { ui.decks[ui.editing] = ui.draft; store.set('decks', ui.decks); ui.screen = 'home'; },
@@ -606,16 +710,16 @@
       if (!check.ok || !myTurn()) return;
       const card = state.players[ui.viewer].hand.find(c => c.uid === +d.uid);
       ui.zoom = null; ui.attackers = []; ui.error = '';
-      if (check.targets) ui.targeting = { card: card.uid, id: card.id, targets: check.targets };
+      if (check.targets) ui.targeting = { card: card.uid, id: card.id, targets: check.targets, allies: check.targets, chain: check.chain, picked: [] };
       else send({ type: 'play', card: card.uid });
     },
     unit: d => tapUnit(+d.uid),
     info: d => { const u = E.findUnit(state, +d.uid); ui.zoom = { id: u.id, uid: u.uid, from: 'board' }; },
     almatarget: () => send({ type: 'play', card: ui.targeting.card, target: 'alma' }),
     lane: d => { ui.blocks[+d.i] = ui.blocker; ui.blocker = null; },
-    block: () => send({ type: 'block', blocks: Object.assign({}, ui.blocks) }),
+    block: () => send({ type: 'block', blocks: blocksNow() }),
     attack: () => send({ type: 'attack', units: ui.attackers.slice() }),
-    all: () => { ui.attackers = state.players[ui.viewer].board.filter(u => !u.lock && E.power(u) > 0).map(u => u.uid); },
+    all: () => { ui.attackers = state.players[ui.viewer].board.filter(u => !u.lock && !u.stun && E.power(u) > 0).map(u => u.uid); },
     ok: () => send({ type: 'ok' }),
     answer: d => send({ type: 'answer', choice: d.c }),
     cancel: () => { ui.targeting = null; }
@@ -649,7 +753,7 @@
   });
 
   function boot(data) {
-    if (data && data.state && data.state.v === 2) { state = data.state; ui.seen = data.seen; ui.screen = 'game'; ui.viewer = E.whoActs(state) || 0; ui.covered = ui.hide && state.phase !== 'over'; }
+    if (data && data.state && data.state.v === 3) { state = data.state; ui.seen = data.seen; ui.screen = 'game'; ui.viewer = E.whoActs(state) || 0; ui.covered = ui.hide && state.phase !== 'over'; }
     render();
   }
   window.claude?.hot?.snapshot?.(() => ui.screen === 'game' && !ui.net ? { state, seen: ui.seen } : {});

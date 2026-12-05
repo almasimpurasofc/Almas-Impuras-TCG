@@ -23,7 +23,7 @@ const alive = (s, u) => !!E.findUnit(s, u.uid);
 
 test('baralho padrão válido e sem cartas criadas', () => {
   assert(E.checkDeck(E.DEFAULT_DECK).ok);
-  assert.strictEqual(E.deckable().length, 11);
+  assert.strictEqual(E.deckable().length, 22);
   assert(!E.checkDeck(Object.assign({}, E.DEFAULT_DECK, { criar_mun: 1 })).ok);
 });
 test('ava custa 2', () => assert.strictEqual(E.CARDS.ava.cost, 2));
@@ -184,29 +184,175 @@ test('efeitos: subida de nível, morte e magia são percebidas', () => {
   assert.deepStrictEqual(fx.diff(null, fx.snapshot(s), E.CARDS), []);
 });
 
+/* ---------- deck do Timur ---------- */
+const TIMUR = E.PRESETS[1].cards;
+const play = (s, p, id, target) => { const c = card(s, p, id); s.priority = p; act(s, { type: 'play', player: p, card: c.uid, target }); return c; };
+const settle = s => { let n = 0; while (s.stack.length && !s.prompt && n++ < 20) act(s, { type: 'ok', player: s.priority }); };
+const answer = (s, choice) => act(s, { type: 'answer', player: s.prompt.player, choice });
+
+test('decks prontos válidos e limite de duas regiões', () => {
+  for (const pr of E.PRESETS) assert(E.checkDeck(pr.cards).ok, pr.id + ' ' + E.checkDeck(pr.cards).errors);
+  assert.deepStrictEqual(E.regionsOf(TIMUR), ['Panko', 'Fordoho']);
+  assert.deepStrictEqual(E.regionsOf(E.DEFAULT_DECK), ['Valandur', 'Crimson']);
+  const mix = Object.assign({}, E.DEFAULT_DECK, { resiliencia: 0, ritmo: 3 });
+  assert(!E.checkDeck(mix).ok && /regiões/.test(E.checkDeck(mix).errors.join()));
+  for (const id of ['timur_up', 'espada', 'escudo', 'lobo']) assert(!E.deckable().includes(id), id);
+});
+test('valores das cartas de Panko e Fordoho', () => {
+  const v = { sold_panko: [1, 2, 1], luxan: [3, 2, 2], frederick: [3, 1, 4], carlos: [4, 3, 2], filipe: [4, 3, 2], victor: [6, 5, 4], timur: [4, 4, 3], timur_up: [4, 5, 4], lobo: [2, 2, 2] };
+  for (const [id, [c, p, h]] of Object.entries(v)) { const d = E.CARDS[id]; assert.deepStrictEqual([d.cost, d.power, d.health], [c, p, h], id); }
+  assert.deepStrictEqual(['corrente', 'comprar_equip', 'espada_escudo', 'ritmo', 'espada', 'escudo'].map(id => E.CARDS[id].cost), [7, 1, 2, 4, 3, 2]);
+});
+test('Timur cria os equipamentos, equipa os dois e sobe de nível', () => {
+  const s = game(), before = s.players[0].deck.length;
+  play(s, 0, 'timur');
+  assert.strictEqual(s.players[0].deck.length, before + 2);
+  const t = s.players[0].board[0];
+  play(s, 0, 'espada', t.uid); assert.strictEqual(s.priority, 0, 'equipar não passa a vez'); assert.strictEqual(t.id, 'timur');
+  const again = card(s, 0, 'espada'); assert(!E.canPlay(s, 0, again.uid).ok, 'duas espadas não');
+  s.players[0].mana = 9;
+  play(s, 0, 'escudo', t.uid);
+  assert.strictEqual(t.id, 'timur_up'); assert.strictEqual(E.power(t), 5); assert.strictEqual(E.health(t), 5);
+  assert(s.players[0].leveled.includes('timur'));
+  const second = card(s, 0, 'timur_up'); s.priority = 0; assert(!E.canPlay(s, 0, second.uid).ok);
+});
+test('Timur: Barreira opcional e Paralisar no início da rodada', () => {
+  const s = game(), t = unit(s, 0, 'timur_up'), foe = unit(s, 1, 'gorrion');
+  endRound(s);
+  assert.strictEqual(s.prompt.kind, 'barrier'); answer(s, t.uid); assert.strictEqual(t.barrier, 1);
+  assert.strictEqual(s.prompt.kind, 'stun'); assert(!s.prompt.optional); answer(s, foe.uid);
+  assert(foe.stun && !s.prompt);
+  assert(!E.canBlock(s, foe.uid, t.uid)); assert(!E.canAttack(s, 1));
+  endRound(s); assert.strictEqual(s.prompt.kind, 'stun', 'sem aliado sem Barreira, não pergunta'); answer(s, foe.uid); assert(foe.stun);
+});
+test('Escudo salva uma vez e quebra', () => {
+  const s = game(), a = unit(s, 0, 'gorrion'), b = unit(s, 1, 'alfred'); b.equip = ['escudo'];
+  fight(s, [a], { 0: b.uid }); assert.strictEqual(s.prompt.type, 'escudo'); answer(s, 'yes');
+  assert(alive(s, b)); assert.strictEqual(E.health(b), 1); assert.deepStrictEqual(b.equip, []);
+  const s2 = game(), a2 = unit(s2, 0, 'gorrion'), b2 = unit(s2, 1, 'alfred'); b2.equip = ['escudo'];
+  fight(s2, [a2], { 0: b2.uid }); answer(s2, 'no'); assert(!alive(s2, b2));
+});
+test('Espada ganha +1/+1 por abate, até +3', () => {
+  const s = game(), a = unit(s, 0, 'victor'); a.equip = ['espada'];
+  const b = unit(s, 1, 'alfred'); fight(s, [a], { 0: b.uid });
+  assert.strictEqual(a.honor, 1); assert.strictEqual(E.power(a), 6);
+  a.honor = 3; const c = unit(s, 1, 'alfred'); s.priority = 0; s.tokenUsed = false; s.combat = null; fight(s, [a], { 0: c.uid }); assert.strictEqual(a.honor, 3);
+});
+test('Soldados de Panko ferem a Alma ao atacar, mesmo bloqueados', () => {
+  const s = game(), a = unit(s, 0, 'sold_panko'), b = unit(s, 1, 'amalia'); fight(s, [a], { 0: b.uid });
+  assert.strictEqual(s.players[1].alma, 19);
+  const s2 = game(), x = unit(s2, 0, 'sold_panko'); s2.players[1].alma = 1;
+  act(s2, { type: 'attack', player: 0, units: [x.uid] }); assert.strictEqual(s2.phase, 'over'); assert.strictEqual(s2.winner, 0);
+});
+test('Filipe fere ao entrar e chama o Lobo uma vez só', () => {
+  const s = game(), v = unit(s, 1, 'alfred');
+  play(s, 0, 'filipe'); assert.strictEqual(s.prompt.kind, 'filipe'); answer(s, v.uid); assert(!alive(s, v));
+  const f = s.players[0].board[0]; s.priority = 0;
+  act(s, { type: 'attack', player: 0, units: [f.uid] });
+  assert.deepStrictEqual(s.players[0].board.map(u => u.id), ['filipe', 'lobo']);
+  assert.strictEqual(s.players[1].alma, 15, 'Filipe 3 + Lobo 2 sem bloqueadores');
+  s.priority = 0; s.tokenUsed = false; act(s, { type: 'attack', player: 0, units: [f.uid] });
+  assert.strictEqual(s.players[0].board.length, 2);
+});
+test('Carlos obriga o bloqueio', () => {
+  const s = game(); unit(s, 0, 'carlos'); const x = unit(s, 1, 'alfred'), y = unit(s, 1, 'gorrion');
+  s.attackToken = 1; endRound(s);
+  assert.strictEqual(s.attackToken, 0); assert.strictEqual(s.prompt.kind, 'taunt'); answer(s, x.uid);
+  const c = s.players[0].board[0]; act(s, { type: 'attack', player: 0, units: [c.uid] });
+  assert.deepStrictEqual(E.forcedBlocks(s), { 0: x.uid });
+  assert(!E.apply(s, { type: 'block', player: 1, blocks: {} }).ok);
+  assert(!E.apply(s, { type: 'block', player: 1, blocks: { 0: y.uid } }).ok);
+  act(s, { type: 'block', player: 1, blocks: { 0: x.uid } });
+});
+test('Victor ganha ataque por inimigo até a próxima rodada', () => {
+  const s = game(); unit(s, 1, 'alfred'); unit(s, 1, 'ava');
+  play(s, 0, 'victor'); const v = s.players[0].board[0]; assert.strictEqual(E.power(v), 7);
+  endRound(s); assert.strictEqual(E.power(v), 5);
+});
+test('Luxan dá a ficha de ataque sem tirar a do oponente', () => {
+  const s = game(); s.attackToken = 1;
+  play(s, 0, 'luxan'); s.priority = 0; assert(E.canAttack(s, 0));
+  fight(s, [s.players[0].board[0]], {}); assert(!E.hasToken(s, 0)); assert(E.hasToken(s, 1));
+});
+test('Frederick: +0/+1 à direita sem derrubar ao acabar', () => {
+  const s = game(), f = unit(s, 0, 'frederick'), r = unit(s, 0, 'alfred'), b = unit(s, 1, 'sold_valandur');
+  fight(s, [f, r], { 1: b.uid });
+  assert.strictEqual(s.prompt.type, 'frederick'); answer(s, 'no');
+  assert(!alive(s, r), '1+1 de vida contra 2 de ataque cai');
+  const s2 = game(), f2 = unit(s2, 0, 'frederick'), r2 = unit(s2, 0, 'amanda'), b2 = unit(s2, 1, 'sold_valandur');
+  r2.damage = 1; fight(s2, [f2, r2], { 1: b2.uid });
+  assert(alive(s2, r2) || s2.prompt, 'com +1 sobrevive');
+  assert.strictEqual(r2.ward, 0);
+});
+test('Frederick leva o golpe no lugar de um aliado, uma vez por batalha', () => {
+  const s = game(), a = unit(s, 0, 'gorrion'), b = unit(s, 1, 'alfred'), f = unit(s, 1, 'frederick');
+  fight(s, [a], { 0: b.uid }); assert.strictEqual(s.prompt.type, 'frederick'); answer(s, 'yes');
+  assert(alive(s, b)); assert.strictEqual(f.damage, 3); assert.strictEqual(f.guardUsed, false);
+});
+test('Ataque Duplo golpeia duas vezes', () => {
+  const s = game(), a = unit(s, 0, 'gorrion'), b = unit(s, 1, 'victor');
+  play(s, 0, 'ritmo', a.uid); act(s, { type: 'ok', player: 0 }); settle(s);
+  assert(a.extra.includes('ataque_duplo'));
+  s.priority = 0; fight(s, [a], { 0: b.uid });
+  assert(!alive(s, b), '3 + 3 contra 4 de vida'); assert(!alive(s, a), 'leva o contra-golpe de 5');
+  const s2 = game(), c = unit(s2, 0, 'alfred'); c.extra = ['ataque_duplo']; fight(s2, [c], {});
+  assert.strictEqual(s2.players[1].alma, 18);
+});
+test('Corrente de Trovões: golpes em ordem até o aliado cair', () => {
+  const s = game(), me = unit(s, 0, 'gorrion'), a = unit(s, 1, 'alfred'), b = unit(s, 1, 'sold_valandur'), c = unit(s, 1, 'ava');
+  const k = card(s, 0, 'corrente');
+  assert(!E.apply(s, { type: 'play', player: 0, card: k.uid, target: [me.uid] }).ok);
+  assert(!E.apply(s, { type: 'play', player: 0, card: k.uid, target: [a.uid, me.uid] }).ok);
+  act(s, { type: 'play', player: 0, card: k.uid, target: [me.uid, a.uid, b.uid, c.uid] });
+  act(s, { type: 'ok', player: 0 }); settle(s);
+  assert(!alive(s, a) && !alive(s, b)); assert(!alive(s, me), 'caiu no segundo golpe'); assert(alive(s, c));
+});
+test('Comprar Equipamento e Espada e Escudo', () => {
+  const s = game(); const pl = s.players[0];
+  play(s, 0, 'comprar_equip'); act(s, { type: 'ok', player: 0 }); settle(s); assert.strictEqual(pl.hand.length, 0);
+  pl.deck.unshift(makeCard(s, 'espada'));
+  play(s, 0, 'comprar_equip'); act(s, { type: 'ok', player: 0 }); settle(s); assert.deepStrictEqual(pl.hand.map(c => c.id), ['espada']);
+  const before = pl.deck.length;
+  play(s, 0, 'espada_escudo'); act(s, { type: 'ok', player: 0 }); settle(s);
+  assert.strictEqual(s.prompt.type, 'equip'); answer(s, 'escudo');
+  assert(pl.hand.some(c => c.id === 'escudo')); assert.strictEqual(pl.deck.length, before + 1);
+  assert(pl.deck.some(c => c.id === 'timur'));
+});
+
 /* partidas aleatórias: nada pode travar nem quebrar os limites */
 let finished = 0;
-for (let g = 0; g < 600; g++) {
+for (let g = 0; g < 2000; g++) {
   let seed = g * 977 + 1;
   const r = n => { seed = (seed * 48271) % 2147483647; return seed % n; };
-  const s = E.createGame({ names: ['A', 'B'], decks: [E.DEFAULT_DECK, E.DEFAULT_DECK], seed: g });
+  const s = E.createGame({ names: ['A', 'B'], decks: [E.PRESETS[g % 2].cards, E.PRESETS[(g >> 1) % 2].cards], seed: g });
   let steps = 0;
   try {
     while (s.phase !== 'over' && steps++ < 4000) {
       const p = E.whoActs(s), pl = s.players[p];
       let a;
-      if (s.prompt) a = { type: 'answer', choice: s.prompt.type === 'ava' ? ['municao', 'pocao'][r(2)] : ['yes', 'no'][r(2)] };
+      if (s.prompt) {
+        const pr = s.prompt;
+        const opts = pr.type === 'ava' ? ['municao', 'pocao'] : pr.type === 'equip' ? ['espada', 'escudo'] : pr.type === 'target' ? pr.targets.concat(pr.optional ? ['skip'] : []) : ['yes', 'no'];
+        a = { type: 'answer', choice: opts[r(opts.length)] };
+      }
       else if (s.phase === 'mulligan') a = { type: 'mulligan', uids: pl.hand.filter(() => r(3) === 0).map(c => c.uid) };
       else {
         const plays = pl.hand.map(c => ({ c, k: E.canPlay(s, p, c.uid) })).filter(x => x.k.ok);
-        if (plays.length && r(3)) { const x = plays[r(plays.length)]; a = { type: 'play', card: x.c.uid, target: x.k.targets ? x.k.targets[r(x.k.targets.length)] : undefined }; }
+        if (plays.length && r(3)) {
+          const x = plays[r(plays.length)];
+          let target = x.k.targets ? x.k.targets[r(x.k.targets.length)] : undefined;
+          if (x.k.chain) target = [target].concat(x.k.chain.slice(0, 1 + r(3)));
+          a = { type: 'play', card: x.c.uid, target };
+        }
         else if (E.context(s) === 'block') {
           const free = pl.board.slice(), blocks = {};
-          s.combat.lanes.forEach((l, i) => { if (free.length && r(2)) { const b = free.pop(); if (E.canBlock(s, b.uid, l.a)) blocks[i] = b.uid; } });
+          const forced = E.forcedBlocks(s);
+          for (const uid of Object.values(forced)) free.splice(free.findIndex(u => u.uid === uid), 1);
+          s.combat.lanes.forEach((l, i) => { if (forced[i]) blocks[i] = forced[i]; else if (free.length && r(2)) { const b = free.pop(); if (E.canBlock(s, b.uid, l.a)) blocks[i] = b.uid; } });
           a = { type: 'block', blocks };
         } else if (E.canAttack(s, p) && r(2)) {
-          let u = pl.board.filter(() => r(4)).map(x => x.uid);
-          if (!u.length || E.lockCost(s, u) > pl.mana) u = pl.board.filter(x => !x.lock).map(x => x.uid);
+          let u = pl.board.filter(x => !x.stun && r(4)).map(x => x.uid);
+          if (!u.length || E.lockCost(s, u) > pl.mana) u = pl.board.filter(x => !x.lock && !x.stun).map(x => x.uid);
           a = u.length ? { type: 'attack', units: u } : { type: 'ok' };
         } else a = { type: 'ok' };
       }

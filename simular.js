@@ -1,32 +1,108 @@
-const E=require('./src/engine.js');
-const N=3000; E.RULES.alma=+process.argv[2]||20; const rounds=[]; const w={first:0,second:0,draw:0}; let unspent=0,turns=0,deckout=0;
-for(let g=0;g<N;g++){
- const s=E.createGame({names:['A','B'],decks:[E.DEFAULT_DECK,E.DEFAULT_DECK],seed:g*31+5}); const first=s.attackToken; let n=0,last=0;
- while(s.phase!=='over'&&n++<5000){
-  const p=E.whoActs(s),me=s.players[p],op=s.players[1-p]; let a;
-  if(s.prompt) a={type:'answer',choice:s.prompt.type==='ava'?'municao':'yes'};
-  else if(s.phase==='mulligan') a={type:'mulligan',uids:me.hand.filter(c=>E.CARDS[c.id].cost>3).map(c=>c.uid)};
-  else if(E.context(s)==='block'){
-    const free=me.board.slice(),blocks={}; let incoming=s.combat.lanes.reduce((t,l)=>t+E.power(E.findUnit(s,l.a)||{id:'ava',powerMod:0,tempPower:0}),0);
-    s.combat.lanes.forEach((l,i)=>{const x=E.findUnit(s,l.a); if(!x)return; const ap=E.power(x); if(!ap)return;
-      let c=free.filter(b=>E.health(b)+b.barrier>ap); if(!c.length) c=free.filter(b=>E.power(b)>=E.health(x)+x.barrier);
-      if(!c.length&&incoming>=me.alma) c=free.slice(); if(c.length){const b=c[0];blocks[i]=b.uid;free.splice(free.indexOf(b),1);incoming-=ap;}});
-    a={type:'block',blocks};
-  } else {
-    const plays=me.hand.map(c=>({c,k:E.canPlay(s,p,c.uid)})).filter(x=>x.k.ok).map(x=>{
-      const id=x.c.id; let t;
-      if(x.k.targets){ if(id==='pocao'){t=me.alma<19?'alma':null;} else { const foes=op.board.filter(u=>id!=='mun_fogo'||E.health(u)+u.barrier<=2||true).sort((a,b)=>E.power(b)-E.power(a)); const f=foes.find(u=>id==='mun_fogo'?E.health(u)+u.barrier<=2:E.power(u)>0); t=f?f.uid:null; } if(t===null) return null; }
-      return {...x,t};}).filter(Boolean).sort((a,b)=>E.costOf(b.c)-E.costOf(a.c));
-    if(plays.length) a={type:'play',card:plays[0].c.uid,target:plays[0].t};
-    else if(E.canAttack(s,p)){ const u=me.board.filter(x=>E.power(x)>0&&!x.lock&&(!op.board.length||E.health(x)+x.barrier>1||E.power(x)>=2)).map(x=>x.uid); a=u.length?{type:'attack',units:u}:{type:'ok'}; }
-    else a={type:'ok'};
+/* Partidas entre jogadores automáticos simples: indício de ritmo e de força, não substitui teste com gente.
+   node simular.js [partidas por confronto] */
+const E = require('./src/engine.js');
+const N = +process.argv[2] || 3000;
+const C = E.CARDS;
+const value = u => E.power(u) * 2 + E.health(u) + u.barrier + (u.equip || []).length * 2;
+const best = (list, f) => list.slice().sort((a, b) => f(b) - f(a))[0];
+
+function choose(s) {
+  const p = E.whoActs(s), me = s.players[p], op = s.players[1 - p];
+  if (s.prompt) {
+    const pr = s.prompt;
+    if (pr.type === 'ava') return { type: 'answer', choice: 'municao' };
+    if (pr.type === 'equip') return { type: 'answer', choice: me.board.some(u => u.equip.includes('escudo')) ? 'espada' : 'escudo' };
+    if (pr.type === 'target') {
+      const units = pr.targets.map(uid => E.findUnit(s, uid));
+      const pickOne = pr.kind === 'filipe' ? (best(units.filter(u => E.health(u) + u.barrier <= 2), value) || best(units, value))
+        : pr.kind === 'taunt' ? best(units, u => -value(u)) : best(units, value);
+      return { type: 'answer', choice: pickOne.uid };
+    }
+    return { type: 'answer', choice: 'yes' };
   }
-  a.player=p; const r0=s.round,m=s.players.map(q=>q.mana);
-  if(!E.apply(s,a).ok) throw new Error(JSON.stringify(a));
-  if(s.round>r0&&r0>0){turns+=2;}
- }
- rounds.push(s.round); if(s.winner==='draw')w.draw++; else if(s.winner===first)w.first++; else w.second++;
- if(s.players.every(q=>q.alma>0)) deckout++;
+  if (s.phase === 'mulligan') return { type: 'mulligan', uids: me.hand.filter(c => C[c.id].cost > 3).map(c => c.uid) };
+  if (E.context(s) === 'block') {
+    const forced = E.forcedBlocks(s), blocks = Object.assign({}, forced);
+    const free = me.board.filter(b => !b.stun && !Object.values(forced).includes(b.uid));
+    let incoming = s.combat.lanes.reduce((t, l) => t + E.power(E.findUnit(s, l.a)), 0);
+    s.combat.lanes.forEach((l, i) => {
+      if (blocks[i]) return;
+      const x = E.findUnit(s, l.a), ap = E.power(x);
+      if (!ap) return;
+      let c = free.filter(b => E.health(b) + b.barrier > ap);
+      if (!c.length) c = free.filter(b => E.power(b) >= E.health(x) + x.barrier);
+      if (!c.length && incoming >= me.alma) c = free.slice();
+      if (c.length) { blocks[i] = c[0].uid; free.splice(free.indexOf(c[0]), 1); incoming -= ap; }
+    });
+    return { type: 'block', blocks };
+  }
+  const plays = [];
+  for (const card of me.hand) {
+    const k = E.canPlay(s, p, card.uid);
+    if (!k.ok) continue;
+    const id = card.id;
+    let target;
+    if (id === 'pocao') { if (me.alma >= 19) continue; target = 'alma'; }
+    else if (id === 'espada' || id === 'escudo') target = best(k.targets.map(uid => E.findUnit(s, uid)), u => (u.id === 'timur' ? 100 : 0) + value(u)).uid;
+    else if (id === 'ritmo') {
+      /* só em quem pode atacar agora */
+      if (!E.canAttack(s, p)) continue;
+      const x = best(me.board.filter(u => !u.stun && !u.extra.includes('ataque_duplo') && E.power(u) >= 3), value);
+      if (!x) continue;
+      target = x.uid;
+    } else if (id === 'corrente') {
+      const ally = best(me.board, value);
+      const foes = op.board.slice().sort((a, b) => value(a) - value(b)).slice(0, 3);
+      target = [ally.uid].concat(foes.map(u => u.uid));
+    } else if (k.targets) {
+      const foes = op.board.filter(u => id === 'mun_fogo' ? E.health(u) + u.barrier <= 2 : E.power(u) > 0);
+      if (!foes.length) continue;
+      target = best(foes, value).uid;
+    }
+    plays.push({ card, target });
+  }
+  plays.sort((a, b) => E.costOf(b.card) - E.costOf(a.card));
+  if (plays.length) return { type: 'play', card: plays[0].card.uid, target: plays[0].target };
+  if (E.canAttack(s, p)) {
+    const u = me.board.filter(x => E.power(x) > 0 && !x.lock && !x.stun && (!op.board.length || E.health(x) + x.barrier > 1 || E.power(x) >= 2 || x.id === 'sold_panko')).map(x => x.uid);
+    if (u.length) return { type: 'attack', units: u };
+  }
+  return { type: 'ok' };
 }
-rounds.sort((a,b)=>a-b); const q=f=>rounds[Math.floor(f*(N-1))];
-console.log({p10:q(.1),mediana:q(.5),p90:q(.9),max:q(1),vitorias:w,porBaralhoVazio:deckout});
+
+function match(deckA, deckB, seed, count) {
+  const s = E.createGame({ names: ['A', 'B'], decks: [deckA, deckB], seed, firstPlayer: seed % 2 });
+  let n = 0;
+  while (s.phase !== 'over' && n++ < 6000) {
+    const p = E.whoActs(s), a = choose(s);
+    a.player = p;
+    const res = E.apply(s, a);
+    if (!res.ok) throw new Error(seed + ' ' + JSON.stringify(a) + ' ' + res.error);
+  }
+  if (s.phase !== 'over') throw new Error('não terminou ' + seed);
+  return s;
+}
+
+module.exports = { match };
+if (require.main === module) {
+  const [A, B] = E.PRESETS;
+  for (const [x, y] of [[A, A], [B, B], [A, B]]) {
+    const rounds = [], wins = [0, 0];
+    let draws = 0, deckout = 0, leveled = 0;
+    for (let g = 0; g < N; g++) {
+      /* alterna quem senta em cada cadeira */
+      const swap = (g >> 1) % 2;
+      const s = match(swap ? y.cards : x.cards, swap ? x.cards : y.cards, g);
+      rounds.push(s.round);
+      if (s.winner === 'draw') draws++; else wins[s.winner ^ swap]++;
+      if (s.players.every(q => q.alma > 0)) deckout++;
+      leveled += s.players.filter(q => q.leveled.length).length;
+    }
+    rounds.sort((a, b) => a - b);
+    const q = f => rounds[Math.floor(f * (N - 1))];
+    const pct = v => (100 * v / N).toFixed(1) + '%';
+    console.log(`${x.name} x ${y.name}: rodadas ${q(.1)}/${q(.5)}/${q(.9)} (p10/mediana/p90)` +
+      (x === y ? '' : `, vitórias ${pct(wins[0])} x ${pct(wins[1])}`) +
+      `, empates ${pct(draws)}, fim por baralho vazio ${pct(deckout)}, campeão subiu em ${(50 * leveled / N).toFixed(0)}% dos lados`);
+  }
+}

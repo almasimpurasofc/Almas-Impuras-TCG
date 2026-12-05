@@ -6,7 +6,7 @@
 
   const RULES = {
     alma: 20, deckSize: 30, maxCopies: 3, maxChampions: 6, startHand: 4,
-    handLimit: 9, maxMana: 9, maxSpellMana: 3, boardSize: 5
+    handLimit: 9, maxMana: 9, maxSpellMana: 3, boardSize: 5, maxRegions: 2
   };
 
   const CARDS = {
@@ -29,16 +29,50 @@
     mun_veneno:    { name: 'Munição Alquímica Venenosa', short: 'Mun. Venenosa', type: 'magia', cost: 2, speed: 'rapido', fleeting: true, target: 'unit', munition: true, elements: ['Água'], region: 'Crimson', created: true },
     pocao:         { name: 'Poção de Cura', short: 'Poção de Cura', type: 'equipamento', cost: 1, speed: 'foco', consumable: true, target: 'ally_or_alma', elements: ['Neutro'], region: 'Neutro', created: true },
     criar_mun:     { name: 'Criar Munição Alquímica', short: 'Criar Munição', type: 'magia', cost: 2, speed: 'rapido', elements: ['Fogo', 'Água'], region: 'Valandur', created: true },
-    troca:         { name: 'Troca Rápida', short: 'Troca Rápida', type: 'magia', cost: 0, speed: 'reacao', fleeting: true, elements: ['Luz'], region: 'Valandur', created: true }
+    troca:         { name: 'Troca Rápida', short: 'Troca Rápida', type: 'magia', cost: 0, speed: 'reacao', fleeting: true, elements: ['Luz'], region: 'Valandur', created: true },
+
+    timur:         { name: 'Timur De Lest', short: 'Timur', type: 'campeao', cost: 4, power: 4, health: 3, elements: ['Eletricidade'], region: 'Panko' },
+    sold_panko:    { name: 'Soldados de Panko', short: 'Sold. Panko', type: 'criatura', cost: 1, power: 2, health: 1, elements: ['Neutro'], region: 'Panko' },
+    luxan:         { name: 'Luxan Veritas', short: 'Luxan', type: 'criatura', cost: 3, power: 2, health: 2, elements: ['Luz'], region: 'Panko' },
+    frederick:     { name: 'Frederick Conrad', short: 'Frederick', type: 'criatura', cost: 3, power: 1, health: 4, elements: ['Luz'], region: 'Panko' },
+    carlos:        { name: 'Carlos Martel', short: 'Carlos', type: 'criatura', cost: 4, power: 3, health: 2, elements: ['Trevas'], region: 'Panko' },
+    filipe:        { name: 'Filipe Constantino', short: 'Filipe', type: 'criatura', cost: 4, power: 3, health: 2, elements: ['Terra'], region: 'Panko' },
+    victor:        { name: 'Victor Reynard', short: 'Victor', type: 'criatura', cost: 6, power: 5, health: 4, keywords: ['atropelar'], elements: ['Neutro'], region: 'Panko' },
+    comprar_equip: { name: 'Comprar Equipamento', short: 'Comprar Equip.', type: 'magia', cost: 1, speed: 'lento', elements: ['Neutro'], region: 'Panko' },
+    espada_escudo: { name: 'Espada da Honra e Escudo da Ignorância', short: 'Espada e Escudo', type: 'magia', cost: 2, speed: 'lento', elements: ['Neutro'], region: 'Panko' },
+    ritmo:         { name: 'Ritmo Acelerado', short: 'Ritmo Acelerado', type: 'magia', cost: 4, speed: 'rapido', target: 'unit', elements: ['Eletricidade'], region: 'Fordoho' },
+    corrente:      { name: 'Corrente de Trovões', short: 'Corrente', type: 'magia', cost: 7, speed: 'lento', target: 'chain', elements: ['Eletricidade'], region: 'Fordoho' },
+
+    timur_up:      { name: 'Timur De Lest (nível 2)', short: 'Timur II', type: 'campeao', cost: 4, power: 5, health: 4, elements: ['Eletricidade'], region: 'Panko', created: true },
+    espada:        { name: 'Espada da Honra', short: 'Espada', type: 'equipamento', cost: 3, speed: 'foco', target: 'equip', plus: [0, 0], elements: ['Água'], region: 'Panko', created: true },
+    escudo:        { name: 'Escudo da Ignorância', short: 'Escudo', type: 'equipamento', cost: 2, speed: 'foco', target: 'equip', plus: [0, 1], elements: ['Terra'], region: 'Panko', created: true },
+    lobo:          { name: 'Lobo Atroz', short: 'Lobo Atroz', type: 'criatura', cost: 2, power: 2, health: 2, elements: ['Neutro'], region: 'Panko', created: true }
   };
 
   const MUNITIONS = ['mun_fogo', 'mun_incap', 'mun_veneno'];
   const ELDRAC = ['baldric', 'baldric_up', 'isabel', 'fusao'];
+  const REGIONS = ['Valandur', 'Crimson', 'Panko', 'Fordoho'];
+  const LEVEL = { baldric: 'baldric_up', timur: 'timur_up' };
+  const isTimur = id => id === 'timur' || id === 'timur_up';
+  /* só a Espada e o Escudo podem ser usados juntos */
+  const PAIR = ['espada', 'escudo'];
 
   const DEFAULT_DECK = {
     sold_valandur: 2, alfred: 2, sold_crimson: 2, arthon: 3, baldric: 3, amanda: 3,
     ava: 3, isabel: 3, gorrion: 3, amalia: 3, resiliencia: 3
   };
+
+  const TIMUR_DECK = {
+    sold_panko: 2, comprar_equip: 2, corrente: 2, espada_escudo: 3, luxan: 3, frederick: 3,
+    timur: 3, carlos: 3, filipe: 3, ritmo: 3, victor: 3
+  };
+
+  const PRESETS = [
+    { id: 'baldric', name: 'Deck do Baldric', style: 'Controle', cards: DEFAULT_DECK },
+    { id: 'timur', name: 'Deck do Timur', style: 'Equipamentos e ataque', cards: TIMUR_DECK }
+  ];
+
+  const regionsOf = deck => REGIONS.filter(r => Object.entries(deck || {}).some(([id, n]) => n && CARDS[id] && CARDS[id].region === r));
 
   const deckable = () => Object.keys(CARDS)
     .filter(id => !CARDS[id].created)
@@ -57,7 +91,9 @@
     }
     if (total !== RULES.deckSize) errors.push('O baralho precisa de ' + RULES.deckSize + ' cartas (tem ' + total + ').');
     if (champions > RULES.maxChampions) errors.push('Máximo de ' + RULES.maxChampions + ' campeões.');
-    return { ok: errors.length === 0, total, champions, errors };
+    const regions = regionsOf(deck);
+    if (regions.length > RULES.maxRegions) errors.push('Máximo de ' + RULES.maxRegions + ' regiões: ' + regions.join(', ') + '.');
+    return { ok: errors.length === 0, total, champions, regions, errors };
   }
 
   /* ---------- utilidades ---------- */
@@ -80,9 +116,10 @@
 
   const def = x => CARDS[x.id];
   const isUnitCard = id => CARDS[id].type === 'criatura' || CARDS[id].type === 'campeao';
-  const hasKw = (u, kw) => (def(u).keywords || []).includes(kw);
-  const power = u => Math.max(0, def(u).power + u.powerMod + u.tempPower + (u.fury ? 1 : 0) + (u.aura ? 1 : 0));
-  const maxHealth = u => def(u).health + (u.fury ? 1 : 0) + (u.aura ? 1 : 0);
+  const hasKw = (u, kw) => (def(u).keywords || []).includes(kw) || (u.extra || []).includes(kw);
+  const equipBonus = (u, i) => (u.equip || []).reduce((t, id) => t + CARDS[id].plus[i], 0);
+  const power = u => Math.max(0, def(u).power + u.powerMod + u.tempPower + (u.fury ? 1 : 0) + (u.aura ? 1 : 0) + equipBonus(u, 0) + (u.honor || 0));
+  const maxHealth = u => def(u).health + (u.fury ? 1 : 0) + (u.aura ? 1 : 0) + equipBonus(u, 1) + (u.honor || 0) + (u.ward || 0);
   const health = u => maxHealth(u) - u.damage;
   const costOf = card => Math.max(0, def(card).cost - card.discount);
   const name = (s, p) => s.players[p].name;
@@ -99,7 +136,9 @@
   function makeUnit(s, id, owner, uid) {
     return {
       uid: uid || s.uid++, id, owner, damage: 0, powerMod: 0, tempPower: 0,
-      barrier: CARDS[id].barrier || 0, lock: null, amandaUsed: false, saveUsed: false, seen: 0, fury: false, aura: false
+      barrier: CARDS[id].barrier || 0, lock: null, amandaUsed: false, saveUsed: false, seen: 0, fury: false, aura: false,
+      equip: [], honor: 0, extra: [], stun: false, taunt: null, ward: 0, wardBase: 0, guardUsed: false, attacked: false,
+      killer: null, declined: false
     };
   }
 
@@ -158,7 +197,7 @@
   function createGame(opts) {
     const seed = (opts.seed === undefined ? Math.floor(Math.random() * 4294967296) : opts.seed) >>> 0;
     const s = {
-      v: 2, rng: seed, uid: 1, round: 0, attackToken: 0, tokenUsed: false, priority: 0, passes: 0,
+      v: 3, rng: seed, uid: 1, round: 0, attackToken: 0, tokenUsed: false, priority: 0, passes: 0,
       added: false, chainStarter: null, phase: 'mulligan', winner: null, stack: [], combat: null,
       queue: [], prompt: null, log: [], logCount: 0, players: []
     };
@@ -171,7 +210,7 @@
       shuffle(s, deck);
       s.players.push({
         name: opts.names[p], alma: RULES.alma, deck, hand: [], board: [], graveyard: [],
-        mana: 0, maxMana: 0, spellMana: 0, mulliganDone: false, leveled: false
+        mana: 0, maxMana: 0, spellMana: 0, mulliganDone: false, leveled: [], rally: false
       });
       for (let i = 0; i < RULES.startHand; i++) draw(s, p);
     }
@@ -199,7 +238,17 @@
     const t = CARDS[id].target;
     if (t === 'unit') return allUnits(s).map(u => u.uid);
     if (t === 'ally_or_alma') return s.players[p].board.map(u => u.uid).concat('alma');
+    if (t === 'equip') return s.players[p].board.filter(u => canEquip(u, id)).map(u => u.uid);
+    /* Corrente de Trovões: primeiro o aliado; precisa haver pelo menos um inimigo */
+    if (t === 'chain') return s.players[1 - p].board.length ? s.players[p].board.map(u => u.uid) : [];
     return [];
+  }
+
+  const canEquip = (u, id) => !u.equip.length || (PAIR.includes(id) && u.equip.every(e => e !== id && PAIR.includes(e)));
+
+  function validChain(s, p, list) {
+    if (!Array.isArray(list) || list.length < 2 || list.length > 4 || new Set(list).size !== list.length) return false;
+    return s.players[p].board.some(u => u.uid === list[0]) && list.slice(1).every(uid => s.players[1 - p].board.some(u => u.uid === uid));
   }
 
   const manaFor = (pl, id) => pl.mana + (CARDS[id].type === 'magia' ? pl.spellMana : 0);
@@ -217,9 +266,10 @@
     if ((speed === 'unidade' || speed === 'lento' || speed === 'foco') && context(s) !== 'main') return no('Só pode ser usada fora de combate e sem magias pendentes.');
     if (costOf(card) > manaFor(pl, card.id)) return no('Mana insuficiente.');
     if (speed === 'unidade' && pl.board.length >= RULES.boardSize) return no('Seu campo está cheio.');
+    if (isTimur(card.id) && pl.board.some(u => isTimur(u.id))) return no('Já há um Timur seu em campo.');
     const targets = d.target ? validTargets(s, p, card.id) : null;
     if (targets && !targets.length) return no('Não há alvo disponível.');
-    return { ok: true, targets };
+    return { ok: true, targets, chain: d.target === 'chain' ? s.players[1 - p].board.map(u => u.uid) : null };
   }
 
   function hasCastable(s, p) {
@@ -232,17 +282,36 @@
     });
   }
 
+  const hasToken = (s, p) => (s.attackToken === p && !s.tokenUsed) || s.players[p].rally;
   const canAttack = (s, p) => s.phase === 'play' && !s.prompt && s.priority === p && context(s) === 'main' &&
-    s.attackToken === p && !s.tokenUsed && s.players[p].board.length > 0;
+    hasToken(s, p) && s.players[p].board.some(u => !u.stun);
 
   function canBlock(s, blockerUid, attackerUid) {
     const b = findUnit(s, blockerUid), a = findUnit(s, attackerUid);
-    if (!b || !a) return false;
+    if (!b || !a || b.stun) return false;
     return !hasKw(a, 'elusivo') || hasKw(b, 'elusivo');
+  }
+
+  /* Carlos Martel: quem foi escolhido é obrigado a bloqueá-lo. Devolve {faixa: bloqueador}. */
+  function forcedBlocks(s) {
+    const out = {};
+    if (!s.combat) return out;
+    const used = new Set();
+    s.combat.lanes.forEach((lane, i) => {
+      const b = s.players[1 - s.combat.attacker].board.find(u => u.taunt === lane.a && !used.has(u.uid) && canBlock(s, u.uid, lane.a));
+      if (b) { out[i] = b.uid; used.add(b.uid); }
+    });
+    return out;
   }
 
   const lockCost = (s, uids) => uids.filter(uid => { const u = findUnit(s, uid); return u && u.lock; })
     .reduce((total, uid) => total + findUnit(s, uid).lock.n, 0);
+
+  const championId = (pl, base) => pl.leveled.includes(base) ? LEVEL[base] : base;
+  function insertInDeck(s, p, id) {
+    const pl = s.players[p];
+    pl.deck.splice(Math.floor(rand(s) * (pl.deck.length + 1)), 0, makeCard(s, id));
+  }
 
   /* Com um Baldric em campo, as cópias na mão viram a magia dele; sem ele, voltam a ser o campeão. */
   const isBaldric = id => id === 'baldric' || id === 'baldric_up';
@@ -251,7 +320,7 @@
       const onBoard = pl.board.some(u => isBaldric(u.id));
       for (const c of pl.hand) {
         if (onBoard && isBaldric(c.id)) { c.id = 'criar_mun'; c.discount = 0; }
-        else if (!onBoard && c.id === 'criar_mun') { c.id = pl.leveled ? 'baldric_up' : 'baldric'; c.discount = 0; }
+        else if (!onBoard && c.id === 'criar_mun') { c.id = championId(pl, 'baldric'); c.discount = 0; }
       }
     }
   }
@@ -295,6 +364,23 @@
       case 'isabel':
         createCard(s, p, 'troca');
         break;
+      case 'timur':
+        insertInDeck(s, p, 'escudo');
+        insertInDeck(s, p, 'espada');
+        log(s, name(s, p) + ' cria Escudo da Ignorância e Espada da Honra no baralho.');
+        break;
+      case 'victor': {
+        const n = s.players[1 - p].board.length;
+        u.tempPower += n;
+        if (n) log(s, 'Victor ganha +' + n + ' de ataque até a próxima rodada.');
+        break;
+      }
+      case 'luxan':
+        if (!hasToken(s, p)) { s.players[p].rally = true; log(s, name(s, p) + ' recebe a ficha de ataque.'); }
+        break;
+      case 'filipe':
+        s.queue.unshift({ op: 'ask', kind: 'filipe', source: uid });
+        break;
     }
   }
 
@@ -322,13 +408,14 @@
     pl.graveyard.push(card.id);
   }
 
-  /* Cada golpe passa por três perguntas antes de ser aplicado:
-     0 Troca Rápida, 1 Resiliência, 2 Isabel e Amanda. Devolve o aviso a mostrar, ou null. */
+  /* Cada golpe passa por quatro perguntas antes de ser aplicado:
+     0 Troca Rápida, 1 Resiliência, 2 Isabel e Amanda, 3 Frederick. Devolve o aviso a mostrar, ou null. */
   function nextReaction(s, hit, index) {
-    while (hit.stage < 3) {
+    while (hit.stage < 4) {
       const t = findUnit(s, hit.tgt);
-      if (!t || hit.amt <= 0) { hit.stage = 3; break; }
+      if (!t || hit.amt <= 0) { hit.stage = 4; break; }
       const p = t.owner;
+      const lethal = () => s.combat && !hit.resilient && hit.amt >= t.barrier + health(t);
       if (hit.stage === 0) {
         if (s.combat && hit.kind === 'strike' && hit.fromAttacker && findReaction(s, p, 'troca')) {
           const isabel = s.players[p].board.find(u => u.id === 'isabel' && u.uid !== t.uid && health(u) > 0);
@@ -339,12 +426,18 @@
         if (def(t).type === 'criatura' && t.barrier > 0 && hit.amt >= t.barrier && findReaction(s, p, 'resiliencia'))
           return { type: 'resiliencia', player: p, index, target: t.uid, amount: hit.amt, source: hit.src };
         hit.stage = 2;
-      } else {
-        if (s.combat && !hit.resilient && hit.amt >= t.barrier + health(t)) {
+      } else if (hit.stage === 2) {
+        if (lethal()) {
           const guard = s.players[p].board.find(u => u.id === 'fusao' && u.uid !== t.uid && health(u) > 0);
           if (guard) return { type: 'fusao', player: p, index, target: t.uid, other: guard.uid, amount: hit.amt, source: hit.src };
         }
         hit.stage = 3;
+      } else {
+        if (lethal()) {
+          const guard = s.players[p].board.find(u => u.id === 'frederick' && !u.guardUsed && u.uid !== t.uid && health(u) > 0);
+          if (guard) return { type: 'frederick', player: p, index, target: t.uid, other: guard.uid, amount: hit.amt, source: hit.src };
+        }
+        hit.stage = 4;
       }
     }
     return null;
@@ -371,6 +464,7 @@
         log(s, def(t).short + ' sofre ' + hit.amt + ' de dano' + (absorbed ? ' (' + absorbed + ' na Barreira)' : '') + '.');
       }
       updateFury(t);
+      if (health(t) <= 0 && hit.src && !t.killer) t.killer = hit.src;
       results.push({ hit, t, dealt, excess });
     }
     for (const r of results) {
@@ -388,35 +482,55 @@
     }
   }
 
-  function levelUp(s, p) {
-    const pl = s.players[p];
-    pl.leveled = true;
-    for (const u of pl.board) if (u.id === 'baldric') { u.id = 'baldric_up'; log(s, 'Baldric de ' + pl.name + ' subiu de nível!'); }
-    for (const c of pl.hand.concat(pl.deck)) if (c.id === 'baldric') c.id = 'baldric_up';
+  function levelUp(s, p, base) {
+    const pl = s.players[p], up = LEVEL[base];
+    if (!pl.leveled.includes(base)) pl.leveled.push(base);
+    for (const u of pl.board) if (u.id === base) { u.id = up; log(s, CARDS[base].short + ' de ' + pl.name + ' subiu de nível!'); }
+    for (const c of pl.hand.concat(pl.deck)) if (c.id === base) c.id = up;
+  }
+
+  /* Timur sobe de nível quando está com a Espada e o Escudo. */
+  function syncLevels(s) {
+    for (let p = 0; p < 2; p++) {
+      if (s.players[p].board.some(u => u.id === 'timur' && PAIR.every(e => u.equip.includes(e)))) levelUp(s, p, 'timur');
+    }
   }
 
   function processDeaths(s) {
-    let dying = allUnits(s).filter(u => health(u) <= 0);
-    if (!dying.length) return;
-    const extra = [];
-    for (const u of dying) {
-      if (u.id !== 'baldric_up' || u.saveUsed) continue;
+    /* 1. Baldric nível 2 se recusa a cair uma vez */
+    for (const u of allUnits(s)) {
+      if (health(u) > 0 || u.id !== 'baldric_up' || u.saveUsed) continue;
       u.saveUsed = true;
       u.damage = maxHealth(u) - 1;
+      u.killer = null;
       log(s, 'Baldric de ' + name(s, u.owner) + ' se recusa a cair e fica com 1 de vida.');
-      const options = s.players[1 - u.owner].board.filter(e => def(e).type === 'criatura' && health(e) > 0 && !extra.includes(e));
+      const options = s.players[1 - u.owner].board.filter(e => def(e).type === 'criatura' && health(e) > 0);
       if (options.length) {
         const victim = pick(s, options);
-        extra.push(victim);
+        victim.damage = maxHealth(victim);
+        victim.killer = u.uid;
         log(s, 'Baldric abate ' + def(victim).short + '.');
       }
     }
-    dying = dying.filter(u => health(u) <= 0).concat(extra);
+    /* 2. Escudo da Ignorância: o dono decide antes de a unidade cair */
+    const shielded = allUnits(s).find(u => health(u) <= 0 && u.equip.includes('escudo') && !u.declined);
+    if (shielded) {
+      s.queue.unshift({ op: 'deaths' });
+      s.prompt = { type: 'escudo', player: shielded.owner, target: shielded.uid };
+      return;
+    }
+    /* 3. quem ficou sem vida sai do campo */
+    const dying = allUnits(s).filter(u => health(u) <= 0);
     if (!dying.length) return;
     const gone = new Set(dying.map(u => u.uid));
     for (const pl of s.players) {
       for (const u of pl.board) if (gone.has(u.uid)) { pl.graveyard.push(u.id); log(s, def(u).short + ' de ' + pl.name + ' foi abatido(a).'); }
       pl.board = pl.board.filter(u => !gone.has(u.uid));
+    }
+    /* Espada da Honra: +1/+1 por abate, até +3/+3 */
+    for (const u of dying) {
+      const k = u.killer ? findUnit(s, u.killer) : null;
+      if (k && k.equip.includes('espada') && k.honor < 3) { k.honor += 1; log(s, 'Espada da Honra: ' + def(k).short + ' ganha +1/+1.'); }
     }
     const creatures = dying.filter(u => def(u).type === 'criatura').length;
     const avaFell = dying.some(u => u.id === 'ava');
@@ -427,10 +541,10 @@
         u.seen = Math.min(3, u.seen + creatures);
         if (u.seen >= 3 || avaFell) level = true;
       }
-      if (level) levelUp(s, p);
+      if (level) levelUp(s, p, 'baldric');
     }
     syncAuras(s);
-    processDeaths(s);
+    s.queue.unshift({ op: 'deaths' });
   }
 
   /* ---------- rodada ---------- */
@@ -443,6 +557,8 @@
       if (!i || !a) return;
       const at = pl.board.indexOf(i);
       const merged = makeUnit(s, 'fusao', p);
+      for (const e of i.equip.concat(a.equip)) if (canEquip(merged, e)) merged.equip.push(e);
+      merged.honor = Math.max(i.honor, a.honor);
       pl.board.splice(at, 1, merged);
       pl.board = pl.board.filter(u => u.uid !== a.uid);
       log(s, 'Isabel e Amanda de ' + pl.name + ' agora lutam como uma só.');
@@ -465,7 +581,7 @@
     spell: (s, op) => {
       const { id, owner, target } = op.item;
       const d = CARDS[id];
-      const unit = typeof target === 'number' ? findUnit(s, target) : null;
+      const unit = Array.isArray(target) ? findUnit(s, target[0]) : typeof target === 'number' ? findUnit(s, target) : null;
       if (d.target && target !== 'alma' && !unit) { log(s, d.short + ' não encontrou o alvo.'); return; }
       log(s, d.short + ' de ' + name(s, owner) + ' resolve' + (unit ? ' em ' + def(unit).short : '') + '.');
       if (id === 'mun_fogo') s.queue.unshift({ op: 'damage', hits: [{ src: null, srcOwner: owner, tgt: unit.uid, amt: 2, kind: 'spell', overwhelm: true, stage: 0 }] });
@@ -476,17 +592,70 @@
           createCard(s, owner, pick(s, MUNITIONS), 'uma Munição Alquímica');
           pl.hand[pl.hand.length - 1].discount = 1;
         } else log(s, 'A mão de ' + pl.name + ' está cheia: a Munição se perdeu.');
-        const copy = makeCard(s, pl.leveled ? 'baldric_up' : 'baldric');
-        pl.deck.splice(Math.floor(rand(s) * (pl.deck.length + 1)), 0, copy);
+        insertInDeck(s, owner, championId(pl, 'baldric'));
         log(s, pl.name + ' coloca um Baldric no próprio baralho.');
       }
       if (id === 'mun_incap') {
         unit.lock = unit.lock || { n: 0, next: 0 };
         unit.lock[s.combat && s.combat.attacker === unit.owner ? 'next' : 'n'] += 1;
       }
+      if (id === 'ritmo' && !unit.extra.includes('ataque_duplo')) unit.extra.push('ataque_duplo');
+      if (id === 'corrente') {
+        const ops = [];
+        for (const b of target.slice(1)) ops.push({ op: 'duel', a: target[0], b }, { op: 'deaths' });
+        s.queue.unshift(...ops);
+      }
+      if (id === 'comprar_equip') {
+        const pl = s.players[owner];
+        let i = pl.deck.length - 1;
+        while (i >= 0 && def(pl.deck[i]).type !== 'equipamento') i--;
+        if (i < 0) log(s, 'Não há equipamento no baralho de ' + pl.name + '.');
+        else if (pl.hand.length >= RULES.handLimit) log(s, 'A mão de ' + pl.name + ' está cheia: nada foi comprado.');
+        else { pl.hand.push(pl.deck.splice(i, 1)[0]); log(s, pl.name + ' compra um equipamento.'); }
+      }
+      if (id === 'espada_escudo') s.prompt = { type: 'equip', player: owner };
       if (id === 'pocao') {
         if (target === 'alma') healAlma(s, owner, 2);
         else { unit.damage = Math.max(0, unit.damage - 2); updateFury(unit); }
+      }
+    },
+
+    ask: (s, op) => {
+      const u = findUnit(s, op.source);
+      if (!u) return;
+      const own = s.players[u.owner].board, foes = s.players[1 - u.owner].board;
+      const list = op.kind === 'barrier' ? own.filter(x => x.barrier < 1)
+        : op.kind === 'stun' ? foes.filter(x => !x.stun)
+        : op.kind === 'taunt' ? foes.filter(x => !x.stun)
+        : foes;
+      if (!list.length) return;
+      s.prompt = { type: 'target', kind: op.kind, player: u.owner, source: u.uid, targets: list.map(x => x.uid), optional: op.kind === 'barrier' };
+    },
+
+    /* Corrente de Trovões: o aliado e um inimigo se golpeiam ao mesmo tempo */
+    duel: (s, op) => {
+      const a = findUnit(s, op.a), b = findUnit(s, op.b);
+      if (!a || !b) return;
+      const strike = (x, y) => ({ src: x.uid, srcOwner: x.owner, tgt: y.uid, amt: power(x), kind: 'effect', lifesteal: hasKw(x, 'roubo_de_vida'), stage: 0 });
+      s.queue.unshift({ op: 'damage', hits: [strike(a, b), strike(b, a)] });
+    },
+
+    /* efeitos "ao atacar" */
+    onAttack: s => {
+      const c = s.combat, p = c.attacker, pl = s.players[p];
+      for (const uid of c.lanes.map(l => l.a)) {
+        const u = findUnit(s, uid);
+        if (u.id === 'sold_panko') { log(s, 'Soldados de Panko ferem a Alma inimiga.'); damageAlma(s, 1 - p, 1); }
+        if (u.id === 'filipe' && !u.attacked) {
+          if (pl.board.length >= RULES.boardSize) log(s, 'Sem espaço no campo para o Lobo Atroz.');
+          else {
+            const wolf = makeUnit(s, 'lobo', p);
+            pl.board.splice(pl.board.indexOf(u) + 1, 0, wolf);
+            c.lanes.splice(c.lanes.findIndex(l => l.a === uid) + 1, 0, { a: wolf.uid, b: null, blocked: false });
+            log(s, 'Um Lobo Atroz ataca ao lado de Filipe.');
+          }
+        }
+        u.attacked = true;
       }
     },
 
@@ -496,30 +665,30 @@
       const a = s.players[c.attacker].board.find(u => u.uid === lane.a);
       if (!a) return;
       const defender = 1 - c.attacker;
-      if (!lane.blocked) {
-        const dmg = power(a);
-        damageAlma(s, defender, dmg);
-        if (hasKw(a, 'roubo_de_vida')) healAlma(s, c.attacker, dmg);
-        return;
-      }
-      const b = s.players[defender].board.find(u => u.uid === lane.b);
+      const b = lane.blocked ? s.players[defender].board.find(u => u.uid === lane.b) : null;
+      const double = hasKw(a, 'ataque_duplo');
       if (!b) {
-        if (hasKw(a, 'atropelar')) {
-          const dmg = power(a);
-          damageAlma(s, defender, dmg);
-          if (hasKw(a, 'roubo_de_vida')) healAlma(s, c.attacker, dmg);
-        }
+        if (lane.blocked && !hasKw(a, 'atropelar')) return;
+        for (let i = 0; i < (double ? 2 : 1); i++) hitAlma(s, a, defender);
         return;
       }
-      const attack = {
-        src: a.uid, srcOwner: a.owner, tgt: b.uid, amt: power(a), kind: 'strike', fromAttacker: true,
-        overwhelm: hasKw(a, 'atropelar'), lifesteal: hasKw(a, 'roubo_de_vida'), stage: 0
-      };
-      if (hasKw(a, 'ataque_rapido')) {
+      const attack = attackHit(a, b);
+      if (double) {
+        s.queue.unshift({ op: 'damage', hits: [attack] }, { op: 'deaths' }, { op: 'second', i: op.i }, { op: 'deaths' });
+      } else if (hasKw(a, 'ataque_rapido')) {
         s.queue.unshift({ op: 'damage', hits: [attack] }, { op: 'deaths' }, { op: 'counter', i: op.i }, { op: 'deaths' });
       } else {
         s.queue.unshift({ op: 'damage', hits: [attack, counterHit(a, b)] }, { op: 'deaths' });
       }
+    },
+
+    /* segundo golpe do Ataque Duplo, junto com o contra-golpe */
+    second: (s, op) => {
+      const lane = s.combat.lanes[op.i];
+      const a = findUnit(s, lane.a), b = findUnit(s, lane.b);
+      if (!a) return;
+      if (b) s.queue.unshift({ op: 'damage', hits: [attackHit(a, b), counterHit(a, b)] });
+      else if (hasKw(a, 'atropelar')) hitAlma(s, a, 1 - s.combat.attacker);
     },
 
     counter: (s, op) => {
@@ -534,6 +703,12 @@
       for (const u of s.players[attacker].board) {
         if (!u.lock) continue;
         u.lock = u.lock.next ? { n: u.lock.next, next: 0 } : null;
+      }
+      /* o +0/+1 do Frederick some; o dano que ele absorveu vai junto */
+      for (const u of allUnits(s)) {
+        if (u.ward) u.damage -= Math.min(u.ward, Math.max(0, u.damage - u.wardBase));
+        u.ward = 0;
+        u.guardUsed = false;
       }
       s.combat = null;
       s.chainStarter = null;
@@ -573,8 +748,11 @@
         pl.maxMana = Math.min(RULES.maxMana, pl.maxMana + 1);
         pl.mana = pl.maxMana;
       }
+      for (const pl of s.players) pl.rally = false;
       for (const u of allUnits(s)) {
         u.tempPower = 0;
+        u.stun = false;
+        u.taunt = null;
         if (hasKw(u, 'temporal')) { u.damage = 0; updateFury(u); }
         if (u.id === 'amalia' && u.barrier > 0) { u.powerMod += 1; log(s, 'Amalia ganha +1 de ataque.'); }
       }
@@ -590,8 +768,31 @@
           if (u.id === 'baldric' || u.id === 'baldric_up') createCard(s, p, pick(s, MUNITIONS), 'uma Munição Alquímica');
         }
       }
+      /* escolhas de início de rodada: Timur dos dois lados, depois Carlos de quem ataca */
+      const asks = [];
+      for (const p of [s.attackToken, 1 - s.attackToken]) {
+        for (const u of s.players[p].board) {
+          if (isTimur(u.id)) asks.push({ op: 'ask', kind: 'barrier', source: u.uid });
+          if (u.id === 'timur_up') asks.push({ op: 'ask', kind: 'stun', source: u.uid });
+        }
+      }
+      for (const u of s.players[s.attackToken].board) if (u.id === 'carlos') asks.push({ op: 'ask', kind: 'taunt', source: u.uid });
+      s.queue.unshift(...asks);
     }
   };
+
+  function hitAlma(s, a, defender) {
+    const dmg = power(a);
+    damageAlma(s, defender, dmg);
+    if (hasKw(a, 'roubo_de_vida')) healAlma(s, a.owner, dmg);
+  }
+
+  function attackHit(a, b) {
+    return {
+      src: a.uid, srcOwner: a.owner, tgt: b.uid, amt: power(a), kind: 'strike', fromAttacker: true,
+      overwhelm: hasKw(a, 'atropelar'), lifesteal: hasKw(a, 'roubo_de_vida'), stage: 0
+    };
+  }
 
   function counterHit(a, b) {
     return {
@@ -622,10 +823,13 @@
       }
       syncChampionSpells(s);
       syncAuras(s);
+      syncLevels(s);
       checkWin(s);
     }
     syncChampionSpells(s);
     syncAuras(s);
+    syncLevels(s);
+    checkWin(s);
     if (s.phase === 'over') { s.queue = []; s.prompt = null; }
   }
 
@@ -662,10 +866,29 @@
       const uid = blocks[i];
       if (uid) { lane.b = uid; lane.blocked = true; count++; }
     });
+    grantWards(s);
     c.step = 'respond';
     s.priority = c.attacker;
     s.added = false;
     log(s, name(s, defender) + (count ? ' bloqueia com ' + count + (count > 1 ? ' unidades.' : ' unidade.') : ' não bloqueia.'));
+  }
+
+  /* Frederick: +0/+1, durante a batalha, para o aliado à direita dele (na faixa ou no banco). */
+  function grantWards(s) {
+    const c = s.combat;
+    for (let p = 0; p < 2; p++) {
+      const lanes = c.lanes.map(l => c.attacker === p ? l.a : l.b);
+      const bench = s.players[p].board.map(u => u.uid).filter(uid => !lanes.includes(uid));
+      for (const f of s.players[p].board) {
+        if (f.id !== 'frederick') continue;
+        const row = lanes.includes(f.uid) ? lanes : bench;
+        const right = findUnit(s, row[row.indexOf(f.uid) + 1]);
+        if (!right) continue;
+        if (!right.ward) right.wardBase = right.damage;
+        right.ward += 1;
+        log(s, 'Frederick concede +0/+1 a ' + def(right).short + '.');
+      }
+    }
   }
 
   /* Pula janelas de resposta em que o jogador não tem nada para fazer. */
@@ -690,6 +913,38 @@
     if (pr.type === 'ava') {
       if (a.choice === 'pocao') createCard(s, p, 'pocao', 'uma carta');
       else createCard(s, p, pick(s, MUNITIONS), 'uma carta');
+      return;
+    }
+    if (pr.type === 'target') {
+      if (a.choice === 'skip') return;
+      const t = findUnit(s, a.choice), src = findUnit(s, pr.source);
+      if (!t || !src) return;
+      if (pr.kind === 'barrier') { giveBarrier(t, 1); log(s, def(src).short + ' concede Barreira 1 a ' + def(t).short + '.'); }
+      if (pr.kind === 'stun') { t.stun = true; log(s, def(src).short + ' paralisa ' + def(t).short + '.'); }
+      if (pr.kind === 'taunt') { t.taunt = src.uid; log(s, def(t).short + ' fica obrigado(a) a bloquear ' + def(src).short + '.'); }
+      if (pr.kind === 'filipe') {
+        s.queue.unshift({ op: 'damage', hits: [{ src: src.uid, srcOwner: p, tgt: t.uid, amt: 2, kind: 'effect', stage: 0 }] }, { op: 'deaths' });
+      }
+      return;
+    }
+    if (pr.type === 'equip') {
+      const pl = s.players[p];
+      const i = pl.deck.findIndex(c => c.id === a.choice);
+      if (i >= 0 && pl.hand.length < RULES.handLimit) { pl.hand.push(pl.deck.splice(i, 1)[0]); log(s, pl.name + ' compra um equipamento.'); }
+      else createCard(s, p, a.choice, 'um equipamento');
+      insertInDeck(s, p, championId(pl, 'timur'));
+      log(s, pl.name + ' coloca um Timur no próprio baralho.');
+      return;
+    }
+    if (pr.type === 'escudo') {
+      const t = findUnit(s, pr.target);
+      if (a.choice === 'yes') {
+        t.equip = t.equip.filter(e => e !== 'escudo');
+        t.damage = maxHealth(t) - 1;
+        t.killer = null;
+        updateFury(t);
+        log(s, 'Escudo da Ignorância se quebra: ' + def(t).short + ' fica com 1 de vida.');
+      } else t.declined = true;
       return;
     }
     const hit = s.queue[0].hits[pr.index];
@@ -717,6 +972,13 @@
         log(s, 'Isabel e Amanda recebem o dano no lugar de um aliado.');
       }
       hit.stage = 3;
+    } else if (pr.type === 'frederick') {
+      if (yes) {
+        findUnit(s, pr.other).guardUsed = true;
+        hit.tgt = pr.other;
+        log(s, 'Frederick recebe o dano no lugar de um aliado.');
+      }
+      hit.stage = 4;
     }
   }
 
@@ -727,7 +989,9 @@
 
     if (s.prompt) {
       if (a.type !== 'answer') return fail('Responda ao aviso primeiro.');
-      const valid = s.prompt.type === 'ava' ? ['municao', 'pocao'] : ['yes', 'no'];
+      const pr = s.prompt;
+      const valid = pr.type === 'ava' ? ['municao', 'pocao'] : pr.type === 'equip' ? PAIR
+        : pr.type === 'target' ? pr.targets.concat(pr.optional ? ['skip'] : []) : ['yes', 'no'];
       if (!valid.includes(a.choice)) return fail('Resposta inválida.');
       answer(s, a);
     } else if (s.phase === 'mulligan') {
@@ -747,7 +1011,7 @@
     } else if (a.type === 'play') {
       const check = canPlay(s, a.player, a.card);
       if (!check.ok) return fail(check.reason);
-      if (check.targets && !check.targets.includes(a.target)) return fail('Alvo inválido.');
+      if (check.chain ? !validChain(s, a.player, a.target) : check.targets && !check.targets.includes(a.target)) return fail('Alvo inválido.');
       const pl = s.players[a.player];
       const card = pl.hand.find(c => c.uid === a.card);
       const d = def(card);
@@ -759,9 +1023,14 @@
         s.passes = 0;
         log(s, pl.name + ' invoca ' + d.short + '.');
         s.queue.push({ op: 'summon', uid: unit.uid }, { op: 'priority', to: 1 - a.player });
+      } else if (d.type === 'equipamento' && !d.consumable) {
+        const unit = findUnit(s, a.target);
+        unit.equip.push(card.id);
+        log(s, pl.name + ' equipa ' + def(unit).short + ' com ' + d.short + '.');
+        s.queue.push({ op: 'deaths' });
       } else {
         pl.graveyard.push(card.id);
-        const item = { uid: card.uid, id: card.id, owner: a.player, target: d.target ? a.target : null };
+        const item = { uid: card.uid, id: card.id, owner: a.player, target: !d.target ? null : Array.isArray(a.target) ? a.target.slice() : a.target };
         if (d.speed === 'instantaneo' || d.speed === 'foco') {
           log(s, pl.name + ' usa ' + d.short + '.');
           s.queue.push({ op: 'spell', item }, { op: 'deaths' });
@@ -770,7 +1039,7 @@
           if (!s.combat && s.chainStarter === null) s.chainStarter = a.player;
           s.added = true;
           s.passes = 0;
-          const t = typeof item.target === 'number' ? findUnit(s, item.target) : null;
+          const t = findUnit(s, Array.isArray(item.target) ? item.target[0] : item.target);
           log(s, pl.name + ' conjura ' + d.short + (t ? ' mirando ' + def(t).short : '') + '.');
         }
       }
@@ -779,15 +1048,17 @@
       const pl = s.players[a.player];
       const uids = a.units || [];
       if (!uids.length || new Set(uids).size !== uids.length || !uids.every(uid => pl.board.some(u => u.uid === uid))) return fail('Escolha atacantes válidos.');
+      if (uids.some(uid => findUnit(s, uid).stun)) return fail('Unidade paralisada não ataca.');
       const extra = lockCost(s, uids);
       if (extra > pl.mana) return fail('Mana insuficiente para atacar com unidades incapacitadas.');
       pl.mana -= extra;
-      s.tokenUsed = true;
+      if (s.attackToken === a.player && !s.tokenUsed) s.tokenUsed = true; else pl.rally = false;
       s.combat = { attacker: a.player, step: 'block', lanes: uids.map(uid => ({ a: uid, b: null, blocked: false })) };
       s.priority = 1 - a.player;
       s.added = false;
       s.passes = 0;
       log(s, pl.name + ' ataca com ' + uids.map(uid => def(findUnit(s, uid)).short).join(', ') + (extra ? ' (pagou ' + extra + ' de mana)' : '') + '.');
+      s.queue.push({ op: 'onAttack' });
     } else if (a.type === 'block') {
       if (context(s) !== 'block') return fail('Não há ataque para bloquear.');
       const blocks = a.blocks || {};
@@ -797,6 +1068,9 @@
         const lane = s.combat.lanes[i];
         if (!lane || used.has(uid) || !s.players[a.player].board.some(u => u.uid === uid) || !canBlock(s, uid, lane.a)) return fail('Bloqueio inválido.');
         used.add(uid);
+      }
+      for (const [i, uid] of Object.entries(forcedBlocks(s))) {
+        if (blocks[i] !== uid) return fail(def(findUnit(s, uid)).short + ' é obrigado(a) a bloquear ' + def(findUnit(s, s.combat.lanes[i].a)).short + '.');
       }
       doBlock(s, blocks);
     } else if (a.type === 'ok') {
@@ -825,7 +1099,7 @@
 
   const Engine = {
     viewFor,
-    RULES, CARDS, MUNITIONS, DEFAULT_DECK, deckable, checkDeck, createGame, apply, whoActs, context,
+    RULES, CARDS, MUNITIONS, DEFAULT_DECK, PRESETS, REGIONS, LEVEL, regionsOf, forcedBlocks, hasToken, deckable, checkDeck, createGame, apply, whoActs, context,
     canPlay, canAttack, canBlock, lockCost, power, health, maxHealth, costOf, findUnit, isUnitCard,
     _internal: { makeUnit, makeCard, run, autoAdvance, giveBarrier }
   };
