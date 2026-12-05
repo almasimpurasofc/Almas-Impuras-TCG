@@ -31,11 +31,11 @@
     criar_mun:     { name: 'Criar Munição Alquímica', short: 'Criar Munição', type: 'magia', cost: 2, speed: 'rapido', elements: ['Fogo', 'Água'], region: 'Valandur', created: true },
     troca:         { name: 'Troca Rápida', short: 'Troca Rápida', type: 'magia', cost: 0, speed: 'reacao', fleeting: true, elements: ['Luz'], region: 'Valandur', created: true },
 
-    timur:         { name: 'Timur De Lest', short: 'Timur', type: 'campeao', cost: 4, power: 4, health: 3, elements: ['Eletricidade'], region: 'Panko' },
+    timur:         { name: 'Timur De Lest', short: 'Timur', type: 'campeao', cost: 4, power: 4, health: 4, keywords: ['ataque_rapido'], elements: ['Eletricidade'], region: 'Panko' },
     sold_panko:    { name: 'Soldados de Panko', short: 'Sold. Panko', type: 'criatura', cost: 1, power: 2, health: 1, elements: ['Neutro'], region: 'Panko' },
     luxan:         { name: 'Luxan Veritas', short: 'Luxan', type: 'criatura', cost: 3, power: 2, health: 2, elements: ['Luz'], region: 'Panko' },
     frederick:     { name: 'Frederick Conrad', short: 'Frederick', type: 'criatura', cost: 3, power: 1, health: 4, elements: ['Luz'], region: 'Panko' },
-    carlos:        { name: 'Carlos Martel', short: 'Carlos', type: 'criatura', cost: 4, power: 3, health: 2, elements: ['Trevas'], region: 'Panko' },
+    carlos:        { name: 'Carlos Martel', short: 'Carlos', type: 'criatura', cost: 4, power: 3, health: 3, keywords: ['ataque_rapido', 'oculto'], elements: ['Trevas'], region: 'Panko' },
     filipe:        { name: 'Filipe Constantino', short: 'Filipe', type: 'criatura', cost: 4, power: 3, health: 2, elements: ['Terra'], region: 'Panko' },
     victor:        { name: 'Victor Reynard', short: 'Victor', type: 'criatura', cost: 6, power: 5, health: 4, keywords: ['atropelar'], elements: ['Neutro'], region: 'Panko' },
     comprar_equip: { name: 'Comprar Equipamento', short: 'Comprar Equip.', type: 'magia', cost: 1, speed: 'rapido', elements: ['Neutro'], region: 'Panko' },
@@ -43,7 +43,7 @@
     ritmo:         { name: 'Ritmo Acelerado', short: 'Ritmo Acelerado', type: 'magia', cost: 4, speed: 'rapido', target: 'unit', elements: ['Eletricidade'], region: 'Fordoho' },
     corrente:      { name: 'Corrente de Trovões', short: 'Corrente', type: 'magia', cost: 7, speed: 'lento', target: 'chain', elements: ['Eletricidade'], region: 'Fordoho' },
 
-    timur_up:      { name: 'Timur De Lest (nível 2)', short: 'Timur II', type: 'campeao', cost: 4, power: 5, health: 4, elements: ['Eletricidade'], region: 'Panko', created: true },
+    timur_up:      { name: 'Timur De Lest (nível 2)', short: 'Timur II', type: 'campeao', cost: 4, power: 5, health: 5, keywords: ['ataque_rapido'], elements: ['Eletricidade'], region: 'Panko', created: true },
     espada:        { name: 'Espada da Honra', short: 'Espada', type: 'equipamento', cost: 3, speed: 'foco', target: 'equip', plus: [0, 0], elements: ['Água'], region: 'Panko', created: true },
     escudo:        { name: 'Escudo da Ignorância', short: 'Escudo', type: 'equipamento', cost: 2, speed: 'foco', target: 'equip', plus: [0, 1], elements: ['Terra'], region: 'Panko', created: true },
     lobo:          { name: 'Lobo Atroz', short: 'Lobo Atroz', type: 'criatura', cost: 2, power: 2, health: 2, elements: ['Neutro'], region: 'Panko', created: true }
@@ -119,7 +119,7 @@
   const hasKw = (u, kw) => (def(u).keywords || []).includes(kw) || (u.extra || []).includes(kw);
   const equipBonus = (u, i) => (u.equip || []).reduce((t, id) => t + CARDS[id].plus[i], 0);
   const power = u => Math.max(0, def(u).power + u.powerMod + u.tempPower + (u.fury ? 1 : 0) + (u.aura ? 1 : 0) + equipBonus(u, 0) + (u.honor || 0));
-  const maxHealth = u => def(u).health + (u.fury ? 1 : 0) + (u.aura ? 1 : 0) + equipBonus(u, 1) + (u.honor || 0) + (u.ward || 0);
+  const maxHealth = u => def(u).health + (u.fury ? 1 : 0) + (u.aura ? 1 : 0) + equipBonus(u, 1) + (u.honor || 0) + (u.bless || 0);
   const health = u => maxHealth(u) - u.damage;
   const costOf = card => Math.max(0, def(card).cost - card.discount);
   const name = (s, p) => s.players[p].name;
@@ -137,7 +137,7 @@
     return {
       uid: uid || s.uid++, id, owner, damage: 0, powerMod: 0, tempPower: 0,
       barrier: CARDS[id].barrier || 0, lock: null, amandaUsed: false, saveUsed: false, seen: 0, fury: false, aura: false,
-      equip: [], honor: 0, extra: [], stun: false, taunt: null, ward: 0, wardBase: 0, guardUsed: false, attacked: false,
+      equip: [], honor: 0, extra: [], stun: false, taunt: null, bless: 0, guardUsed: false, attacked: false,
       killer: null, declined: false
     };
   }
@@ -197,7 +197,7 @@
   function createGame(opts) {
     const seed = (opts.seed === undefined ? Math.floor(Math.random() * 4294967296) : opts.seed) >>> 0;
     const s = {
-      v: 3, rng: seed, uid: 1, round: 0, attackToken: 0, tokenUsed: false, priority: 0, passes: 0,
+      v: 4, rng: seed, uid: 1, round: 0, attackToken: 0, tokenUsed: false, priority: 0, passes: 0,
       added: false, chainStarter: null, phase: 'mulligan', winner: null, stack: [], combat: null,
       queue: [], prompt: null, log: [], logCount: 0, players: []
     };
@@ -234,9 +234,12 @@
     return s.stack.length ? 'response' : 'main';
   }
 
+  const hidden = (s, u) => !!s.combat && hasKw(u, 'oculto');
+
   function validTargets(s, p, id) {
     const t = CARDS[id].target;
-    if (t === 'unit') return allUnits(s).map(u => u.uid);
+    /* Oculto: durante o combate não pode ser alvo de magias */
+    if (t === 'unit') return allUnits(s).filter(u => !(CARDS[id].type === 'magia' && hidden(s, u))).map(u => u.uid);
     if (t === 'ally_or_alma') return s.players[p].board.map(u => u.uid).concat('alma');
     if (t === 'equip') return s.players[p].board.filter(u => canEquip(u, id)).map(u => u.uid);
     /* Corrente de Trovões: primeiro o aliado; precisa haver pelo menos um inimigo */
@@ -419,13 +422,13 @@
       const p = t.owner;
       const lethal = () => s.combat && !hit.resilient && hit.amt >= t.barrier + health(t);
       if (hit.stage === 0) {
-        if (s.combat && hit.kind === 'strike' && hit.fromAttacker && findReaction(s, p, 'troca')) {
+        if (s.combat && !hidden(s, t) && hit.kind === 'strike' && hit.fromAttacker && findReaction(s, p, 'troca')) {
           const isabel = s.players[p].board.find(u => u.id === 'isabel' && u.uid !== t.uid && health(u) > 0);
           if (isabel) return { type: 'troca', player: p, index, target: t.uid, other: isabel.uid, amount: hit.amt, source: hit.src };
         }
         hit.stage = 1;
       } else if (hit.stage === 1) {
-        if (def(t).type === 'criatura' && t.barrier > 0 && hit.amt >= t.barrier && findReaction(s, p, 'resiliencia'))
+        if (def(t).type === 'criatura' && !hidden(s, t) && t.barrier > 0 && hit.amt >= t.barrier && findReaction(s, p, 'resiliencia'))
           return { type: 'resiliencia', player: p, index, target: t.uid, amount: hit.amt, source: hit.src };
         hit.stage = 2;
       } else if (hit.stage === 2) {
@@ -576,6 +579,7 @@
         else returnToHand(s, p, e);
       }
       merged.honor = Math.max(i.honor, a.honor);
+      merged.bless = i.bless + a.bless;
       pl.board.splice(at, 1, merged);
       pl.board = pl.board.filter(u => u.uid !== a.uid);
       log(s, 'Isabel e Amanda de ' + pl.name + ' agora lutam como uma só.');
@@ -674,7 +678,7 @@
         }
         u.attacked = true;
       }
-      setWards(s);
+      frederickGrant(s);
     },
 
     lane: (s, op) => {
@@ -723,7 +727,6 @@
         u.lock = u.lock.next ? { n: u.lock.next, next: 0 } : null;
       }
       for (const u of allUnits(s)) {
-        changeWard(s, u, 0);
         u.guardUsed = false;
       }
       s.combat = null;
@@ -882,43 +885,21 @@
       const uid = blocks[i];
       if (uid) { lane.b = uid; lane.blocked = true; count++; }
     });
-    setWards(s);
     c.step = 'respond';
     s.priority = c.attacker;
     s.added = false;
     log(s, name(s, defender) + (count ? ' bloqueia com ' + count + (count > 1 ? ' unidades.' : ' unidade.') : ' não bloqueia.'));
   }
 
-  /* Frederick: +0/+1 durante a fase de ataque para o aliado à direita dele (na faixa ou no banco).
-     É recalculado na declaração do ataque e nos bloqueios; ao sair, leva junto o dano que absorveu. */
-  function setWards(s) {
-    const c = s.combat, wards = new Map();
-    for (let p = 0; p < 2; p++) {
-      const lanes = c.lanes.map(l => c.attacker === p ? l.a : l.b);
-      const bench = s.players[p].board.map(u => u.uid).filter(uid => !lanes.includes(uid));
-      for (const f of s.players[p].board) {
-        if (f.id !== 'frederick') continue;
-        const row = lanes.includes(f.uid) ? lanes : bench;
-        const right = findUnit(s, row[row.indexOf(f.uid) + 1]);
-        if (right) wards.set(right.uid, (wards.get(right.uid) || 0) + 1);
-      }
-    }
-    for (const u of allUnits(s)) changeWard(s, u, wards.get(u.uid) || 0);
-  }
-
-  function changeWard(s, u, n) {
-    if (n > u.ward) {
-      if (!u.ward) u.wardBase = u.damage;
-      log(s, 'Frederick concede +0/+1 a ' + def(u).short + '.');
-      u.ward = n;
-      return;
-    }
-    if (n === u.ward) return;
-    const alive = health(u) > 0;
-    u.damage -= Math.min(u.ward - n, Math.max(0, u.damage - u.wardBase));
-    u.ward = n;
-    /* quem estava de pé (por exemplo, salvo pelo Escudo) não cai por perder o bônus */
-    if (alive && health(u) <= 0) u.damage = maxHealth(u) - 1;
+  /* Frederick: ao atacar, concede +0/+1 permanente a quem ataca à direita dele. */
+  function frederickGrant(s) {
+    const lanes = s.combat.lanes;
+    lanes.forEach((lane, i) => {
+      const f = findUnit(s, lane.a), next = lanes[i + 1] && findUnit(s, lanes[i + 1].a);
+      if (!f || f.id !== 'frederick' || !next) return;
+      next.bless++;
+      log(s, 'Frederick concede +0/+1 a ' + def(next).short + '.');
+    });
   }
 
   /* Pula janelas de resposta em que o jogador não tem nada para fazer. */

@@ -12,7 +12,7 @@
   /* a magia do Timur saiu da montagem: quem a tinha salva passa para o deck pronto atual */
   const validDeck = d => d && E.checkDeck(d).ok ? d : Object.assign({}, d && d.espada_escudo ? E.PRESETS[1].cards : E.DEFAULT_DECK);
   /* partida salva por uma versão antiga das cartas não é retomada */
-  const savedGame = () => { const g = store.get('save', null); return g && g.state && g.state.v === 3 ? g : null; };
+  const savedGame = () => { const g = store.get('save', null); return g && g.state && g.state.v === 4 ? g : null; };
   let state = null;
   const online = window.Net && window.Net.available();
   const invited = (() => { try { return (new URLSearchParams(location.search).get('sala') || '').toUpperCase().slice(0, 5); } catch (e) { return ''; } })();
@@ -285,6 +285,7 @@
     if ((u.extra || []).includes('ataque_duplo')) tags.push('<span title="Ataque Duplo">Duplo</span>');
     if (hasEquip(u, 'espada')) tags.push(`<span class="eq">Espada${u.honor ? ' +' + u.honor : ''}</span>`);
     if (hasEquip(u, 'escudo')) tags.push('<span class="eq">Escudo</span>');
+    if ((d.keywords || []).includes('oculto')) tags.push('<span title="Oculto">Oculto</span>');
     if (u.lock) tags.push(`<span>Incap. ${u.lock.n || u.lock.next}</span>`);
     if ((d.keywords || []).includes('atropelar')) tags.push('<span title="Atropelar">Atrop.</span>');
     if (u.id === 'baldric') tags.push(`<span>${u.seen}/3</span>`);
@@ -550,10 +551,10 @@
       ${sec('Partida', ['Cada jogador tem 20 Pontos de Alma. Quem chegar a 0 perde.', 'Baralho de 30 cartas, até 3 cópias, até 6 campeões e no máximo 2 regiões (Fordoho, Valandur, Crimson, Panko). Mão inicial de 4, com uma troca.', 'A cada rodada: +1 de mana (até 9), compra de 1 carta e a ficha de ataque muda de lado.', 'Até 3 de mana não usada ficam na reserva, só para magias.', 'Mão de no máximo 9; carta extra é descartada. Precisar comprar com o baralho vazio é derrota.', 'As ações se alternam. A rodada acaba quando os dois passam seguidos.'])}
       ${sec('Combate', ['Até 5 unidades por lado. Quem tem a ficha ataca uma vez por rodada.', 'Atacante bloqueado não fere a Alma, a não ser com Atropelar. O dano nas unidades permanece.', 'Resolve da esquerda para a direita.'])}
       ${sec('Velocidades', ['Lento: fora de combate; o oponente pode responder.', 'Foco: fora de combate; resolve na hora.', 'Rápido: também em combate; pode ser respondido.', 'Instantâneo: também em combate; resolve na hora.', 'Reação: o jogo oferece quando a condição acontece.'])}
-      ${sec('Palavras-chave', ['Barreira: vida extra até ser destruída; não soma, vale a maior.', 'Ataque Rápido: ao atacar, golpeia primeiro.', 'Atropelar: o dano que sobra vai para a Alma.', 'Roubo de Vida: o dano causado cura sua Alma.', 'Elusivo: só é bloqueado por Elusivo.', 'Fúria: +1/+1 com menos da metade da vida.', 'Temporal: recupera toda a vida no início da rodada.', 'Ataque Duplo: ao atacar, golpeia primeiro e depois outra vez junto com o bloqueador.', 'Paralisado: não ataca nem bloqueia até a próxima rodada.', 'Fugaz: sai da mão no fim da rodada.', 'Consumível: usado uma vez. Outros equipamentos ficam na unidade até ela sair do campo.'])}
+      ${sec('Palavras-chave', ['Barreira: vida extra até ser destruída; não soma, vale a maior.', 'Ataque Rápido: ao atacar, golpeia primeiro.', 'Atropelar: o dano que sobra vai para a Alma.', 'Roubo de Vida: o dano causado cura sua Alma.', 'Elusivo: só é bloqueado por Elusivo.', 'Oculto: não pode ser alvo de magias durante o combate.', 'Fúria: +1/+1 com menos da metade da vida.', 'Temporal: recupera toda a vida no início da rodada.', 'Ataque Duplo: ao atacar, golpeia primeiro e depois outra vez junto com o bloqueador.', 'Paralisado: não ataca nem bloqueia até a próxima rodada.', 'Fugaz: sai da mão no fim da rodada.', 'Consumível: usado uma vez. Outros equipamentos ficam na unidade até ela sair do campo.'])}
       ${sec('Como o jogo interpreta as cartas', ['Troca Rápida vale quando um atacante vai acertar uma unidade sua. Basta Isabel estar em campo, no combate ou não.', 'Poção de Cura é usada fora de combate, sem passar a vez, em aliados ou na sua Alma (máximo 20).', 'Ava: você escolhe entre Poção ou uma Munição sorteada.', 'Munição sem tipo definido é sorteada entre as três.', 'Incapacitante acumula (+1 de mana por uso) e dura até o próximo ataque do lado da unidade.', 'Soldados de Valandur ganham +1/+1 só com um Eldrac aliado em campo (Baldric, Isabel ou Isabel e Amanda). Se perderem o bônus já feridos, podem cair.', 'Reduções de ataque e o bônus de Amalia são permanentes.', 'Baldric conta criaturas abatidas dos dois lados enquanto está em campo. Ao subir de nível, todas as cópias sobem.', 'Com o campeão em campo, as outras cópias na mão viram a magia dele: Baldric, Criar Munição Alquímica; Timur, Espada da Honra e Escudo da Ignorância.', 'Com o campo cheio não dá para invocar.'])}
       ${sec('Equipamentos', ['Equipar é como invocar: fora de combate, e a vez passa para o oponente.', 'Uma unidade leva um equipamento; só Espada e Escudo vão juntos.', 'Se a unidade for abatida, os equipamentos voltam para a mão. O Escudo usado para salvá-la é destruído.'])}
-      ${sec('Interpretações do deck do Timur', ['A "Espada da Glória" citada no Timur é a Espada da Honra.', 'Espada e Escudo (magia do Timur) é lenta: compra do baralho o equipamento escolhido; se não houver, cria um na mão.', 'Paralisar (Timur nível 2) é obrigatório e só em inimigos. A Barreira 1 é opcional.', 'Luxan dá uma ficha de ataque se você não tiver uma pronta; o oponente não perde a dele.', 'Frederick: vale durante a fase de ataque, atacando ou defendendo; "à direita" é na faixa de combate ou, fora dela, no banco. O bônus não derruba ninguém ao acabar. Ele só protege aliados.', 'Lobo Atroz entra já atacando, ao lado de Filipe. Sem espaço, é destruído e não conta como criatura abatida.', 'Carlos: a escolha vale na rodada; o bloqueio é obrigatório se a unidade puder bloquear.', 'Ritmo Acelerado dá Ataque Duplo para sempre.', 'Corrente de Trovões: golpes simultâneos, um inimigo por vez, até o aliado cair.'])}
+      ${sec('Interpretações do deck do Timur', ['A "Espada da Glória" citada no Timur é a Espada da Honra.', 'Espada e Escudo (magia do Timur) é lenta: compra do baralho o equipamento escolhido; se não houver, cria um na mão.', 'Paralisar (Timur nível 2) é obrigatório e só em inimigos. A Barreira 1 é opcional.', 'Luxan dá uma ficha de ataque se você não tiver uma pronta; o oponente não perde a dele.', 'Frederick: o +0/+1 é concedido só quando ele ataca, a quem ataca à direita dele. É permanente e acumula a cada ataque. Receber o dano no lugar de um aliado vale em qualquer combate.', 'Oculto vale contra magias dos dois lados, incluindo Resiliência e Troca Rápida.', 'Lobo Atroz entra já atacando, ao lado de Filipe. Sem espaço, é destruído e não conta como criatura abatida.', 'Carlos: a escolha vale na rodada; o bloqueio é obrigatório se a unidade puder bloquear.', 'Ritmo Acelerado dá Ataque Duplo para sempre.', 'Corrente de Trovões: golpes simultâneos, um inimigo por vez, até o aliado cair.'])}
       ${btn('closerules', 'Fechar', 'class="main"')}`, 'solid', 'wide');
   }
 
@@ -756,7 +757,7 @@
   });
 
   function boot(data) {
-    if (data && data.state && data.state.v === 3) { state = data.state; ui.seen = data.seen; ui.screen = 'game'; ui.viewer = E.whoActs(state) || 0; ui.covered = ui.hide && state.phase !== 'over'; }
+    if (data && data.state && data.state.v === 4) { state = data.state; ui.seen = data.seen; ui.screen = 'game'; ui.viewer = E.whoActs(state) || 0; ui.covered = ui.hide && state.phase !== 'over'; }
     render();
   }
   window.claude?.hot?.snapshot?.(() => ui.screen === 'game' && !ui.net ? { state, seen: ui.seen } : {});

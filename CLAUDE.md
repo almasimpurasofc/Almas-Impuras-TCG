@@ -26,7 +26,10 @@ Sons, música e animações ficam em `src/fx.js` (campeão novo: incluir em `LEV
 - Temporal: recupera a vida no início do turno. Poções somem ao usar; outros equipamentos persistem.
 - Equipar é como invocar unidade: passa a vez. Unidade abatida devolve os equipamentos para a mão.
 - Magia de campeão do Timur: "Espada da Honra e Escudo da Ignorância" (não entra na montagem).
-- Frederick: bônus vale durante a fase de ataque. Luxan: ganha ficha de ataque sem tirar a do oponente.
+- Frederick: o +0/+1 é concedido só quando ele ataca e é permanente. Poção de Cura não é equipável e não passa a vez. Lobo destruído não conta para o Baldric.
+- Luxan: ganha ficha de ataque sem tirar a do oponente.
+- Oculto: não pode ser alvo de magias durante a fase de combate.
+- Jogadores automáticos só usam Espada e Escudo no Timur; sem ele, guardam na mão.
 - Lobo Atroz sem espaço no ataque é destruído.
 - Baralho com no máximo 2 regiões: Fordoho, Valandur, Crimson, Panko.
 - Elementos: Ar, Fogo, Terra, Água, Eletricidade, Trevas, Criação, Maldição de Mana (sem elemento); cartas também usam Luz e Neutro.

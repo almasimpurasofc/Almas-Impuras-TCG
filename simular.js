@@ -3,6 +3,7 @@
 const E = require('./src/engine.js');
 const N = +process.argv[2] || 3000;
 const C = E.CARDS;
+const isTimur = u => u.id === 'timur' || u.id === 'timur_up';
 const value = u => E.power(u) * 2 + E.health(u) + u.barrier + (u.equip || []).length * 2;
 const best = (list, f) => list.slice().sort((a, b) => f(b) - f(a))[0];
 
@@ -11,7 +12,7 @@ function choose(s) {
   if (s.prompt) {
     const pr = s.prompt;
     if (pr.type === 'ava') return { type: 'answer', choice: 'municao' };
-    if (pr.type === 'equip') return { type: 'answer', choice: me.board.some(u => u.equip.includes('escudo')) ? 'espada' : 'escudo' };
+    if (pr.type === 'equip') return { type: 'answer', choice: ['escudo', 'espada'].find(id => !me.hand.some(c => c.id === id) && !me.board.some(u => isTimur(u) && u.equip.includes(id))) || 'escudo' };
     if (pr.type === 'target') {
       const units = pr.targets.map(uid => E.findUnit(s, uid));
       const pickOne = pr.kind === 'filipe' ? (best(units.filter(u => E.health(u) + u.barrier <= 2), value) || best(units, value))
@@ -43,11 +44,16 @@ function choose(s) {
     const id = card.id;
     let target;
     if (id === 'pocao') { if (me.alma >= 19) continue; target = 'alma'; }
-    else if (id === 'espada' || id === 'escudo') target = best(k.targets.map(uid => E.findUnit(s, uid)), u => (u.id === 'timur' ? 100 : 0) + value(u)).uid;
+    else if (id === 'espada' || id === 'escudo') {
+      /* só no Timur: sem ele em campo, o equipamento fica guardado na mão */
+      const timur = me.board.find(u => isTimur(u) && k.targets.includes(u.uid));
+      if (!timur) continue;
+      target = timur.uid;
+    }
     else if (id === 'ritmo') {
       /* só em quem pode atacar agora */
       if (!E.canAttack(s, p)) continue;
-      const x = best(me.board.filter(u => !u.stun && !u.extra.includes('ataque_duplo') && E.power(u) >= 3), value);
+      const x = best(me.board.filter(u => k.targets.includes(u.uid) && !u.stun && !u.extra.includes('ataque_duplo') && E.power(u) >= 3), value);
       if (!x) continue;
       target = x.uid;
     } else if (id === 'corrente') {
@@ -55,7 +61,7 @@ function choose(s) {
       const foes = op.board.slice().sort((a, b) => value(a) - value(b)).slice(0, 3);
       target = [ally.uid].concat(foes.map(u => u.uid));
     } else if (k.targets) {
-      const foes = op.board.filter(u => id === 'mun_fogo' ? E.health(u) + u.barrier <= 2 : E.power(u) > 0);
+      const foes = op.board.filter(u => k.targets.includes(u.uid)).filter(u => id === 'mun_fogo' ? E.health(u) + u.barrier <= 2 : E.power(u) > 0);
       if (!foes.length) continue;
       target = best(foes, value).uid;
     }

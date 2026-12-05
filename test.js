@@ -199,7 +199,7 @@ test('decks prontos válidos e limite de duas regiões', () => {
   for (const id of ['timur_up', 'espada', 'escudo', 'lobo', 'espada_escudo']) assert(!E.deckable().includes(id), id);
 });
 test('valores das cartas de Panko e Fordoho', () => {
-  const v = { sold_panko: [1, 2, 1], luxan: [3, 2, 2], frederick: [3, 1, 4], carlos: [4, 3, 2], filipe: [4, 3, 2], victor: [6, 5, 4], timur: [4, 4, 3], timur_up: [4, 5, 4], lobo: [2, 2, 2] };
+  const v = { sold_panko: [1, 2, 1], luxan: [3, 2, 2], frederick: [3, 1, 4], carlos: [4, 3, 3], filipe: [4, 3, 2], victor: [6, 5, 4], timur: [4, 4, 4], timur_up: [4, 5, 5], lobo: [2, 2, 2] };
   for (const [id, [c, p, h]] of Object.entries(v)) { const d = E.CARDS[id]; assert.deepStrictEqual([d.cost, d.power, d.health], [c, p, h], id); }
   assert.deepStrictEqual(['corrente', 'comprar_equip', 'espada_escudo', 'ritmo', 'espada', 'escudo'].map(id => E.CARDS[id].cost), [7, 1, 2, 4, 3, 2]);
 });
@@ -212,7 +212,7 @@ test('Timur cria os equipamentos, equipa os dois e sobe de nível', () => {
   const again = card(s, 0, 'espada'); assert(!E.canPlay(s, 0, again.uid).ok, 'duas espadas não');
   s.players[0].mana = 9;
   play(s, 0, 'escudo', t.uid);
-  assert.strictEqual(t.id, 'timur_up'); assert.strictEqual(E.power(t), 5); assert.strictEqual(E.health(t), 5);
+  assert.strictEqual(t.id, 'timur_up'); assert.strictEqual(E.power(t), 5); assert.strictEqual(E.health(t), 6);
   assert(s.players[0].leveled.includes('timur'));
   const second = card(s, 0, 'timur_up'); run(s); assert.strictEqual(second.id, 'espada_escudo');
   s.players[0].board = []; run(s); assert.strictEqual(second.id, 'timur_up');
@@ -275,15 +275,20 @@ test('Luxan dá a ficha de ataque sem tirar a do oponente', () => {
   play(s, 0, 'luxan'); s.priority = 0; assert(E.canAttack(s, 0));
   fight(s, [s.players[0].board[0]], {}); assert(!E.hasToken(s, 0)); assert(E.hasToken(s, 1));
 });
-test('Frederick: +0/+1 à direita sem derrubar ao acabar', () => {
-  const s = game(), f = unit(s, 0, 'frederick'), r = unit(s, 0, 'alfred'), b = unit(s, 1, 'sold_valandur');
-  fight(s, [f, r], { 1: b.uid });
-  assert.strictEqual(s.prompt.type, 'frederick'); answer(s, 'no');
-  assert(!alive(s, r), '1+1 de vida contra 2 de ataque cai');
-  const s2 = game(), f2 = unit(s2, 0, 'frederick'), r2 = unit(s2, 0, 'amanda'), b2 = unit(s2, 1, 'sold_valandur');
-  r2.damage = 1; fight(s2, [f2, r2], { 1: b2.uid });
-  assert(alive(s2, r2) || s2.prompt, 'com +1 sobrevive');
-  assert.strictEqual(r2.ward, 0);
+test('Frederick: +0/+1 à direita ao atacar', () => {
+  const s = game(), f = unit(s, 0, 'frederick'), r = unit(s, 0, 'amanda'), b = unit(s, 1, 'sold_valandur');
+  r.damage = 1; fight(s, [f, r], { 1: b.uid });
+  assert(alive(s, r) || s.prompt, 'com +1 sobrevive');
+  assert.strictEqual(r.bless, 1);
+});
+test('Frederick não dá bônus fora do ataque dele', () => {
+  const s = game(), f = unit(s, 0, 'frederick'), r = unit(s, 0, 'alfred'), x = unit(s, 0, 'gorrion'); unit(s, 1, 'ava'); card(s, 1, 'mun_fogo');
+  act(s, { type: 'attack', player: 0, units: [x.uid] });
+  assert.strictEqual(r.bless, 0, 'no banco'); assert.strictEqual(f.bless, 0);
+  const s2 = game(), a = unit(s2, 0, 'gorrion'), g = unit(s2, 1, 'frederick'), h = unit(s2, 1, 'alfred'); card(s2, 1, 'mun_fogo');
+  act(s2, { type: 'attack', player: 0, units: [a.uid] });
+  act(s2, { type: 'block', player: 1, blocks: { 0: g.uid } });
+  assert.strictEqual(h.bless, 0, 'defendendo');
 });
 test('Frederick leva o golpe no lugar de um aliado, uma vez por batalha', () => {
   const s = game(), a = unit(s, 0, 'gorrion'), b = unit(s, 1, 'alfred'), f = unit(s, 1, 'frederick');
@@ -343,13 +348,26 @@ test('Lobo sem espaço é destruído', () => {
   assert.strictEqual(s.players[0].board.length, 5); assert(!s.players[0].board.some(u => u.id === 'lobo'));
   assert(s.log.some(l => /Lobo Atroz é destruído/.test(l.text)));
 });
-test('Frederick vale desde a declaração do ataque e acaba depois', () => {
+test('Oculto: sem magia como alvo durante o combate', () => {
+  const s = game(), c = unit(s, 0, 'carlos'), o = unit(s, 1, 'gorrion'), m = card(s, 1, 'mun_fogo');
+  s.priority = 1; assert(E.canPlay(s, 1, m.uid).targets.includes(c.uid), 'fora do combate pode');
+  s.priority = 0; act(s, { type: 'attack', player: 0, units: [c.uid] });
+  const k = E.canPlay(s, 1, m.uid);
+  assert(k.ok && k.targets.includes(o.uid) && !k.targets.includes(c.uid));
+  assert(!E.apply(s, { type: 'play', player: 1, card: m.uid, target: c.uid }).ok);
+});
+test('Frederick: bônus permanente, acumula a cada ataque', () => {
   const s = game(), f = unit(s, 0, 'frederick'), r = unit(s, 0, 'alfred'); unit(s, 1, 'gorrion'); card(s, 1, 'mun_fogo');
   act(s, { type: 'attack', player: 0, units: [f.uid, r.uid] });
   assert.strictEqual(E.health(r), 2, 'antes dos bloqueios');
   act(s, { type: 'block', player: 1, blocks: {} });
   let n = 0; while (s.combat && n++ < 10) act(s, { type: 'ok', player: s.priority });
-  assert.strictEqual(r.ward, 0); assert.strictEqual(E.health(r), 1);
+  assert.strictEqual(r.bless, 1); assert.strictEqual(E.health(r), 2, 'continua depois do combate');
+  s.players[0].board.splice(0, 1);
+  assert.strictEqual(E.health(r), 2, 'continua sem o Frederick');
+  s.players[0].board.unshift(f); s.attackToken = 0; s.tokenUsed = false; s.priority = 0;
+  act(s, { type: 'attack', player: 0, units: [f.uid, r.uid] });
+  assert.strictEqual(r.bless, 2);
 });
 test('Escudo salva quem tinha o bônus do Frederick', () => {
   const s = game(); unit(s, 0, 'gorrion');
