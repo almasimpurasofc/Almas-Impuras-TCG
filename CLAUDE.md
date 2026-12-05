@@ -13,7 +13,7 @@ Ao mudar o formato do estado da partida, subir `v` em `createGame` e as checagen
 
 Carta que cita, cria ou se transforma em outra: incluir em `RELATED` (`src/ui.js`) para aparecer ao deslizar na carta ampliada.
 
-Sons, música e animações ficam em `src/fx.js` (campeão novo: incluir em `LEVEL`). Efeitos em `assets/sfx/*.mp3` (o build embute); músicas em `docs/audio/` (`menu.mp3`, `partida.mp3`).
+Sons, música e animações ficam em `src/fx.js` (campeão novo: incluir em `LEVEL`). Filtros da montagem: `FILTERS` em `src/ui.js` (elemento ou região nova: incluir lá). Efeitos em `assets/sfx/*.mp3` (o build embute); músicas em `docs/audio/` (`menu.mp3`, `partida.mp3`).
 
 ## Regras definidas pelo dono
 - 20 Pontos de Alma; baralho de 30; mão inicial 4 com uma troca; mana até 9, até 3 reservada para magias.
@@ -32,7 +32,7 @@ Sons, música e animações ficam em `src/fx.js` (campeão novo: incluir em `LEV
 - Jogadores automáticos só usam Espada e Escudo no Timur; sem ele, guardam na mão.
 - Lobo Atroz sem espaço no ataque é destruído.
 - Baralho com no máximo 2 regiões: Fordoho, Valandur, Crimson, Panko.
-- Elementos: Ar, Fogo, Terra, Água, Eletricidade, Trevas, Criação, Maldição de Mana (sem elemento); cartas também usam Luz e Neutro.
+- Elementos: Ar, Fogo, Terra, Água, Eletricidade, Trevas, Criação, Maldição de Mana (sem elemento, conta como Neutro: não tem filtro próprio); cartas também usam Luz e Neutro.
 
 ## Decks prontos
 `E.PRESETS` (`src/engine.js`): Baldric (Valandur e Crimson) e Timur (Panko e Fordoho). Subida de nível: `LEVEL` em `src/engine.js` e em `src/fx.js`.

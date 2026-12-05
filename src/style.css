@@ -161,3 +161,44 @@ div.banner{position:fixed;left:16px;right:16px;top:calc(8px + env(safe-area-inse
 .splash span{font:400 22px var(--display);color:var(--gold);animation:splash-pulse 1.8s ease-in-out infinite}
 @keyframes splash-pulse{50%{opacity:.35}}
 @media (prefers-reduced-motion:reduce){.splash span{animation:none}}
+
+.bigcard,.hcard img,.mull img,.pickcard img{aspect-ratio:5/7}
+.filters{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+.fgroup{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.fgroup>span{width:100%;font-size:12px}
+.chip{padding:5px 10px;font-size:12px;border-radius:99px}
+.chip small{opacity:.65;font-weight:400}
+.chip.on{background:var(--gold);border-color:var(--gold);color:#241006}
+.chip.none:not(.on){opacity:.45;border-style:dashed}
+
+.fxlayer{position:fixed;inset:0;z-index:15;pointer-events:none;overflow:hidden;perspective:900px}
+.fx-draw{position:absolute}
+.fx-draw>img{width:100%;height:100%;border-radius:5px;display:block}
+.fx-flip{position:relative;width:100%;height:100%;transform-style:preserve-3d}
+.fx-flip img{position:absolute;inset:0;width:100%;height:100%;border-radius:6px;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 6px 18px #000a}
+.fx-flip .face{transform:rotateY(180deg)}
+.fx-num{position:absolute;transform:translate(-50%,-50%);font:700 24px var(--body);white-space:nowrap;text-shadow:0 0 4px #000,0 2px 3px #000;animation:fx-rise 1.15s ease-out both}
+.fx-num.big{font-size:34px}
+.fx-num.bad{color:var(--bad)}.fx-num.good{color:var(--good)}.fx-num.bar{color:#e8f0fa;font-size:14px}.fx-num.gold{color:var(--gold);font-size:17px}
+@keyframes fx-rise{0%{opacity:0;margin-top:8px;scale:.5}20%{opacity:1;scale:1.25}35%{scale:1}75%{opacity:1}100%{opacity:0;margin-top:-34px}}
+.fx-ring{position:absolute;border-radius:9px;animation:fx-ring .6s .3s ease-out both}
+@keyframes fx-ring{0%{opacity:0;box-shadow:0 0 0 0 var(--gold)}15%{opacity:1}100%{opacity:0;box-shadow:0 0 22px 14px transparent}}
+.fx-ghost{position:absolute;animation:fx-die .75s ease-in both}
+.fx-ghost .unit{width:100%;height:100%;box-shadow:none;transform:none}
+@keyframes fx-die{0%{filter:brightness(2.4) saturate(.2)}30%{filter:brightness(1) sepia(1) hue-rotate(-40deg)}100%{opacity:0;transform:translateY(34px) rotate(11deg) scale(.7);filter:grayscale(1) brightness(.4)}}
+.fx-spell{position:absolute;left:50%;top:44%;translate:-50% -50%;width:min(46vw,200px);display:flex;flex-direction:column;align-items:center;gap:6px;animation:fx-cast 1.45s ease both}
+.fx-spell img{width:100%;aspect-ratio:5/7;border-radius:9px;box-shadow:0 0 34px 6px var(--spell)}
+.fx-spell span{font:700 13px var(--body);background:var(--shade);border-radius:99px;padding:3px 10px}
+@keyframes fx-cast{0%{opacity:0;transform:scale(.4) rotate(-9deg)}18%{opacity:1;transform:scale(1.08)}28%{transform:scale(1)}75%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.35);filter:brightness(2)}}
+.fx-banner{position:absolute;left:0;right:0;top:40%;text-align:center;font:400 34px var(--display);color:var(--gold);padding:10px 0;background:linear-gradient(90deg,transparent,#14070cee 20%,#14070cee 80%,transparent);animation:fx-banner 1.25s ease both}
+@keyframes fx-banner{0%{opacity:0;transform:translateX(-40px)}18%,78%{opacity:1;transform:none}100%{opacity:0;transform:translateX(40px)}}
+
+.shuffling{position:fixed;inset:0;z-index:40;width:100%;border:0;border-radius:0;padding:16px;background:var(--shade);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px}
+.sh-stage{position:relative;display:block;width:130px;height:182px}
+.sh-card{position:absolute;inset:0;width:100%;height:100%;border-radius:9px;box-shadow:0 3px 10px #000b;translate:0 calc(var(--i) * -2px);animation:sh-l .56s ease-in-out calc(var(--i) * .05s) 2 both}
+.sh-r{animation-name:sh-r}
+@keyframes sh-l{50%{transform:translateX(-68%) rotate(-12deg)}}
+@keyframes sh-r{50%{transform:translateX(68%) rotate(12deg)}}
+.mull.deal button{animation:deal .45s cubic-bezier(.2,.9,.3,1.15) calc(1.6s + var(--i) * .13s) both}
+@keyframes deal{0%{opacity:0;transform:translateY(-120px) rotate(-14deg) scale(.6)}100%{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.sh-card,.mull.deal button{animation:none}.fxlayer{display:none}}

@@ -186,7 +186,7 @@
     el.addEventListener('click', nextScene);
     document.body.appendChild(el);
     showing = { el, timer: setTimeout(nextScene, scene.time) };
-    play(scene.kind === 'levelup' ? 'level' : 'fusion', 0.15);
+    play(scene.sound, 0.15);
   }
 
   function scene(item) {
@@ -199,7 +199,7 @@
 
   function levelUp(id, playerName, cards) {
     scene({
-      kind: 'levelup', time: 4200, label: cards[id].short + ' subiu de nível',
+      kind: 'levelup', sound: 'level', time: 4200, label: cards[id].short + ' subiu de nível',
       html: '<span class="lv-title">Subiu de nível!</span><span class="lv-stage"><span class="lv-card">' + picture('lv-front', id) + picture('lv-back', LEVEL[id]) +
         '</span></span><span class="lv-who">' + escape(cards[id].short + ' de ' + playerName) + '</span>'
     });
@@ -207,17 +207,166 @@
 
   function fuse(playerName) {
     scene({
-      kind: 'fusion', time: 5200, label: 'Isabel e Amanda se uniram',
+      kind: 'fusion', sound: 'fusion', time: 5200, label: 'Isabel e Amanda se uniram',
       html: '<span class="lv-title fu-title">Unidas!</span><span class="fu-stage">' + picture('fu-a', 'isabel') + picture('fu-b', 'amanda') +
         '<span class="fu-flash"></span>' + picture('fu-new', 'fusao') + '</span><span class="lv-who">' + escape('Isabel e Amanda de ' + playerName) + '</span>'
     });
+  }
+
+  function shuffleScene() {
+    const backs = Array.from({ length: 8 }, (_, i) =>
+      '<img class="sh-card ' + (i % 2 ? 'sh-r' : 'sh-l') + '" alt="" style="--i:' + i + '" src="' + IMG_BACK + '">').join('');
+    scene({ kind: 'shuffling', sound: 'shuffle', time: 1800, label: 'Embaralhando', html: '<span class="sh-stage">' + backs + '</span><span class="lv-who">Embaralhando…</span>' });
+  }
+
+  /* ---------- animações da mesa: compra, entrada, dano, abate, magia ---------- */
+
+  const calm = () => root.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const flying = new Set();
+  let mem = null, layer = null;
+
+  function put(el, rect, life) {
+    if (!layer || !layer.isConnected) { layer = document.createElement('div'); layer.className = 'fxlayer'; layer.setAttribute('aria-hidden', 'true'); document.body.appendChild(layer); }
+    if (rect) Object.assign(el.style, { left: rect.left + 'px', top: rect.top + 'px', width: rect.width + 'px', height: rect.height + 'px' });
+    layer.appendChild(el);
+    setTimeout(() => el.remove(), life);
+    return el;
+  }
+  const make = (cls, html) => { const el = document.createElement('div'); el.className = cls; if (html) el.innerHTML = html; return el; };
+  const inView = r => ({ left: Math.max(0, Math.min(r.left, root.innerWidth - r.width)), top: Math.max(0, Math.min(r.top, root.innerHeight - r.height)), width: r.width, height: r.height });
+  /* deslocamento e escala que levam o retângulo "to" a parecer o "from" */
+  const from = (a, b) => 'translate(' + (a.left + a.width / 2 - b.left - b.width / 2) + 'px,' + (a.top + a.height / 2 - b.top - b.height / 2) + 'px) scale(' + Math.max(0.05, a.width / (b.width || 1)) + ')';
+
+  function floater(target, text, kind) {
+    const r = target.getBoundingClientRect(), el = make('fx-num ' + kind);
+    el.textContent = text;
+    el.style.left = (r.left + r.width / 2) + 'px';
+    el.style.top = (r.top + r.height * 0.4) + 'px';
+    put(el, null, 1200);
+  }
+  const shake = el => el.animate([0, -6, 5, -4, 3, 0].map(x => ({ transform: 'translateX(' + x + 'px)' })), { duration: 380 });
+
+  function banner(text) {
+    if (!layer || !layer.querySelector('.fx-banner')) { const el = make('fx-banner'); el.textContent = text; put(el, null, 1300); }
+  }
+
+  /* a carta sai do baralho virada e se vira até o lugar na mão */
+  function drawCard(app, uid, id, deck, target, wait, sound) {
+    const to = inView(target), el = make('fx-draw', '<div class="fx-flip"><img alt="" src="' + IMG_BACK + '"><img alt="" class="face" src="' + IMG_FULL[id] + '"></div>');
+    flying.add(uid);
+    put(el, to, wait + 700);
+    const opt = { duration: 650, delay: wait, easing: 'cubic-bezier(.3,.7,.3,1)', fill: 'both' };
+    el.animate([{ transform: from(deck, to), opacity: 0 }, { opacity: 1, offset: 0.1 }, { transform: 'translateY(-40px) scale(1.25)', opacity: 1, offset: 0.65 }, { transform: 'none', opacity: 1 }], opt);
+    el.firstChild.animate([{ transform: 'rotateY(0)' }, { transform: 'rotateY(0)', offset: 0.2 }, { transform: 'rotateY(180deg)', offset: 0.65 }, { transform: 'rotateY(180deg)' }], opt);
+    if (sound) play('draw', wait / 1000);
+    setTimeout(() => {
+      flying.delete(uid);
+      const real = app.querySelector('.hcard [data-uid="' + uid + '"]');
+      if (real) real.parentNode.style.visibility = '';
+    }, wait + 660);
+  }
+
+  function spellFlash(id, who) {
+    const el = make('fx-spell', '<img alt="" src="' + IMG_FULL[id] + '"><span></span>');
+    el.lastChild.textContent = who;
+    put(el, null, 1500);
+  }
+
+  /* chamada depois de cada redesenho em que a mesa aparece */
+  function table(app, state, viewer) {
+    const E = root.Engine, key = state.players.map(p => p.name).join('|');
+    if (mem && (mem.key !== key || state.round < mem.round || state.logCount < mem.log)) mem = null;
+    const old = mem, units = new Map(), quiet = calm();
+    const sx = root.scrollX, sy = root.scrollY;
+    const huds = app.querySelectorAll('.hud');
+    const hudOf = p => huds[p === viewer ? 1 : 0];
+    let fused = false;
+    for (const p of state.players) for (const u of p.board) {
+      const el = app.querySelector('.unit[data-uid="' + u.uid + '"]');
+      const r = el && el.getBoundingClientRect();
+      units.set(u.uid, { id: u.id, damage: u.damage, barrier: u.barrier, max: E.maxHealth(u), el: el && el.cloneNode(true), rect: r && { left: r.left + sx, top: r.top + sy, width: r.width, height: r.height } });
+      if (!el || quiet || !old) continue;
+      const was = old.units.get(u.uid);
+      if (!was) {
+        if (u.id === 'fusao') fused = true;
+        el.animate([{ transform: 'scale(1.7) translateY(-14px)', opacity: 0 }, { transform: 'scale(.92)', opacity: 1, offset: 0.7 }, { transform: 'none' }], { duration: 480, easing: 'ease-in' });
+        const dust = make('fx-ring');
+        put(dust, r, 900);
+        continue;
+      }
+      const hurt = Math.max(0, u.damage - was.damage) + Math.max(0, was.barrier - u.barrier);
+      if (hurt) { floater(el, '−' + hurt, 'bad'); shake(el); }
+      if (u.damage < was.damage) floater(el, '+' + (was.damage - u.damage), 'good');
+      if (u.barrier > was.barrier) floater(el, 'Barreira ' + u.barrier, 'bar');
+      else if (E.maxHealth(u) > was.max) floater(el, '+' + (E.maxHealth(u) - was.max) + ' vida', 'gold');
+    }
+    if (old && !quiet) {
+      if (!fused) for (const [uid, u] of old.units) {
+        if (units.has(uid) || !u.el) continue;
+        const ghost = make('fx-ghost');
+        ghost.appendChild(u.el);
+        put(ghost, { left: u.rect.left - sx, top: u.rect.top - sy, width: u.rect.width, height: u.rect.height }, 800);
+      }
+      state.players.forEach((p, i) => {
+        const alma = hudOf(i) && hudOf(i).querySelector('.alma'), d = p.alma - old.alma[i];
+        if (alma && d) { floater(alma, (d > 0 ? '+' : '−') + Math.abs(d), d > 0 ? 'good big' : 'bad big'); shake(d < 0 && i === viewer ? app : alma); }
+        for (const id of p.graveyard.slice(old.grave[i])) {
+          const type = E.CARDS[id].type;
+          if (type === 'magia' || type === 'equipamento') spellFlash(id, p.name);
+        }
+      });
+      if (state.combat && !old.combat) {
+        banner('Ataque!');
+        const dir = state.combat.attacker === viewer ? -1 : 1;
+        for (const lane of state.combat.lanes) {
+          const el = app.querySelector('.unit[data-uid="' + lane.a + '"]');
+          if (el) el.animate([{ transform: 'none' }, { transform: 'translateY(' + (-10 * dir) + 'px)', offset: 0.3 }, { transform: 'translateY(' + (18 * dir) + 'px) scale(1.08)', offset: 0.65 }, { transform: 'none' }], { duration: 560 });
+        }
+      } else if (state.round > old.round) banner('Rodada ' + state.round);
+      else if (old.viewer === viewer && old.actor !== viewer && E.whoActs(state) === viewer) banner('Sua vez');
+    }
+
+    /* compras: a minha carta vem até a mão; a do oponente só mostra o verso */
+    const hands = old ? old.hands : {};
+    const seen = hands[viewer] || new Set(), mine = state.players[viewer].hand;
+    const deckAt = p => { const b = hudOf(p) && hudOf(p).querySelector('.back'); return b && b.getBoundingClientRect(); };
+    if (!quiet) {
+      const deck = deckAt(viewer);
+      mine.filter(c => !seen.has(c.uid)).forEach((c, i) => {
+        const el = app.querySelector('.hcard [data-uid="' + c.uid + '"]');
+        if (el && deck) drawCard(app, c.uid, c.id, deck, el.getBoundingClientRect(), i * 160, i > 0);
+      });
+      const foe = 1 - viewer, deckFoe = deckAt(foe);
+      if (old && old.viewer === viewer && deckFoe && state.players[foe].hand.length > old.count[foe]) {
+        const el = put(make('fx-draw', '<img alt="" src="' + IMG_BACK + '">'), { left: deckFoe.left, top: deckFoe.top, width: 40, height: 56 }, 800);
+        el.animate([{ transform: 'none', opacity: 1 }, { transform: 'translate(90px,10px) rotate(14deg) scale(1.3)', opacity: 1, offset: 0.6 }, { transform: 'translate(120px,0) rotate(20deg) scale(.6)', opacity: 0 }], { duration: 750, fill: 'both' });
+      }
+    }
+    for (const uid of flying) { const el = app.querySelector('.hcard [data-uid="' + uid + '"]'); if (el) el.parentNode.style.visibility = 'hidden'; }
+    hands[viewer] = new Set(mine.map(c => c.uid));
+
+    mem = {
+      key, round: state.round, log: state.logCount, viewer, actor: E.whoActs(state), combat: !!state.combat, units, hands,
+      alma: state.players.map(p => p.alma), grave: state.players.map(p => p.graveyard.length), count: state.players.map(p => p.hand.length)
+    };
+  }
+
+  /* a carta é puxada de onde estava até o centro, para ser lida */
+  function pull(app, rect) {
+    const card = app.querySelector('.bigcard');
+    if (!card) return;
+    play('draw');
+    if (calm()) return;
+    const to = card.getBoundingClientRect();
+    card.animate([{ transform: from(rect, to) + ' rotate(-7deg)' }, { transform: 'translateY(-10px) scale(1.05) rotate(1.5deg)', offset: 0.7 }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.25,.8,.35,1)' });
+    card.closest('.overlay').animate([{ backgroundColor: 'transparent' }, {}], { duration: 300 });
   }
 
   /* chamada a cada redesenho da partida; viewer é null quando os dois dividem o aparelho */
   function update(state, viewer) {
     const E = root.Engine;
     const next = snapshot(state, E.whoActs(state)), events = diff(last, next, E.CARDS);
-    if (state.phase === 'mulligan' && (!last || last.phase !== 'mulligan')) events.push(['shuffle', null]);
+    if (state.phase === 'mulligan' && (!last || last.phase !== 'mulligan')) shuffleScene();
     last = next;
     const done = new Set();
     let delay = 0;
@@ -237,6 +386,9 @@
 
   function reset() {
     last = null;
+    mem = null;
+    flying.clear();
+    if (layer) layer.textContent = '';
     waiting.length = 0;
     nextScene();
   }
@@ -258,5 +410,5 @@
   /* alguns navegadores deixam tocar sem toque (site já visitado, atalho na tela inicial) */
   startMusic();
 
-  root.Fx = { update, reset, toggle, music, error: () => play('error'), muted: () => muted, musicOff: () => noMusic, hasMusic: () => !!MUSIC };
+  root.Fx = { update, reset, table, pull, shuffle: shuffleScene, toggle, music, error: () => play('error'), muted: () => muted, musicOff: () => noMusic, hasMusic: () => !!MUSIC };
 })(typeof window !== 'undefined' ? window : globalThis);

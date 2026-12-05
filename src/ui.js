@@ -24,7 +24,8 @@
     decks: store.get('decks', [null, null]).map(validDeck),
     hide: store.get('hide', true),
     net: null, joinCode: invited, notice: '', copied: false,
-    splash: !(window.Fx.muted() && window.Fx.musicOff()), presets: null
+    splash: !(window.Fx.muted() && window.Fx.musicOff()), presets: null,
+    filters: { region: [], element: [], cost: [], type: [] }, showFilters: true, dealt: ''
   };
 
   const sameDeck = (a, b) => E.deckable().every(id => (a[id] || 0) === (b[id] || 0));
@@ -240,6 +241,25 @@
       <div class="row center">${btn('rules', 'Regras')}${soundToggles()}</div></main>`;
   }
 
+  /* Filtros da montagem. As listas já trazem o que ainda não tem carta, para quando chegar. */
+  const FILTERS = [
+    ['region', 'Região', E.REGIONS.map(r => [r, r]), (c, v) => c.region === v],
+    ['element', 'Elemento', ['Fogo', 'Água', 'Terra', 'Ar', 'Eletricidade', 'Luz', 'Trevas', 'Criação', 'Neutro'].map(e => [e, e]), (c, v) => c.elements.includes(v)],
+    ['cost', 'Custo de mana', ['1', '2', '3', '4', '5', '6', '7'].map(n => [n, n === '1' ? '0–1' : n === '7' ? '7+' : n]), (c, v) => Math.min(7, Math.max(1, c.cost)) === +v],
+    ['type', 'Tipo', [['campeao', 'Campeão'], ['criatura', 'Criatura'], ['magia', 'Magia'], ['equipamento', 'Equipamento']], (c, v) => c.type === v]
+  ];
+  /* dentro de um grupo vale qualquer um dos marcados; entre grupos, todos precisam valer */
+  const passes = id => FILTERS.every(([key, , , match]) => !ui.filters[key].length || ui.filters[key].some(v => match(C[id], v)));
+
+  function filterBar() {
+    const active = Object.values(ui.filters).reduce((n, list) => n + list.length, 0);
+    const groups = FILTERS.map(([key, title, options, match]) => `<div class="fgroup" role="group" aria-label="${title}"><span class="muted">${title}</span>${options.map(([v, label]) => {
+      const on = ui.filters[key].includes(v), count = E.deckable().filter(id => match(C[id], v)).length;
+      return btn('filter', `${label} <small>${count}</small>`, `class="chip ${on ? 'on' : ''} ${count ? '' : 'none'}" data-g="${key}" data-v="${v}" aria-pressed="${on}"`);
+    }).join('')}</div>`).join('');
+    return `<div class="filters"><div class="row">${btn('togglefilters', ui.showFilters ? 'Esconder filtros' : `Mostrar filtros${active ? ` (${active})` : ''}`)}${active ? btn('clearfilters', 'Limpar filtros') : ''}</div>${ui.showFilters ? groups : ''}</div>`;
+  }
+
   function deckScreen() {
     const check = E.checkDeck(ui.draft);
     const full = check.regions.length >= E.RULES.maxRegions;
@@ -250,13 +270,15 @@
         <div class="step">${btn('less', '−', `data-id="${id}" aria-label="Tirar ${esc(C[id].name)}" ${n ? '' : 'disabled'}`)}<b>${n}/3</b>${btn('more', '+', `data-id="${id}" aria-label="Pôr ${esc(C[id].name)}" ${blocked ? 'disabled' : ''}`)}</div></div>`;
     };
     const groups = E.REGIONS.map(r => {
-      const ids = E.deckable().filter(id => C[id].region === r);
+      const ids = E.deckable().filter(id => C[id].region === r && passes(id));
+      if (!ids.length) return '';
       const note = check.regions.includes(r) ? 'no baralho' : full ? 'bloqueada: já há duas regiões' : '';
       return `<h3 class="region">${r} <span class="muted">${note}</span></h3><div class="deckgrid">${ids.map(card).join('')}</div>`;
     }).join('');
     return `<h2>Baralho de ${esc(ui.names[ui.editing])}</h2>
       <p class="muted">30 cartas, até 3 cópias, no máximo 6 campeões e 2 regiões. Cartas criadas por efeitos não aparecem aqui. Toque numa carta para ler.</p>
-      ${groups}
+      ${filterBar()}
+      ${groups || '<p class="muted">Nenhuma carta com esses filtros ainda.</p>'}
       <div class="stick"><b>${check.total}/30 cartas · campeões ${check.champions}/6 · ${check.regions.join(' e ') || 'sem região'}</b>
       <div class="row">${btn('presets', 'Decks prontos', `data-p="${ui.editing}"`)}${btn('emptydeck', 'Esvaziar')}${btn('canceldeck', 'Cancelar')}${btn('savedeck', 'Salvar', `class="main" ${check.ok ? '' : 'disabled'}`)}</div></div>`;
   }
@@ -448,8 +470,10 @@
 
   function mulligan() {
     const pl = state.players[ui.viewer];
+    const key = pl.hand.map(c => c.uid).join(), deal = ui.dealt !== key;
+    ui.dealt = key;
     return overlay(`<h2>Mão inicial de ${esc(pl.name)}</h2><p class="muted">Toque nas cartas que quer trocar.</p>
-      <div class="mull">${pl.hand.map(c => btn('mulltoggle', img(c.id), `class="img-btn ${ui.mull.includes(c.uid) ? 'out' : ''}" data-uid="${c.uid}" aria-pressed="${ui.mull.includes(c.uid)}"`)).join('')}</div>
+      <div class="mull ${deal ? 'deal' : ''}">${pl.hand.map((c, i) => btn('mulltoggle', img(c.id), `class="img-btn ${ui.mull.includes(c.uid) ? 'out' : ''}" style="--i:${i}" data-uid="${c.uid}" aria-pressed="${ui.mull.includes(c.uid)}"`)).join('')}</div>
       <div class="row center">${pl.hand.map((c, i) => btn('zoomid', 'Ler ' + (i + 1), `data-id="${c.id}"`)).join('')}</div>
       ${btn('mulligan', ui.mull.length ? `Trocar ${ui.mull.length}` : 'Manter a mão', 'class="main"')}`, 'solid');
   }
@@ -554,7 +578,7 @@
       ${sec('Palavras-chave', ['Barreira: vida extra até ser destruída; não soma, vale a maior.', 'Ataque Rápido: ao atacar, golpeia primeiro.', 'Atropelar: o dano que sobra vai para a Alma.', 'Roubo de Vida: o dano causado cura sua Alma.', 'Elusivo: só é bloqueado por Elusivo.', 'Oculto: não pode ser alvo de magias durante o combate.', 'Fúria: +1/+1 com menos da metade da vida.', 'Temporal: recupera toda a vida no início da rodada.', 'Ataque Duplo: ao atacar, golpeia primeiro e depois outra vez junto com o bloqueador.', 'Paralisado: não ataca nem bloqueia até a próxima rodada.', 'Fugaz: sai da mão no fim da rodada.', 'Consumível: usado uma vez. Outros equipamentos ficam na unidade até ela sair do campo.'])}
       ${sec('Como o jogo interpreta as cartas', ['Troca Rápida vale quando um atacante vai acertar uma unidade sua. Basta Isabel estar em campo, no combate ou não.', 'Poção de Cura é usada fora de combate, sem passar a vez, em aliados ou na sua Alma (máximo 20).', 'Ava: você escolhe entre Poção ou uma Munição sorteada.', 'Munição sem tipo definido é sorteada entre as três.', 'Incapacitante acumula (+1 de mana por uso) e dura até o próximo ataque do lado da unidade.', 'Soldados de Valandur ganham +1/+1 só com um Eldrac aliado em campo (Baldric, Isabel ou Isabel e Amanda). Se perderem o bônus já feridos, podem cair.', 'Reduções de ataque e o bônus de Amalia são permanentes.', 'Baldric conta criaturas abatidas dos dois lados enquanto está em campo. Ao subir de nível, todas as cópias sobem.', 'Com o campeão em campo, as outras cópias na mão viram a magia dele: Baldric, Criar Munição Alquímica; Timur, Espada da Honra e Escudo da Ignorância.', 'Com o campo cheio não dá para invocar.'])}
       ${sec('Equipamentos', ['Equipar é como invocar: fora de combate, e a vez passa para o oponente.', 'Uma unidade leva um equipamento; só Espada e Escudo vão juntos.', 'Se a unidade for abatida, os equipamentos voltam para a mão. O Escudo usado para salvá-la é destruído.'])}
-      ${sec('Interpretações do deck do Timur', ['A "Espada da Glória" citada no Timur é a Espada da Honra.', 'Espada e Escudo (magia do Timur) é lenta: compra do baralho o equipamento escolhido; se não houver, cria um na mão.', 'Paralisar (Timur nível 2) é obrigatório e só em inimigos. A Barreira 1 é opcional.', 'Luxan dá uma ficha de ataque se você não tiver uma pronta; o oponente não perde a dele.', 'Frederick: o +0/+1 é concedido só quando ele ataca, a quem ataca à direita dele. É permanente e acumula a cada ataque. Receber o dano no lugar de um aliado vale em qualquer combate.', 'Oculto vale contra magias dos dois lados, incluindo Resiliência e Troca Rápida.', 'Lobo Atroz entra já atacando, ao lado de Filipe. Sem espaço, é destruído e não conta como criatura abatida.', 'Carlos: a escolha vale na rodada; o bloqueio é obrigatório se a unidade puder bloquear.', 'Ritmo Acelerado dá Ataque Duplo para sempre.', 'Corrente de Trovões: golpes simultâneos, um inimigo por vez, até o aliado cair.'])}
+      ${sec('Interpretações do deck do Timur', ['Espada e Escudo (magia do Timur) é lenta: compra do baralho o equipamento escolhido; se não houver, cria um na mão.', 'Paralisar (Timur nível 2) é obrigatório e só em inimigos. A Barreira 1 é opcional.', 'Luxan dá uma ficha de ataque se você não tiver uma pronta; o oponente não perde a dele.', 'Frederick: o +0/+1 é concedido só quando ele ataca, a quem ataca à direita dele. É permanente e acumula a cada ataque. Receber o dano no lugar de um aliado vale em qualquer combate.', 'Oculto vale contra magias dos dois lados, incluindo Resiliência e Troca Rápida.', 'Lobo Atroz entra já atacando, ao lado de Filipe. Sem espaço, é destruído e não conta como criatura abatida.', 'Carlos: a escolha vale na rodada; o bloqueio é obrigatório se a unidade puder bloquear.', 'Ritmo Acelerado dá Ataque Duplo para sempre.', 'Corrente de Trovões: golpes simultâneos, um inimigo por vez, até o aliado cair.'])}
       ${btn('closerules', 'Fechar', 'class="main"')}`, 'solid', 'wide');
   }
 
@@ -569,7 +593,9 @@
       <div class="row center">${ui.net && ui.net.me === 1 ? '' : btn('start', 'Jogar de novo', 'class="main"')}${btn('home', 'Início')}</div>`, 'solid');
   }
 
+  let renders = 0;
   function render() {
+    renders++;
     const hand0 = app.querySelector('.hand');
     const scroll = hand0 ? hand0.scrollLeft : 0;
     let out = '';
@@ -603,6 +629,7 @@
     if (g && ui.zoom.i) g.scrollLeft = ui.zoom.i * g.clientWidth;
     if (ui.screen === 'game' && state) window.Fx.update(state, ui.net ? ui.net.me : null);
     else window.Fx.reset();
+    if (ui.screen === 'game' && state && app.querySelector('.bench')) window.Fx.table(app, state, ui.viewer);
     window.Fx.music(ui.screen === 'game' ? 'game' : 'menu');
     if (ui.error && ui.error !== lastError) window.Fx.error();
     lastError = ui.error;
@@ -692,6 +719,9 @@
       ui.presets = null;
     },
     chain: () => send({ type: 'play', card: ui.targeting.card, target: ui.targeting.picked.slice() }),
+    filter: d => { const list = ui.filters[d.g], i = list.indexOf(d.v); if (i < 0) list.push(d.v); else list.splice(i, 1); },
+    clearfilters: () => { for (const key of Object.keys(ui.filters)) ui.filters[key] = []; },
+    togglefilters: () => { ui.showFilters = !ui.showFilters; },
     deck: d => { ui.editing = +d.p; ui.draft = Object.assign({}, ui.decks[ui.editing]); ui.screen = 'deck'; },
     more: d => { ui.draft[d.id] = (ui.draft[d.id] || 0) + 1; },
     less: d => { ui.draft[d.id] -= 1; },
@@ -707,7 +737,7 @@
     closelog: () => { ui.logOpen = false; },
     reveal: () => { ui.covered = false; ui.seen[ui.viewer] = state.logCount; },
     mulltoggle: d => { const u = +d.uid; ui.mull = ui.mull.includes(u) ? ui.mull.filter(x => x !== u) : ui.mull.concat(u); },
-    mulligan: () => send({ type: 'mulligan', uids: ui.mull.slice() }),
+    mulligan: () => { const swapped = ui.mull.length; send({ type: 'mulligan', uids: ui.mull.slice() }); if (swapped) window.Fx.shuffle(); },
     hand: d => { const c = state.players[ui.viewer].hand.find(x => x.uid === +d.uid); ui.targeting = null; ui.zoom = { id: c.id, uid: c.uid, from: 'hand' }; },
     play: d => {
       const check = E.canPlay(state, ui.viewer, +d.uid);
@@ -733,8 +763,13 @@
     const el = ev.target.closest('[data-act]');
     if (!el || el.disabled) return;
     if (el.dataset.act === 'slide') { slideTo(+el.dataset.d); return; }
+    const reading = !!ui.zoom;
+    const source = (el.closest('.unit, .hcard, .pickcard, figure, .stackline') || el).getBoundingClientRect();
+    const drawn = renders;
     handlers[el.dataset.act](el.dataset);
-    render();
+    /* redesenhar duas vezes cortaria as animações que acabaram de começar */
+    if (renders === drawn) render();
+    if (!reading && ui.zoom) window.Fx.pull(app, source);
   });
   app.addEventListener('keydown', ev => {
     if (ev.key === 'Enter' && ev.target.id === 'code') { handlers.join(); render(); return; }
