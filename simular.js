@@ -11,7 +11,7 @@ function choose(s) {
   const p = E.whoActs(s), me = s.players[p], op = s.players[1 - p];
   if (s.prompt) {
     const pr = s.prompt;
-    if (pr.type === 'ava') return { type: 'answer', choice: 'municao' };
+    if (pr.type === 'ava' || pr.type === 'municao') return { type: 'answer', choice: 'mun_fogo' };
     if (pr.type === 'equip') return { type: 'answer', choice: ['escudo', 'espada'].find(id => !me.hand.some(c => c.id === id) && !me.board.some(u => isTimur(u) && u.equip.includes(id))) || 'escudo' };
     if (pr.type === 'target') {
       const units = pr.targets.map(uid => E.findUnit(s, uid));

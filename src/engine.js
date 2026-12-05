@@ -29,6 +29,9 @@
     mun_veneno:    { name: 'Munição Alquímica Venenosa', short: 'Mun. Venenosa', type: 'magia', cost: 2, speed: 'rapido', fleeting: true, target: 'unit', munition: true, elements: ['Água'], region: 'Crimson', created: true },
     pocao:         { name: 'Poção de Cura', short: 'Poção de Cura', type: 'equipamento', cost: 1, speed: 'foco', consumable: true, target: 'ally_or_alma', elements: ['Neutro'], region: 'Neutro', created: true },
     criar_mun:     { name: 'Criar Munição Alquímica', short: 'Criar Munição', type: 'magia', cost: 2, speed: 'rapido', elements: ['Fogo', 'Água'], region: 'Valandur', created: true },
+    helena:        { name: 'Helena Crispin', short: 'Helena', type: 'criatura', cost: 3, power: 2, health: 2, elements: ['Luz'], region: 'Crimson' },
+    espadas:       { name: 'Espadas Luminosas', short: 'Espadas', type: 'equipamento', cost: 3, speed: 'foco', target: 'equip', plus: [1, 0], grants: ['ataque_duplo'], elements: ['Luz'], region: 'Crimson', created: true },
+    bencao:        { name: 'Bênção de Lúmen', short: 'Bênção', type: 'magia', cost: 3, speed: 'lento', target: 'unit', elements: ['Luz'], region: 'Artemísia' },
     troca:         { name: 'Troca Rápida', short: 'Troca Rápida', type: 'magia', cost: 0, speed: 'reacao', fleeting: true, elements: ['Luz'], region: 'Valandur', created: true },
 
     timur:         { name: 'Timur De Lest', short: 'Timur', type: 'campeao', cost: 4, power: 4, health: 4, keywords: ['ataque_rapido'], elements: ['Eletricidade'], region: 'Panko' },
@@ -51,7 +54,7 @@
 
   const MUNITIONS = ['mun_fogo', 'mun_incap', 'mun_veneno'];
   const ELDRAC = ['baldric', 'baldric_up', 'isabel', 'fusao'];
-  const REGIONS = ['Valandur', 'Crimson', 'Panko', 'Fordoho'];
+  const REGIONS = ['Valandur', 'Crimson', 'Panko', 'Fordoho', 'Artemísia'];
   const LEVEL = { baldric: 'baldric_up', timur: 'timur_up' };
   const isTimur = id => id === 'timur' || id === 'timur_up';
   /* só a Espada e o Escudo podem ser usados juntos */
@@ -116,7 +119,8 @@
 
   const def = x => CARDS[x.id];
   const isUnitCard = id => CARDS[id].type === 'criatura' || CARDS[id].type === 'campeao';
-  const hasKw = (u, kw) => (def(u).keywords || []).includes(kw) || (u.extra || []).includes(kw);
+  const hasKw = (u, kw) => (def(u).keywords || []).includes(kw) || (u.extra || []).includes(kw) ||
+    (u.equip || []).some(id => (CARDS[id].grants || []).includes(kw));
   const equipBonus = (u, i) => (u.equip || []).reduce((t, id) => t + CARDS[id].plus[i], 0);
   const power = u => Math.max(0, def(u).power + u.powerMod + u.tempPower + (u.fury ? 1 : 0) + (u.aura ? 1 : 0) + equipBonus(u, 0) + (u.honor || 0));
   const maxHealth = u => def(u).health + (u.fury ? 1 : 0) + (u.aura ? 1 : 0) + equipBonus(u, 1) + (u.honor || 0) + (u.bless || 0);
@@ -197,7 +201,7 @@
   function createGame(opts) {
     const seed = (opts.seed === undefined ? Math.floor(Math.random() * 4294967296) : opts.seed) >>> 0;
     const s = {
-      v: 4, rng: seed, uid: 1, round: 0, attackToken: 0, tokenUsed: false, priority: 0, passes: 0,
+      v: 5, rng: seed, uid: 1, round: 0, attackToken: 0, tokenUsed: false, priority: 0, passes: 0,
       added: false, chainStarter: null, phase: 'mulligan', winner: null, stack: [], combat: null,
       queue: [], prompt: null, log: [], logCount: 0, players: []
     };
@@ -346,6 +350,16 @@
     if (n) log(s, name(s, p) + ' reduz o custo das Munições na mão.');
   }
 
+  /* abre a escolha de uma Munição; com a mão cheia não há o que escolher */
+  function askMunition(s, p, extra) {
+    if (s.players[p].hand.length >= RULES.handLimit) {
+      log(s, 'A mão de ' + name(s, p) + ' está cheia: a Munição se perdeu.');
+      return false;
+    }
+    s.prompt = Object.assign({ type: 'municao', player: p }, extra);
+    return true;
+  }
+
   function onSummon(s, uid) {
     const u = findUnit(s, uid);
     if (!u) return;
@@ -355,12 +369,15 @@
         discountMunitions(s, p);
         break;
       case 'arthon':
-        createCard(s, p, pick(s, MUNITIONS), 'uma Munição Alquímica');
-        discountMunitions(s, p);
+        if (!askMunition(s, p, { reduceAll: true })) discountMunitions(s, p);
         break;
       case 'ava':
         if (s.players[p].hand.length < RULES.handLimit) s.prompt = { type: 'ava', player: p };
         else log(s, 'A mão de ' + name(s, p) + ' está cheia: Ava não cria nada.');
+        break;
+      case 'helena':
+        u.equip.push('espadas');
+        log(s, name(s, p) + ' cria Espadas Luminosas e equipa Helena.');
         break;
       case 'gorrion':
         for (const ally of s.players[p].board) ally.tempPower += 1;
@@ -624,10 +641,7 @@
       if (id === 'mun_veneno') reducePower(s, unit);
       if (id === 'criar_mun') {
         const pl = s.players[owner];
-        if (pl.hand.length < RULES.handLimit) {
-          createCard(s, owner, pick(s, MUNITIONS), 'uma Munição Alquímica');
-          pl.hand[pl.hand.length - 1].discount = 1;
-        } else log(s, 'A mão de ' + pl.name + ' está cheia: a Munição se perdeu.');
+        askMunition(s, owner, { discount: 1, source: 'criar_mun' });
         insertInDeck(s, owner, championId(pl, 'baldric'));
         log(s, pl.name + ' coloca um Baldric no próprio baralho.');
       }
@@ -649,12 +663,15 @@
         else if (pl.hand.length >= RULES.handLimit) log(s, 'A mão de ' + pl.name + ' está cheia: nada foi comprado.');
         else { pl.hand.push(pl.deck.splice(i, 1)[0]); log(s, pl.name + ' compra um equipamento.'); }
       }
+      if (id === 'bencao') { unit.damage = Math.max(0, unit.damage - 4); updateFury(unit); }
       if (id === 'espada_escudo') s.prompt = { type: 'equip', player: owner };
       if (id === 'pocao') {
         if (target === 'alma') healAlma(s, owner, 2);
         else { unit.damage = Math.max(0, unit.damage - 2); updateFury(unit); }
       }
     },
+
+    municao: (s, op) => { askMunition(s, op.player); },
 
     ask: (s, op) => {
       const u = findUnit(s, op.source);
@@ -799,11 +816,15 @@
       }
       for (let p = 0; p < 2; p++) {
         for (const u of s.players[p].board) {
-          if (u.id === 'baldric' || u.id === 'baldric_up') createCard(s, p, pick(s, MUNITIONS), 'uma Munição Alquímica');
+          if (u.id === 'baldric') createCard(s, p, pick(s, MUNITIONS), 'uma Munição Alquímica');
         }
       }
       /* escolhas de início de rodada: Timur dos dois lados, depois Carlos de quem ataca */
       const asks = [];
+      /* Baldric nível 2 deixa escolher a Munição */
+      for (const p of [s.attackToken, 1 - s.attackToken]) {
+        for (const u of s.players[p].board) if (u.id === 'baldric_up') asks.push({ op: 'municao', player: p });
+      }
       for (const p of [s.attackToken, 1 - s.attackToken]) {
         for (const u of s.players[p].board) {
           if (isTimur(u.id)) asks.push({ op: 'ask', kind: 'barrier', source: u.uid });
@@ -943,8 +964,13 @@
     s.prompt = null;
     const p = pr.player;
     if (pr.type === 'ava') {
-      if (a.choice === 'pocao') createCard(s, p, 'pocao', 'uma carta');
-      else createCard(s, p, pick(s, MUNITIONS), 'uma carta');
+      createCard(s, p, a.choice, 'uma carta');
+      return;
+    }
+    if (pr.type === 'municao') {
+      createCard(s, p, a.choice, 'uma Munição Alquímica');
+      if (pr.discount) s.players[p].hand[s.players[p].hand.length - 1].discount = pr.discount;
+      if (pr.reduceAll) discountMunitions(s, p);
       return;
     }
     if (pr.type === 'target') {
@@ -1024,7 +1050,7 @@
     if (s.prompt) {
       if (a.type !== 'answer') return fail('Responda ao aviso primeiro.');
       const pr = s.prompt;
-      const valid = pr.type === 'ava' ? ['municao', 'pocao'] : pr.type === 'equip' ? PAIR
+      const valid = pr.type === 'ava' ? MUNITIONS.concat('pocao') : pr.type === 'municao' ? MUNITIONS : pr.type === 'equip' ? PAIR
         : pr.type === 'target' ? pr.targets.concat(pr.optional ? ['skip'] : []) : ['yes', 'no'];
       if (!valid.includes(a.choice)) return fail('Resposta inválida.');
       s.replay = [];

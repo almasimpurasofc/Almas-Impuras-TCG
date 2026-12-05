@@ -298,3 +298,6 @@ div.banner{position:fixed;left:16px;right:16px;top:calc(8px + env(safe-area-inse
 .legend{gap:12px;font-size:12px;margin-bottom:6px}
 .legend span{display:inline-flex;align-items:center;gap:5px}
 .unit.previa{border-style:dashed;box-shadow:0 0 10px var(--gold)}
+.choices{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:10px 0}
+.choices .choice{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px;flex:0 1 130px}
+.choices .choice img{width:100%;height:auto;margin:0}

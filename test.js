@@ -23,7 +23,7 @@ const alive = (s, u) => !!E.findUnit(s, u.uid);
 
 test('baralho padrão válido e sem cartas criadas', () => {
   assert(E.checkDeck(E.DEFAULT_DECK).ok);
-  assert.strictEqual(E.deckable().length, 21);
+  assert.strictEqual(E.deckable().length, 23);
   assert(!E.checkDeck(Object.assign({}, E.DEFAULT_DECK, { criar_mun: 1 })).ok);
 });
 test('ava custa 2', () => assert.strictEqual(E.CARDS.ava.cost, 2));
@@ -65,7 +65,8 @@ test('Baldric vira magia e volta a ser campeão', () => {
   act(s, { type: 'play', player: 0, card: d.uid });
   if (s.stack.length) act(s, { type: 'ok', player: 0 });
   assert.strictEqual(s.players[0].deck.length, before + 1);
-  const m = s.players[0].hand[0]; assert(E.CARDS[m.id].munition); assert.strictEqual(E.costOf(m), 1);
+  assert.strictEqual(s.prompt.type, 'municao'); act(s, { type: 'answer', player: 0, choice: 'mun_veneno' });
+  const m = s.players[0].hand.find(c => c.id === 'mun_veneno'); assert(m); assert.strictEqual(E.costOf(m), 1);
   const e = card(s, 0, 'baldric'); run(s); assert.strictEqual(e.id, 'criar_mun');
   s.players[0].board = []; run(s); assert.strictEqual(e.id, 'baldric');
 });
@@ -111,12 +112,34 @@ test('Gorrion e Amalia', () => {
 test('Arthon, Alfred, Isabel, Ava', () => {
   const s = game();
   const play = id => { const c = card(s, 0, id); s.priority = 0; act(s, { type: 'play', player: 0, card: c.uid }); };
-  play('arthon'); play('alfred');
+  play('arthon'); assert.strictEqual(s.prompt.type, 'municao'); act(s, { type: 'answer', player: 0, choice: 'mun_incap' });
+  assert.strictEqual(s.players[0].hand[0].id, 'mun_incap'); play('alfred');
   assert.strictEqual(E.costOf(s.players[0].hand[0]), 0);
   play('isabel'); assert(s.players[0].hand.some(c => c.id === 'troca'));
   play('ava'); assert.strictEqual(s.prompt.type, 'ava'); act(s, { type: 'answer', player: 0, choice: 'pocao' });
   assert(s.players[0].hand.some(c => c.id === 'pocao'));
   endRound(s); assert(!s.players[0].hand.some(c => c.id === 'troca'));
+});
+test('Ava cria a Munição escolhida', () => {
+  const s = game(), c = card(s, 0, 'ava'); act(s, { type: 'play', player: 0, card: c.uid });
+  act(s, { type: 'answer', player: 0, choice: 'mun_fogo' }); assert.deepStrictEqual(s.players[0].hand.map(x => x.id), ['mun_fogo']);
+});
+test('Baldric II escolhe a Munição no início da rodada', () => {
+  const s = game(); unit(s, 0, 'baldric_up'); endRound(s);
+  assert.strictEqual(s.prompt.type, 'municao'); assert.strictEqual(s.prompt.player, 0);
+  act(s, { type: 'answer', player: 0, choice: 'mun_incap' }); assert(s.players[0].hand.some(c => c.id === 'mun_incap')); assert(!s.prompt);
+});
+test('Helena entra com as Espadas: +1 de ataque, Ataque Duplo, e a carta volta', () => {
+  const s = game(), c = card(s, 0, 'helena'); act(s, { type: 'play', player: 0, card: c.uid });
+  const h = s.players[0].board[0]; assert.deepStrictEqual(h.equip, ['espadas']); assert.strictEqual(E.power(h), 3);
+  s.priority = 0; fight(s, [h], {}); assert.strictEqual(s.players[1].alma, 14);
+  h.damage = 2; s.queue.push({ op: 'deaths' }); run(s); assert(s.players[0].hand.some(x => x.id === 'espadas'));
+});
+test('Bênção de Lúmen restaura 4 de vida', () => {
+  const s = game(), u = unit(s, 0, 'amalia'), c = card(s, 0, 'bencao'); u.damage = 2;
+  act(s, { type: 'play', player: 0, card: c.uid, target: u.uid }); if (s.stack.length) act(s, { type: 'ok', player: s.priority });
+  while (s.stack.length) act(s, { type: 'ok', player: s.priority });
+  assert.strictEqual(u.damage, 0);
 });
 test('Poção cura sem passar a vez', () => {
   const s = game(), p = card(s, 0, 'pocao'); s.players[0].alma = 15;
@@ -414,7 +437,7 @@ for (let g = 0; g < 2000; g++) {
       let a;
       if (s.prompt) {
         const pr = s.prompt;
-        const opts = pr.type === 'ava' ? ['municao', 'pocao'] : pr.type === 'equip' ? ['espada', 'escudo'] : pr.type === 'target' ? pr.targets.concat(pr.optional ? ['skip'] : []) : ['yes', 'no'];
+        const opts = pr.type === 'ava' ? E.MUNITIONS.concat('pocao') : pr.type === 'municao' ? E.MUNITIONS : pr.type === 'equip' ? ['espada', 'escudo'] : pr.type === 'target' ? pr.targets.concat(pr.optional ? ['skip'] : []) : ['yes', 'no'];
         a = { type: 'answer', choice: opts[r(opts.length)] };
       }
       else if (s.phase === 'mulligan') a = { type: 'mulligan', uids: pl.hand.filter(() => r(3) === 0).map(c => c.uid) };

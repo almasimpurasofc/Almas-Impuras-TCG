@@ -9,7 +9,7 @@
     chega_ava_II: [['a', 'Baldric... Você está tão diferente.'], ['b', 'Eu sinto muito, Ava. Por tudo.'], ['a', 'Ei... Olhe para mim. Você não precisa se desculpar por estar aqui.']],
     chega_baldric_I: [['b', 'Espera... Ava? É você mesmo?!'], ['a', 'Quem mais seria, seu cabeça de vento?'], ['b', 'Hah! Senti falta disso.']],
     chega_baldric_II: [['b', 'Desta vez, não vou deixar nada acontecer com você.'], ['a', 'Baldric, eu sei me cuidar!'], ['b', 'Eu sei. Só... deixe-me tentar mesmo assim.']],
-    morre_ava_I: [['a', 'Baldric... Não de novo...'], ['b', 'Ava?! Não! Acabamos de nos reencontrar!']],
+    morre_ava_I: [['b', 'Eu... Falhei de novo...'], ['a', 'A culpa não é sua...']],
     morre_ava_II: [['a', 'Acho que... não teremos mais tempo...'], ['b', 'Não, Ava! Eu não posso perder você outra vez!']],
     morre_baldric_I: [['b', 'Ava... Desculpe. Acho que não vou conseguir voltar desta vez...'], ['a', 'Baldric? Não! Você prometeu, seu idiota!']],
     morre_baldric_II: [['b', 'Ava... Eu queria ter dito...'], ['a', 'Não ouse terminar essa frase, Baldric!']],

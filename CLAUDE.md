@@ -35,8 +35,12 @@ Online, o ataque e os bloqueios ainda não confirmados aparecem no outro aparelh
 - Oculto: não pode ser alvo de magias durante a fase de combate.
 - Jogadores automáticos só usam Espada e Escudo no Timur; sem ele, guardam na mão.
 - Lobo Atroz sem espaço no ataque é destruído.
-- Baralho com no máximo 2 regiões: Fordoho, Valandur, Crimson, Panko.
+- Baralho com no máximo 2 regiões: Fordoho, Valandur, Crimson, Panko, Artemísia.
 - Elementos: Ar, Fogo, Terra, Água, Eletricidade, Trevas, Criação, Maldição de Mana (sem elemento, conta como Neutro: não tem filtro próprio); cartas também usam Luz e Neutro.
+
+- Munição à escolha: Ava, Arthon, Criar Munição, Baldric II (Baldric I sorteia).
+- Comprar Equipamento compra qualquer equipamento do baralho (sem listar na carta ampliada); sem nenhum, não compra.
+- Helena, Espadas Luminosas e Bênção de Lúmen não fazem parte de deck pronto.
 
 ## Decks prontos
 `E.PRESETS` (`src/engine.js`): Baldric (Valandur e Crimson) e Timur (Panko e Fordoho). Subida de nível: `LEVEL` em `src/engine.js` e em `src/fx.js`.
