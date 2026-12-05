@@ -287,6 +287,65 @@
     put(el, null, 420);
   }
 
+  const KW_NAMES = { ataque_rapido: 'Ataque Rápido', ataque_duplo: 'Ataque Duplo', atropelar: 'Atropelar', oculto: 'Oculto', barreira: 'Barreira', furia: 'Fúria', roubo_de_vida: 'Roubo de Vida', elusivo: 'Elusivo', temporal: 'Temporal' };
+  const kwsOf = el => (el.dataset.kws || '').split(' ').filter(Boolean);
+
+  /* nome da palavra-chave saltando sobre a carta */
+  function keywordPop(rect, k, wait, low) {
+    const el = make('fx-kw ' + k);
+    el.textContent = KW_NAMES[k];
+    el.style.left = Math.max(60, Math.min(root.innerWidth - 60, rect.left + rect.width / 2)) + 'px';
+    el.style.top = (rect.top + rect.height * (low ? 0.72 : 0.2)) + 'px';
+    el.style.animationDelay = (wait || 0) + 'ms';
+    put(el, null, 1100 + (wait || 0));
+  }
+
+  /* risco de luz de um ponto a outro */
+  function streak(a, b, kind) {
+    const el = make('fx-streak ' + kind), dx = b.x - a.x, dy = b.y - a.y;
+    el.style.left = a.x + 'px';
+    el.style.top = a.y + 'px';
+    el.style.width = Math.hypot(dx, dy) + 'px';
+    el.style.rotate = Math.atan2(dy, dx) + 'rad';
+    put(el, null, 480);
+  }
+
+  function slashes(at) {
+    for (const [turn, wait] of [[-38, 0], [38, 110]]) {
+      const el = make('fx-slash');
+      el.style.left = at.x + 'px';
+      el.style.top = at.y + 'px';
+      el.style.rotate = turn + 'deg';
+      el.style.animationDelay = wait + 'ms';
+      put(el, null, 600);
+    }
+  }
+
+  /* gotas que voltam do alvo para a Alma de quem bateu */
+  function drain(a, b) {
+    for (let i = 0; i < 6; i++) {
+      const orb = make('fx-orb');
+      orb.style.left = a.x + 'px';
+      orb.style.top = a.y + 'px';
+      put(orb, null, 900);
+      const bend = (i - 2.5) * 22;
+      orb.animate([{ transform: 'none', opacity: 0 }, { opacity: 1, offset: 0.15 }, { transform: 'translate(' + ((b.x - a.x) / 2 + bend) + 'px,' + ((b.y - a.y) / 2) + 'px) scale(1.2)' }, { transform: 'translate(' + (b.x - a.x) + 'px,' + (b.y - a.y) + 'px) scale(.4)', opacity: 0.8 }], { duration: 620, delay: i * 40, easing: 'ease-in', fill: 'both' });
+    }
+  }
+
+  /* estilhaços da Barreira que se rompe */
+  function glass(rect) {
+    const c = center(rect);
+    for (let i = 0; i < 10; i++) {
+      const bit = make('fx-glass');
+      bit.style.left = c.x + 'px';
+      bit.style.top = c.y + 'px';
+      put(bit, null, 800);
+      const turn = i * Math.PI / 5, far = 38 + (i % 3) * 14;
+      bit.animate([{ transform: 'translate(0,0) rotate(0)', opacity: 1 }, { transform: 'translate(' + Math.cos(turn) * far + 'px,' + (Math.sin(turn) * far + 22) + 'px) rotate(' + (i * 70) + 'deg)', opacity: 0 }], { duration: 700, easing: 'ease-out', fill: 'both' });
+    }
+  }
+
   /* Cópias dos atacantes avançam sobre os alvos. hooks.impact redesenha no primeiro choque
      e hooks.through no choque do que sobra na Alma (Atropelar). hidden: quem está "no ar". */
   async function strike(app, hits, viewer, hidden, hooks) {
@@ -305,7 +364,18 @@
       put(ghost, r, 2500);
       hidden.add(h.src);
       el.style.visibility = 'hidden';
-      movers.push({ h, ghost, a, at: { x: (b.x - a.x) * k, y: (b.y - a.y) * k }, point: { x: a.x + (b.x - a.x) * (k < 0.5 ? 0.5 : 1), y: a.y + (b.y - a.y) * (k < 0.5 ? 0.5 : 1) } });
+      const kws = kwsOf(el), leads = el.classList.contains('atacante');
+      if (leads) {
+        if (kws.includes('ataque_rapido')) { keywordPop(r, 'ataque_rapido'); streak(a, b, 'rapido'); }
+        if (kws.includes('ataque_duplo')) keywordPop(r, 'ataque_duplo', kws.includes('ataque_rapido') ? 130 : 0);
+      }
+      if (kws.includes('elusivo')) for (const wait of [70, 140]) {
+        const echo = make('fx-lunge eco');
+        echo.appendChild(el.cloneNode(true));
+        put(echo, r, 700);
+        echo.animate([{ transform: 'none', opacity: 0.5 }, { transform: 'translate(' + (b.x - a.x) * k + 'px,' + (b.y - a.y) * k + 'px)', opacity: 0 }], { duration: 330, delay: wait, fill: 'both' });
+      }
+      movers.push({ kws, leads, rect: { left: r.left, top: r.top, width: r.width, height: r.height }, h, ghost, a, at: { x: (b.x - a.x) * k, y: (b.y - a.y) * k }, point: { x: a.x + (b.x - a.x) * (k < 0.5 ? 0.5 : 1), y: a.y + (b.y - a.y) * (k < 0.5 ? 0.5 : 1) } });
     }
     const move = (m, frames, duration, easing) => m.ghost.animate(frames, { duration, easing, fill: 'forwards' });
     const to = (p, scale) => 'translate(' + p.x + 'px,' + p.y + 'px) scale(' + scale + ')';
@@ -313,7 +383,14 @@
     play('attack');
     await pause(320);
     if (movers.length) play(movers.every(m => m.h.tgt === 'alma') ? 'soul' : 'hit');
-    for (const m of movers) burst(m.point);
+    for (const m of movers) {
+      burst(m.point);
+      if (m.leads && m.kws.includes('ataque_duplo')) slashes(m.point);
+      if (m.kws.includes('roubo_de_vida') && alma(1 - m.h.side)) {
+        keywordPop(m.rect, 'roubo_de_vida', 120, true);
+        drain(m.point, center(alma(1 - m.h.side).getBoundingClientRect()));
+      }
+    }
     hooks.impact();
     await pause(150);
     const over = movers.filter(m => m.h.through > 0 && alma(m.h.side));
@@ -321,6 +398,8 @@
       for (const m of over) {
         const b = center(alma(m.h.side).getBoundingClientRect());
         m.far = { x: (b.x - m.a.x) * 0.85, y: (b.y - m.a.y) * 0.85 };
+        keywordPop(m.rect, 'atropelar');
+        streak(m.point, b, 'atropelar');
         m.point = b;
         move(m, [{ transform: to(m.at, 1.12) }, { transform: to(m.far, 1.2) }], 240, 'ease-in');
       }
@@ -437,10 +516,16 @@
     const huds = app.querySelectorAll('.hud');
     const hudOf = p => huds[p === viewer ? 1 : 0];
     let fused = false;
+    /* a Barreira reage depois que a carta da magia sai do centro da tela */
+    const later = (uid, fn) => setTimeout(() => settled().then(() => {
+      /* a carta pode ter mudado de lugar (a mesa vira quando troca o jogador) */
+      const now = app.querySelector('.unit[data-uid="' + uid + '"]');
+      if (now) fn(now.getBoundingClientRect());
+    }), 0);
     for (const p of state.players) for (const u of p.board) {
       const el = app.querySelector('.unit[data-uid="' + u.uid + '"]');
       const r = el && el.getBoundingClientRect();
-      units.set(u.uid, { id: u.id, stun: u.stun, damage: u.damage, barrier: u.barrier, max: E.maxHealth(u), el: el && el.cloneNode(true), rect: r && { left: r.left + sx, top: r.top + sy, width: r.width, height: r.height } });
+      units.set(u.uid, { id: u.id, kws: el ? kwsOf(el) : [], stun: u.stun, damage: u.damage, barrier: u.barrier, max: E.maxHealth(u), el: el && el.cloneNode(true), rect: r && { left: r.left + sx, top: r.top + sy, width: r.width, height: r.height } });
       if (!el || quiet || !old) continue;
       const was = old.units.get(u.uid);
       if (!was) {
@@ -448,6 +533,10 @@
         el.animate([{ transform: 'scale(1.7) translateY(-14px)', opacity: 0 }, { transform: 'scale(.92)', opacity: 1, offset: 0.7 }, { transform: 'none' }], { duration: 480, easing: 'ease-in' });
         const dust = make('fx-ring');
         put(dust, r, 900);
+        kwsOf(el).forEach((k, i) => {
+          keywordPop(r, k, 420 + i * 260);
+          if (k === 'barreira') put(make('fx-dome', DOME), r, 1300);
+        });
         continue;
       }
       if (old.combat && !state.combat && was.rect) {
@@ -458,8 +547,13 @@
       const hurt = Math.max(0, u.damage - was.damage) + Math.max(0, was.barrier - u.barrier);
       if (hurt) { floater(el, '−' + hurt, 'bad'); shake(el); }
       if (u.damage < was.damage) floater(el, '+' + (was.damage - u.damage), 'good');
-      if (u.barrier > was.barrier) floater(el, 'Barreira ' + u.barrier, 'bar');
-      else if (E.maxHealth(u) > was.max) floater(el, '+' + (E.maxHealth(u) - was.max) + ' vida', 'gold');
+      if (u.barrier > was.barrier) { later(u.uid, at => put(make('fx-dome', DOME), at, 1300)); floater(el, 'Barreira ' + u.barrier, 'bar'); }
+      else if (was.barrier && !u.barrier) later(u.uid, glass);
+      else if (u.barrier < was.barrier) later(u.uid, at => put(make('fx-ripple'), at, 600));
+      /* palavra-chave que a carta ganhou agora (Ritmo Acelerado, Fúria) */
+      kwsOf(el).filter(k => k !== 'barreira' && !was.kws.includes(k)).forEach((k, i) => keywordPop(r, k, i * 260));
+      if (kwsOf(el).includes('temporal') && u.damage < was.damage && state.round > old.round) keywordPop(r, 'temporal');
+      if (E.maxHealth(u) > was.max) floater(el, '+' + (E.maxHealth(u) - was.max) + ' vida', 'gold');
     }
     if (old && !quiet) {
       if (!fused) for (const [uid, u] of old.units) {

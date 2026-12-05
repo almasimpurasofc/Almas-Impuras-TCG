@@ -26,7 +26,7 @@
     net: null, joinCode: invited, notice: '', copied: false,
     splash: !(window.Fx.muted() && window.Fx.musicOff()), presets: null,
     filters: { region: [], element: [], cost: [], type: [] }, showFilters: true, dealt: '',
-    playing: null, played: null, lastViewer: 0, shown: null
+    playing: null, played: null, peek: false, peekKey: '', lastViewer: 0, shown: null
   };
 
   const sameDeck = (a, b) => E.deckable().every(id => (a[id] || 0) === (b[id] || 0));
@@ -301,24 +301,45 @@
   /* pequenos raios em volta de quem está paralisado */
   const BOLTS = `<span class="raios" aria-hidden="true">${Array.from({ length: 6 }, (_, i) => `<svg class="r${i}" viewBox="0 0 12 24"><path d="M8 0 2 11h4L3 24 11 9H7l3-9z"/></svg>`).join('')}</span>`;
 
+  /* ícone de cada palavra-chave (desenhos próprios, em traço) */
+  const KEYWORDS = {
+    ataque_rapido: ['Ataque Rápido', 'M2 7h7M2 12h5M2 17h7M10 12h11M16 6l6 6-6 6'],
+    ataque_duplo: ['Ataque Duplo', 'M5 3l9 18M11 3l9 18'],
+    atropelar: ['Atropelar', 'M4 5l7 7-7 7M12 5l7 7-7 7'],
+    oculto: ['Oculto', 'M3 12c3-6 15-6 18 0-3 6-15 6-18 0zM4 20L20 4'],
+    barreira: ['Barreira', 'M12 3l8 4.5v9L12 21l-8-4.5v-9z'],
+    furia: ['Fúria', 'M12 3c1 5 7 6 6 12-1 4-4 6-6 6s-6-2-6-6c0-3 2-4 3-6 0 2 1 3 2 3-1-3 0-6 1-9z'],
+    roubo_de_vida: ['Roubo de Vida', 'M12 3c4 6 6 8 6 12a6 6 0 01-12 0c0-4 2-6 6-12z'],
+    elusivo: ['Elusivo', 'M3 8h11a3 3 0 10-3-3M3 13h15a3 3 0 11-3 3M3 18h7'],
+    temporal: ['Temporal', 'M12 4a8 8 0 100 16 8 8 0 000-16zM12 8v4l3 2']
+  };
+  function keywordsOf(u) {
+    const all = (C[u.id].keywords || []).concat(u.extra || []);
+    /* Fúria só aparece enquanto está ativa */
+    const list = Object.keys(KEYWORDS).filter(k => k !== 'barreira' && k !== 'furia' && all.includes(k));
+    if (u.barrier) list.unshift('barreira');
+    if (u.fury) list.push('furia');
+    return list;
+  }
+  const keywordIcon = (k, u) => `<span class="kw ${k}" title="${KEYWORDS[k][0]}"><svg viewBox="0 0 24 24"><path d="${KEYWORDS[k][1]}"/></svg>${k === 'barreira' ? `<b>${u.barrier}</b>` : ''}</span>`;
+  /* camadas que ficam sobre a arte enquanto a palavra-chave vale */
+  const AURAS = ['barreira', 'oculto', 'furia', 'temporal'];
+
   function unitHTML(u, opts) {
     const d = C[u.id], p = E.power(u), h = E.health(u);
     const pc = p > d.power ? 'up' : p < d.power ? 'down' : '';
     const hc = u.damage > 0 ? 'down' : E.maxHealth(u) > d.health ? 'up' : '';
     const tags = [];
-    if (u.barrier) tags.push(`<span class="bar">Barreira ${u.barrier}</span>`);
     if (u.stun) tags.push('<span class="stun" title="Paralisado">Paral.</span>');
     if (u.taunt && state.players.some(p => p.board.some(x => x.uid === u.taunt))) tags.push('<span title="Obrigado a bloquear Carlos Martel">Obrig.</span>');
-    if ((u.extra || []).includes('ataque_duplo')) tags.push('<span title="Ataque Duplo">Duplo</span>');
     if (hasEquip(u, 'espada')) tags.push(`<span class="eq">Espada${u.honor ? ' +' + u.honor : ''}</span>`);
     if (hasEquip(u, 'escudo')) tags.push('<span class="eq">Escudo</span>');
-    if ((d.keywords || []).includes('oculto')) tags.push('<span title="Oculto">Oculto</span>');
     if (u.lock) tags.push(`<span>Incap. ${u.lock.n || u.lock.next}</span>`);
-    if ((d.keywords || []).includes('atropelar')) tags.push('<span title="Atropelar">Atrop.</span>');
     if (u.id === 'baldric') tags.push(`<span>${u.seen}/3</span>`);
     if (opts.order) tags.push(`<span>${opts.order}º</span>`);
-    return `<div class="unit ${elClass(u.id)} ${opts.cls || ''} ${u.stun ? 'paralisado' : ''}" data-act="unit" data-uid="${u.uid}" tabindex="0" role="button" aria-label="${esc(d.short)}, ataque ${p}, vida ${h}">
-      <img src="${IMG_ART[u.id]}" alt="">${u.stun ? BOLTS : ''}<div class="tag">${tags.join('')}</div>
+    const kws = keywordsOf(u);
+    return `<div class="unit ${elClass(u.id)} ${opts.cls || ''} ${u.stun ? 'paralisado' : ''} ${kws.map(k => 'kw-' + k).join(' ')}" data-kws="${kws.join(' ')}" data-act="unit" data-uid="${u.uid}" tabindex="0" role="button" aria-label="${esc(d.short)}, ataque ${p}, vida ${h}${kws.map(k => ', ' + KEYWORDS[k][0]).join('')}">
+      <img src="${IMG_ART[u.id]}" alt="">${kws.filter(k => AURAS.includes(k)).map(k => `<span class="aura a-${k}" aria-hidden="true"></span>`).join('')}${u.stun ? BOLTS : ''}<div class="kws">${kws.map(k => keywordIcon(k, u)).join('')}</div><div class="tag">${tags.join('')}</div>
       ${btn('info', 'i', `class="info" data-uid="${u.uid}" aria-label="Ver carta de ${esc(d.short)}"`)}
       <div class="nm">${esc(d.short)}</div><div class="stat p ${pc}">${p}</div><div class="stat h ${hc}">${Math.max(0, h)}</div></div>`;
   }
@@ -334,6 +355,8 @@
 
   function unitClass(u) {
     const me = ui.viewer;
+    /* olhando o campo durante uma reação: mostra quem corre perigo e quem pode proteger */
+    if (state.prompt && ui.peek) return state.prompt.target === u.uid ? 'ameacado' : state.prompt.other === u.uid ? 'protetor' : '';
     const ask = asking();
     if (ask) return ask.targets.includes(u.uid) ? 'target' : '';
     if (ui.targeting) {
@@ -383,7 +406,7 @@
         const a = E.findUnit(state, l.a);
         const bUid = l.b || marked[i];
         const b = bUid ? E.findUnit(state, bUid) : null;
-        const top = a ? unitHTML(a, { cls: unitClass(a) }) : '<div class="slot">saiu</div>';
+        const top = a ? unitHTML(a, { cls: unitClass(a) + ' atacante' }) : '<div class="slot">saiu</div>';
         const open = blocking && ui.blocker && !marked[i] && E.canBlock(state, ui.blocker, l.a);
         let bot;
         if (b) bot = unitHTML(b, { cls: unitClass(b) });
@@ -426,6 +449,11 @@
       if (ask.optional) buttons = btn('answer', 'Não usar', 'data-c="skip"');
     } else if (state.prompt) {
       hint = '';
+      if (ui.peek) {
+        const q = question();
+        hint = q.text ? q.text.replace(/&#39;/g, "'") : q.title;
+        return `<div class="actions row center"><div class="hint">${hint}</div>${btn('unpeek', 'Voltar à decisão', 'class="main"')}</div>`;
+      }
     } else if (ui.targeting && ui.targeting.chain) {
       const n = ui.targeting.picked.length;
       hint = !n ? 'Corrente: toque no seu aliado.' : `Toque nos inimigos na ordem dos golpes (${n - 1}/3).`;
@@ -460,7 +488,7 @@
     const cards = state.players[me].hand.map(c => {
       const ok = myTurn() && E.canPlay(state, me, c.uid).ok;
       const cost = E.costOf(c);
-      return `<div class="hcard ${ok ? 'on' : 'off'}">${btn('hand', img(c.id), `class="img-btn" data-uid="${c.uid}"`)}<span class="cost ${cost < C[c.id].cost ? 'low' : ''}">${cost}</span></div>`;
+      return `<div class="hcard ${ok ? 'on' : 'off'} ${C[c.id].fleeting ? 'fugaz' : ''}">${btn('hand', img(c.id), `class="img-btn" data-uid="${c.uid}"`)}<span class="cost ${cost < C[c.id].cost ? 'low' : ''}">${cost}</span></div>`;
     }).join('');
     return `<div class="hand" aria-label="Sua mão">${cards || '<span class="muted">Mão vazia.</span>'}</div>`;
   }
@@ -494,29 +522,28 @@
       ${btn('mulligan', ui.mull.length ? `Trocar ${ui.mull.length}` : 'Manter a mão', 'class="main"')}`, 'solid');
   }
 
-  function prompt() {
+  /* a pergunta em aberto: título, cartas ilustrativas e opções */
+  function question() {
     const pr = state.prompt, who = esc(state.players[pr.player].name);
-    if (pr.type === 'ava') {
-      return overlay(`<h2>Ava: o que ${who} quer criar?</h2>
-        <div class="row center">${img('mun_fogo', 'mini')}${img('pocao', 'mini')}</div>
-        <div class="row center">${btn('answer', 'Munição sorteada', 'class="main" data-c="municao"')}${btn('answer', 'Poção de Cura', 'class="main" data-c="pocao"')}</div>`);
-    }
-    if (pr.type === 'equip') {
-      return overlay(`<h2>${who}: qual equipamento?</h2>
-        <div class="row center">${img('escudo', 'mini')}${img('espada', 'mini')}</div>
-        <div class="row center">${btn('answer', 'Escudo da Ignorância', 'class="main" data-c="escudo"')}${btn('answer', 'Espada da Honra', 'class="main" data-c="espada"')}</div>`);
-    }
-    const t = E.findUnit(state, pr.target);
-    const tn = esc(C[t.id].short);
-    const text = {
+    if (pr.type === 'ava') return { title: `Ava: o que ${who} quer criar?`, cards: ['mun_fogo', 'pocao'], options: [['municao', 'Munição sorteada'], ['pocao', 'Poção de Cura']] };
+    if (pr.type === 'equip') return { title: `${who}: qual equipamento?`, cards: ['escudo', 'espada'], options: [['escudo', 'Escudo da Ignorância'], ['espada', 'Espada da Honra']] };
+    const tn = esc(C[E.findUnit(state, pr.target).id].short);
+    const [text, card, yes] = {
       troca: [`${tn} vai levar ${pr.amount} de dano. Usar Troca Rápida para Isabel receber o golpe?`, 'troca', 'Usar Troca Rápida'],
       resiliencia: [`${tn} vai perder a Barreira (${pr.amount} de dano). Pagar 2 e usar Resiliência?`, 'resiliencia', 'Usar Resiliência'],
       fusao: [`${tn} seria abatido(a) com ${pr.amount} de dano. Isabel e Amanda recebem no lugar?`, 'fusao', 'Proteger'],
       frederick: [`${tn} seria abatido(a) com ${pr.amount} de dano. Frederick recebe no lugar?`, 'frederick', 'Proteger'],
       escudo: [`${tn} vai ser abatido(a). Quebrar o Escudo da Ignorância para ficar com 1 de vida?`, 'escudo', 'Quebrar o escudo']
     }[pr.type];
-    return overlay(`<h2>Reação de ${who}</h2>${img(text[1], 'mini')}<p>${text[0]}</p>
-      <div class="row center">${btn('answer', text[2], 'class="main" data-c="yes"')}${btn('answer', 'Não usar', 'data-c="no"')}</div>`);
+    return { title: `Reação de ${who}`, cards: [card], text, options: [['yes', yes], ['no', 'Não usar']] };
+  }
+
+  function prompt() {
+    const q = question(), reaction = !!q.text;
+    return overlay(`<h2>${q.title}</h2>
+      <div class="row center">${q.cards.map(id => img(id, 'mini')).join('')}</div>${reaction ? `<p>${q.text}</p>` : ''}
+      <div class="row center">${q.options.map(([c, label], n) => btn('answer', label, `${n === 0 || !reaction ? 'class="main"' : ''} data-c="${c}"`)).join('')}</div>
+      ${btn('peek', 'Ver o campo', 'class="peek"')}`);
   }
 
   /* Cartas citadas na descrição de cada carta: [carta, legenda]. */
@@ -572,6 +599,9 @@
       if (z.from === 'board' && u) {
         id = u.id;
         extra = `<p>Agora: ataque <b>${E.power(u)}</b>, vida <b>${E.health(u)}</b>${u.barrier ? `, Barreira <b>${u.barrier}</b>` : ''}${u.lock ? `. Incapacitado: paga ${u.lock.n || u.lock.next} de mana para atacar` : ''}${u.id === 'baldric' ? `. Viu ${u.seen}/3 criaturas caírem` : ''}${u.stun ? '. Paralisado' : ''}${(u.extra || []).includes('ataque_duplo') ? '. Tem Ataque Duplo' : ''}${(u.equip || []).length ? '. Equipado: ' + u.equip.map(e => esc(C[e].short)).join(' e ') : ''}${u.honor ? ` (+${u.honor}/+${u.honor} da Espada)` : ''}.</p>`;
+        /* legenda dos ícones que aparecem na carta em campo */
+        const kws = keywordsOf(u);
+        if (kws.length) extra += `<div class="legend row center">${kws.map(k => `<span>${keywordIcon(k, u)} ${KEYWORDS[k][0]}</span>`).join('')}</div>`;
       } else if (z.from === 'hand') {
         const card = state.players[ui.viewer].hand.find(c => c.uid === z.uid);
         if (card) {
@@ -717,8 +747,13 @@
           : overlay(`<img class="cardback" src="${IMG_BACK}" alt=""><h2>${esc(state.players[E.whoActs(state)].name)} está escolhendo a mão inicial</h2>${btn('home', 'Sair')}`, 'solid');
       }
       else {
+        const pr = state.prompt;
+        const decision = pr && pr.type !== 'target' && (!ui.net || pr.player === ui.net.me);
+        /* uma pergunta nova sempre aparece aberta */
+        const key = decision ? [pr.type, pr.player, pr.target, pr.amount, state.logCount].join() : '';
+        if (key !== ui.peekKey) { ui.peekKey = key; ui.peek = false; }
         out = board();
-        if (state.prompt && state.prompt.type !== 'target' && (!ui.net || state.prompt.player === ui.net.me)) out += prompt();
+        if (decision && !ui.peek) out += prompt();
       }
       if (ui.logOpen) out += logView();
       if (ui.quit) out += overlay(`<h2>Sair da partida?</h2><p class="muted">${!ui.net ? 'Ela fica salva neste aparelho para continuar depois.' : ui.net.me === 0 ? 'Você pode voltar à sala pela tela inicial.' : `Para voltar, entre de novo com o código ${ui.net.code}.`}</p><div class="row center">${btn('home', 'Sair', 'class="main"')}${btn('stay', 'Voltar ao jogo')}</div>`);
@@ -753,6 +788,7 @@
     if (state.prompt) {
       const ask = asking();
       if (ask && ask.targets.includes(uid)) send({ type: 'answer', choice: uid });
+      else if (!ask && ui.peek) ui.zoom = { id: u.id, uid, from: 'board' };
       return;
     }
     if (ui.targeting && ui.targeting.chain) {
@@ -865,6 +901,8 @@
     all: () => { ui.attackers = state.players[ui.viewer].board.filter(u => !u.lock && !u.stun && E.power(u) > 0).map(u => u.uid); },
     ok: () => send({ type: 'ok' }),
     answer: d => send({ type: 'answer', choice: d.c }),
+    peek: () => { ui.peek = true; },
+    unpeek: () => { ui.peek = false; },
     cancel: () => { ui.targeting = null; }
   };
 

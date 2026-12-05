@@ -261,6 +261,51 @@ div.banner{position:fixed;left:16px;right:16px;top:calc(8px + env(safe-area-inse
 @keyframes fx-half-l{to{transform:translate(-34px,26px) rotate(-32deg);opacity:0}}
 @keyframes fx-half-r{to{transform:translate(34px,30px) rotate(30deg);opacity:0}}
 @media (prefers-reduced-motion:reduce){.raios svg{animation:none;opacity:.9}}
+
+.overlay .peek{margin-top:8px;background:none}
+.unit.ameacado{box-shadow:0 0 0 3px var(--bad),0 0 16px var(--bad)}
+.unit.protetor{box-shadow:0 0 0 3px var(--good),0 0 14px var(--good)}
+
+.kws{position:absolute;left:0;right:0;bottom:34px;display:flex;justify-content:center;gap:2px;pointer-events:none;z-index:1}
+.kw{position:relative;display:flex;align-items:center;justify-content:center;width:17px;height:17px;border-radius:50%;background:#0f060aee;border:1px solid currentColor;color:#ffd98a}
+.kw svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.kw b{position:absolute;right:-3px;bottom:-4px;font-size:9px;background:#dfe6ee;color:#14202c;border-radius:6px;padding:0 3px;line-height:11px}
+.kw.barreira,.fx-kw.barreira{color:#e4f3ff}.kw.oculto,.fx-kw.oculto{color:#c7a6ff}.kw.furia,.fx-kw.furia{color:#ff8a4c}
+.kw.roubo_de_vida,.fx-kw.roubo_de_vida{color:#ff6f86}.kw.elusivo,.fx-kw.elusivo{color:#9ff0d8}.kw.temporal,.fx-kw.temporal{color:#8ee59a}
+.kw.atropelar,.fx-kw.atropelar{color:#ffb35c}.kw.ataque_rapido,.fx-kw.ataque_rapido{color:#ffe36e}.kw.ataque_duplo,.fx-kw.ataque_duplo{color:#ff9d6e}
+
+.aura{position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:5px}
+.a-barreira{border:2px solid #bfeaff;box-shadow:inset 0 0 12px 3px #38b6ff;background:linear-gradient(115deg,transparent 38%,#ffffffa6 50%,transparent 62%) 0 0/300% 100%,radial-gradient(ellipse at 50% 42%,transparent 30%,#2f9dff59 62%,#45bbffcc 100%);animation:a-barreira 2.4s linear infinite}
+@keyframes a-barreira{from{background-position:120% 0,0 0}to{background-position:-40% 0,0 0}}
+.a-oculto{background:radial-gradient(circle at 25% 70%,#1a0830e6,transparent 52%),radial-gradient(circle at 80% 30%,#2b0f4ecc,transparent 50%),linear-gradient(#10041a55,#10041a99);background-size:180% 180%,180% 180%,100% 100%;animation:a-oculto 3.6s ease-in-out infinite alternate}
+@keyframes a-oculto{from{background-position:0 100%,100% 0,0 0;opacity:.75}to{background-position:100% 0,0 100%,0 0;opacity:1}}
+.a-furia{bottom:33px;background:linear-gradient(0deg,#ff2a00 0,#ff6a00cc 38%,#ffb30066 62%,transparent 80%);box-shadow:inset 0 0 10px #ff5a1f;animation:a-furia .7s ease-in-out infinite alternate}
+@keyframes a-furia{from{opacity:.7}to{opacity:1}}
+.a-temporal::after{content:"";position:absolute;left:12%;right:12%;top:12%;aspect-ratio:1;border-radius:50%;border:2px dashed #8ee59acc;animation:a-gira 6s linear infinite}
+@keyframes a-gira{to{rotate:1turn}}
+.unit.kw-elusivo>img{animation:a-elusivo 2.2s ease-in-out infinite}
+@keyframes a-elusivo{50%{opacity:.62;transform:translateX(3px)}}
+.unit.kw-roubo_de_vida{animation:a-roubo 1.8s ease-in-out infinite}
+@keyframes a-roubo{50%{box-shadow:0 0 10px 2px #ff4d6d}}
+
+.fx-kw{position:absolute;translate:-50% -50%;white-space:nowrap;font:700 12px var(--body);padding:2px 8px;border-radius:99px;background:#0f060af2;border:1px solid currentColor;box-shadow:0 0 10px currentColor;animation:fx-kw 1s ease-out both}
+@keyframes fx-kw{0%{opacity:0;scale:.4}18%{opacity:1;scale:1.18}30%{scale:1}75%{opacity:1}100%{opacity:0;translate:-50% -150%}}
+.fx-streak{position:absolute;height:5px;margin-top:-2px;transform-origin:0 50%;border-radius:3px;animation:fx-streak .42s ease-out both}
+.fx-streak.rapido{background:linear-gradient(90deg,transparent,#ffe36e,#fff);box-shadow:0 0 10px #ffe36e}
+.fx-streak.atropelar{height:11px;margin-top:-5px;background:linear-gradient(90deg,transparent,#ff7a1f,#ffe2a8);box-shadow:0 0 16px #ff7a1f}
+@keyframes fx-streak{0%{opacity:0;scale:0 1}40%{opacity:1;scale:1 1}100%{opacity:0;scale:1 .3}}
+.fx-slash{position:absolute;width:92px;height:5px;translate:-50% -50%;background:linear-gradient(90deg,transparent,#fff,transparent);box-shadow:0 0 10px #ff9d6e;animation:fx-streak .38s ease-out both}
+.fx-orb{position:absolute;width:11px;height:11px;margin:-5px;border-radius:50%;background:#ff6f86;box-shadow:0 0 10px 3px #ff4d6d}
+.fx-glass{position:absolute;width:12px;height:15px;margin:-7px;background:#dff2ffee;clip-path:polygon(50% 0,100% 80%,10% 100%);filter:drop-shadow(0 0 4px #8fd0ff)}
+.fx-ripple{position:absolute;border-radius:9px;animation:fx-ripple .55s ease-out both}
+@keyframes fx-ripple{0%{box-shadow:0 0 0 0 #e6f6ff,inset 0 0 22px #e6f6ff}100%{box-shadow:0 0 0 12px transparent,inset 0 0 0 transparent}}
+
+.hcard.fugaz img{animation:a-fugaz 1.8s ease-in-out infinite}
+.hcard.fugaz.on img{box-shadow:0 0 0 2px var(--soul),0 0 12px 2px #b48cff}
+@keyframes a-fugaz{50%{opacity:.72}}
+@media (prefers-reduced-motion:reduce){.aura,.aura::after,.unit.kw-elusivo>img,.unit.kw-roubo_de_vida,.hcard.fugaz img{animation:none}}
+.legend{gap:12px;font-size:12px;margin-bottom:6px}
+.legend span{display:inline-flex;align-items:center;gap:5px}
 </style>
 </head>
 <body>
@@ -1807,6 +1852,65 @@ const MUSIC={"menu": "audio/menu.mp3", "game": "audio/partida.mp3"};
     put(el, null, 420);
   }
 
+  const KW_NAMES = { ataque_rapido: 'Ataque Rápido', ataque_duplo: 'Ataque Duplo', atropelar: 'Atropelar', oculto: 'Oculto', barreira: 'Barreira', furia: 'Fúria', roubo_de_vida: 'Roubo de Vida', elusivo: 'Elusivo', temporal: 'Temporal' };
+  const kwsOf = el => (el.dataset.kws || '').split(' ').filter(Boolean);
+
+  /* nome da palavra-chave saltando sobre a carta */
+  function keywordPop(rect, k, wait, low) {
+    const el = make('fx-kw ' + k);
+    el.textContent = KW_NAMES[k];
+    el.style.left = Math.max(60, Math.min(root.innerWidth - 60, rect.left + rect.width / 2)) + 'px';
+    el.style.top = (rect.top + rect.height * (low ? 0.72 : 0.2)) + 'px';
+    el.style.animationDelay = (wait || 0) + 'ms';
+    put(el, null, 1100 + (wait || 0));
+  }
+
+  /* risco de luz de um ponto a outro */
+  function streak(a, b, kind) {
+    const el = make('fx-streak ' + kind), dx = b.x - a.x, dy = b.y - a.y;
+    el.style.left = a.x + 'px';
+    el.style.top = a.y + 'px';
+    el.style.width = Math.hypot(dx, dy) + 'px';
+    el.style.rotate = Math.atan2(dy, dx) + 'rad';
+    put(el, null, 480);
+  }
+
+  function slashes(at) {
+    for (const [turn, wait] of [[-38, 0], [38, 110]]) {
+      const el = make('fx-slash');
+      el.style.left = at.x + 'px';
+      el.style.top = at.y + 'px';
+      el.style.rotate = turn + 'deg';
+      el.style.animationDelay = wait + 'ms';
+      put(el, null, 600);
+    }
+  }
+
+  /* gotas que voltam do alvo para a Alma de quem bateu */
+  function drain(a, b) {
+    for (let i = 0; i < 6; i++) {
+      const orb = make('fx-orb');
+      orb.style.left = a.x + 'px';
+      orb.style.top = a.y + 'px';
+      put(orb, null, 900);
+      const bend = (i - 2.5) * 22;
+      orb.animate([{ transform: 'none', opacity: 0 }, { opacity: 1, offset: 0.15 }, { transform: 'translate(' + ((b.x - a.x) / 2 + bend) + 'px,' + ((b.y - a.y) / 2) + 'px) scale(1.2)' }, { transform: 'translate(' + (b.x - a.x) + 'px,' + (b.y - a.y) + 'px) scale(.4)', opacity: 0.8 }], { duration: 620, delay: i * 40, easing: 'ease-in', fill: 'both' });
+    }
+  }
+
+  /* estilhaços da Barreira que se rompe */
+  function glass(rect) {
+    const c = center(rect);
+    for (let i = 0; i < 10; i++) {
+      const bit = make('fx-glass');
+      bit.style.left = c.x + 'px';
+      bit.style.top = c.y + 'px';
+      put(bit, null, 800);
+      const turn = i * Math.PI / 5, far = 38 + (i % 3) * 14;
+      bit.animate([{ transform: 'translate(0,0) rotate(0)', opacity: 1 }, { transform: 'translate(' + Math.cos(turn) * far + 'px,' + (Math.sin(turn) * far + 22) + 'px) rotate(' + (i * 70) + 'deg)', opacity: 0 }], { duration: 700, easing: 'ease-out', fill: 'both' });
+    }
+  }
+
   /* Cópias dos atacantes avançam sobre os alvos. hooks.impact redesenha no primeiro choque
      e hooks.through no choque do que sobra na Alma (Atropelar). hidden: quem está "no ar". */
   async function strike(app, hits, viewer, hidden, hooks) {
@@ -1825,7 +1929,18 @@ const MUSIC={"menu": "audio/menu.mp3", "game": "audio/partida.mp3"};
       put(ghost, r, 2500);
       hidden.add(h.src);
       el.style.visibility = 'hidden';
-      movers.push({ h, ghost, a, at: { x: (b.x - a.x) * k, y: (b.y - a.y) * k }, point: { x: a.x + (b.x - a.x) * (k < 0.5 ? 0.5 : 1), y: a.y + (b.y - a.y) * (k < 0.5 ? 0.5 : 1) } });
+      const kws = kwsOf(el), leads = el.classList.contains('atacante');
+      if (leads) {
+        if (kws.includes('ataque_rapido')) { keywordPop(r, 'ataque_rapido'); streak(a, b, 'rapido'); }
+        if (kws.includes('ataque_duplo')) keywordPop(r, 'ataque_duplo', kws.includes('ataque_rapido') ? 130 : 0);
+      }
+      if (kws.includes('elusivo')) for (const wait of [70, 140]) {
+        const echo = make('fx-lunge eco');
+        echo.appendChild(el.cloneNode(true));
+        put(echo, r, 700);
+        echo.animate([{ transform: 'none', opacity: 0.5 }, { transform: 'translate(' + (b.x - a.x) * k + 'px,' + (b.y - a.y) * k + 'px)', opacity: 0 }], { duration: 330, delay: wait, fill: 'both' });
+      }
+      movers.push({ kws, leads, rect: { left: r.left, top: r.top, width: r.width, height: r.height }, h, ghost, a, at: { x: (b.x - a.x) * k, y: (b.y - a.y) * k }, point: { x: a.x + (b.x - a.x) * (k < 0.5 ? 0.5 : 1), y: a.y + (b.y - a.y) * (k < 0.5 ? 0.5 : 1) } });
     }
     const move = (m, frames, duration, easing) => m.ghost.animate(frames, { duration, easing, fill: 'forwards' });
     const to = (p, scale) => 'translate(' + p.x + 'px,' + p.y + 'px) scale(' + scale + ')';
@@ -1833,7 +1948,14 @@ const MUSIC={"menu": "audio/menu.mp3", "game": "audio/partida.mp3"};
     play('attack');
     await pause(320);
     if (movers.length) play(movers.every(m => m.h.tgt === 'alma') ? 'soul' : 'hit');
-    for (const m of movers) burst(m.point);
+    for (const m of movers) {
+      burst(m.point);
+      if (m.leads && m.kws.includes('ataque_duplo')) slashes(m.point);
+      if (m.kws.includes('roubo_de_vida') && alma(1 - m.h.side)) {
+        keywordPop(m.rect, 'roubo_de_vida', 120, true);
+        drain(m.point, center(alma(1 - m.h.side).getBoundingClientRect()));
+      }
+    }
     hooks.impact();
     await pause(150);
     const over = movers.filter(m => m.h.through > 0 && alma(m.h.side));
@@ -1841,6 +1963,8 @@ const MUSIC={"menu": "audio/menu.mp3", "game": "audio/partida.mp3"};
       for (const m of over) {
         const b = center(alma(m.h.side).getBoundingClientRect());
         m.far = { x: (b.x - m.a.x) * 0.85, y: (b.y - m.a.y) * 0.85 };
+        keywordPop(m.rect, 'atropelar');
+        streak(m.point, b, 'atropelar');
         m.point = b;
         move(m, [{ transform: to(m.at, 1.12) }, { transform: to(m.far, 1.2) }], 240, 'ease-in');
       }
@@ -1957,10 +2081,16 @@ const MUSIC={"menu": "audio/menu.mp3", "game": "audio/partida.mp3"};
     const huds = app.querySelectorAll('.hud');
     const hudOf = p => huds[p === viewer ? 1 : 0];
     let fused = false;
+    /* a Barreira reage depois que a carta da magia sai do centro da tela */
+    const later = (uid, fn) => setTimeout(() => settled().then(() => {
+      /* a carta pode ter mudado de lugar (a mesa vira quando troca o jogador) */
+      const now = app.querySelector('.unit[data-uid="' + uid + '"]');
+      if (now) fn(now.getBoundingClientRect());
+    }), 0);
     for (const p of state.players) for (const u of p.board) {
       const el = app.querySelector('.unit[data-uid="' + u.uid + '"]');
       const r = el && el.getBoundingClientRect();
-      units.set(u.uid, { id: u.id, stun: u.stun, damage: u.damage, barrier: u.barrier, max: E.maxHealth(u), el: el && el.cloneNode(true), rect: r && { left: r.left + sx, top: r.top + sy, width: r.width, height: r.height } });
+      units.set(u.uid, { id: u.id, kws: el ? kwsOf(el) : [], stun: u.stun, damage: u.damage, barrier: u.barrier, max: E.maxHealth(u), el: el && el.cloneNode(true), rect: r && { left: r.left + sx, top: r.top + sy, width: r.width, height: r.height } });
       if (!el || quiet || !old) continue;
       const was = old.units.get(u.uid);
       if (!was) {
@@ -1968,6 +2098,10 @@ const MUSIC={"menu": "audio/menu.mp3", "game": "audio/partida.mp3"};
         el.animate([{ transform: 'scale(1.7) translateY(-14px)', opacity: 0 }, { transform: 'scale(.92)', opacity: 1, offset: 0.7 }, { transform: 'none' }], { duration: 480, easing: 'ease-in' });
         const dust = make('fx-ring');
         put(dust, r, 900);
+        kwsOf(el).forEach((k, i) => {
+          keywordPop(r, k, 420 + i * 260);
+          if (k === 'barreira') put(make('fx-dome', DOME), r, 1300);
+        });
         continue;
       }
       if (old.combat && !state.combat && was.rect) {
@@ -1978,8 +2112,13 @@ const MUSIC={"menu": "audio/menu.mp3", "game": "audio/partida.mp3"};
       const hurt = Math.max(0, u.damage - was.damage) + Math.max(0, was.barrier - u.barrier);
       if (hurt) { floater(el, '−' + hurt, 'bad'); shake(el); }
       if (u.damage < was.damage) floater(el, '+' + (was.damage - u.damage), 'good');
-      if (u.barrier > was.barrier) floater(el, 'Barreira ' + u.barrier, 'bar');
-      else if (E.maxHealth(u) > was.max) floater(el, '+' + (E.maxHealth(u) - was.max) + ' vida', 'gold');
+      if (u.barrier > was.barrier) { later(u.uid, at => put(make('fx-dome', DOME), at, 1300)); floater(el, 'Barreira ' + u.barrier, 'bar'); }
+      else if (was.barrier && !u.barrier) later(u.uid, glass);
+      else if (u.barrier < was.barrier) later(u.uid, at => put(make('fx-ripple'), at, 600));
+      /* palavra-chave que a carta ganhou agora (Ritmo Acelerado, Fúria) */
+      kwsOf(el).filter(k => k !== 'barreira' && !was.kws.includes(k)).forEach((k, i) => keywordPop(r, k, i * 260));
+      if (kwsOf(el).includes('temporal') && u.damage < was.damage && state.round > old.round) keywordPop(r, 'temporal');
+      if (E.maxHealth(u) > was.max) floater(el, '+' + (E.maxHealth(u) - was.max) + ' vida', 'gold');
     }
     if (old && !quiet) {
       if (!fused) for (const [uid, u] of old.units) {
@@ -2255,7 +2394,7 @@ const MUSIC={"menu": "audio/menu.mp3", "game": "audio/partida.mp3"};
     net: null, joinCode: invited, notice: '', copied: false,
     splash: !(window.Fx.muted() && window.Fx.musicOff()), presets: null,
     filters: { region: [], element: [], cost: [], type: [] }, showFilters: true, dealt: '',
-    playing: null, played: null, lastViewer: 0, shown: null
+    playing: null, played: null, peek: false, peekKey: '', lastViewer: 0, shown: null
   };
 
   const sameDeck = (a, b) => E.deckable().every(id => (a[id] || 0) === (b[id] || 0));
@@ -2530,24 +2669,45 @@ const MUSIC={"menu": "audio/menu.mp3", "game": "audio/partida.mp3"};
   /* pequenos raios em volta de quem está paralisado */
   const BOLTS = `<span class="raios" aria-hidden="true">${Array.from({ length: 6 }, (_, i) => `<svg class="r${i}" viewBox="0 0 12 24"><path d="M8 0 2 11h4L3 24 11 9H7l3-9z"/></svg>`).join('')}</span>`;
 
+  /* ícone de cada palavra-chave (desenhos próprios, em traço) */
+  const KEYWORDS = {
+    ataque_rapido: ['Ataque Rápido', 'M2 7h7M2 12h5M2 17h7M10 12h11M16 6l6 6-6 6'],
+    ataque_duplo: ['Ataque Duplo', 'M5 3l9 18M11 3l9 18'],
+    atropelar: ['Atropelar', 'M4 5l7 7-7 7M12 5l7 7-7 7'],
+    oculto: ['Oculto', 'M3 12c3-6 15-6 18 0-3 6-15 6-18 0zM4 20L20 4'],
+    barreira: ['Barreira', 'M12 3l8 4.5v9L12 21l-8-4.5v-9z'],
+    furia: ['Fúria', 'M12 3c1 5 7 6 6 12-1 4-4 6-6 6s-6-2-6-6c0-3 2-4 3-6 0 2 1 3 2 3-1-3 0-6 1-9z'],
+    roubo_de_vida: ['Roubo de Vida', 'M12 3c4 6 6 8 6 12a6 6 0 01-12 0c0-4 2-6 6-12z'],
+    elusivo: ['Elusivo', 'M3 8h11a3 3 0 10-3-3M3 13h15a3 3 0 11-3 3M3 18h7'],
+    temporal: ['Temporal', 'M12 4a8 8 0 100 16 8 8 0 000-16zM12 8v4l3 2']
+  };
+  function keywordsOf(u) {
+    const all = (C[u.id].keywords || []).concat(u.extra || []);
+    /* Fúria só aparece enquanto está ativa */
+    const list = Object.keys(KEYWORDS).filter(k => k !== 'barreira' && k !== 'furia' && all.includes(k));
+    if (u.barrier) list.unshift('barreira');
+    if (u.fury) list.push('furia');
+    return list;
+  }
+  const keywordIcon = (k, u) => `<span class="kw ${k}" title="${KEYWORDS[k][0]}"><svg viewBox="0 0 24 24"><path d="${KEYWORDS[k][1]}"/></svg>${k === 'barreira' ? `<b>${u.barrier}</b>` : ''}</span>`;
+  /* camadas que ficam sobre a arte enquanto a palavra-chave vale */
+  const AURAS = ['barreira', 'oculto', 'furia', 'temporal'];
+
   function unitHTML(u, opts) {
     const d = C[u.id], p = E.power(u), h = E.health(u);
     const pc = p > d.power ? 'up' : p < d.power ? 'down' : '';
     const hc = u.damage > 0 ? 'down' : E.maxHealth(u) > d.health ? 'up' : '';
     const tags = [];
-    if (u.barrier) tags.push(`<span class="bar">Barreira ${u.barrier}</span>`);
     if (u.stun) tags.push('<span class="stun" title="Paralisado">Paral.</span>');
     if (u.taunt && state.players.some(p => p.board.some(x => x.uid === u.taunt))) tags.push('<span title="Obrigado a bloquear Carlos Martel">Obrig.</span>');
-    if ((u.extra || []).includes('ataque_duplo')) tags.push('<span title="Ataque Duplo">Duplo</span>');
     if (hasEquip(u, 'espada')) tags.push(`<span class="eq">Espada${u.honor ? ' +' + u.honor : ''}</span>`);
     if (hasEquip(u, 'escudo')) tags.push('<span class="eq">Escudo</span>');
-    if ((d.keywords || []).includes('oculto')) tags.push('<span title="Oculto">Oculto</span>');
     if (u.lock) tags.push(`<span>Incap. ${u.lock.n || u.lock.next}</span>`);
-    if ((d.keywords || []).includes('atropelar')) tags.push('<span title="Atropelar">Atrop.</span>');
     if (u.id === 'baldric') tags.push(`<span>${u.seen}/3</span>`);
     if (opts.order) tags.push(`<span>${opts.order}º</span>`);
-    return `<div class="unit ${elClass(u.id)} ${opts.cls || ''} ${u.stun ? 'paralisado' : ''}" data-act="unit" data-uid="${u.uid}" tabindex="0" role="button" aria-label="${esc(d.short)}, ataque ${p}, vida ${h}">
-      <img src="${IMG_ART[u.id]}" alt="">${u.stun ? BOLTS : ''}<div class="tag">${tags.join('')}</div>
+    const kws = keywordsOf(u);
+    return `<div class="unit ${elClass(u.id)} ${opts.cls || ''} ${u.stun ? 'paralisado' : ''} ${kws.map(k => 'kw-' + k).join(' ')}" data-kws="${kws.join(' ')}" data-act="unit" data-uid="${u.uid}" tabindex="0" role="button" aria-label="${esc(d.short)}, ataque ${p}, vida ${h}${kws.map(k => ', ' + KEYWORDS[k][0]).join('')}">
+      <img src="${IMG_ART[u.id]}" alt="">${kws.filter(k => AURAS.includes(k)).map(k => `<span class="aura a-${k}" aria-hidden="true"></span>`).join('')}${u.stun ? BOLTS : ''}<div class="kws">${kws.map(k => keywordIcon(k, u)).join('')}</div><div class="tag">${tags.join('')}</div>
       ${btn('info', 'i', `class="info" data-uid="${u.uid}" aria-label="Ver carta de ${esc(d.short)}"`)}
       <div class="nm">${esc(d.short)}</div><div class="stat p ${pc}">${p}</div><div class="stat h ${hc}">${Math.max(0, h)}</div></div>`;
   }
@@ -2563,6 +2723,8 @@ const MUSIC={"menu": "audio/menu.mp3", "game": "audio/partida.mp3"};
 
   function unitClass(u) {
     const me = ui.viewer;
+    /* olhando o campo durante uma reação: mostra quem corre perigo e quem pode proteger */
+    if (state.prompt && ui.peek) return state.prompt.target === u.uid ? 'ameacado' : state.prompt.other === u.uid ? 'protetor' : '';
     const ask = asking();
     if (ask) return ask.targets.includes(u.uid) ? 'target' : '';
     if (ui.targeting) {
@@ -2612,7 +2774,7 @@ const MUSIC={"menu": "audio/menu.mp3", "game": "audio/partida.mp3"};
         const a = E.findUnit(state, l.a);
         const bUid = l.b || marked[i];
         const b = bUid ? E.findUnit(state, bUid) : null;
-        const top = a ? unitHTML(a, { cls: unitClass(a) }) : '<div class="slot">saiu</div>';
+        const top = a ? unitHTML(a, { cls: unitClass(a) + ' atacante' }) : '<div class="slot">saiu</div>';
         const open = blocking && ui.blocker && !marked[i] && E.canBlock(state, ui.blocker, l.a);
         let bot;
         if (b) bot = unitHTML(b, { cls: unitClass(b) });
@@ -2655,6 +2817,11 @@ const MUSIC={"menu": "audio/menu.mp3", "game": "audio/partida.mp3"};
       if (ask.optional) buttons = btn('answer', 'Não usar', 'data-c="skip"');
     } else if (state.prompt) {
       hint = '';
+      if (ui.peek) {
+        const q = question();
+        hint = q.text ? q.text.replace(/&#39;/g, "'") : q.title;
+        return `<div class="actions row center"><div class="hint">${hint}</div>${btn('unpeek', 'Voltar à decisão', 'class="main"')}</div>`;
+      }
     } else if (ui.targeting && ui.targeting.chain) {
       const n = ui.targeting.picked.length;
       hint = !n ? 'Corrente: toque no seu aliado.' : `Toque nos inimigos na ordem dos golpes (${n - 1}/3).`;
@@ -2689,7 +2856,7 @@ const MUSIC={"menu": "audio/menu.mp3", "game": "audio/partida.mp3"};
     const cards = state.players[me].hand.map(c => {
       const ok = myTurn() && E.canPlay(state, me, c.uid).ok;
       const cost = E.costOf(c);
-      return `<div class="hcard ${ok ? 'on' : 'off'}">${btn('hand', img(c.id), `class="img-btn" data-uid="${c.uid}"`)}<span class="cost ${cost < C[c.id].cost ? 'low' : ''}">${cost}</span></div>`;
+      return `<div class="hcard ${ok ? 'on' : 'off'} ${C[c.id].fleeting ? 'fugaz' : ''}">${btn('hand', img(c.id), `class="img-btn" data-uid="${c.uid}"`)}<span class="cost ${cost < C[c.id].cost ? 'low' : ''}">${cost}</span></div>`;
     }).join('');
     return `<div class="hand" aria-label="Sua mão">${cards || '<span class="muted">Mão vazia.</span>'}</div>`;
   }
@@ -2723,29 +2890,28 @@ const MUSIC={"menu": "audio/menu.mp3", "game": "audio/partida.mp3"};
       ${btn('mulligan', ui.mull.length ? `Trocar ${ui.mull.length}` : 'Manter a mão', 'class="main"')}`, 'solid');
   }
 
-  function prompt() {
+  /* a pergunta em aberto: título, cartas ilustrativas e opções */
+  function question() {
     const pr = state.prompt, who = esc(state.players[pr.player].name);
-    if (pr.type === 'ava') {
-      return overlay(`<h2>Ava: o que ${who} quer criar?</h2>
-        <div class="row center">${img('mun_fogo', 'mini')}${img('pocao', 'mini')}</div>
-        <div class="row center">${btn('answer', 'Munição sorteada', 'class="main" data-c="municao"')}${btn('answer', 'Poção de Cura', 'class="main" data-c="pocao"')}</div>`);
-    }
-    if (pr.type === 'equip') {
-      return overlay(`<h2>${who}: qual equipamento?</h2>
-        <div class="row center">${img('escudo', 'mini')}${img('espada', 'mini')}</div>
-        <div class="row center">${btn('answer', 'Escudo da Ignorância', 'class="main" data-c="escudo"')}${btn('answer', 'Espada da Honra', 'class="main" data-c="espada"')}</div>`);
-    }
-    const t = E.findUnit(state, pr.target);
-    const tn = esc(C[t.id].short);
-    const text = {
+    if (pr.type === 'ava') return { title: `Ava: o que ${who} quer criar?`, cards: ['mun_fogo', 'pocao'], options: [['municao', 'Munição sorteada'], ['pocao', 'Poção de Cura']] };
+    if (pr.type === 'equip') return { title: `${who}: qual equipamento?`, cards: ['escudo', 'espada'], options: [['escudo', 'Escudo da Ignorância'], ['espada', 'Espada da Honra']] };
+    const tn = esc(C[E.findUnit(state, pr.target).id].short);
+    const [text, card, yes] = {
       troca: [`${tn} vai levar ${pr.amount} de dano. Usar Troca Rápida para Isabel receber o golpe?`, 'troca', 'Usar Troca Rápida'],
       resiliencia: [`${tn} vai perder a Barreira (${pr.amount} de dano). Pagar 2 e usar Resiliência?`, 'resiliencia', 'Usar Resiliência'],
       fusao: [`${tn} seria abatido(a) com ${pr.amount} de dano. Isabel e Amanda recebem no lugar?`, 'fusao', 'Proteger'],
       frederick: [`${tn} seria abatido(a) com ${pr.amount} de dano. Frederick recebe no lugar?`, 'frederick', 'Proteger'],
       escudo: [`${tn} vai ser abatido(a). Quebrar o Escudo da Ignorância para ficar com 1 de vida?`, 'escudo', 'Quebrar o escudo']
     }[pr.type];
-    return overlay(`<h2>Reação de ${who}</h2>${img(text[1], 'mini')}<p>${text[0]}</p>
-      <div class="row center">${btn('answer', text[2], 'class="main" data-c="yes"')}${btn('answer', 'Não usar', 'data-c="no"')}</div>`);
+    return { title: `Reação de ${who}`, cards: [card], text, options: [['yes', yes], ['no', 'Não usar']] };
+  }
+
+  function prompt() {
+    const q = question(), reaction = !!q.text;
+    return overlay(`<h2>${q.title}</h2>
+      <div class="row center">${q.cards.map(id => img(id, 'mini')).join('')}</div>${reaction ? `<p>${q.text}</p>` : ''}
+      <div class="row center">${q.options.map(([c, label], n) => btn('answer', label, `${n === 0 || !reaction ? 'class="main"' : ''} data-c="${c}"`)).join('')}</div>
+      ${btn('peek', 'Ver o campo', 'class="peek"')}`);
   }
 
   /* Cartas citadas na descrição de cada carta: [carta, legenda]. */
@@ -2801,6 +2967,9 @@ const MUSIC={"menu": "audio/menu.mp3", "game": "audio/partida.mp3"};
       if (z.from === 'board' && u) {
         id = u.id;
         extra = `<p>Agora: ataque <b>${E.power(u)}</b>, vida <b>${E.health(u)}</b>${u.barrier ? `, Barreira <b>${u.barrier}</b>` : ''}${u.lock ? `. Incapacitado: paga ${u.lock.n || u.lock.next} de mana para atacar` : ''}${u.id === 'baldric' ? `. Viu ${u.seen}/3 criaturas caírem` : ''}${u.stun ? '. Paralisado' : ''}${(u.extra || []).includes('ataque_duplo') ? '. Tem Ataque Duplo' : ''}${(u.equip || []).length ? '. Equipado: ' + u.equip.map(e => esc(C[e].short)).join(' e ') : ''}${u.honor ? ` (+${u.honor}/+${u.honor} da Espada)` : ''}.</p>`;
+        /* legenda dos ícones que aparecem na carta em campo */
+        const kws = keywordsOf(u);
+        if (kws.length) extra += `<div class="legend row center">${kws.map(k => `<span>${keywordIcon(k, u)} ${KEYWORDS[k][0]}</span>`).join('')}</div>`;
       } else if (z.from === 'hand') {
         const card = state.players[ui.viewer].hand.find(c => c.uid === z.uid);
         if (card) {
@@ -2946,8 +3115,13 @@ const MUSIC={"menu": "audio/menu.mp3", "game": "audio/partida.mp3"};
           : overlay(`<img class="cardback" src="${IMG_BACK}" alt=""><h2>${esc(state.players[E.whoActs(state)].name)} está escolhendo a mão inicial</h2>${btn('home', 'Sair')}`, 'solid');
       }
       else {
+        const pr = state.prompt;
+        const decision = pr && pr.type !== 'target' && (!ui.net || pr.player === ui.net.me);
+        /* uma pergunta nova sempre aparece aberta */
+        const key = decision ? [pr.type, pr.player, pr.target, pr.amount, state.logCount].join() : '';
+        if (key !== ui.peekKey) { ui.peekKey = key; ui.peek = false; }
         out = board();
-        if (state.prompt && state.prompt.type !== 'target' && (!ui.net || state.prompt.player === ui.net.me)) out += prompt();
+        if (decision && !ui.peek) out += prompt();
       }
       if (ui.logOpen) out += logView();
       if (ui.quit) out += overlay(`<h2>Sair da partida?</h2><p class="muted">${!ui.net ? 'Ela fica salva neste aparelho para continuar depois.' : ui.net.me === 0 ? 'Você pode voltar à sala pela tela inicial.' : `Para voltar, entre de novo com o código ${ui.net.code}.`}</p><div class="row center">${btn('home', 'Sair', 'class="main"')}${btn('stay', 'Voltar ao jogo')}</div>`);
@@ -2982,6 +3156,7 @@ const MUSIC={"menu": "audio/menu.mp3", "game": "audio/partida.mp3"};
     if (state.prompt) {
       const ask = asking();
       if (ask && ask.targets.includes(uid)) send({ type: 'answer', choice: uid });
+      else if (!ask && ui.peek) ui.zoom = { id: u.id, uid, from: 'board' };
       return;
     }
     if (ui.targeting && ui.targeting.chain) {
@@ -3094,6 +3269,8 @@ const MUSIC={"menu": "audio/menu.mp3", "game": "audio/partida.mp3"};
     all: () => { ui.attackers = state.players[ui.viewer].board.filter(u => !u.lock && !u.stun && E.power(u) > 0).map(u => u.uid); },
     ok: () => send({ type: 'ok' }),
     answer: d => send({ type: 'answer', choice: d.c }),
+    peek: () => { ui.peek = true; },
+    unpeek: () => { ui.peek = false; },
     cancel: () => { ui.targeting = null; }
   };
 

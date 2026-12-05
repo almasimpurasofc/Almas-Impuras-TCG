@@ -15,6 +15,8 @@ Carta que cita, cria ou se transforma em outra: incluir em `RELATED` (`src/ui.js
 
 Sons, música e animações ficam em `src/fx.js` (campeão novo: incluir em `LEVEL`). O combate (golpe a golpe) e os efeitos que salvam unidades (Baldric II, Resiliência, Escudo) são animados a partir de `state.replay`, gravado pelo motor (`record` em `src/engine.js`). Diálogos entre personagens: `src/dialogos.js` (só visual; pode ser desligado no menu ♪). Filtros da montagem: `FILTERS` em `src/ui.js` (elemento ou região nova: incluir lá). Efeitos em `assets/sfx/*.mp3` (o build embute); músicas em `docs/audio/` (`menu.mp3`, `partida.mp3`).
 
+Palavra-chave nova: ícone em `KEYWORDS` (`src/ui.js`), nome em `KW_NAMES` (`src/fx.js`) e cores/efeito em `src/style.css`. Decisões durante o combate podem ser ocultadas ("Ver o campo") antes de responder.
+
 ## Regras definidas pelo dono
 - 20 Pontos de Alma; baralho de 30; mão inicial 4 com uma troca; mana até 9, até 3 reservada para magias.
 - Ficha de ataque alterna; ações alternadas com resposta; até 5 unidades por lado.
