@@ -12,7 +12,7 @@
   /* a magia do Timur saiu da montagem: quem a tinha salva passa para o deck pronto atual */
   const validDeck = d => d && E.checkDeck(d).ok ? d : Object.assign({}, d && d.espada_escudo ? E.PRESETS[1].cards : E.DEFAULT_DECK);
   /* partida salva por uma versão antiga das cartas não é retomada */
-  const savedGame = () => { const g = store.get('save', null); return g && g.state && g.state.v === 5 ? g : null; };
+  const savedGame = () => { const g = store.get('save', null); return g && g.state && g.state.v === 6 ? g : null; };
   let state = null;
   const online = window.Net && window.Net.available();
   const invited = (() => { try { return (new URLSearchParams(location.search).get('sala') || '').toUpperCase().slice(0, 5); } catch (e) { return ''; } })();
@@ -26,6 +26,7 @@
     net: null, joinCode: invited, notice: '', copied: false,
     splash: !(window.Fx.muted() && window.Fx.musicOff()), presets: null,
     filters: { region: [], element: [], cost: [], type: [] }, showFilters: true, dealt: '',
+    fit: store.get('fit', 'auto'),
     playing: null, played: null, peek: false, peekKey: '', lastViewer: 0, shown: null
   };
 
@@ -59,7 +60,7 @@
     if (actor !== ui.viewer) { clearSelection(); ui.viewer = actor; ui.covered = ui.hide; }
   }
 
-  const myTurn = () => !ui.playing && (!ui.net || (E.whoActs(state) === ui.net.me && ui.net.status === 'on' && !ui.net.waiting));
+  const myTurn = () => !ui.playing && (!ui.net || (state && (state.phase === 'mulligan' && !state.prompt ? !state.players[ui.net.me].mulliganDone : E.whoActs(state) === ui.net.me) && ui.net.status === 'on' && !ui.net.waiting));
 
   function send(action) {
     if (ui.net) { sendOnline(action); return; }
@@ -77,7 +78,7 @@
   function startGame() {
     const names = ui.names.map((n, i) => n.trim() || 'Jogador ' + (i + 1));
     if (names[0] === names[1]) names[1] += ' (2)';
-    state = E.createGame({ names, decks: ui.decks });
+    state = E.createGame({ names, decks: ui.decks, autoPass: true });
     clearSelection();
     ui.seen = [0, 0];
     ui.played = null;
@@ -117,21 +118,64 @@
     render();
   }
 
-  const pushState = () => { if (state) ui.net.session.send({ t: 'state', state: E.viewFor(state, 1) }); };
+  const pushState = () => {
+    const n = ui.net;
+    if (state) n.session.send({ t: 'state', state: E.viewFor(state, 1), clock: n.clock ? { left: n.clock.end - Date.now(), total: n.clock.total } : null });
+  };
+
+  /* ---------- tempo de cada vez (só online; quem hospeda a sala decide) ----------
+     Troca da mão inicial: 50 s para os dois ao mesmo tempo. Primeira vez da partida: 45 s; depois, 35 s.
+     Acabou o tempo: o jogador faz o que faria sem fazer nada (passa a vez; encerra a rodada se os dois passam). */
+  function armClock() {
+    const n = ui.net;
+    if (!n || n.me !== 0) return;
+    clearTimeout(n.clockTimer);
+    if (!state || state.phase === 'over' || n.status !== 'on') { n.clock = null; return; }
+    const secs = state.phase === 'mulligan' ? 50 : n.firstDone ? 35 : 45;
+    if (state.phase === 'play') n.firstDone = true;
+    const key = state.seq;
+    n.clock = { end: Date.now() + secs * 1000, total: secs };
+    n.clockTimer = setTimeout(() => expireClock(key), secs * 1000 + 100);
+  }
+
+  function expireClock(key) {
+    const n = ui.net;
+    if (!n || !state || state.seq !== key || n.status !== 'on' || state.phase === 'over') return;
+    for (const a of E.idleActions(state)) if (!hostApply(a).ok) break;
+    clearSelection();
+    refresh(true);
+  }
+
+  const clockBar = () => {
+    const c = ui.net && ui.net.clock;
+    if (!c || !state || state.phase === 'over') return '';
+    const left = Math.max(0, Math.ceil((c.end - Date.now()) / 1000));
+    return `<span class="relogio ${left <= 10 ? 'urgente' : ''}" role="timer" aria-label="Tempo restante"><i style="width:${Math.min(100, (c.end - Date.now()) / c.total / 10)}%"></i><b>${left}s</b></span>`;
+  };
+  setInterval(() => {
+    const el = app.querySelector('.relogio'), c = ui.net && ui.net.clock;
+    if (!el || !c) return;
+    const ms = Math.max(0, c.end - Date.now());
+    el.querySelector('b').textContent = Math.ceil(ms / 1000) + 's';
+    el.querySelector('i').style.width = Math.min(100, ms / c.total / 10) + '%';
+    el.classList.toggle('urgente', ms <= 10000);
+  }, 250);
 
   function newOnlineGame() {
     const n = ui.net, names = [myName(), n.guestName];
     if (names[0] === names[1]) names[1] += ' (2)';
-    state = E.createGame({ names, decks: [ui.decks[0], n.decks] });
+    state = E.createGame({ names, decks: [ui.decks[0], n.decks], autoPass: true });
     ui.screen = 'game'; ui.viewer = 0; ui.covered = false; ui.played = null;
+    n.firstDone = false; n.ready = false;
     clearSelection();
     saveRoom();
+    armClock();
     pushState();
   }
 
   function hostApply(action) {
     const res = E.apply(state, action);
-    if (res.ok) { saveRoom(); pushState(); }
+    if (res.ok) { saveRoom(); armClock(); pushState(); }
     return res;
   }
 
@@ -177,24 +221,30 @@
   function openRoom(saved) {
     leaveNet();
     const n = ui.net = { me: 0, code: saved ? saved.code : window.Net.code(), status: 'connecting', waiting: false,
-      guest: saved ? saved.guest : null, decks: saved ? saved.decks : null, guestName: '' };
+      guest: saved ? saved.guest : null, decks: saved ? saved.decks : null, guestName: '', ready: false, peer: null, firstDone: !!saved, clock: null };
     state = saved ? saved.state : null;
     if (saved) n.guestName = state.players[1].name;
     clearSelection(); ui.notice = ''; ui.screen = state ? 'game' : 'room'; ui.viewer = 0; ui.covered = false;
     n.session = window.Net.session('host', n.code, {
-      status: s => { n.status = s; n.sent = ''; render(); },
+      status: s => { n.status = s; n.sent = ''; if (s !== 'on') { clearTimeout(n.clockTimer); n.clock = null; n.ready = false; if (n.peer) n.peer.ready = false; } render(); },
       hello: m => {
         if (m.v !== BUILD) return 'As versões do jogo são diferentes. Os dois precisam recarregar a página.';
         if (n.guest && n.guest !== m.token) return 'Esta sala já tem dois jogadores.';
         if (!state && !E.checkDeck(m.deck).ok) return 'O baralho enviado não é válido.';
         n.guest = String(m.token);
-        if (!state) { n.guestName = String(m.name || 'Convidado').slice(0, 18); n.decks = m.deck; }
+        if (!state) { n.guestName = String(m.name || 'Convidado').slice(0, 18); n.decks = m.deck; n.peer = Object.assign({ name: n.guestName, ready: false }, deckInfo(m.deck)); }
         return null;
       },
-      welcome: () => { n.sent = ''; n.foe = null; if (state) { pushState(); render(); } else { newOnlineGame(); render(); } },
+      welcome: () => { n.sent = ''; n.foe = null; if (state) { armClock(); pushState(); render(); } else { n.ready = false; if (n.peer) n.peer.ready = false; lobbyShare(); render(); } },
       message: m => {
         if (m.t === 'preview') { gotPreview(m); return; }
         if (m.t === 'chat') { window.Chat.receive(m.text, n.guestName); return; }
+        if (m.t === 'lobby' && !state) {
+          try { if (!E.checkDeck(m.deck).ok) return; } catch (e) { return; }
+          n.decks = m.deck; n.guestName = String(m.name || 'Convidado').slice(0, 18);
+          n.peer = Object.assign({ name: n.guestName, ready: !!m.ready }, deckInfo(n.decks));
+          lobbyStart(); render(); return;
+        }
         if (m.t !== 'action' || !state || !m.action) return;
         const res = hostApply(Object.assign({}, m.action, { player: 1 }));
         if (res.ok) refresh(E.whoActs(state) === 0);
@@ -207,16 +257,18 @@
 
   function joinRoom(code) {
     leaveNet();
-    const n = ui.net = { me: 1, code, status: 'connecting', waiting: false };
+    const n = ui.net = { me: 1, code, status: 'connecting', waiting: false, ready: false, peer: null, clock: null };
     state = null; clearSelection(); ui.notice = ''; ui.screen = 'room'; ui.viewer = 1; ui.covered = false;
     n.session = window.Net.session('guest', code, {
-      status: s => { n.status = s; n.sent = ''; if (s !== 'on') n.waiting = false; render(); },
+      status: s => { n.status = s; n.sent = ''; if (s !== 'on') { n.waiting = false; n.ready = false; } render(); },
       helloMsg: () => ({ t: 'hello', v: BUILD, token: token(), name: myName(), deck: ui.decks[0] }),
       message: m => {
         if (m.t === 'rejected') { n.waiting = false; ui.error = String(m.msg); render(); return; }
         if (m.t === 'preview') { gotPreview(m); return; }
-        if (m.t === 'chat') { window.Chat.receive(m.text, state ? state.players[0].name : 'Amigo'); return; }
+        if (m.t === 'chat') { window.Chat.receive(m.text, state ? state.players[0].name : n.peer ? n.peer.name : 'Amigo'); return; }
+        if (m.t === 'lobby' && !state) { n.peer = { name: String(m.name || 'Anfitrião').slice(0, 18), deckName: String(m.deckName || ''), regions: String(m.regions || ''), ready: !!m.ready }; render(); return; }
         if (m.t !== 'state') return;
+        n.clock = m.clock ? { end: Date.now() + (+m.clock.left || 0), total: +m.clock.total || 35 } : null;
         const changed = !state || state.logCount !== m.state.logCount || n.waiting;
         state = m.state; n.waiting = false; ui.screen = 'game';
         refresh(changed);
@@ -257,8 +309,44 @@
 
   const inviteLink = () => location.origin + location.pathname + '?sala=' + ui.net.code;
 
+  const deckInfo = d => ({ deckName: deckName(d), regions: E.regionsOf(d).join(' e ') });
+  /* diz ao outro aparelho como estou na sala de espera */
+  function lobbyShare() {
+    const n = ui.net;
+    if (!n || state || n.status !== 'on') return;
+    n.session.send(Object.assign({ t: 'lobby', name: myName(), ready: n.ready }, deckInfo(ui.decks[0]), n.me === 1 ? { deck: ui.decks[0] } : {}));
+  }
+  function lobbyStart() {
+    const n = ui.net;
+    if (n && n.me === 0 && !state && n.ready && n.peer && n.peer.ready && n.status === 'on') newOnlineGame();
+  }
+  function deckChanged() {
+    const n = ui.net;
+    if (!n || state) return;
+    n.ready = false;
+    lobbyShare();
+  }
+
+  /* sala de espera: os dois conectados escolhem o baralho, conversam e marcam pronto */
+  function lobby() {
+    const n = ui.net, peer = n.peer || { name: '…', deckName: '…', regions: '', ready: false }, mine = ui.decks[0];
+    const unread = window.Chat.unread();
+    const seat = (title, name, deck, regions, ready, own) => `<div class="seat lseat ${ready ? 'pronto' : ''}"><span class="muted">${title}</span><b class="lname">${esc(name)}</b>
+      <div><b>${esc(deck)}</b><div class="muted">${esc(regions)}${regions ? ' · 30 cartas' : ''}</div></div>
+      ${own ? `<div class="row">${btn('presets', 'Decks prontos', 'class="grow" data-p="0"')}${btn('deck', 'Montar baralho', 'class="grow" data-p="0"')}</div>` : ''}
+      <span class="lstate">${ready ? 'Pronto' : own ? 'Escolhendo o baralho' : 'Escolhendo o baralho…'}</span></div>`;
+    return `<main class="home lobby">${logo()}
+      <p class="okline" role="status">Os dois jogadores estão conectados · sala ${esc(n.code)}</p>
+      <div class="lseats">${seat('Você', myName(), deckName(mine), E.regionsOf(mine).join(' e '), n.ready, true)}${seat('Oponente', peer.name, peer.deckName, peer.regions, peer.ready, false)}</div>
+      <div class="row center">${btn('chat', `${icon('chat')} Conversar <span class="badge" ${unread ? '' : 'hidden'}>${unread}</span>`, 'class="chatbtn"')}${btn('fullscreen', document.fullscreenElement ? 'Sair da tela cheia' : 'Tela cheia')}</div>
+      ${btn('ready', n.ready ? 'Cancelar pronto' : 'Estou pronto', 'class="main"')}
+      <p class="muted">A partida começa quando os dois marcarem pronto. Trocar o baralho tira o seu pronto.</p>
+      ${btn('home', 'Sair da sala')}</main>`;
+  }
+
   function roomScreen() {
     const n = ui.net;
+    if (n.status === 'on' && !state) return lobby();
     const body = n.me === 0
       ? `<p>Passe este código para o seu amigo:</p><div class="code">${n.code}</div>
          <p class="muted link">${esc(inviteLink())}</p>${btn('copy', ui.copied ? 'Link copiado' : 'Copiar link de convite', 'class="main"')}
@@ -573,7 +661,7 @@
   function board() {
     const me = ui.viewer, foe = 1 - me;
     const unread = ui.net ? window.Chat.unread() : 0;
-    return `<div class="mesa"><div class="top"><img src="${IMG_ICON}" alt="" width="30" height="30"><h2>Rodada ${state.round} · vez de ${esc(state.players[ui.net ? E.whoActs(state) : me].name)}</h2>
+    return `<div class="mesa"><div class="top"><img src="${IMG_ICON}" alt="" width="30" height="30"><h2>Rodada ${state.round} · vez de ${esc(state.players[ui.net ? E.whoActs(state) : me].name)}</h2>${clockBar()}
       ${ui.net ? btn('chat', `${icon('chat')}<span class="badge" ${unread ? '' : 'hidden'}>${unread}</span>`, 'class="icobtn chatbtn" aria-label="Conversa"') : ''}${btn('settings', icon('gear'), 'class="icobtn" aria-label="Configurações"')}</div>
       ${hud(foe)}${bench(foe)}${arena()}${bench(me)}${hud(me)}${hand()}${actions()}</div>`;
   }
@@ -582,7 +670,9 @@
   function settingsView() {
     const playing = ui.screen === 'game' && state;
     return overlay(`<h2>Configurações</h2><h3>Som e diálogos</h3><div class="row center">${soundToggles()}</div>
-      <h3>Tela</h3><div class="row center">${btn('landscape', 'Jogar na horizontal')}${btn('fullscreen', document.fullscreenElement ? 'Sair da tela cheia' : 'Tela cheia')}</div>
+      <h3>Tela</h3><div class="row center">${btn('fullscreen', document.fullscreenElement ? 'Sair da tela cheia' : 'Tela cheia', 'class="main"')}${btn('landscape', 'Jogar na horizontal')}</div>
+      <p class="muted">Proporção da mesa na horizontal: a mesa inteira cabe sem rolar. 16:9 é a medida da maioria dos celulares; em telas 16:10 sobram faixas nas laterais, mas as cartas não encolhem.</p>
+      <div class="row center" role="group" aria-label="Proporção da tela">${[['auto', 'Automática'], ['16:9', '16:9'], ['16:10', '16:10']].map(([v, l]) => btn('fit', l, `class="chip ${ui.fit === v ? 'on' : ''}" data-v="${v}" aria-pressed="${ui.fit === v}"`)).join('')}</div>
       ${ui.screenNote ? `<p class="muted" role="status">${ui.screenNote}</p>` : ''}
       <h3>Partida</h3><div class="row center">${btn('rules', 'Regras')}${playing && state.phase === 'play' ? btn('log', 'Registro') : ''}${playing ? btn('quit', 'Sair da partida') : ''}</div>
       ${btn('settings', 'Fechar', 'class="main"')}`);
@@ -617,7 +707,7 @@
     const pl = state.players[ui.viewer];
     const key = pl.hand.map(c => c.uid).join(), deal = ui.dealt !== key;
     ui.dealt = key;
-    return overlay(`<h2>Mão inicial de ${esc(pl.name)}</h2><p class="muted">Toque nas cartas que quer trocar.</p>
+    return overlay(`<h2>Mão inicial de ${esc(pl.name)}</h2>${clockBar()}<p class="muted">Toque nas cartas que quer trocar.</p>
       <div class="mull ${deal ? 'deal' : ''}">${pl.hand.map((c, i) => btn('mulltoggle', img(c.id), `class="img-btn ${ui.mull.includes(c.uid) ? 'out' : ''}" style="--i:${i}" data-uid="${c.uid}" aria-pressed="${ui.mull.includes(c.uid)}"`)).join('')}</div>
       <div class="row center">${pl.hand.map((c, i) => btn('zoomid', 'Ler ' + (i + 1), `data-id="${c.id}"`)).join('')}</div>
       ${btn('mulligan', ui.mull.length ? `Trocar ${ui.mull.length}` : 'Manter a mão', 'class="main"')}`, 'solid');
@@ -855,8 +945,8 @@
       if (ui.covered) out = cover();
       else if (state.phase === 'over') out = gameOver();
       else if (state.phase === 'mulligan') {
-        out = !ui.net || E.whoActs(state) === ui.net.me ? mulligan()
-          : overlay(`<img class="cardback" src="${IMG_BACK}" alt=""><h2>${esc(state.players[E.whoActs(state)].name)} está escolhendo a mão inicial</h2>${btn('home', 'Sair')}`, 'solid');
+        out = !ui.net || !state.players[ui.net.me].mulliganDone ? mulligan()
+          : overlay(`<img class="cardback" src="${IMG_BACK}" alt=""><h2>${esc(state.players[1 - ui.net.me].name)} está escolhendo a mão inicial</h2>${clockBar()}${btn('home', 'Sair')}`, 'solid');
       }
       else {
         const pr = state.prompt;
@@ -961,6 +1051,7 @@
     settings: () => { ui.settings = !ui.settings; ui.screenNote = ''; },
     chat: () => window.Chat.toggle(),
     landscape: () => { goFull(true); },
+    fit: d => { ui.fit = d.v; store.set('fit', d.v); applyFit(); },
     fullscreen: () => { if (document.fullscreenElement) { document.exitFullscreen(); ui.settings = false; } else goFull(false); },
     talk: () => window.Talk.toggle(),
     continue: () => {
@@ -975,22 +1066,23 @@
     enter: () => { ui.splash = false; },
     presets: d => { ui.presets = +d.p; },
     closepresets: () => { ui.presets = null; },
+    ready: () => { const n = ui.net; if (!n || n.status !== 'on' || state) return; n.ready = !n.ready; lobbyShare(); lobbyStart(); },
     usepreset: d => {
       const cards = Object.assign({}, E.PRESETS.find(p => p.id === d.id).cards);
       if (ui.screen === 'deck') ui.draft = cards;
-      else { ui.decks[ui.presets] = cards; store.set('decks', ui.decks); }
+      else { ui.decks[ui.presets] = cards; store.set('decks', ui.decks); if (ui.net) deckChanged(); }
       ui.presets = null;
     },
     chain: () => send({ type: 'play', card: ui.targeting.card, target: ui.targeting.picked.slice() }),
     filter: d => { const list = ui.filters[d.g], i = list.indexOf(d.v); if (i < 0) list.push(d.v); else list.splice(i, 1); },
     clearfilters: () => { for (const key of Object.keys(ui.filters)) ui.filters[key] = []; },
     togglefilters: () => { ui.showFilters = !ui.showFilters; },
-    deck: d => { ui.editing = +d.p; ui.draft = Object.assign({}, ui.decks[ui.editing]); ui.screen = 'deck'; },
+    deck: d => { if (ui.net) deckChanged(); ui.editing = +d.p; ui.draft = Object.assign({}, ui.decks[ui.editing]); ui.screen = 'deck'; },
     more: d => { ui.draft[d.id] = (ui.draft[d.id] || 0) + 1; },
     less: d => { ui.draft[d.id] -= 1; },
     emptydeck: () => { ui.draft = {}; },
-    canceldeck: () => { ui.screen = 'home'; },
-    savedeck: () => { ui.decks[ui.editing] = ui.draft; store.set('decks', ui.decks); ui.screen = 'home'; },
+    canceldeck: () => { ui.screen = ui.net ? 'room' : 'home'; },
+    savedeck: () => { ui.decks[ui.editing] = ui.draft; store.set('decks', ui.decks); ui.screen = ui.net ? 'room' : 'home'; if (ui.net) deckChanged(); },
     zoomdeck: d => { ui.zoom = { id: d.id }; },
     zoomid: d => { ui.zoom = { id: d.id }; },
     close: () => { ui.zoom = null; },
@@ -1231,8 +1323,22 @@
     if (t.id === 'hide') { ui.hide = t.checked; store.set('hide', ui.hide); }
   });
 
+  /* tamanho da área da mesa: a janela inteira ou uma caixa 16:9 / 16:10 centralizada */
+  function applyFit() {
+    const W = root_.innerWidth, H = root_.innerHeight, ratio = ui.fit === '16:9' ? 16 / 9 : ui.fit === '16:10' ? 1.6 : 0;
+    let bw = W, bh = H;
+    if (ratio && W > H) { if (W / H > ratio) bw = Math.floor(H * ratio); else bh = Math.floor(W / ratio); }
+    const st = document.documentElement.style;
+    st.setProperty('--bw', bw + 'px'); st.setProperty('--bh', bh + 'px');
+  }
+  const root_ = window;
+  root_.addEventListener('resize', applyFit);
+  root_.addEventListener('orientationchange', applyFit);
+  document.addEventListener('fullscreenchange', () => { applyFit(); render(); });
+  applyFit();
+
   function boot(data) {
-    if (data && data.state && data.state.v === 5) { state = data.state; ui.seen = data.seen; ui.screen = 'game'; ui.viewer = E.whoActs(state) || 0; ui.covered = ui.hide && state.phase !== 'over'; }
+    if (data && data.state && data.state.v === 6) { state = data.state; ui.seen = data.seen; ui.screen = 'game'; ui.viewer = E.whoActs(state) || 0; ui.covered = ui.hide && state.phase !== 'over'; }
     render();
   }
   window.claude?.hot?.snapshot?.(() => ui.screen === 'game' && !ui.net ? { state, seen: ui.seen } : {});

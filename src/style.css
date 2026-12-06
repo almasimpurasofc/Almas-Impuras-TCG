@@ -1,6 +1,6 @@
 /* Mesa escura em vinho e ouro, tirada do verso das cartas. Um só tema, de propósito. */
 :root{
-  color-scheme:dark;
+  --bw:100vw; --bh:100vh; color-scheme:dark;
   --bg:#14070c; --felt:#220b13; --panel:#2e101b; --line:#5a2836; --ink:#f1e7da; --muted:#bd9ea3;
   --gold:#d3a85c; --soul:#9fe0d8; --mana:#78adff; --spell:#c39bff; --bad:#ff8b8b; --good:#9be28f; --shade:rgba(10,2,5,.86);
   --display:'Marcellus',Georgia,serif; --body:'Montserrat',system-ui,sans-serif;
@@ -419,10 +419,10 @@ button.alma.target{box-shadow:0 0 0 3px var(--gold),0 0 14px var(--gold)}
 
 /* ---------- na horizontal ---------- */
 @media (orientation:landscape) and (min-width:600px){
-  body.jogo #app{max-width:1400px;padding-block:4px;padding-left:max(8px,env(safe-area-inset-left,0px));padding-right:max(8px,env(safe-area-inset-right,0px))}
-  .mesa{--uh:clamp(52px,calc((100vh - 76px) / 5.15),132px);--uh:clamp(52px,calc((100dvh - 76px) / 5.15),132px);
+  body.jogo #app{max-width:min(1400px,var(--bw));padding-block:4px;padding-left:max(8px,env(safe-area-inset-left,0px));padding-right:max(8px,env(safe-area-inset-right,0px))}
+  .mesa{--uh:clamp(52px,calc((var(--bh) - 76px) / 5.15),132px);
     display:grid;gap:3px 8px;grid-template-columns:clamp(100px,14vw,160px) minmax(0,1fr) clamp(116px,17vw,180px);
-    grid-template-rows:auto minmax(0,1fr) auto auto;height:calc(100vh - 8px);height:calc(100dvh - 8px);min-height:340px;
+    grid-template-rows:auto minmax(0,1fr) auto auto;height:calc(var(--bh) - 8px);min-height:340px;
     grid-template-areas:"inimigo banco-i topo" "inimigo arena acoes" "meu banco-m acoes" "meu mao acoes"}
   .mesa>.top{grid-area:topo;margin:0;flex-wrap:wrap;justify-content:flex-end;align-content:flex-start;gap:4px}
   .mesa>.top img{display:none}
@@ -501,3 +501,21 @@ button.alma.target{box-shadow:0 0 0 3px var(--gold),0 0 14px var(--gold)}
 .tm-aura .lv-back{box-shadow:0 0 34px 8px #35c8ff,0 0 80px 14px #2a62ff88;animation:tm-buzz .5s linear infinite}
 @keyframes tm-buzz{0%,100%{filter:brightness(1)}50%{filter:brightness(1.35)}}
 @media (prefers-reduced-motion:reduce){.am-barrier{animation:none;opacity:1}}
+
+/* ---- sala de espera, relógio e escolha da proporção ---- */
+.okline{color:var(--good);font-weight:600;margin:0}
+.lseats{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}
+.lseat{border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.lseat.pronto{border-color:var(--good);box-shadow:0 0 14px #9be28f55}
+.lseat .lname{font:400 18px var(--display);overflow-wrap:anywhere}
+.lstate{font-size:12px;color:var(--muted)}.lseat.pronto .lstate{color:var(--good);font-weight:700}
+.lseat .row button{font-size:12px;padding:6px 8px}
+@media (max-width:420px){.lseats{grid-template-columns:1fr}}
+.relogio{position:relative;display:inline-flex;align-items:center;justify-content:center;min-width:54px;height:22px;border-radius:99px;border:1px solid var(--gold);overflow:hidden;background:#1a0a10}
+.relogio i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#7a5a22,#d3a85c);opacity:.55}
+.relogio b{position:relative;font:700 12px var(--body);padding:0 8px}
+.relogio.urgente{border-color:var(--bad);animation:urgente .6s ease-in-out infinite alternate}
+.relogio.urgente i{background:linear-gradient(90deg,#8a1c2c,#ff5a6a)}
+@keyframes urgente{to{box-shadow:0 0 10px var(--bad)}}
+.overlay .relogio{margin:4px 0}
+.chip.on{background:var(--gold);color:#2a1308}

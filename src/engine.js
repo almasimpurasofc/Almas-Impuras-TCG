@@ -203,7 +203,7 @@
   function createGame(opts) {
     const seed = (opts.seed === undefined ? Math.floor(Math.random() * 4294967296) : opts.seed) >>> 0;
     const s = {
-      v: 5, rng: seed, uid: 1, round: 0, attackToken: 0, tokenUsed: false, priority: 0, passes: 0,
+      v: 6, seq: 0, autoPass: !!opts.autoPass, rng: seed, uid: 1, round: 0, attackToken: 0, tokenUsed: false, priority: 0, passes: 0,
       added: false, chainStarter: null, phase: 'mulligan', winner: null, stack: [], combat: null,
       queue: [], prompt: null, log: [], logCount: 0, players: []
     };
@@ -978,13 +978,34 @@
     });
   }
 
+  /* Fora de combate: dá para jogar alguma carta ou atacar? */
+  const canDoAnything = (s, p) => canAttack(s, p) || s.players[p].hand.some(c => canPlay(s, p, c.uid).ok);
+
+  /* O que acontece quando o tempo do jogador acaba: o mesmo que não fazer nada. */
+  function idleActions(s) {
+    if (s.phase === 'over') return [];
+    if (s.prompt) {
+      const pr = s.prompt;
+      const choice = pr.type === 'ava' || pr.type === 'municao' ? MUNITIONS[0] : pr.type === 'equip' ? PAIR[0]
+        : pr.type === 'target' ? (pr.optional ? 'skip' : pr.targets[0]) : 'no';
+      return [{ type: 'answer', player: pr.player, choice }];
+    }
+    if (s.phase === 'mulligan') return [0, 1].filter(p => !s.players[p].mulliganDone).map(p => ({ type: 'mulligan', player: p, uids: [] }));
+    const p = s.priority;
+    return [context(s) === 'block' ? { type: 'block', player: p, blocks: forcedBlocks(s) } : { type: 'ok', player: p }];
+  }
+
   /* Pula janelas de resposta em que o jogador não tem nada para fazer. */
   function autoAdvance(s) {
     for (let guard = 0; guard < 20; guard++) {
       if (s.phase !== 'play' || s.prompt || s.queue.length) return;
       const p = s.priority;
       const ctx = context(s);
-      if (ctx === 'block' && !hasCastable(s, p) && !s.players[p].board.some(b => s.combat.lanes.some(l => canBlock(s, b.uid, l.a)))) {
+      if (ctx === 'main' && s.autoPass && !canDoAnything(s, p)) {
+        log(s, name(s, p) + ' não tem o que fazer e passa a vez.');
+        doOk(s);
+        run(s);
+      } else if (ctx === 'block' && !hasCastable(s, p) && !s.players[p].board.some(b => s.combat.lanes.some(l => canBlock(s, b.uid, l.a)))) {
         doBlock(s, {});
       } else if ((ctx === 'combat' || ctx === 'response') && !s.added && !hasCastable(s, p)) {
         doOk(s);
@@ -1086,7 +1107,9 @@
   function apply(s, a) {
     const fail = error => ({ ok: false, error });
     if (s.phase === 'over') return fail('A partida acabou.');
-    if (a.player !== whoActs(s)) return fail('Não é a sua vez.');
+    /* na troca de mão inicial os dois decidem ao mesmo tempo */
+    const together = s.phase === 'mulligan' && !s.prompt && a.type === 'mulligan' && s.players[a.player] && !s.players[a.player].mulliganDone;
+    if (a.player !== whoActs(s) && !together) return fail('Não é a sua vez.');
 
     let answered = false;
     if (s.prompt) {
@@ -1184,6 +1207,7 @@
     } else return fail('Ação desconhecida.');
 
     if (!answered) s.replay = [];
+    s.seq += 1;
     run(s);
     autoAdvance(s);
     return { ok: true };
@@ -1205,7 +1229,7 @@
 
   const Engine = {
     viewFor,
-    RULES, CARDS, MUNITIONS, DEFAULT_DECK, PRESETS, REGIONS, LEVEL, regionsOf, forcedBlocks, hasToken, deckable, checkDeck, createGame, apply, whoActs, context,
+    RULES, CARDS, MUNITIONS, DEFAULT_DECK, PRESETS, REGIONS, LEVEL, regionsOf, forcedBlocks, hasToken, deckable, checkDeck, createGame, apply, whoActs, context, idleActions, canDoAnything,
     canPlay, canAttack, canBlock, lockCost, power, health, maxHealth, costOf, findUnit, isUnitCard,
     _internal: { makeUnit, makeCard, run, autoAdvance, giveBarrier }
   };

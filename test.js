@@ -139,6 +139,18 @@ test('Escudo Rochoso dá Barreira 2; Resiliência cria Amalia no baralho', () =>
   assert.strictEqual(s2.players[1].deck.length, n + 1);
 });
 
+test('mulligan dos dois ao mesmo tempo e passe automático sem jogadas', () => {
+  const s = E.createGame({ names: ['A', 'B'], decks: [E.DEFAULT_DECK, E.DEFAULT_DECK], seed: 3, firstPlayer: 0, autoPass: true });
+  act(s, { type: 'mulligan', player: 1, uids: [] });
+  assert.strictEqual(s.phase, 'mulligan');
+  const idle = E.idleActions(s); assert.strictEqual(idle.length, 1); assert.strictEqual(idle[0].player, 0);
+  act(s, idle[0]); assert.strictEqual(s.phase, 'play');
+  for (const p of s.players) { p.hand = []; }
+  s.priority = 0; E._internal.autoAdvance(s);
+  assert(s.round >= 2, 'sem jogadas, as rodadas passam sozinhas');
+  const s2 = game(); assert.deepStrictEqual(E.idleActions(s2).map(a => a.type), ['ok']);
+});
+
 test('Arthon, Alfred, Isabel, Ava', () => {
   const s = game();
   const play = id => { const c = card(s, 0, id); s.priority = 0; act(s, { type: 'play', player: 0, card: c.uid }); };
@@ -459,7 +471,7 @@ let finished = 0;
 for (let g = 0; g < 2000; g++) {
   let seed = g * 977 + 1;
   const r = n => { seed = (seed * 48271) % 2147483647; return seed % n; };
-  const s = E.createGame({ names: ['A', 'B'], decks: [E.PRESETS[g % 2].cards, E.PRESETS[(g >> 1) % 2].cards], seed: g });
+  const s = E.createGame({ names: ['A', 'B'], decks: [E.PRESETS[g % 2].cards, E.PRESETS[(g >> 1) % 2].cards], seed: g, autoPass: g % 2 === 0 });
   let steps = 0;
   try {
     while (s.phase !== 'over' && steps++ < 4000) {
