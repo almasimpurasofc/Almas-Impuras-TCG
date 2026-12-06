@@ -11,7 +11,7 @@
 
   const CARDS = {
     alfred:        { name: 'Alfred Heleganto', short: 'Alfred', type: 'criatura', cost: 1, power: 1, health: 1, elements: ['Água'], region: 'Valandur' },
-    amalia:        { name: 'Amalia Gowen, a Princesa de Crimson', short: 'Amalia', type: 'campeao', cost: 6, power: 4, health: 3, keywords: ['atropelar'], elements: ['Terra'], region: 'Crimson' },
+    amalia:        { name: 'Amalia Gowen, a Princesa de Crimson', short: 'Amalia', type: 'campeao', cost: 5, power: 4, health: 4, keywords: ['atropelar'], elements: ['Terra'], region: 'Crimson' },
     amanda:        { name: 'Amanda Mitler', short: 'Amanda', type: 'criatura', cost: 3, power: 2, health: 3, elements: ['Trevas'], region: 'Valandur' },
     arthon:        { name: 'Arthon Eldrin, o Mestre Alquimista', short: 'Arthon', type: 'criatura', cost: 2, power: 1, health: 1, elements: ['Água'], region: 'Crimson' },
     ava:           { name: 'Ava Thorsten', short: 'Ava', type: 'criatura', cost: 2, power: 1, health: 2, elements: ['Neutro'], region: 'Crimson' },
@@ -22,7 +22,7 @@
     sold_crimson:  { name: 'Soldados de Crimson', short: 'Sold. Crimson', type: 'criatura', cost: 2, power: 2, health: 2, barrier: 1, elements: ['Neutro'], region: 'Crimson' },
     sold_valandur: { name: 'Soldados de Valandur', short: 'Sold. Valandur', type: 'criatura', cost: 1, power: 2, health: 1, elements: ['Neutro'], region: 'Valandur' },
 
-    amalia_up:     { name: 'Amalia Gowen (nível 2)', short: 'Amalia II', type: 'campeao', cost: 6, power: 5, health: 4, barrier: 3, keywords: ['atropelar'], elements: ['Terra'], region: 'Crimson', created: true },
+    amalia_up:     { name: 'Amalia Gowen (nível 2)', short: 'Amalia II', type: 'campeao', cost: 5, power: 5, health: 5, barrier: 3, keywords: ['atropelar'], elements: ['Terra'], region: 'Crimson', created: true },
     resiliencia:   { name: 'Resiliência', short: 'Resiliência', type: 'magia', cost: 2, speed: 'reacao', elements: ['Terra'], region: 'Crimson', created: true },
     baldric_up:    { name: 'Baldric Eldrac (nível 2)', short: 'Baldric II', type: 'campeao', cost: 2, power: 2, health: 4, elements: ['Fogo', 'Água'], region: 'Valandur', created: true },
     fusao:         { name: 'Isabel Eldrac e Amanda Mitler', short: 'Isabel e Amanda', type: 'criatura', cost: 6, power: 5, health: 5, elements: ['Luz', 'Trevas'], region: 'Valandur', created: true },
@@ -606,7 +606,7 @@
       const k = u.killer ? findUnit(s, u.killer) : null;
       if (k && k.owner !== u.owner) k.kills += 1;
     }
-    for (let p = 0; p < 2; p++) if (s.players[p].board.some(u => u.id === 'amalia' && u.kills >= 3)) levelUp(s, p, 'amalia');
+    for (let p = 0; p < 2; p++) if (s.players[p].board.some(u => u.id === 'amalia' && u.kills >= 2)) levelUp(s, p, 'amalia');
     const creatures = dying.filter(u => def(u).type === 'criatura').length;
     const avaFell = dying.some(u => u.id === 'ava');
     for (let p = 0; p < 2; p++) {
@@ -695,7 +695,12 @@
         else { pl.hand.push(pl.deck.splice(i, 1)[0]); log(s, pl.name + ' compra um equipamento.'); }
       }
       if (id === 'bencao') { unit.damage = Math.max(0, unit.damage - 4); updateFury(unit); }
-      if (id === 'espada_escudo') s.prompt = { type: 'equip', player: owner };
+      if (id === 'espada_escudo') {
+        /* só dá para escolher o que ainda está no baralho; sem nenhum, a magia só coloca o Timur no baralho */
+        const options = PAIR.filter(e => s.players[owner].deck.some(c => c.id === e));
+        if (options.length > 1) s.prompt = { type: 'equip', player: owner, options };
+        else buyEquip(s, owner, options[0]);
+      }
       if (id === 'pocao') {
         if (target === 'alma') healAlma(s, owner, 2);
         else { unit.damage = Math.max(0, unit.damage - 2); updateFury(unit); }
@@ -839,7 +844,10 @@
         u.stun = false;
         u.taunt = null;
         if (hasKw(u, 'temporal')) { u.damage = 0; updateFury(u); }
-        if (u.id === 'amalia_up' && u.barrier > 0) { u.powerMod += 1; log(s, 'Amalia ganha +1 de ataque.'); }
+        if (u.id === 'amalia_up') {
+          if (u.barrier > 0) { u.powerMod += 1; log(s, 'Amalia ganha +1 de ataque.'); }
+          else { giveBarrier(u, 1); log(s, 'Amalia recebe Barreira 1.'); }
+        }
       }
       const failed = [0, 1].filter(p => !draw(s, p));
       if (failed.length) {
@@ -986,7 +994,7 @@
     if (s.phase === 'over') return [];
     if (s.prompt) {
       const pr = s.prompt;
-      const choice = pr.type === 'ava' || pr.type === 'municao' ? MUNITIONS[0] : pr.type === 'equip' ? PAIR[0]
+      const choice = pr.type === 'ava' || pr.type === 'municao' ? MUNITIONS[0] : pr.type === 'equip' ? pr.options[0]
         : pr.type === 'target' ? (pr.optional ? 'skip' : pr.targets[0]) : 'no';
       return [{ type: 'answer', player: pr.player, choice }];
     }
@@ -1012,6 +1020,19 @@
         run(s);
       } else return;
     }
+  }
+
+  /* Espada e Escudo: compra o equipamento escolhido (se houver) e devolve um Timur ao baralho */
+  function buyEquip(s, p, id) {
+    const pl = s.players[p];
+    const i = id ? pl.deck.findIndex(c => c.id === id) : -1;
+    if (i >= 0) {
+      const card = pl.deck.splice(i, 1)[0];
+      if (pl.hand.length < RULES.handLimit) { pl.hand.push(card); log(s, pl.name + ' compra ' + CARDS[id].short + '.'); }
+      else log(s, 'A mão de ' + pl.name + ' está cheia: ' + CARDS[id].name + ' foi descartado.');
+    } else log(s, pl.name + ' não tem equipamento no baralho para comprar.');
+    insertInDeck(s, p, championId(pl, 'timur'));
+    log(s, pl.name + ' coloca um Timur no próprio baralho.');
   }
 
   function answer(s, a) {
@@ -1047,15 +1068,7 @@
       }
       return;
     }
-    if (pr.type === 'equip') {
-      const pl = s.players[p];
-      const i = pl.deck.findIndex(c => c.id === a.choice);
-      if (i >= 0 && pl.hand.length < RULES.handLimit) { pl.hand.push(pl.deck.splice(i, 1)[0]); log(s, pl.name + ' compra um equipamento.'); }
-      else createCard(s, p, a.choice, 'um equipamento');
-      insertInDeck(s, p, championId(pl, 'timur'));
-      log(s, pl.name + ' coloca um Timur no próprio baralho.');
-      return;
-    }
+    if (pr.type === 'equip') { buyEquip(s, p, a.choice); return; }
     if (pr.type === 'escudo') {
       const t = findUnit(s, pr.target);
       if (a.choice === 'yes') {
@@ -1115,7 +1128,7 @@
     if (s.prompt) {
       if (a.type !== 'answer') return fail('Responda ao aviso primeiro.');
       const pr = s.prompt;
-      const valid = pr.type === 'ava' ? MUNITIONS.concat('pocao') : pr.type === 'municao' ? MUNITIONS : pr.type === 'equip' ? PAIR
+      const valid = pr.type === 'ava' ? MUNITIONS.concat('pocao') : pr.type === 'municao' ? MUNITIONS : pr.type === 'equip' ? pr.options
         : pr.type === 'target' ? pr.targets.concat(pr.optional ? ['skip'] : []) : ['yes', 'no'];
       if (!valid.includes(a.choice)) return fail('Resposta inválida.');
       s.replay = [];

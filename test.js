@@ -125,7 +125,7 @@ test('Amalia: ataca ao ser invocada com Barreira 2 e sobe de nível com 3 abates
   const am = s.players[0].board.find(u => u.id === 'amalia');
   assert(!alive(s, v)); assert.strictEqual(am.damage, 0); assert.strictEqual(am.barrier, 0); assert.strictEqual(am.kills, 1);
   assert.strictEqual(s.players[1].alma, 20 - 3);
-  am.kills = 2; const w = unit(s, 1, 'alfred'); s.players[0].board.forEach(u => { u.lock = null; });
+  am.kills = 1; const w = unit(s, 1, 'alfred'); s.players[0].board.forEach(u => { u.lock = null; });
   w.killer = am.uid; w.damage = 1; run(s); s.queue.unshift({ op: 'deaths' }); run(s);
   assert.strictEqual(am.id, 'amalia_up'); assert.strictEqual(am.barrier, 3);
 });
@@ -149,6 +149,17 @@ test('mulligan dos dois ao mesmo tempo e passe automático sem jogadas', () => {
   s.priority = 0; E._internal.autoAdvance(s);
   assert(s.round >= 2, 'sem jogadas, as rodadas passam sozinhas');
   const s2 = game(); assert.deepStrictEqual(E.idleActions(s2).map(a => a.type), ['ok']);
+});
+
+test('Espada e Escudo: só oferece o que está no baralho', () => {
+  const mk = keep => { const s = game(); s.players[0].deck = s.players[0].deck.filter(c => c.id !== 'espada' && c.id !== 'escudo'); for (const id of keep) s.players[0].deck.push(E._internal.makeCard(s, id)); return s; };
+  let s = mk(['escudo']); let c = card(s, 0, 'espada_escudo'); const n = s.players[0].deck.length;
+  s.players[0].mana = 9; act(s, { type: 'play', player: 0, card: c.uid }); for (let k = 0; k < 4 && s.stack.length && !s.prompt; k++) act(s, { type: 'ok', player: E.whoActs(s) });
+  assert(!s.prompt); assert(s.players[0].hand.some(x => x.id === 'escudo')); assert(s.players[0].deck.some(x => x.id === 'timur'));
+  s = mk([]); c = card(s, 0, 'espada_escudo'); s.players[0].mana = 9; act(s, { type: 'play', player: 0, card: c.uid }); for (let k = 0; k < 4 && s.stack.length && !s.prompt; k++) act(s, { type: 'ok', player: E.whoActs(s) });
+  assert(!s.prompt); assert(!s.players[0].hand.some(x => x.id === 'escudo' || x.id === 'espada'));
+  s = mk(['escudo', 'espada']); c = card(s, 0, 'espada_escudo'); s.players[0].mana = 9; act(s, { type: 'play', player: 0, card: c.uid }); for (let k = 0; k < 4 && s.stack.length && !s.prompt; k++) act(s, { type: 'ok', player: E.whoActs(s) });
+  assert.strictEqual(s.prompt.type, 'equip'); assert.deepStrictEqual(s.prompt.options, ['espada', 'escudo']);
 });
 
 test('Arthon, Alfred, Isabel, Ava', () => {
@@ -202,7 +213,7 @@ test('palavras-chave futuras', () => {
 
 test('valores das cartas corrigidas', () => {
   const v = { alfred: [1, 1, 1], sold_valandur: [1, 2, 1], arthon: [2, 1, 1], ava: [2, 1, 2], amanda: [3, 2, 3], isabel: [3, 3, 2],
-    fusao: [6, 5, 5], baldric: [2, 1, 3], baldric_up: [2, 2, 4], gorrion: [4, 3, 3], amalia: [6, 4, 3], amalia_up: [6, 5, 4] };
+    fusao: [6, 5, 5], baldric: [2, 1, 3], baldric_up: [2, 2, 4], gorrion: [4, 3, 3], amalia: [5, 4, 4], amalia_up: [5, 5, 5] };
   for (const [id, [c, p, h]] of Object.entries(v)) { const d = E.CARDS[id]; assert.deepStrictEqual([d.cost, d.power, d.health], [c, p, h], id); }
   assert.strictEqual(E.CARDS.amalia_up.barrier, 3);
 });

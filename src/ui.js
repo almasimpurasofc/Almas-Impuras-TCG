@@ -27,7 +27,7 @@
     splash: !(window.Fx.muted() && window.Fx.musicOff()), presets: null,
     filters: { region: [], element: [], cost: [], type: [] }, showFilters: true, dealt: '',
     fit: store.get('fit', 'auto'),
-    playing: null, played: null, peek: false, peekKey: '', lastViewer: 0, shown: null
+    musicOpen: false, playing: null, played: null, peek: false, peekKey: '', lastViewer: 0, shown: null
   };
 
   const sameDeck = (a, b) => E.deckable().every(id => (a[id] || 0) === (b[id] || 0));
@@ -41,7 +41,8 @@
   const logo = () => `<span class="marca"><img class="logo" src="${IMG_LOGO}" alt="Almas Impuras"><span class="olho" aria-hidden="true"></span></span>`;
   const ICONS = {
     gear: 'M12 8.5a3.5 3.5 0 100 7 3.5 3.5 0 000-7zM19 12l2-1-1-3-2.2.3-1.4-1.9.9-2-2.8-1.4L13 5h-2L9.5 3 6.7 4.4l.9 2-1.4 1.9L4 8l-1 3 2 1v1l-2 1 1 3 2.2-.3 1.4 1.9-.9 2 2.8 1.4L11 20h2l1.5 2 2.8-1.4-.9-2 1.4-1.9 2.2.3 1-3-2-1z',
-    chat: 'M4 5h16v11H11l-5 4v-4H4zM8 10h8'
+    chat: 'M4 5h16v11H11l-5 4v-4H4zM8 10h8',
+    note: 'M9 18V6l10-2v12M9 18a3 3 0 11-2-2.8M19 16a3 3 0 11-2-2.8'
   };
   const icon = k => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[k]}"/></svg>`;
 
@@ -278,6 +279,7 @@
     render();
   }
 
+  window.Fx.onTrack(() => { if (ui.musicOpen) render(); });
   window.Chat.init(text => {
     if (!ui.net || ui.net.status !== 'on') return false;
     ui.net.session.send({ t: 'chat', text });
@@ -515,7 +517,7 @@
   }
 
   /* pontos de mana em forma de gemas */
-  const gems = (n, max, cls) => `<span class="gems ${cls}" aria-hidden="true">${Array.from({ length: max }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span>`;
+  const gems = (n, max, cls) => `<span class="gems ${cls}" aria-hidden="true"><b class="gn">${n}</b>${Array.from({ length: max }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span>`;
 
   /* A Alma de quem vê é de luz; a do oponente, de trevas. O baralho fica no canto. */
   function hud(p) {
@@ -524,12 +526,13 @@
     const orb = `<i class="orb" aria-hidden="true"></i><span><small>Alma</small> <b>${pl.alma}</b></span>`;
     const alma = targetAlma ? btn('almatarget', orb, `class="alma ${side} target" data-who="${mine ? 'me' : 'foe'}"`) : `<span class="alma ${side}">${orb}</span>`;
     const holds = state.attackToken === p, used = holds && state.tokenUsed && !pl.rally;
-    const token = holds || pl.rally ? `<span class="token ${used ? 'used' : ''}">${used ? 'Ataque usado' : 'Ficha de ataque'}</span>` : '';
+    const label = used ? 'Ataque usado' : holds ? 'Ficha de ataque' : 'Ataque extra';
+    const token = holds || pl.rally ? `<span class="token ${used ? 'used' : ''}" role="img" aria-label="${label}">${window.Fx.tokenIcon(holds ? 'both' : 'axe')}<small>${label}</small></span>` : '';
     return `<div class="hud ${mine ? 'mine' : ''}">${alma}
       <div class="hinfo"><span class="who">${esc(pl.name)}</span>
         <span class="mana">Mana ${pl.mana}/${pl.maxMana}</span>${gems(pl.mana, pl.maxMana, 'azul')}
         <span class="spell">Reserva ${pl.spellMana}</span>${gems(pl.spellMana, E.RULES.maxSpellMana, 'roxa')}
-        ${mine ? '' : `<span class="muted foehand">mão ${pl.hand.length}</span>`}</div>
+        </div>
       <span class="tokenslot" data-slot="${p}">${token}</span>
       <span class="deckpile" aria-label="Baralho: ${pl.deck.length} cartas"><span class="back" style="background-image:url(${IMG_BACK})"></span><b>${pl.deck.length}</b></span></div>`;
   }
@@ -658,24 +661,40 @@
     return `<div class="hand" aria-label="Sua mão">${cards || '<span class="muted">Mão vazia.</span>'}</div>`;
   }
 
+  /* a mão do oponente: só a ponta das costas das cartas aparecendo no alto da mesa, dá para contar */
+  const foeFan = p => {
+    const n = state.players[p].hand.length;
+    return `<div class="foehand" role="img" aria-label="${esc(state.players[p].name)} tem ${n} ${n === 1 ? 'carta' : 'cartas'} na mão">${Array.from({ length: n }, (_, i) => `<i style="--a:${((i - (n - 1) / 2) * 4).toFixed(1)}deg;background-image:url(${IMG_BACK})"></i>`).join('')}</div>`;
+  };
+
   function board() {
     const me = ui.viewer, foe = 1 - me;
     const unread = ui.net ? window.Chat.unread() : 0;
     return `<div class="mesa"><div class="top"><img src="${IMG_ICON}" alt="" width="30" height="30"><h2>Rodada ${state.round} · vez de ${esc(state.players[ui.net ? E.whoActs(state) : me].name)}</h2>${clockBar()}
-      ${ui.net ? btn('chat', `${icon('chat')}<span class="badge" ${unread ? '' : 'hidden'}>${unread}</span>`, 'class="icobtn chatbtn" aria-label="Conversa"') : ''}${btn('settings', icon('gear'), 'class="icobtn" aria-label="Configurações"')}</div>
-      ${hud(foe)}${bench(foe)}${arena()}${bench(me)}${hud(me)}${hand()}${actions()}</div>`;
+      ${ui.net ? btn('chat', `${icon('chat')}<span class="badge" ${unread ? '' : 'hidden'}>${unread}</span>`, 'class="icobtn chatbtn" aria-label="Conversa"') : ''}${window.Fx.playlist().length ? btn('musica', icon('note'), 'class="icobtn" aria-label="Músicas"') : ''}${btn('settings', icon('gear'), 'class="icobtn" aria-label="Configurações"')}</div>
+      ${foeFan(foe)}${hud(foe)}${bench(foe)}${arena()}${bench(me)}${hud(me)}${hand()}${actions()}</div>`;
   }
 
   /* som, tela, regras, registro e saída num lugar só */
   function settingsView() {
     const playing = ui.screen === 'game' && state;
-    return overlay(`<h2>Configurações</h2><h3>Som e diálogos</h3><div class="row center">${soundToggles()}</div>
+    return overlay(`<h2>Configurações</h2><h3>Som e diálogos</h3><div class="row center">${soundToggles()}${window.Fx.playlist().length && playing ? btn('musica', 'Trocar música') : ''}</div>
       <h3>Tela</h3><div class="row center">${btn('fullscreen', document.fullscreenElement ? 'Sair da tela cheia' : 'Tela cheia', 'class="main"')}${btn('landscape', 'Jogar na horizontal')}</div>
       <p class="muted">Proporção da mesa na horizontal: a mesa inteira cabe sem rolar. 16:9 é a medida da maioria dos celulares; em telas 16:10 sobram faixas nas laterais, mas as cartas não encolhem.</p>
       <div class="row center" role="group" aria-label="Proporção da tela">${[['auto', 'Automática'], ['16:9', '16:9'], ['16:10', '16:10']].map(([v, l]) => btn('fit', l, `class="chip ${ui.fit === v ? 'on' : ''}" data-v="${v}" aria-pressed="${ui.fit === v}"`)).join('')}</div>
       ${ui.screenNote ? `<p class="muted" role="status">${ui.screenNote}</p>` : ''}
       <h3>Partida</h3><div class="row center">${btn('rules', 'Regras')}${playing && state.phase === 'play' ? btn('log', 'Registro') : ''}${playing ? btn('quit', 'Sair da partida') : ''}</div>
       ${btn('settings', 'Fechar', 'class="main"')}`);
+  }
+
+  /* o tocador: nome da música, anterior, seguinte e a lista */
+  function musicView() {
+    const list = window.Fx.playlist(), cur = window.Fx.trackIndex(), off = window.Fx.musicOff();
+    return overlay(`<h2>Músicas da partida</h2>
+      <p class="tocando" role="status">${off ? 'Música desligada' : '♪ ' + esc(list[cur])}</p>
+      <div class="row center">${btn('prevtrack', '⏮', 'aria-label="Anterior"')}${btn('music', off ? 'Ligar' : 'Desligar', 'class="main"')}${btn('nexttrack', '⏭', 'aria-label="Próxima"')}</div>
+      <ol class="faixas">${list.map((n, i) => `<li>${btn('picktrack', esc(n), `data-i="${i}" class="${i === cur ? 'on' : ''}" aria-current="${i === cur}"`)}</li>`).join('')}</ol>
+      ${btn('musica', 'Fechar')}`, '', 'player');
   }
 
   /* tela cheia e giro dependem do navegador: quando não dá, explica o que fazer */
@@ -720,7 +739,7 @@
       const ids = pr.type === 'ava' ? E.MUNITIONS.concat('pocao') : E.MUNITIONS;
       return { title: pr.type === 'ava' ? `Ava: o que ${who} quer criar?` : `${who}: escolha a Munição Alquímica`, cards: ids, pickCards: true, options: ids.map(id => [id, esc(C[id].short)]) };
     }
-    if (pr.type === 'equip') return { title: `${who}: qual equipamento?`, cards: ['escudo', 'espada'], options: [['escudo', 'Escudo da Ignorância'], ['espada', 'Espada da Honra']] };
+    if (pr.type === 'equip') { const names = { escudo: 'Escudo da Ignorância', espada: 'Espada da Honra' }; return { title: `${who}: qual equipamento?`, cards: pr.options, options: pr.options.map(id => [id, names[id]]) }; }
     const tn = esc(C[E.findUnit(state, pr.target).id].short);
     const [text, card, yes] = {
       troca: [`${tn} vai levar ${pr.amount} de dano. Usar Troca Rápida para Isabel receber o golpe?`, 'troca', 'Usar Troca Rápida'],
@@ -740,7 +759,7 @@
     ? `<div class="choices">${q.options.map(([c, label]) => btn('answer', `${img(c, 'mini')}<span>${label}</span>`, `class="choice" data-c="${c}"`)).join('')}</div>`
     : `<div class="row center">${q.cards.map(id => img(id, 'mini')).join('')}</div>${reaction ? `<p>${q.text}</p>` : ''}
       <div class="row center">${q.options.map(([c, label], n) => btn('answer', label, `${n === 0 || !reaction ? 'class="main"' : ''} data-c="${c}"`)).join('')}</div>`}
-      ${btn('peek', 'Ver o campo', 'class="peek"')}`);
+      ${btn('peek', 'Ver o campo', 'class="peek"')}`, q.pickCards ? 'clear' : '', q.pickCards ? 'cartas' : '');
   }
 
   /* Cartas citadas na descrição de cada carta: [carta, legenda]. */
@@ -824,7 +843,7 @@
       ${sec('Combate', ['Até 5 unidades por lado. Quem tem a ficha ataca uma vez por rodada.', 'Atacante bloqueado não fere a Alma, a não ser com Atropelar. O dano nas unidades permanece.', 'Resolve da esquerda para a direita.'])}
       ${sec('Velocidades', ['Lento: fora de combate; o oponente pode responder.', 'Foco: fora de combate; resolve na hora.', 'Rápido: também em combate; pode ser respondido.', 'Instantâneo: também em combate; resolve na hora.', 'Reação: o jogo oferece quando a condição acontece.'])}
       ${sec('Palavras-chave', ['Barreira: vida extra até ser destruída; não soma, vale a maior.', 'Ataque Rápido: ao atacar, golpeia primeiro.', 'Atropelar: o dano que sobra vai para a Alma.', 'Roubo de Vida: o dano causado cura sua Alma.', 'Elusivo: só é bloqueado por Elusivo.', 'Oculto: não pode ser alvo de magias durante o combate.', 'Fúria: +1/+1 com menos da metade da vida.', 'Temporal: recupera toda a vida no início da rodada.', 'Ataque Duplo: ao atacar, golpeia primeiro e depois outra vez junto com o bloqueador.', 'Paralisado: não ataca nem bloqueia até a próxima rodada.', 'Fugaz: sai da mão no fim da rodada.', 'Consumível: usado uma vez. Outros equipamentos ficam na unidade até ela sair do campo.'])}
-      ${sec('Como o jogo interpreta as cartas', ['Troca Rápida vale quando um atacante vai acertar uma unidade sua. Basta Isabel estar em campo, no combate ou não.', 'Poção de Cura é usada fora de combate, sem passar a vez, em aliados ou na sua Alma (máximo 20).', 'Ava, Arthon, Criar Munição e Baldric nível 2 deixam você escolher a Munição. Baldric nível 1 cria uma sorteada.', 'Helena já entra equipada; se for abatida, as Espadas Luminosas voltam para a mão.', 'Bênção de Lúmen não traz velocidade na carta: o jogo trata como magia lenta.', 'Comprar Equipamento compra o equipamento mais perto do topo do baralho; se não houver, não compra nada.', 'Incapacitante acumula (+1 de mana por uso) e dura até o próximo ataque do lado da unidade.', 'Soldados de Valandur ganham +1/+1 só com um Eldrac aliado em campo (Baldric, Isabel ou Isabel e Amanda). Se perderem o bônus já feridos, podem cair.', 'Reduções de ataque e o bônus de Amalia nível 2 são permanentes.', 'Amalia: ao ser invocada ela ataca a criatura inimiga escolhida (só criaturas, não campeões) e os dois se golpeiam ao mesmo tempo; o excesso do Atropelar vai para a Alma inimiga. A Barreira 2 dura só esse ataque. Os abates dela contam em qualquer momento (3 para subir de nível).', 'Amalia nível 2 entra com Barreira 3 ao subir de nível. Resiliência vale para qualquer unidade com Barreira, inclusive campeões.', 'Munição Alquímica Flamejante: 1 de dano em unidade ou Alma de qualquer lado; o excesso de dano em unidade vai para a Alma inimiga de quem conjurou.', 'Baldric conta criaturas abatidas dos dois lados enquanto está em campo. Ao subir de nível, todas as cópias sobem.', 'Com o campeão em campo, as outras cópias na mão viram a magia dele: Baldric, Criar Munição Alquímica; Amalia, Resiliência; Timur, Espada da Honra e Escudo da Ignorância.', 'Com o campo cheio não dá para invocar.'])}
+      ${sec('Como o jogo interpreta as cartas', ['Troca Rápida vale quando um atacante vai acertar uma unidade sua. Basta Isabel estar em campo, no combate ou não.', 'Poção de Cura é usada fora de combate, sem passar a vez, em aliados ou na sua Alma (máximo 20).', 'Ava, Arthon, Criar Munição e Baldric nível 2 deixam você escolher a Munição. Baldric nível 1 cria uma sorteada.', 'Helena já entra equipada; se for abatida, as Espadas Luminosas voltam para a mão.', 'Bênção de Lúmen não traz velocidade na carta: o jogo trata como magia lenta.', 'Comprar Equipamento compra o equipamento mais perto do topo do baralho; se não houver, não compra nada.', 'Incapacitante acumula (+1 de mana por uso) e dura até o próximo ataque do lado da unidade.', 'Soldados de Valandur ganham +1/+1 só com um Eldrac aliado em campo (Baldric, Isabel ou Isabel e Amanda). Se perderem o bônus já feridos, podem cair.', 'Reduções de ataque e o bônus de Amalia nível 2 são permanentes.', 'Amalia: ao ser invocada ela ataca a criatura inimiga escolhida (só criaturas, não campeões) e os dois se golpeiam ao mesmo tempo; o excesso do Atropelar vai para a Alma inimiga. A Barreira 2 dura só esse ataque. Os abates dela contam em qualquer momento (2 para subir de nível).', 'Amalia nível 2 entra com Barreira 3 ao subir de nível. Resiliência vale para qualquer unidade com Barreira, inclusive campeões.', 'Munição Alquímica Flamejante: 1 de dano em unidade ou Alma de qualquer lado; o excesso de dano em unidade vai para a Alma inimiga de quem conjurou.', 'Baldric conta criaturas abatidas dos dois lados enquanto está em campo. Ao subir de nível, todas as cópias sobem.', 'Com o campeão em campo, as outras cópias na mão viram a magia dele: Baldric, Criar Munição Alquímica; Amalia, Resiliência; Timur, Espada da Honra e Escudo da Ignorância.', 'Com o campo cheio não dá para invocar.'])}
       ${sec('Equipamentos', ['Equipar é como invocar: fora de combate, e a vez passa para o oponente.', 'Uma unidade leva um equipamento; só Espada e Escudo vão juntos.', 'Se a unidade for abatida, os equipamentos voltam para a mão. O Escudo usado para salvá-la é destruído.'])}
       ${sec('Interpretações do deck do Timur', ['Espada e Escudo (magia do Timur) é lenta: compra do baralho o equipamento escolhido; se não houver, cria um na mão.', 'Paralisar (Timur nível 2) é obrigatório e só em inimigos. A Barreira 1 é opcional.', 'Luxan dá uma ficha de ataque se você não tiver uma pronta; o oponente não perde a dele.', 'Frederick: o +0/+1 é concedido só quando ele ataca, a quem ataca à direita dele. É permanente e acumula a cada ataque. Receber o dano no lugar de um aliado vale em qualquer combate.', 'Oculto vale contra magias dos dois lados, incluindo Resiliência e Troca Rápida.', 'Lobo Atroz entra já atacando, ao lado de Filipe. Sem espaço, é destruído e não conta como criatura abatida.', 'Carlos: a escolha vale na rodada; o bloqueio é obrigatório se a unidade puder bloquear.', 'Ritmo Acelerado dá Ataque Duplo para sempre.', 'Corrente de Trovões: golpes simultâneos, um inimigo por vez, até o aliado cair.'])}
       ${btn('closerules', 'Fechar', 'class="main"')}`, 'solid', 'wide');
@@ -963,6 +982,7 @@
     if (ui.presets !== null) out += presetsView();
     out += netBanner();
     if (ui.settings) out += settingsView();
+    if (ui.musicOpen && window.Fx.playlist().length) out += musicView();
     if (ui.zoom) out += zoom();
     if (ui.rules) out += rules();
     app.innerHTML = out;
@@ -1048,6 +1068,10 @@
     local: () => { ui.local = !ui.local; },
     sound: () => window.Fx.toggle('sfx'),
     music: () => window.Fx.toggle('music'),
+    musica: () => { ui.musicOpen = !ui.musicOpen; ui.settings = false; },
+    prevtrack: () => window.Fx.pickTrack(window.Fx.trackIndex() - 1),
+    nexttrack: () => window.Fx.pickTrack(window.Fx.trackIndex() + 1),
+    picktrack: d => window.Fx.pickTrack(+d.i),
     settings: () => { ui.settings = !ui.settings; ui.screenNote = ''; },
     chat: () => window.Chat.toggle(),
     landscape: () => { goFull(true); },
@@ -1159,6 +1183,8 @@
     ghost.appendChild(drag.el.cloneNode(true));
     ghost.style.width = r.width + 'px';
     ghost.style.height = r.height + 'px';
+    ghost.style.overflow = 'hidden';
+    ghost.querySelectorAll('img').forEach(i => { i.style.width = '100%'; i.style.height = '100%'; i.style.maxWidth = 'none'; });
     document.body.appendChild(ghost);
     drag.ghost = ghost;
     drag.half = [r.width / 2, r.height * 0.65];
@@ -1168,7 +1194,7 @@
   }
 
   function moveDrag(x, y) {
-    drag.ghost.style.transform = `translate(${x - drag.half[0]}px,${y - drag.half[1]}px) rotate(${Math.max(-8, Math.min(8, (x - drag.x) / 18))}deg)`;
+    drag.ghost.style.transform = `translate(${x - drag.half[0]}px,${y - drag.half[1]}px) rotate(${Math.max(-8, Math.min(8, (x - drag.x) / 18))}deg) scale(1.08)`;
     if (y < 50) window.scrollBy(0, -12);
     else if (y > window.innerHeight - 30) window.scrollBy(0, 12);
   }

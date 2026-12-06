@@ -12,7 +12,7 @@ function choose(s) {
   if (s.prompt) {
     const pr = s.prompt;
     if (pr.type === 'ava' || pr.type === 'municao') return { type: 'answer', choice: 'mun_fogo' };
-    if (pr.type === 'equip') return { type: 'answer', choice: ['escudo', 'espada'].find(id => !me.hand.some(c => c.id === id) && !me.board.some(u => isTimur(u) && u.equip.includes(id))) || 'escudo' };
+    if (pr.type === 'equip') return { type: 'answer', choice: pr.options.find(id => !me.hand.some(c => c.id === id) && !me.board.some(u => isTimur(u) && u.equip.includes(id))) || pr.options[0] };
     if (pr.type === 'target') {
       const units = pr.targets.map(uid => E.findUnit(s, uid));
       const pickOne = pr.kind === 'filipe' ? (best(units.filter(u => E.health(u) + u.barrier <= 2), value) || best(units, value))

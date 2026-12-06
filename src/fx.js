@@ -156,10 +156,33 @@
   /* ---------- música ---------- */
 
   let player = null, track = 'menu';
+  /* a partida tem uma lista de músicas: toca uma, passa para a seguinte e o jogador pode trocar */
+  const LIST = MUSIC && Array.isArray(MUSIC.game) ? MUSIC.game : [];
+  let gi = Math.floor(Math.random() * LIST.length), onTrack = null, musicToast = null;
+  const trackKey = () => track === 'game' && LIST.length ? 'game' + gi : track;
+  const trackSrc = () => track === 'game' && LIST.length ? LIST[gi].src : MUSIC[track];
+  function announce() {
+    if (onTrack) onTrack();
+    if (track !== 'game' || !LIST.length || !document.body) return;
+    if (musicToast) musicToast.remove();
+    musicToast = document.createElement('div');
+    musicToast.className = 'musicatoast';
+    musicToast.textContent = '♪ ' + LIST[gi].name;
+    document.body.appendChild(musicToast);
+    const mine = musicToast;
+    setTimeout(() => { if (musicToast === mine) { mine.remove(); musicToast = null; } }, 3200);
+  }
+  function pickTrack(i) {
+    if (!LIST.length) return;
+    gi = (i % LIST.length + LIST.length) % LIST.length;
+    if (player && track === 'game') { player.dataset.track = ''; startMusic(); }
+    announce();
+  }
   function startMusic() {
     if (!MUSIC || noMusic || document.hidden) return;
-    if (!player) { player = new Audio(); player.loop = true; }
-    if (player.dataset.track !== track) { player.dataset.track = track; player.src = MUSIC[track]; }
+    if (!player) { player = new Audio(); player.addEventListener('ended', () => { if (track === 'game') pickTrack(gi + 1); }); }
+    player.loop = track !== 'game' || !LIST.length;
+    if (player.dataset.track !== trackKey()) { player.dataset.track = trackKey(); player.src = trackSrc(); if (track === 'game') announce(); }
     /* chamar de novo com a música já tocando não faz nada */
     const p = player.play();
     if (p) p.catch(() => {});
@@ -450,9 +473,13 @@
   }
 
   /* a ficha de ataque voa de um jogador para o outro */
-  const SWORD = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 3h2v2L10 16l-2-2ZM6 13l5 5-1.5 1.5-1.7-1.7L5 20.6 3.4 19l2.8-2.8-1.7-1.7Z"/></svg>';
-  function flyToken(a, b, wait) {
-    const el = make('fx-token', SWORD), mid = { x: root.innerWidth / 2, y: root.innerHeight / 2 };
+  /* A ficha de ataque: espada e machado cruzados. O machado sozinho é a ficha extra (Luxan). */
+  const BLADE = '<g transform="rotate(45 16 16)"><path d="M16 2l3 4v14h-6V6z"/><rect x="9.5" y="20" width="13" height="2.6" rx="1"/><rect x="14.6" y="22.6" width="2.8" height="6" rx="1"/><circle cx="16" cy="30" r="1.6"/></g>';
+  const AXE = r => '<g transform="rotate(' + r + ' 16 16)"><rect x="14.8" y="3" width="2.4" height="26" rx="1.2"/><path d="M17.2 5C24 4 28 8 27 14c-3-2-6-2.6-9.8-2.6z"/><path d="M14.8 7.5L10.5 8.5v4l4.3 1z"/></g>';
+  const tokenIcon = kind => '<svg viewBox="0 0 32 32" aria-hidden="true">' + (kind === 'axe' ? AXE(-25) : BLADE + AXE(-45)) + '</svg>';
+  const SWORD = tokenIcon('both');
+  function flyToken(a, b, wait, rally) {
+    const el = make('fx-token', rally ? tokenIcon('axe') : SWORD), mid = { x: root.innerWidth / 2, y: root.innerHeight / 2 };
     const at = p => 'translate(' + p.x + 'px,' + p.y + 'px)';
     put(el, null, 1600 + wait);
     el.animate([
@@ -822,7 +849,7 @@
       /* se há carta comprada sendo mostrada no centro, a ficha espera a vez dela */
       const wait = state.players[viewer].deck.length < old.decks[viewer] ? 1750 : 500;
       if (state.attackToken !== old.token && slot(old.token) && slot(state.attackToken)) flyToken(slot(old.token), slot(state.attackToken), wait);
-      state.players.forEach((p, i) => { if (p.rally && !old.rally[i] && slot(i)) flyToken({ x: root.innerWidth / 2, y: root.innerHeight / 2 }, slot(i), 500); });
+      state.players.forEach((p, i) => { if (p.rally && !old.rally[i] && slot(i)) flyToken({ x: root.innerWidth / 2, y: root.innerHeight / 2 }, slot(i), 500, true); });
       if (state.combat && !old.combat) {
         banner('Ataque!');
         const dir = state.combat.attacker === viewer ? -1 : 1;
@@ -928,5 +955,5 @@
   /* alguns navegadores deixam tocar sem toque (site já visitado, atalho na tela inicial) */
   startMusic();
 
-  root.Fx = { update, reset, table, strike, effect, showLevel, calm, pull, shuffle: shuffleScene, toggle, music, error: () => play('error'), muted: () => muted, musicOff: () => noMusic, hasMusic: () => !!MUSIC };
+  root.Fx = { tokenIcon, playlist: () => LIST.map(x => x.name), trackIndex: () => gi, pickTrack, onTrack: fn => { onTrack = fn; }, update, reset, table, strike, effect, showLevel, calm, pull, shuffle: shuffleScene, toggle, music, error: () => play('error'), muted: () => muted, musicOff: () => noMusic, hasMusic: () => !!MUSIC };
 })(typeof window !== 'undefined' ? window : globalThis);
