@@ -185,6 +185,7 @@
     el.innerHTML = scene.html;
     el.addEventListener('click', nextScene);
     document.body.appendChild(el);
+    if (scene.start) scene.start(el);
     showing = { el, done: scene.done, timer: setTimeout(nextScene, scene.time) };
     play(scene.sound, 0.15);
   }
@@ -220,6 +221,53 @@
     scene({ kind: 'shuffling', sound: 'shuffle', time: 1800, label: 'Embaralhando', html: '<span class="sh-stage">' + backs + '</span><span class="lv-who">Embaralhando…</span>' });
   }
 
+  /* d20 de cada lado: giram, param no resultado; empate rola de novo */
+  const D20 = '<svg viewBox="0 0 100 112" aria-hidden="true"><path class="face" d="M50 3 96 30V82L50 109 4 82V30Z"/><path d="M50 3 22 70H78ZM4 30 22 70 4 82M96 30 78 70 96 82M22 70 50 109 78 70M4 30 50 3 96 30"/></svg>';
+  function diceScene(rolls, names, winner) {
+    const quiet = calm();
+    const die = i => '<span class="dado-lado"><span class="d20">' + D20 + '<b>?</b></span><span class="dado-nome">' + escape(names[i]) + '</span></span>';
+    scene({
+      kind: 'dado', sound: 'begin', time: quiet ? 2600 : rolls.length * 2200 + 900, label: names[winner] + ' começa com a ficha de ataque',
+      html: '<span class="lv-title">Quem começa?</span><span class="dados">' + die(0) + die(1) + '</span><span class="lv-who" role="status">Rolando os dados…</span>',
+      start(el) {
+        const dice = el.querySelectorAll('.d20'), text = el.querySelector('.lv-who');
+        const roll = n => {
+          if (!el.isConnected) return;
+          const values = rolls[n], last = n === rolls.length - 1;
+          const settle = () => {
+            if (!el.isConnected) return;
+            clearInterval(spin);
+            dice.forEach((d, i) => { d.classList.remove('rolando'); d.querySelector('b').textContent = values[i]; d.classList.toggle('venceu', last && i === winner); });
+            text.textContent = last ? names[winner] + ' começa com a ficha de ataque!' : 'Empate! Rolando de novo…';
+            if (!last) setTimeout(() => roll(n + 1), 900);
+          };
+          let spin = 0;
+          if (quiet) { rolls.length - 1 > n ? roll(n + 1) : settle(); return; }
+          if (n) play('begin');
+          text.textContent = 'Rolando os dados…';
+          dice.forEach(d => { d.classList.remove('venceu'); d.classList.add('rolando'); });
+          spin = setInterval(() => dice.forEach(d => { d.querySelector('b').textContent = 1 + Math.floor(Math.random() * 20); }), 80);
+          setTimeout(settle, 1300);
+        };
+        setTimeout(() => roll(0), 0);
+      }
+    });
+  }
+
+  /* a ficha de ataque voa de um jogador para o outro */
+  const SWORD = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 3h2v2L10 16l-2-2ZM6 13l5 5-1.5 1.5-1.7-1.7L5 20.6 3.4 19l2.8-2.8-1.7-1.7Z"/></svg>';
+  function flyToken(a, b, wait) {
+    const el = make('fx-token', SWORD), mid = { x: root.innerWidth / 2, y: root.innerHeight / 2 };
+    const at = p => 'translate(' + p.x + 'px,' + p.y + 'px)';
+    put(el, null, 1600 + wait);
+    el.animate([
+      { transform: at(a) + ' scale(.5) rotate(0)', opacity: 0 }, { opacity: 1, offset: 0.08 },
+      { transform: at(mid) + ' scale(2.4) rotate(360deg)', offset: 0.4 }, { transform: at(mid) + ' scale(2.2) rotate(360deg)', offset: 0.6 },
+      { transform: at(b) + ' scale(.8) rotate(720deg)', opacity: 1, offset: 0.95 }, { transform: at(b) + ' scale(1.6) rotate(720deg)', opacity: 0 }
+    ], { duration: 1500, delay: wait, easing: 'ease-in-out', fill: 'both' });
+    setTimeout(() => play('turn'), wait);
+  }
+
   /* ---------- animações da mesa: compra, entrada, dano, abate, magia ---------- */
 
   const calm = () => root.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -251,20 +299,27 @@
     if (!layer || !layer.querySelector('.fx-banner')) { const el = make('fx-banner'); el.textContent = text; put(el, null, 1300); }
   }
 
-  /* a carta sai do baralho virada e se vira até o lugar na mão */
-  function drawCard(app, uid, id, deck, target, wait, sound) {
+  /* a carta sai do baralho virada, aparece grande no centro e desce para a mão.
+     show: mostrar no centro (a mão inicial vai direto, para não demorar) */
+  function drawCard(app, uid, id, deck, target, wait, sound, show) {
     const to = inView(target), el = make('fx-draw', '<div class="fx-flip"><img alt="" src="' + IMG_BACK + '"><img alt="" class="face" src="' + IMG_FULL[id] + '"></div>');
+    const time = show ? 1700 : 650;
     flying.add(uid);
-    put(el, to, wait + 700);
-    const opt = { duration: 650, delay: wait, easing: 'cubic-bezier(.3,.7,.3,1)', fill: 'both' };
-    el.animate([{ transform: from(deck, to), opacity: 0 }, { opacity: 1, offset: 0.1 }, { transform: 'translateY(-40px) scale(1.25)', opacity: 1, offset: 0.65 }, { transform: 'none', opacity: 1 }], opt);
-    el.firstChild.animate([{ transform: 'rotateY(0)' }, { transform: 'rotateY(0)', offset: 0.2 }, { transform: 'rotateY(180deg)', offset: 0.65 }, { transform: 'rotateY(180deg)' }], opt);
+    put(el, to, wait + time + 60);
+    const opt = { duration: time, delay: wait, easing: show ? 'ease-in-out' : 'cubic-bezier(.3,.7,.3,1)', fill: 'both' };
+    const w = Math.min(root.innerWidth * 0.62, root.innerHeight * 0.6 * 5 / 7, 300), h = w * 7 / 5;
+    const mid = from({ left: (root.innerWidth - w) / 2, top: (root.innerHeight - h) / 2, width: w, height: h }, to);
+    el.animate(show
+      ? [{ transform: from(deck, to), opacity: 0 }, { opacity: 1, offset: 0.05 }, { transform: mid, offset: 0.3 }, { transform: mid, offset: 0.78 }, { transform: 'none', opacity: 1 }]
+      : [{ transform: from(deck, to), opacity: 0 }, { opacity: 1, offset: 0.1 }, { transform: 'translateY(-40px) scale(1.25)', opacity: 1, offset: 0.65 }, { transform: 'none', opacity: 1 }], opt);
+    const turn = show ? [0.06, 0.3] : [0.2, 0.65];
+    el.firstChild.animate([{ transform: 'rotateY(0)' }, { transform: 'rotateY(0)', offset: turn[0] }, { transform: 'rotateY(180deg)', offset: turn[1] }, { transform: 'rotateY(180deg)' }], opt);
     if (sound) play('draw', wait / 1000);
     setTimeout(() => {
       flying.delete(uid);
       const real = app.querySelector('.hcard [data-uid="' + uid + '"]');
       if (real) real.parentNode.style.visibility = '';
-    }, wait + 660);
+    }, wait + time + 10);
   }
 
   function spellFlash(id, who) {
@@ -568,6 +623,11 @@
           if (type === 'magia' || type === 'equipamento') spellFlash(id, p.name);
         }
       });
+      const slot = p => { const el = app.querySelector('[data-slot="' + p + '"]'); return el && center(el.getBoundingClientRect()); };
+      /* se há carta comprada sendo mostrada no centro, a ficha espera a vez dela */
+      const wait = state.players[viewer].deck.length < old.decks[viewer] ? 1750 : 500;
+      if (state.attackToken !== old.token && slot(old.token) && slot(state.attackToken)) flyToken(slot(old.token), slot(state.attackToken), wait);
+      state.players.forEach((p, i) => { if (p.rally && !old.rally[i] && slot(i)) flyToken({ x: root.innerWidth / 2, y: root.innerHeight / 2 }, slot(i), 500); });
       if (state.combat && !old.combat) {
         banner('Ataque!');
         const dir = state.combat.attacker === viewer ? -1 : 1;
@@ -585,9 +645,12 @@
     const deckAt = p => { const b = hudOf(p) && hudOf(p).querySelector('.back'); return b && b.getBoundingClientRect(); };
     if (!quiet) {
       const deck = deckAt(viewer);
-      mine.filter(c => !seen.has(c.uid)).forEach((c, i) => {
+      const fresh = mine.filter(c => !seen.has(c.uid));
+      /* compra de verdade (o baralho diminuiu) é mostrada no centro; carta criada vai direto */
+      const drawn = old && fresh.length <= 2 && state.players[viewer].deck.length < old.decks[viewer];
+      fresh.forEach((c, i) => {
         const el = app.querySelector('.hcard [data-uid="' + c.uid + '"]');
-        if (el && deck) drawCard(app, c.uid, c.id, deck, el.getBoundingClientRect(), i * 160, i > 0);
+        if (el && deck) drawCard(app, c.uid, c.id, deck, el.getBoundingClientRect(), i * (drawn ? 1500 : 160), i > 0, drawn);
       });
       const foe = 1 - viewer, deckFoe = deckAt(foe);
       if (old && old.viewer === viewer && deckFoe && state.players[foe].hand.length > old.count[foe]) {
@@ -600,6 +663,7 @@
 
     mem = {
       key, round: state.round, log: state.logCount, viewer, actor: E.whoActs(state), combat: !!state.combat, units, hands,
+      token: state.attackToken, rally: state.players.map(p => !!p.rally), decks: state.players.map(p => p.deck.length),
       alma: state.players.map(p => p.alma), grave: state.players.map(p => p.graveyard.length), count: state.players.map(p => p.hand.length)
     };
   }
@@ -620,7 +684,10 @@
   function update(state, viewer, seen) {
     const E = root.Engine;
     const next = snapshot(state, E.whoActs(state)), events = diff(last, next, E.CARDS);
-    if (state.phase === 'mulligan' && (!last || last.phase !== 'mulligan')) shuffleScene();
+    if (state.phase === 'mulligan' && (!last || last.phase !== 'mulligan')) {
+      if (state.dice) diceScene(state.dice, state.players.map(p => p.name), state.attackToken);
+      shuffleScene();
+    }
     last = next;
     const done = new Set();
     let delay = 0;

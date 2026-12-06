@@ -13,7 +13,7 @@ head=('<title>Almas Impuras</title>\n'
 sfx={os.path.splitext(os.path.basename(f))[0]:base64.b64encode(open(f,'rb').read()).decode() for f in sorted(glob.glob('assets/sfx/*.mp3'))}
 music={'menu':'audio/menu.mp3','game':'audio/partida.mp3'}
 sound=lambda m:js('const SFX_DATA=%s;\nconst MUSIC=%s;\n'%(json.dumps(sfx),json.dumps(m)))
-body=lambda net,m=None:('<div id="app"></div>\n'+js("const BUILD='%s';\n"%version)+js(r('assets/cards.js'))+js(r('src/engine.js'))+net+sound(m)+js(r('src/fx.js'))+js(r('src/dialogos.js'))+js(r('src/ui.js')))
+body=lambda net,m=None:('<div id="app"></div>\n'+js("const BUILD='%s';\n"%version)+js(r('assets/cards.js'))+js(r('src/engine.js'))+net+sound(m)+js(r('src/fx.js'))+js(r('src/dialogos.js'))+js(r('src/chat.js'))+js(r('src/ui.js')))
 local='<meta name="claude:viewport-fit-sides" content="cover">\n'+head+body('')
 net='<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>\n'+js(r('src/net.js'))
 site=('<!doctype html>\n<html lang="pt-BR">\n<head>\n<meta charset="utf-8">\n'

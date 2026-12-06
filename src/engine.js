@@ -218,7 +218,19 @@
       });
       for (let i = 0; i < RULES.startHand; i++) draw(s, p);
     }
-    s.attackToken = opts.firstPlayer === 0 || opts.firstPlayer === 1 ? opts.firstPlayer : (rand(s) < 0.5 ? 0 : 1);
+    if (opts.firstPlayer === 0 || opts.firstPlayer === 1) s.attackToken = opts.firstPlayer;
+    else {
+      /* cada um rola um d20; o maior começa com a ficha; empate rola de novo */
+      s.dice = [];
+      let a, b;
+      do {
+        a = 1 + Math.floor(rand(s) * 20);
+        b = 1 + Math.floor(rand(s) * 20);
+        s.dice.push([a, b]);
+      } while (a === b);
+      s.attackToken = a > b ? 0 : 1;
+      log(s, 'Dados: ' + name(s, 0) + ' ' + a + ', ' + name(s, 1) + ' ' + b + '.');
+    }
     s.priority = s.attackToken;
     log(s, name(s, s.attackToken) + ' começa com a ficha de ataque.');
     return s;

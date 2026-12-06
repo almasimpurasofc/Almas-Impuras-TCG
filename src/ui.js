@@ -36,10 +36,16 @@
     : 'el-' + C[id].elements[0].toLowerCase().normalize('NFD').replace(/[^a-z]/g, '');
   const img = (id, cls) => `<img class="${cls || ''}" src="${IMG_FULL[id]}" alt="${esc(C[id].name)}, custo ${C[id].cost}">`;
   const btn = (act, label, extra) => `<button type="button" data-act="${act}" ${extra || ''}>${label}</button>`;
+  /* o logotipo, com o olho do dragão aceso por cima */
+  const logo = () => `<span class="marca"><img class="logo" src="${IMG_LOGO}" alt="Almas Impuras"><span class="olho" aria-hidden="true"></span></span>`;
+  const ICONS = {
+    gear: 'M12 8.5a3.5 3.5 0 100 7 3.5 3.5 0 000-7zM19 12l2-1-1-3-2.2.3-1.4-1.9.9-2-2.8-1.4L13 5h-2L9.5 3 6.7 4.4l.9 2-1.4 1.9L4 8l-1 3 2 1v1l-2 1 1 3 2.2-.3 1.4 1.9-.9 2 2.8 1.4L11 20h2l1.5 2 2.8-1.4-.9-2 1.4-1.9 2.2.3 1-3-2-1z',
+    chat: 'M4 5h16v11H11l-5 4v-4H4zM8 10h8'
+  };
+  const icon = k => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[k]}"/></svg>`;
 
   const soundToggles = () => `${btn('sound', `Efeitos: ${window.Fx.muted() ? 'desligados' : 'ligados'}`, `aria-pressed="${!window.Fx.muted()}"`)}${
     window.Fx.hasMusic() ? btn('music', `Música: ${window.Fx.musicOff() ? 'desligada' : 'ligada'}`, `aria-pressed="${!window.Fx.musicOff()}"`) : ''}${btn('talk', `Diálogos: ${window.Talk.off() ? 'desligados' : 'ligados'}`, `aria-pressed="${!window.Talk.off()}"`)}`;
-  const soundMenuBtn = () => btn('soundmenu', '♪', 'aria-label="Som, música e diálogos"');
   let lastError = null;
 
   function clearSelection() { ui.attackers = []; ui.blocker = null; ui.blocks = {}; ui.targeting = null; ui.zoom = null; ui.mull = []; ui.error = ''; }
@@ -188,6 +194,7 @@
       welcome: () => { n.sent = ''; n.foe = null; if (state) { pushState(); render(); } else { newOnlineGame(); render(); } },
       message: m => {
         if (m.t === 'preview') { gotPreview(m); return; }
+        if (m.t === 'chat') { window.Chat.receive(m.text, n.guestName); return; }
         if (m.t !== 'action' || !state || !m.action) return;
         const res = hostApply(Object.assign({}, m.action, { player: 1 }));
         if (res.ok) refresh(E.whoActs(state) === 0);
@@ -208,6 +215,7 @@
       message: m => {
         if (m.t === 'rejected') { n.waiting = false; ui.error = String(m.msg); render(); return; }
         if (m.t === 'preview') { gotPreview(m); return; }
+        if (m.t === 'chat') { window.Chat.receive(m.text, state ? state.players[0].name : 'Amigo'); return; }
         if (m.t !== 'state') return;
         const changed = !state || state.logCount !== m.state.logCount || n.waiting;
         state = m.state; n.waiting = false; ui.screen = 'game';
@@ -218,8 +226,15 @@
     render();
   }
 
+  window.Chat.init(text => {
+    if (!ui.net || ui.net.status !== 'on') return false;
+    ui.net.session.send({ t: 'chat', text });
+    return true;
+  });
+
   function leaveNet() {
     if (!ui.net) return;
+    window.Chat.reset();
     ui.net.session.close();
     ui.net = null;
     state = null;
@@ -249,7 +264,7 @@
          <p class="muted link">${esc(inviteLink())}</p>${btn('copy', ui.copied ? 'Link copiado' : 'Copiar link de convite', 'class="main"')}
          <p class="muted">Deixe esta tela aberta até ele entrar.</p>`
       : `<p>Entrando na sala</p><div class="code">${esc(n.code)}</div>`;
-    return `<main class="home"><img class="logo" src="${IMG_LOGO}" alt="Almas Impuras">${body}
+    return `<main class="home">${logo()}${body}
       <p role="status">${STATUS[n.status]}</p>${btn('home', 'Cancelar')}</main>`;
   }
 
@@ -265,13 +280,13 @@
         <div class="row">${btn('presets', 'Decks prontos', `class="grow" data-p="${i}"`)}${btn('deck', 'Montar baralho', `class="grow" data-p="${i}"`)}</div></div>`;
     const hideBox = `<label class="check"><input type="checkbox" id="hide" ${ui.hide ? 'checked' : ''}><span>Esconder a mão entre as vezes (tela para passar o aparelho). Desmarque para testar sozinho.</span></label>`;
     const resume = saved ? btn('continue', 'Continuar partida salva', 'class="main"') : '';
-    const logo = `<h1><img class="logo" src="${IMG_LOGO}" alt="Almas Impuras"></h1>`;
+    const title = `<h1>${logo()}</h1>`;
     if (!online) {
-      return `<main class="home">${logo}${resume}${seat(0, 'Nome do jogador 1')}${seat(1, 'Nome do jogador 2')}${hideBox}
+      return `<main class="home">${title}${resume}${seat(0, 'Nome do jogador 1')}${seat(1, 'Nome do jogador 2')}${hideBox}
         <div class="row center">${btn('start', 'Começar partida', saved ? '' : 'class="main"')}${btn('rules', 'Regras')}${soundToggles()}</div></main>`;
     }
     const room = savedRoom();
-    return `<main class="home">${logo}
+    return `<main class="home">${title}
       ${ui.notice ? `<p role="alert" class="banner">${esc(ui.notice)}</p>` : ''}
       ${seat(0, 'Seu nome')}
       <div class="seat"><b>Jogar online</b>
@@ -337,7 +352,7 @@
     return overlay(`<h2>Decks prontos</h2>${list}${btn('closepresets', 'Fechar')}`, 'solid', 'wide');
   }
 
-  const splash = () => `<button type="button" class="splash" data-act="enter"><img class="logo" src="${IMG_LOGO}" alt="Almas Impuras"><span>Toque para entrar</span></button>`;
+  const splash = () => `<button type="button" class="splash" data-act="enter">${logo()}<span>Toque para entrar</span></button>`;
 
   /* pequenos raios em volta de quem está paralisado */
   const BOLTS = `<span class="raios" aria-hidden="true">${Array.from({ length: 6 }, (_, i) => `<svg class="r${i}" viewBox="0 0 12 24"><path d="M8 0 2 11h4L3 24 11 9H7l3-9z"/></svg>`).join('')}</span>`;
@@ -411,14 +426,24 @@
     return '';
   }
 
+  /* pontos de mana em forma de gemas */
+  const gems = (n, max, cls) => `<span class="gems ${cls}" aria-hidden="true">${Array.from({ length: max }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span>`;
+
+  /* A Alma de quem vê é de luz; a do oponente, de trevas. O baralho fica no canto. */
   function hud(p) {
-    const pl = state.players[p], mine = p === ui.viewer;
+    const pl = state.players[p], mine = p === ui.viewer, side = mine ? 'luz' : 'trevas';
     const targetAlma = mine && ui.targeting && ui.targeting.targets.includes('alma');
-    const alma = targetAlma ? btn('almatarget', `Alma ${pl.alma}`, 'class="alma target"') : `<span class="alma">Alma ${pl.alma}</span>`;
-    return `<div class="hud ${mine ? 'mine' : ''}"><span class="who">${esc(pl.name)}</span>${alma}
-      <span class="mana">Mana ${pl.mana}/${pl.maxMana}</span><span class="spell">Reserva ${pl.spellMana}</span>
-      ${state.attackToken === p ? `<span class="token ${state.tokenUsed ? 'used' : ''}">${state.tokenUsed ? 'Ataque usado' : 'Ficha de ataque'}</span>` : ''}
-      <span class="muted"><span class="back" style="background-image:url(${IMG_BACK})"></span> baralho ${pl.deck.length}${mine ? '' : ' · mão ' + pl.hand.length}</span></div>`;
+    const orb = `<i class="orb" aria-hidden="true"></i><span><small>Alma</small> <b>${pl.alma}</b></span>`;
+    const alma = targetAlma ? btn('almatarget', orb, `class="alma ${side} target"`) : `<span class="alma ${side}">${orb}</span>`;
+    const holds = state.attackToken === p, used = holds && state.tokenUsed && !pl.rally;
+    const token = holds || pl.rally ? `<span class="token ${used ? 'used' : ''}">${used ? 'Ataque usado' : 'Ficha de ataque'}</span>` : '';
+    return `<div class="hud ${mine ? 'mine' : ''}">${alma}
+      <div class="hinfo"><span class="who">${esc(pl.name)}</span>
+        <span class="mana">Mana ${pl.mana}/${pl.maxMana}</span>${gems(pl.mana, pl.maxMana, 'azul')}
+        <span class="spell">Reserva ${pl.spellMana}</span>${gems(pl.spellMana, E.RULES.maxSpellMana, 'roxa')}
+        ${mine ? '' : `<span class="muted foehand">mão ${pl.hand.length}</span>`}</div>
+      <span class="tokenslot" data-slot="${p}">${token}</span>
+      <span class="deckpile" aria-label="Baralho: ${pl.deck.length} cartas"><span class="back" style="background-image:url(${IMG_BACK})"></span><b>${pl.deck.length}</b></span></div>`;
   }
 
   /* atacantes escolhidos mas ainda não confirmados, na ordem em que vão bater */
@@ -546,8 +571,32 @@
 
   function board() {
     const me = ui.viewer, foe = 1 - me;
-    return `<div class="top"><img src="${IMG_ICON}" alt="" width="30" height="30"><h2>Rodada ${state.round} · vez de ${esc(state.players[ui.net ? E.whoActs(state) : me].name)}</h2>${btn('log', 'Registro')}${btn('rules', 'Regras')}${soundMenuBtn()}${btn('quit', 'Sair')}</div>
-      ${hud(foe)}${bench(foe)}${arena()}${bench(me)}${hud(me)}${hand()}${actions()}`;
+    const unread = ui.net ? window.Chat.unread() : 0;
+    return `<div class="mesa"><div class="top"><img src="${IMG_ICON}" alt="" width="30" height="30"><h2>Rodada ${state.round} · vez de ${esc(state.players[ui.net ? E.whoActs(state) : me].name)}</h2>
+      ${ui.net ? btn('chat', `${icon('chat')}<span class="badge" ${unread ? '' : 'hidden'}>${unread}</span>`, 'class="icobtn chatbtn" aria-label="Conversa"') : ''}${btn('settings', icon('gear'), 'class="icobtn" aria-label="Configurações"')}</div>
+      ${hud(foe)}${bench(foe)}${arena()}${bench(me)}${hud(me)}${hand()}${actions()}</div>`;
+  }
+
+  /* som, tela, regras, registro e saída num lugar só */
+  function settingsView() {
+    const playing = ui.screen === 'game' && state;
+    return overlay(`<h2>Configurações</h2><h3>Som e diálogos</h3><div class="row center">${soundToggles()}</div>
+      <h3>Tela</h3><div class="row center">${btn('landscape', 'Jogar na horizontal')}${btn('fullscreen', document.fullscreenElement ? 'Sair da tela cheia' : 'Tela cheia')}</div>
+      ${ui.screenNote ? `<p class="muted" role="status">${ui.screenNote}</p>` : ''}
+      <h3>Partida</h3><div class="row center">${btn('rules', 'Regras')}${playing && state.phase === 'play' ? btn('log', 'Registro') : ''}${playing ? btn('quit', 'Sair da partida') : ''}</div>
+      ${btn('settings', 'Fechar', 'class="main"')}`);
+  }
+
+  /* tela cheia e giro dependem do navegador: quando não dá, explica o que fazer */
+  async function goFull(turn) {
+    const note = 'Este navegador não deixa girar sozinho: vire o aparelho de lado (com a rotação automática ligada).';
+    try {
+      if (!document.fullscreenElement) await document.documentElement.requestFullscreen();
+      if (turn) await screen.orientation.lock('landscape');
+      ui.screenNote = '';
+      ui.settings = false;
+    } catch (e) { ui.screenNote = turn ? note : 'Este navegador não permite tela cheia.'; }
+    render();
   }
 
   /* ---------- sobreposições ---------- */
@@ -670,13 +719,13 @@
         }
       }
     }
-    return overlay(`${gallery(id)}${extra}<div class="row center">${action}${btn('close', 'Fechar')}</div>`);
+    return overlay(`${gallery(id)}${extra}<div class="row center">${action}${btn('close', 'Fechar')}</div>`, 'tela');
   }
 
   function rules() {
     const sec = (t, items) => `<h3>${t}</h3><ul>${items.map(i => `<li>${i}</li>`).join('')}</ul>`;
     return overlay(`<h2>Regras</h2>
-      ${sec('Partida', ['Cada jogador tem 20 Pontos de Alma. Quem chegar a 0 perde.', 'Baralho de 30 cartas, até 3 cópias, até 6 campeões e no máximo 2 regiões (Fordoho, Valandur, Crimson, Panko, Artemísia). Mão inicial de 4, com uma troca.', 'A cada rodada: +1 de mana (até 9), compra de 1 carta e a ficha de ataque muda de lado.', 'Até 3 de mana não usada ficam na reserva, só para magias.', 'Mão de no máximo 9; carta extra é descartada. Precisar comprar com o baralho vazio é derrota.', 'As ações se alternam. A rodada acaba quando os dois passam seguidos.'])}
+      ${sec('Partida', ['Cada jogador tem 20 Pontos de Alma. Quem chegar a 0 perde.', 'No início, cada um rola um d20: o maior começa com a ficha de ataque; empate rola de novo.', 'Baralho de 30 cartas, até 3 cópias, até 6 campeões e no máximo 2 regiões (Fordoho, Valandur, Crimson, Panko, Artemísia). Mão inicial de 4, com uma troca.', 'A cada rodada: +1 de mana (até 9), compra de 1 carta e a ficha de ataque muda de lado.', 'Até 3 de mana não usada ficam na reserva, só para magias.', 'Mão de no máximo 9; carta extra é descartada. Precisar comprar com o baralho vazio é derrota.', 'As ações se alternam. A rodada acaba quando os dois passam seguidos.'])}
       ${sec('Combate', ['Até 5 unidades por lado. Quem tem a ficha ataca uma vez por rodada.', 'Atacante bloqueado não fere a Alma, a não ser com Atropelar. O dano nas unidades permanece.', 'Resolve da esquerda para a direita.'])}
       ${sec('Velocidades', ['Lento: fora de combate; o oponente pode responder.', 'Foco: fora de combate; resolve na hora.', 'Rápido: também em combate; pode ser respondido.', 'Instantâneo: também em combate; resolve na hora.', 'Reação: o jogo oferece quando a condição acontece.'])}
       ${sec('Palavras-chave', ['Barreira: vida extra até ser destruída; não soma, vale a maior.', 'Ataque Rápido: ao atacar, golpeia primeiro.', 'Atropelar: o dano que sobra vai para a Alma.', 'Roubo de Vida: o dano causado cura sua Alma.', 'Elusivo: só é bloqueado por Elusivo.', 'Oculto: não pode ser alvo de magias durante o combate.', 'Fúria: +1/+1 com menos da metade da vida.', 'Temporal: recupera toda a vida no início da rodada.', 'Ataque Duplo: ao atacar, golpeia primeiro e depois outra vez junto com o bloqueador.', 'Paralisado: não ataca nem bloqueia até a próxima rodada.', 'Fugaz: sai da mão no fim da rodada.', 'Consumível: usado uma vez. Outros equipamentos ficam na unidade até ela sair do campo.'])}
@@ -690,7 +739,7 @@
 
   function gameOver() {
     const title = state.winner === 'draw' ? 'Empate' : `Vitória de ${esc(state.players[state.winner].name)}`;
-    return overlay(`<img class="logo" src="${IMG_LOGO}" alt="Almas Impuras"><h2>${title}</h2>
+    return overlay(`${logo()}<h2>${title}</h2>
       <p>${state.players.map(p => `${esc(p.name)}: Alma ${p.alma}`).join(' · ')}</p>
       <div class="news">${state.log.slice(-8).map(l => `<div>${esc(l.text)}</div>`).join('')}</div>
       ${ui.net && ui.net.me === 1 ? '<p class="muted">Só quem criou a sala pode começar outra partida.</p>' : ''}
@@ -818,10 +867,12 @@
     }
     if (ui.presets !== null) out += presetsView();
     out += netBanner();
-    if (ui.soundMenu) out += overlay(`<h2>Som e diálogos</h2><div class="row center">${soundToggles()}</div>${btn('soundmenu', 'Fechar', 'class="main"')}`);
+    if (ui.settings) out += settingsView();
     if (ui.zoom) out += zoom();
     if (ui.rules) out += rules();
     app.innerHTML = out;
+    document.body.classList.toggle('jogo', !!app.querySelector('.mesa'));
+    if (!ui.net) window.Chat.reset();
     const hand1 = app.querySelector('.hand');
     if (hand1) hand1.scrollLeft = scroll;
     const g = app.querySelector('.gallery');
@@ -902,7 +953,10 @@
     local: () => { ui.local = !ui.local; },
     sound: () => window.Fx.toggle('sfx'),
     music: () => window.Fx.toggle('music'),
-    soundmenu: () => { ui.soundMenu = !ui.soundMenu; },
+    settings: () => { ui.settings = !ui.settings; ui.screenNote = ''; },
+    chat: () => window.Chat.toggle(),
+    landscape: () => { goFull(true); },
+    fullscreen: () => { if (document.fullscreenElement) { document.exitFullscreen(); ui.settings = false; } else goFull(false); },
     talk: () => window.Talk.toggle(),
     continue: () => {
       const saved = savedGame();
@@ -911,7 +965,7 @@
       clearSelection(); ui.screen = 'game'; ui.viewer = E.whoActs(state); ui.covered = ui.hide;
     },
     home: () => { leaveNet(); ui.screen = 'home'; ui.quit = false; clearSelection(); },
-    quit: () => { ui.quit = true; },
+    quit: () => { ui.quit = true; ui.settings = false; },
     stay: () => { ui.quit = false; },
     enter: () => { ui.splash = false; },
     presets: d => { ui.presets = +d.p; },
@@ -935,9 +989,9 @@
     zoomdeck: d => { ui.zoom = { id: d.id }; },
     zoomid: d => { ui.zoom = { id: d.id }; },
     close: () => { ui.zoom = null; },
-    rules: () => { ui.rules = true; },
+    rules: () => { ui.rules = true; ui.settings = false; },
     closerules: () => { ui.rules = false; },
-    log: () => { ui.logOpen = true; },
+    log: () => { ui.logOpen = true; ui.settings = false; },
     closelog: () => { ui.logOpen = false; },
     reveal: () => { ui.covered = false; ui.seen[ui.viewer] = state.logCount; },
     mulltoggle: d => { const u = +d.uid; ui.mull = ui.mull.includes(u) ? ui.mull.filter(x => x !== u) : ui.mull.concat(u); },
@@ -1120,6 +1174,16 @@
   });
   window.addEventListener('pointercancel', cancelDrag);
   app.addEventListener('dragstart', ev => ev.preventDefault());
+
+  /* passar o dedo pela mão ergue a carta que está embaixo dele (com o mouse, o CSS resolve) */
+  function lift(x, y) {
+    const under = x === null ? null : document.elementFromPoint(x, y);
+    const card = under && under.closest ? under.closest('.hcard.on') : null;
+    app.querySelectorAll('.hcard.erguida').forEach(el => { if (el !== card) el.classList.remove('erguida'); });
+    if (card) card.classList.add('erguida');
+  }
+  for (const type of ['touchstart', 'touchmove']) app.addEventListener(type, ev => { if (ev.target.closest('.hand')) lift(ev.touches[0].clientX, ev.touches[0].clientY); }, { passive: true });
+  for (const type of ['touchend', 'touchcancel']) app.addEventListener(type, () => lift(null), { passive: true });
 
   app.addEventListener('click', ev => {
     /* o toque que sobra depois de soltar não conta */
