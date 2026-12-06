@@ -919,7 +919,7 @@
         const strikes = s.combat ? op.hits.filter(h => h.kind === 'strike' && h.amt > 0 && findUnit(s, h.tgt)) : [];
         const before = strikes.length && snap(s);
         applyHits(s, op.hits);
-        if (before) record(s, { type: 'strike', before, after: snap(s), hits: strikes.map(h => ({ src: h.src, tgt: h.tgt, through: h.through || 0, side: 1 - h.srcOwner })) });
+        if (before) record(s, { type: 'strike', before, after: snap(s), hits: strikes.map(h => ({ src: h.src, tgt: h.tgt, through: h.through || 0, side: 1 - h.srcOwner, effect: h.kind === 'effect' })) });
         for (const h of op.hits) if (h.resilient && findUnit(s, h.tgt)) record(s, { type: 'effect', kind: 'resiliencia', uid: h.tgt, after: snap(s) });
       } else {
         s.queue.shift();

@@ -234,15 +234,12 @@ div.banner{position:fixed;left:16px;right:16px;top:calc(8px + env(safe-area-inse
 
 .unit.paralisado{border-color:#7fd8ff;box-shadow:0 0 9px 1px #4fc3ff}
 .unit.paralisado>img{filter:saturate(.45) brightness(.85)}
-.raios{position:absolute;inset:0;pointer-events:none}
-.raios svg{position:absolute;width:25%;fill:#eafaff;filter:drop-shadow(0 0 3px #35b8ff) drop-shadow(0 0 5px #35b8ff);opacity:0;animation:raio 1.1s steps(1) infinite}
-.raios .r0{left:1%;top:17%;rotate:-28deg}
-.raios .r1{right:2%;top:25%;rotate:32deg;animation-delay:-.37s}
-.raios .r2{left:3%;top:45%;rotate:18deg;animation-delay:-.74s}
-.raios .r3{right:1%;top:52%;rotate:-22deg;animation-delay:-.18s}
-.raios .r4{left:32%;top:3%;rotate:72deg;animation-delay:-.55s}
-.raios .r5{left:42%;top:42%;rotate:-60deg;animation-delay:-.92s}
-@keyframes raio{0%{opacity:1;scale:1}18%{opacity:.25}28%{opacity:1;scale:-1 1}52%{opacity:.9}62%,100%{opacity:0}}
+.unit.paralisado{overflow:visible}
+.unit.paralisado>img{border-radius:5px}
+.raios{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;fill:none;stroke:#e6f8ff;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 2px #5cc8ff) drop-shadow(0 0 5px #35b8ff88)}
+.raios path{stroke-dasharray:.22 1.3;stroke-dashoffset:1.3;opacity:0;animation:raio 2.4s ease-in-out infinite}
+.raios .b1{animation-delay:-.5s}.raios .b2{animation-delay:-1s}.raios .b3{animation-delay:-1.5s}.raios .b4{animation-delay:-2s}
+@keyframes raio{0%{stroke-dashoffset:1.3;opacity:0}12%{opacity:.95}55%{opacity:.7}78%,100%{stroke-dashoffset:-.25;opacity:0}}
 .fx-aura{position:absolute;border-radius:9px;animation:fx-aura .75s ease-out both}
 @keyframes fx-aura{0%{box-shadow:0 0 6px 4px #c9a8ff,inset 0 0 26px #c9a8ff}100%{box-shadow:0 0 26px 18px transparent,inset 0 0 0 transparent}}
 .fx-dome{position:absolute;animation:fx-dome 1.25s ease-out both}
@@ -255,7 +252,7 @@ div.banner{position:fixed;left:16px;right:16px;top:calc(8px + env(safe-area-inse
 @keyframes fx-shield{0%{opacity:0;scale:.2}18%{opacity:1;scale:1.18}30%,100%{opacity:1;scale:1}}
 @keyframes fx-half-l{to{transform:translate(-34px,26px) rotate(-32deg);opacity:0}}
 @keyframes fx-half-r{to{transform:translate(34px,30px) rotate(30deg);opacity:0}}
-@media (prefers-reduced-motion:reduce){.raios svg{animation:none;opacity:.9}}
+@media (prefers-reduced-motion:reduce){.raios path{animation:none;opacity:.8;stroke-dashoffset:0;stroke-dasharray:none}}
 
 .overlay .peek{margin-top:8px;background:none}
 .unit.ameacado{box-shadow:0 0 0 3px var(--bad),0 0 16px var(--bad)}
@@ -557,3 +554,6 @@ button.alma.target{box-shadow:0 0 0 3px var(--gold),0 0 14px var(--gold)}
 .foehand i:first-child{margin-left:0}
 .stackback{width:36px;height:52px;flex:none;border-radius:3px}
 .deckname{display:flex;flex-direction:column;gap:4px;margin:6px 0}.deckname input{width:100%;box-sizing:border-box}
+.bd-crow{position:absolute;width:66px;height:40px;pointer-events:none}
+.bd-crow svg{display:block;width:100%;height:100%;fill:#0a0610;filter:drop-shadow(0 0 3px #8a4cff99);transform-origin:50% 60%}
+.bd-aura{position:absolute;inset:-4%;border-radius:16px;pointer-events:none;box-shadow:0 0 0 3px #000,0 0 30px 16px #000e,0 0 90px 40px #2a0a4add;background:#0000}

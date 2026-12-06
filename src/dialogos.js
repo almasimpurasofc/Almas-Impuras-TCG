@@ -23,7 +23,7 @@
 
   let off = false;
   try { off = root.localStorage.getItem('almas:semfalas') === 'true'; } catch (e) { /* sem armazenamento */ }
-  let mem = null, queue = [], current = null, timer = 0, follow = 0;
+  let mem = null, queue = [], current = null, timer = 0, follow = 0, typing = 0, typed = null;
   /* onde cada carta apareceu por último, para quem fala depois de abatido */
   const places = new Map();
 
@@ -33,6 +33,8 @@
   function close() {
     clearTimeout(timer);
     clearInterval(follow);
+    clearInterval(typing);
+    typing = 0;
     if (current && current.el) current.el.remove();
     current = null;
   }
@@ -56,6 +58,34 @@
     el.style.setProperty('--seta', Math.max(12, Math.min(w - 12, mid - left)) + 'px');
   }
 
+  /* as palavras aparecem uma a uma, como se estivessem sendo ditas */
+  function typeOut(p, words) {
+    clearInterval(typing);
+    typed = { p, words };
+    const show = n => {
+      p.textContent = '';
+      const seen = document.createElement('span'), rest = document.createElement('span');
+      seen.textContent = words.slice(0, n).join(' ');
+      rest.textContent = (n && n < words.length ? ' ' : '') + words.slice(n).join(' ');
+      rest.style.visibility = 'hidden';
+      p.append(seen, rest);
+    };
+    typed.show = show;
+    let n = 0;
+    show(0);
+    typing = setInterval(() => {
+      n++;
+      show(n);
+      if (n >= words.length) { clearInterval(typing); typing = 0; }
+    }, 90);
+  }
+  function finishTyping() {
+    clearInterval(typing);
+    typing = 0;
+    if (typed) typed.show(typed.words.length);
+    anchor();
+  }
+
   function line() {
     clearTimeout(timer);
     if (!current) return;
@@ -70,7 +100,9 @@
       el.setAttribute('role', 'status');
       el.innerHTML = '<b></b><p></p><button type="button" aria-label="Fechar diálogo">×</button>';
       el.addEventListener('click', ev => {
-        if (ev.target.closest('button')) { close(); next(); } else line();
+        if (ev.target.closest('button')) { close(); next(); }
+        else if (typing) finishTyping();
+        else line();
       });
       document.body.appendChild(el);
       current.el = el;
@@ -80,9 +112,10 @@
     const el = current.el;
     el.dataset.who = who;
     el.querySelector('b').textContent = who === 'a' ? 'Ava' : 'Baldric';
-    el.querySelector('p').textContent = text;
+    const words = text.split(' ');
+    typeOut(el.querySelector('p'), words);
     anchor();
-    timer = setTimeout(line, 1700 + text.length * 45);
+    timer = setTimeout(line, 1700 + text.length * 45 + words.length * 90);
   }
 
   function next() {

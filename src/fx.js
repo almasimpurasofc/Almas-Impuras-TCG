@@ -247,9 +247,13 @@
     const shake = (px, dur) => go(stage, [{ transform: 'translate(0,0)' }, { transform: 'translate(' + rnd(-px, px) + 'px,' + rnd(-px, px) + 'px)' }, { transform: 'translate(' + rnd(-px, px) + 'px,' + rnd(-px, px) + 'px)' }, { transform: 'translate(0,0)' }], { duration: dur || 260 });
     const flash = (color, peak, dur) => { const f = piece('lv-flash', { background: color }, el); go(f, [{ opacity: 0 }, { opacity: peak, offset: .15 }, { opacity: 0 }], { duration: dur || 600 }).onfinish = () => f.remove(); };
     const rect = () => stage.getBoundingClientRect();
-    return { stage, card, fx, title, live, at, piece, go, flip, pop, shake, flash, rect };
+    /* brilho na imagem, não na carta: filtro na carta achata o giro 3D e mostra a frente espelhada */
+    const tint = (frames, opt) => card.querySelectorAll('img').forEach(i => go(i, frames, Object.assign({ fill: 'none' }, opt)));
+    return { stage, card, fx, title, live, at, piece, go, flip, pop, shake, flash, rect, tint };
   }
   function calmEnd(k) { k.card.style.transform = 'rotateY(180deg)'; k.title.style.opacity = 1; }
+
+  const CROW = '<svg viewBox="0 0 40 24" aria-hidden="true"><path d="M20 11C14 3 6 2 0 5c8 1 12 5 14 9l6 5 6-5c2-4 6-8 14-9-6-3-14-2-20 6z"/></svg>';
 
   function heroBaldric(el) {
     const k = toolkit(el);
@@ -268,7 +272,7 @@
     k.at(450, () => {
       const sl = k.piece('bd-slash');
       k.go(sl, [{ transform: 'rotate(-34deg) scaleX(0)', opacity: 1 }, { transform: 'rotate(-34deg) scaleX(1)', opacity: 1, offset: .35 }, { transform: 'rotate(-34deg) scaleX(1)', opacity: 0 }], { duration: 480 });
-      k.go(k.card, [{ filter: 'none' }, { filter: 'brightness(2.4) saturate(0) sepia(1) hue-rotate(-30deg)', offset: .3 }, { filter: 'none' }], { duration: 420, delay: 120, fill: 'none' });
+      k.tint([{ filter: 'none' }, { filter: 'brightness(2.4) saturate(0) sepia(1) hue-rotate(-30deg)', offset: .3 }, { filter: 'none' }], { duration: 420, delay: 120 });
       k.shake(7, 300);
     });
     /* a carta cai em pedaços */
@@ -302,7 +306,18 @@
         k.flash('radial-gradient(circle,#fff7d0,#ff9a3c88 55%,transparent 75%)', .95, 800);
         k.card.style.visibility = 'visible';
         k.card.style.transform = 'rotateY(180deg)';
-        k.go(k.card, [{ filter: 'brightness(2.2)' }, { filter: 'none' }], { duration: 900, fill: 'none' });
+        k.tint([{ filter: 'brightness(2.2)' }, { filter: 'none' }], { duration: 900 });
+        /* aura negra em volta e corvos saindo dele */
+        const aura = k.piece('bd-aura');
+        k.go(aura, [{ opacity: 0, transform: 'scale(.9)' }, { opacity: 1, transform: 'scale(1.02)', offset: .25 }, { opacity: .75, transform: 'scale(1)', offset: .7 }, { opacity: .85, transform: 'scale(1.03)' }], { duration: 2700, easing: 'ease-in-out' });
+        for (let i = 0; i < 13; i++) {
+          const bird = k.piece('bd-crow', { left: rnd(35, 65) + '%', top: rnd(35, 65) + '%' });
+          bird.innerHTML = CROW;
+          const dx = rnd(-380, 380), dy = -rnd(150, 430), tilt = Math.atan2(dx, -dy) * 180 / Math.PI;
+          const wing = bird.firstChild;
+          k.go(wing, [{ transform: 'scaleY(1)' }, { transform: 'scaleY(.35)' }], { duration: rnd(130, 190), iterations: Infinity, direction: 'alternate', easing: 'ease-in-out' });
+          k.go(bird, [{ transform: 'translate(-50%,-50%) rotate(' + tilt + 'deg) scale(.5)', opacity: 0 }, { opacity: 1, offset: .1 }, { transform: 'translate(calc(-50% + ' + dx * .5 + 'px),calc(-50% + ' + dy * .45 + 'px)) rotate(' + tilt + 'deg) scale(1)', offset: .55 }, { transform: 'translate(calc(-50% + ' + dx + 'px),calc(-50% + ' + dy + 'px)) rotate(' + tilt + 'deg) scale(1.5)', opacity: 0 }], { duration: rnd(1500, 2300), delay: i * 110 + rnd(0, 200), easing: 'ease-in' }).onfinish = () => bird.remove();
+        }
         back.forEach(d => d.remove());
         k.shake(9, 360);
         for (let i = 0; i < 30; i++) {
@@ -406,7 +421,7 @@
       bolt(top, { x: r.left + r.width / 2, y: r.top + r.height / 2 }, true);
       k.flash('#e8f6ff', 1, 700);
       k.shake(12, 420);
-      k.go(k.card, [{ filter: 'none' }, { filter: 'brightness(2.6) saturate(.4)', offset: .2 }, { filter: 'none' }], { duration: 700, fill: 'none' });
+      k.tint([{ filter: 'none' }, { filter: 'brightness(2.6) saturate(.4)', offset: .2 }, { filter: 'none' }], { duration: 700 });
     });
     k.flip(1750, 1000);
     k.at(2300, () => k.card.parentNode.classList.add('tm-aura'));
@@ -635,7 +650,17 @@
       if (!el || !target) continue;
       const r = el.getBoundingClientRect(), a = center(r), b = center(target.getBoundingClientRect());
       /* quem bate ao mesmo tempo se encontra no meio do caminho */
-      const k = hits.some(o => o.src === h.tgt && o.tgt === h.src) ? 0.42 : 0.8;
+      let k = hits.some(o => o.src === h.tgt && o.tgt === h.src) ? 0.42 : 0.8;
+      /* na Alma: avança até o limite do campo de batalha, sem chegar nela */
+      if (h.tgt === 'alma') {
+        const ar = app.querySelector('.arena'), dist = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+        if (ar) {
+          const q = ar.getBoundingClientRect(), dx = (b.x - a.x) / dist, dy = (b.y - a.y) / dist;
+          const edge = (p0, d, lo, hi) => d > 1e-6 ? (hi - p0) / d : d < -1e-6 ? (lo - p0) / d : Infinity;
+          const reach = Math.min(edge(a.x, dx, q.left, q.right), edge(a.y, dy, q.top, q.bottom)) - (Math.abs(dx) * r.width + Math.abs(dy) * r.height) / 2;
+          k = Math.max(0.2, Math.min(0.8, reach / dist));
+        } else k = 0.55;
+      }
       const ghost = make('fx-lunge');
       ghost.appendChild(el.cloneNode(true));
       put(ghost, r, 2500);
@@ -652,7 +677,17 @@
         put(echo, r, 700);
         echo.animate([{ transform: 'none', opacity: 0.5 }, { transform: 'translate(' + (b.x - a.x) * k + 'px,' + (b.y - a.y) * k + 'px)', opacity: 0 }], { duration: 330, delay: wait, fill: 'both' });
       }
-      movers.push({ kws, leads, rect: { left: r.left, top: r.top, width: r.width, height: r.height }, h, ghost, a, at: { x: (b.x - a.x) * k, y: (b.y - a.y) * k }, point: { x: a.x + (b.x - a.x) * (k < 0.5 ? 0.5 : 1), y: a.y + (b.y - a.y) * (k < 0.5 ? 0.5 : 1) } });
+      let at = { x: (b.x - a.x) * k, y: (b.y - a.y) * k }, point = { x: a.x + (b.x - a.x) * (k < 0.5 ? 0.5 : 1), y: a.y + (b.y - a.y) * (k < 0.5 ? 0.5 : 1) };
+      /* duelo por efeito (Amalia): os dois vão ao centro do campo de ataque, lado a lado, e se golpeiam */
+      const pair = h.effect && hits.findIndex(o => o.src === h.tgt && o.tgt === h.src && o.effect);
+      const arena = app.querySelector('.arena');
+      if (pair >= 0 && pair !== false && arena) {
+        const q = arena.getBoundingClientRect(), mid = center(q), side = hits.indexOf(h) < pair ? -1 : 1;
+        const goal = { x: mid.x + side * r.width * 0.55, y: mid.y };
+        at = { x: goal.x - a.x, y: goal.y - a.y };
+        point = mid;
+      }
+      movers.push({ kws, leads, rect: { left: r.left, top: r.top, width: r.width, height: r.height }, h, ghost, a, at, point });
     }
     const move = (m, frames, duration, easing) => m.ghost.animate(frames, { duration, easing, fill: 'forwards' });
     const to = (p, scale) => 'translate(' + p.x + 'px,' + p.y + 'px) scale(' + scale + ')';
@@ -660,6 +695,7 @@
     play('attack');
     await pause(320);
     if (movers.length) play(movers.every(m => m.h.tgt === 'alma') ? 'soul' : 'hit');
+    if (movers.some(m => m.h.tgt === 'alma')) app.animate([0, -2, 2, -1, 1, 0].map(x => ({ transform: 'translate(' + x + 'px,' + (x / 2) + 'px)' })), { duration: 260 });
     for (const m of movers) {
       burst(m.point);
       if (m.leads && m.kws.includes('ataque_duplo')) slashes(m.point);

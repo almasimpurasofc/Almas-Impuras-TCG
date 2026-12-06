@@ -460,7 +460,7 @@
   const splash = () => `<button type="button" class="splash" data-act="enter">${logo()}<span>Toque para entrar</span></button>`;
 
   /* pequenos raios em volta de quem está paralisado */
-  const BOLTS = `<span class="raios" aria-hidden="true">${Array.from({ length: 6 }, (_, i) => `<svg class="r${i}" viewBox="0 0 12 24"><path d="M8 0 2 11h4L3 24 11 9H7l3-9z"/></svg>`).join('')}</span>`;
+  const BOLTS = `<svg class="raios" viewBox="0 0 100 133" aria-hidden="true">${['M-8 20 12 27 8 39 30 45 26 59 50 63', 'M108 30 88 37 92 51 70 57 74 73 52 79', 'M22 -8 27 12 15 23 35 31 31 47', 'M82 142 75 121 87 111 67 101 71 85', 'M-6 92 18 85 30 97 52 89 70 101 106 93'].map((d, i) => `<path class="b${i}" pathLength="1" d="${d}"/>`).join('')}</svg>`;
 
   /* ícone de cada palavra-chave (desenhos próprios, em traço) */
   const KEYWORDS = {
