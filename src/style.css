@@ -556,3 +556,4 @@ button.alma.target{box-shadow:0 0 0 3px var(--gold),0 0 14px var(--gold)}
 .foehand i{flex:none;width:30px;height:44px;margin-left:-12px;border-radius:4px;background-size:cover;background-position:center;border:1px solid #d3a85caa;box-shadow:0 2px 4px #000a;transform-origin:50% 0;transform:translateY(-27px) rotate(var(--a))}
 .foehand i:first-child{margin-left:0}
 .stackback{width:36px;height:52px;flex:none;border-radius:3px}
+.deckname{display:flex;flex-direction:column;gap:4px;margin:6px 0}.deckname input{width:100%;box-sizing:border-box}

@@ -565,6 +565,7 @@ button.alma.target{box-shadow:0 0 0 3px var(--gold),0 0 14px var(--gold)}
 .foehand i{flex:none;width:30px;height:44px;margin-left:-12px;border-radius:4px;background-size:cover;background-position:center;border:1px solid #d3a85caa;box-shadow:0 2px 4px #000a;transform-origin:50% 0;transform:translateY(-27px) rotate(var(--a))}
 .foehand i:first-child{margin-left:0}
 .stackback{width:36px;height:52px;flex:none;border-radius:3px}
+.deckname{display:flex;flex-direction:column;gap:4px;margin:6px 0}.deckname input{width:100%;box-sizing:border-box}
 </style>
 </head>
 <body>
@@ -3229,7 +3230,8 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
   const ui = {
     screen: 'home', viewer: 0, covered: false, zoom: null, rules: false, logOpen: false, quit: false,
     attackers: [], blocker: null, blocks: {}, targeting: null, mull: [], seen: [0, 0], error: '',
-    editing: 0, draft: null,
+    editing: 0, draft: null, draftName: '', libId: null, libOpen: null, delAsk: null,
+    lib: store.get('lib', []).filter(x => x && x.cards && E.checkDeck(x.cards).ok),
     names: store.get('names', ['Jogador 1', 'Jogador 2']),
     decks: store.get('decks', [null, null]).map(validDeck),
     hide: store.get('hide', true),
@@ -3241,7 +3243,7 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
   };
 
   const sameDeck = (a, b) => E.deckable().every(id => (a[id] || 0) === (b[id] || 0));
-  const deckName = d => (E.PRESETS.find(p => sameDeck(p.cards, d)) || { name: 'Baralho personalizado' }).name;
+  const deckName = d => (ui.lib.find(x => sameDeck(x.cards, d)) || E.PRESETS.find(p => sameDeck(p.cards, d)) || { name: 'Baralho personalizado' }).name;
   const hasEquip = (u, id) => (u.equip || []).includes(id);
   const elClass = id => id === 'fusao' ? 'el-fusao' : C[id].type === 'campeao' ? 'el-champ'
     : 'el-' + C[id].elements[0].toLowerCase().normalize('NFD').replace(/[^a-z]/g, '');
@@ -3577,7 +3579,7 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
     const seat = (i, label) => `<div class="seat"><label for="name${i}" class="muted">${label}</label>
         <input type="text" id="name${i}" maxlength="18" value="${esc(ui.names[i])}">
         <div><b>${deckName(ui.decks[i])}</b><div class="muted">${E.regionsOf(ui.decks[i]).join(' e ')} · 30 cartas</div></div>
-        <div class="row">${btn('presets', 'Decks prontos', `class="grow" data-p="${i}"`)}${btn('deck', 'Montar baralho', `class="grow" data-p="${i}"`)}</div></div>`;
+        <div class="row">${btn('mydecks', `Meus decks${ui.lib.length ? ' (' + ui.lib.length + ')' : ''}`, `class="grow" data-p="${i}"`)}${btn('presets', 'Decks prontos', `class="grow" data-p="${i}"`)}${btn('deck', 'Montar baralho', `class="grow" data-p="${i}"`)}</div></div>`;
     const hideBox = `<label class="check"><input type="checkbox" id="hide" ${ui.hide ? 'checked' : ''}><span>Esconder a mão entre as vezes (tela para passar o aparelho). Desmarque para testar sozinho.</span></label>`;
     const resume = saved ? btn('continue', 'Continuar partida salva', 'class="main"') : '';
     const title = `<h1>${logo()}</h1>`;
@@ -3635,10 +3637,11 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
     }).join('');
     return `<h2>Baralho de ${esc(ui.names[ui.editing])}</h2>
       <p class="muted">30 cartas, até 3 cópias, no máximo 6 campeões e 2 regiões. Cartas criadas por efeitos não aparecem aqui. Toque numa carta para ler.</p>
+      <label class="deckname"><span class="muted">Nome do baralho</span><input type="text" id="deckname" maxlength="24" placeholder="Ex.: Meu deck de Fogo" value="${esc(ui.draftName)}"></label>
       ${filterBar()}
       ${groups || '<p class="muted">Nenhuma carta com esses filtros ainda.</p>'}
       <div class="stick"><b>${check.total}/30 cartas · campeões ${check.champions}/6 · ${check.regions.join(' e ') || 'sem região'}</b>
-      <div class="row">${btn('presets', 'Decks prontos', `data-p="${ui.editing}"`)}${btn('emptydeck', 'Esvaziar')}${btn('canceldeck', 'Cancelar')}${btn('savedeck', 'Salvar', `class="main" ${check.ok ? '' : 'disabled'}`)}</div></div>`;
+      <div class="row">${btn('mydecks', 'Meus decks', `data-p="${ui.editing}"`)}${btn('presets', 'Decks prontos', `data-p="${ui.editing}"`)}${btn('emptydeck', 'Esvaziar')}${btn('canceldeck', 'Cancelar')}${btn('savedeck', 'Salvar', `class="main" ${check.ok ? '' : 'disabled'}`)}</div></div>`;
   }
 
   /* lista de baralhos pré-criados; na montagem, preenche o rascunho para o jogador ajustar */
@@ -3650,6 +3653,19 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
         ${btn('usepreset', `Usar ${pr.name}`, `class="main" data-id="${pr.id}"`)}</div>`;
     }).join('');
     return overlay(`<h2>Decks prontos</h2>${list}${btn('closepresets', 'Fechar')}`, 'solid', 'wide');
+  }
+
+  /* baralhos que o jogador criou, nomeou e salvou */
+  function libView() {
+    const list = ui.lib.map(x => {
+      const cards = Object.entries(x.cards).sort((a, b) => C[a[0]].cost - C[b[0]].cost);
+      const ask = ui.delAsk === x.id;
+      return `<div class="preset"><div><b>${esc(x.name)}</b><div class="muted">${E.regionsOf(x.cards).join(' e ')}</div></div>
+        <div class="strip">${cards.map(([id, n]) => `<figure>${btn('zoomid', img(id), `class="img-btn" data-id="${id}"`)}<figcaption>${n}x</figcaption></figure>`).join('')}</div>
+        <div class="row">${btn('uselib', 'Usar', `class="main grow" data-id="${x.id}"`)}${btn('editlib', 'Editar', `class="grow" data-id="${x.id}"`)}
+        ${ask ? btn('dellib', 'Confirmar exclusão', `class="grow" data-id="${x.id}"`) + btn('nodel', 'Não') : btn('askdel', 'Excluir', `data-id="${x.id}"`)}</div></div>`;
+    }).join('');
+    return overlay(`<h2>Meus decks</h2>${list || '<p class="muted">Você ainda não salvou nenhum baralho. Monte um, dê um nome e toque em Salvar.</p>'}${btn('closelib', 'Fechar')}`, 'solid', 'wide');
   }
 
   const splash = () => `<button type="button" class="splash" data-act="enter">${logo()}<span>Toque para entrar</span></button>`;
@@ -4196,6 +4212,7 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
       if (ui.quit) out += overlay(`<h2>Sair da partida?</h2><p class="muted">${!ui.net ? 'Ela fica salva neste aparelho para continuar depois.' : ui.net.me === 0 ? 'Você pode voltar à sala pela tela inicial.' : `Para voltar, entre de novo com o código ${ui.net.code}.`}</p><div class="row center">${btn('home', 'Sair', 'class="main"')}${btn('stay', 'Voltar ao jogo')}</div>`);
     }
     if (ui.presets !== null) out += presetsView();
+    if (ui.libOpen !== null) out += libView();
     out += netBanner();
     if (ui.settings) out += settingsView();
     if (ui.musicOpen && window.Fx.playlist().length) out += musicView();
@@ -4305,6 +4322,23 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
     stay: () => { ui.quit = false; },
     enter: () => { ui.splash = false; },
     presets: d => { ui.presets = +d.p; },
+    mydecks: d => { ui.libOpen = +d.p; ui.delAsk = null; },
+    closelib: () => { ui.libOpen = null; ui.delAsk = null; },
+    uselib: d => {
+      const x = ui.lib.find(l => l.id === d.id); if (!x) return;
+      if (ui.screen === 'deck') { ui.draft = Object.assign({}, x.cards); ui.libId = x.id; ui.draftName = x.name; }
+      else { ui.decks[ui.libOpen] = Object.assign({}, x.cards); store.set('decks', ui.decks); if (ui.net) deckChanged(); }
+      ui.libOpen = null;
+    },
+    editlib: d => {
+      const x = ui.lib.find(l => l.id === d.id); if (!x) return;
+      if (ui.net) deckChanged();
+      if (ui.screen !== 'deck') ui.editing = ui.libOpen;
+      ui.draft = Object.assign({}, x.cards); ui.libId = x.id; ui.draftName = x.name; ui.screen = 'deck'; ui.libOpen = null;
+    },
+    askdel: d => { ui.delAsk = d.id; },
+    nodel: () => { ui.delAsk = null; },
+    dellib: d => { ui.lib = ui.lib.filter(l => l.id !== d.id); store.set('lib', ui.lib); ui.delAsk = null; if (ui.libId === d.id) ui.libId = null; },
     closepresets: () => { ui.presets = null; },
     ready: () => { const n = ui.net; if (!n || n.status !== 'on' || state) return; n.ready = !n.ready; lobbyShare(); lobbyStart(); },
     usepreset: d => {
@@ -4317,12 +4351,18 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
     filter: d => { const list = ui.filters[d.g], i = list.indexOf(d.v); if (i < 0) list.push(d.v); else list.splice(i, 1); },
     clearfilters: () => { for (const key of Object.keys(ui.filters)) ui.filters[key] = []; },
     togglefilters: () => { ui.showFilters = !ui.showFilters; },
-    deck: d => { if (ui.net) deckChanged(); ui.editing = +d.p; ui.draft = Object.assign({}, ui.decks[ui.editing]); ui.screen = 'deck'; },
+    deck: d => { if (ui.net) deckChanged(); ui.editing = +d.p; ui.draft = Object.assign({}, ui.decks[ui.editing]); const known = ui.lib.find(x => sameDeck(x.cards, ui.draft)); ui.libId = known ? known.id : null; ui.draftName = known ? known.name : ''; ui.screen = 'deck'; },
     more: d => { ui.draft[d.id] = (ui.draft[d.id] || 0) + 1; },
     less: d => { ui.draft[d.id] -= 1; },
     emptydeck: () => { ui.draft = {}; },
     canceldeck: () => { ui.screen = ui.net ? 'room' : 'home'; },
-    savedeck: () => { ui.decks[ui.editing] = ui.draft; store.set('decks', ui.decks); ui.screen = ui.net ? 'room' : 'home'; if (ui.net) deckChanged(); },
+    savedeck: () => {
+      const nm = (ui.draftName || '').trim() || 'Meu deck ' + (ui.lib.length + 1);
+      const own = ui.lib.find(x => x.id === ui.libId);
+      if (own) { own.name = nm; own.cards = Object.assign({}, ui.draft); }
+      else ui.lib.push({ id: Date.now().toString(36), name: nm, cards: Object.assign({}, ui.draft) });
+      store.set('lib', ui.lib);
+      ui.decks[ui.editing] = ui.draft; store.set('decks', ui.decks); ui.screen = ui.net ? 'room' : 'home'; if (ui.net) deckChanged(); },
     zoomdeck: d => { ui.zoom = { id: d.id }; },
     zoomid: d => { ui.zoom = { id: d.id }; },
     close: () => { ui.zoom = null; },
@@ -4562,6 +4602,7 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
   });
   app.addEventListener('input', ev => {
     const t = ev.target;
+    if (t.id === 'deckname') ui.draftName = t.value;
     if (t.id === 'name0' || t.id === 'name1') { ui.names[+t.id.slice(-1)] = t.value; store.set('names', ui.names); }
     if (t.id === 'code') ui.joinCode = t.value;
     if (t.id === 'hide') { ui.hide = t.checked; store.set('hide', ui.hide); }
