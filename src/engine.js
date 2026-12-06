@@ -203,7 +203,7 @@
   function createGame(opts) {
     const seed = (opts.seed === undefined ? Math.floor(Math.random() * 4294967296) : opts.seed) >>> 0;
     const s = {
-      v: 6, seq: 0, autoPass: !!opts.autoPass, swap: !!opts.swap, rng: seed, uid: 1, round: 0, attackToken: 0, tokenUsed: false, priority: 0, passes: 0,
+      v: 6, seq: 0, autoPass: opts.autoPass === 'wait' ? 'wait' : !!opts.autoPass, swap: !!opts.swap, rng: seed, uid: 1, round: 0, attackToken: 0, tokenUsed: false, priority: 0, passes: 0,
       added: false, chainStarter: null, phase: 'mulligan', winner: null, stack: [], combat: null,
       queue: [], prompt: null, log: [], logCount: 0, players: []
     };
@@ -717,7 +717,7 @@
       const list = op.kind === 'barrier' ? own.filter(x => x.barrier < 1)
         : op.kind === 'stun' ? foes.filter(x => !x.stun)
         : op.kind === 'taunt' ? foes.filter(x => !x.stun)
-        : op.kind === 'amalia' ? foes.filter(x => def(x).type === 'criatura' && !hidden(s, x))
+        : op.kind === 'amalia' ? foes.filter(x => !hidden(s, x))
         : foes;
       if (!list.length) return;
       s.prompt = { type: 'target', kind: op.kind, player: u.owner, source: u.uid, targets: list.map(x => x.uid), optional: op.kind === 'barrier' };
@@ -902,7 +902,7 @@
   }
 
   function checkWin(s) {
-    if (s.phase === 'over') return;
+    if (s.phase === 'over' || s.combat) return;
     const dead = [0, 1].filter(p => s.players[p].alma <= 0);
     if (!dead.length) return;
     s.phase = 'over';
@@ -1015,7 +1015,7 @@
       if (s.phase !== 'play' || s.prompt || s.queue.length) return;
       const p = s.priority;
       const ctx = context(s);
-      if (ctx === 'main' && s.autoPass && !canDoAnything(s, p)) {
+      if (ctx === 'main' && s.autoPass === true && !canDoAnything(s, p)) {
         log(s, name(s, p) + ' não tem o que fazer e passa a vez.');
         doOk(s);
         run(s);

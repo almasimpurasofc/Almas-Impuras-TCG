@@ -437,7 +437,8 @@ button.alma.target{box-shadow:0 0 0 3px var(--gold),0 0 14px var(--gold)}
   .mesa .tokenslot{grid-area:ficha;min-height:0}
   .mesa .token small{display:none}
   .mesa .token svg{width:28px;height:28px;padding:3px}
-  .mesa>.foehand{grid-area:banco-i;align-self:start;justify-self:center;z-index:3;height:15px}
+  .mesa>.foehand{grid-area:banco-i;align-self:start;justify-self:center;z-index:3;height:21px}
+  .mesa>.foehand.aberta{height:56px}
   .mesa>.bench:not(.mine){grid-area:banco-i;align-self:start;padding-top:15px}
   .mesa>.bench.mine{grid-area:banco-m;align-self:end}
   .mesa>.arena{grid-area:arena;margin:0;min-height:0;padding:2px}
@@ -549,11 +550,25 @@ button.alma.target{box-shadow:0 0 0 3px var(--gold),0 0 14px var(--gold)}
 .box.cartas .peek{margin-top:4px}
 
 /* mão do oponente: pontas das costas das cartas no alto */
-.foehand{display:flex;justify-content:center;height:17px;overflow:hidden;pointer-events:none;margin:0 auto;min-width:40px}
-.foehand i{flex:none;width:30px;height:44px;margin-left:-12px;border-radius:4px;background-size:cover;background-position:center;border:1px solid #d3a85caa;box-shadow:0 2px 4px #000a;transform-origin:50% 0;transform:translateY(-27px) rotate(var(--a))}
+.foehand{display:flex;justify-content:center;height:24px;overflow:hidden;pointer-events:auto;cursor:pointer;margin:0 auto;min-width:40px;background:none;border:0;padding:0;transition:height .2s}
+.foehand.aberta{height:62px;z-index:6}
+.foehand.aberta i{transform:translateY(-4px) rotate(var(--a));margin-left:-8px}
+.foehand i{flex:none;width:40px;height:58px;margin-left:-16px;border-radius:4px;background-size:cover;background-position:center;border:1px solid #d3a85caa;box-shadow:0 2px 4px #000a;transform-origin:50% 0;transform:translateY(-34px) rotate(var(--a));transition:transform .2s,margin .2s}
 .foehand i:first-child{margin-left:0}
 .stackback{width:36px;height:52px;flex:none;border-radius:3px}
 .deckname{display:flex;flex-direction:column;gap:4px;margin:6px 0}.deckname input{width:100%;box-sizing:border-box}
 .bd-crow{position:absolute;width:66px;height:40px;pointer-events:none}
 .bd-crow svg{display:block;width:100%;height:100%;fill:#0a0610;filter:drop-shadow(0 0 3px #8a4cff99);transform-origin:50% 60%}
 .bd-aura{position:absolute;inset:-4%;border-radius:16px;pointer-events:none;box-shadow:0 0 0 3px #000,0 0 30px 16px #000e,0 0 90px 40px #2a0a4add;background:#0000}
+.fx-ring{position:fixed;width:50px;height:50px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 18px #fff}
+.fx-orbshard{position:fixed;clip-path:polygon(50% 0,100% 70%,10% 100%)}
+.fx-victory{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;background:radial-gradient(circle,#000a,#0000 70%)}
+.fx-victory b{font:700 clamp(32px,9vw,72px) var(--head,serif);color:#ffe9a8;text-shadow:0 0 18px #c9a24e,0 3px 0 #000;text-align:center;padding:0 16px}
+/* rachaduras na Alma */
+.orb{position:relative}
+.orb .rachas{position:absolute;inset:-2px;width:calc(100% + 4px);height:calc(100% + 4px);fill:none;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.alma.luz .rachas{stroke:#5a3b10}.alma.trevas .rachas{stroke:#d9bfff}
+.rachas path{opacity:0}
+.rachas[data-n="1"] path:nth-child(-n+1),.rachas[data-n="2"] path:nth-child(-n+2),.rachas[data-n="3"] path:nth-child(-n+3),.rachas[data-n="4"] path:nth-child(-n+4),.rachas[data-n="5"] path:nth-child(-n+5),.rachas[data-n="6"] path:nth-child(-n+6){opacity:1}
+.dez{flex:none;display:inline-block;width:64px;height:8px;border-radius:99px;background:#0008;border:1px solid #ff6b6b88;overflow:hidden;align-self:center}
+.dez i{display:block;height:100%;background:linear-gradient(90deg,#ff3b3b,#ffb347);transition:width .25s linear}

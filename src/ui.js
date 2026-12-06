@@ -80,7 +80,7 @@
   function startGame() {
     const names = ui.names.map((n, i) => n.trim() || 'Jogador ' + (i + 1));
     if (names[0] === names[1]) names[1] += ' (2)';
-    state = E.createGame({ names, decks: ui.decks, autoPass: true, swap: true });
+    state = E.createGame({ names, decks: ui.decks, autoPass: 'wait', swap: true });
     clearSelection();
     ui.seen = [0, 0];
     ui.played = null;
@@ -154,7 +154,13 @@
     const left = Math.max(0, Math.ceil((c.end - Date.now()) / 1000));
     return `<span class="relogio ${left <= 10 ? 'urgente' : ''}" role="timer" aria-label="Tempo restante"><i style="width:${Math.min(100, (c.end - Date.now()) / c.total / 10)}%"></i><b>${left}s</b></span>`;
   };
+  /* últimos 10 segundos: barrinha ao lado dos botões, para os dois jogadores */
+  const lastTen = () => { const c = ui.net && ui.net.clock; return c && state && state.phase !== 'over' && c.end - Date.now() <= 10000 && c.end - Date.now() > 0 ? c : null; };
+  const tenBar = () => { const c = lastTen(); return c ? `<span class="dez" role="timer" aria-label="Últimos segundos"><i style="width:${Math.max(0, (c.end - Date.now()) / 100)}%"></i></span>` : ''; };
   setInterval(() => {
+    const bar = app.querySelector('.dez'), c10 = lastTen();
+    if (bar && c10) bar.firstChild.style.width = Math.max(0, (c10.end - Date.now()) / 100) + '%';
+    else if (c10 && !bar && ui.screen === 'game' && !ui.playing && app.querySelector('.actions')) render();
     const el = app.querySelector('.relogio'), c = ui.net && ui.net.clock;
     if (!el || !c) return;
     const ms = Math.max(0, c.end - Date.now());
@@ -166,7 +172,7 @@
   function newOnlineGame() {
     const n = ui.net, names = [myName(), n.guestName];
     if (names[0] === names[1]) names[1] += ' (2)';
-    state = E.createGame({ names, decks: [ui.decks[0], n.decks], autoPass: true, swap: true });
+    state = E.createGame({ names, decks: [ui.decks[0], n.decks], autoPass: 'wait', swap: true });
     ui.screen = 'game'; ui.viewer = 0; ui.covered = false; ui.played = null;
     n.firstDone = false; n.ready = false;
     clearSelection();
@@ -535,10 +541,12 @@
   const gems = (n, max, cls) => `<span class="gems ${cls}" aria-hidden="true"><b class="gn">${n}</b>${Array.from({ length: max }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span>`;
 
   /* A Alma de quem vê é de luz; a do oponente, de trevas. O baralho fica no canto. */
+  const CRACKS = '<svg class="rachas" data-n="0" viewBox="0 0 100 100">' + ['M52 4 46 22 56 34 48 50', 'M48 50 30 58 22 76', 'M48 50 66 56 74 72 70 90', 'M56 34 78 28 92 38', 'M46 22 28 16 14 26', 'M30 58 18 52 6 58'].map(d => '<path d="' + d + '"/>').join('') + '</svg>';
   function hud(p) {
     const pl = state.players[p], mine = p === ui.viewer, side = mine ? 'luz' : 'trevas';
     const targetAlma = ui.targeting && ui.targeting.targets.includes(mine ? 'alma' : 'foe_alma');
-    const orb = `<i class="orb" aria-hidden="true"></i><span><small>Alma</small> <b>${pl.alma}</b></span>`;
+    const cracks = Math.min(6, Math.ceil((E.RULES.alma - Math.max(0, pl.alma)) / 3.4));
+    const orb = `<i class="orb" aria-hidden="true">${CRACKS.replace('data-n="0"', 'data-n="' + cracks + '"')}</i><span><small>Alma</small> <b>${pl.alma}</b></span>`;
     const alma = targetAlma ? btn('almatarget', orb, `class="alma ${side} target" data-who="${mine ? 'me' : 'foe'}"`) : `<span class="alma ${side}">${orb}</span>`;
     const holds = state.attackToken === p, used = holds && state.tokenUsed && !pl.rally;
     const label = used ? 'Ataque usado' : holds ? 'Ficha de ataque' : 'Ataque extra';
@@ -662,6 +670,7 @@
       hint = canAtk ? 'Arraste cartas para o campo. Para atacar, arraste ou toque nas suas unidades.' : 'Arraste ou toque numa carta para jogar, ou passe.';
       if (ui.attackers.length) buttons += btn('attack', `Atacar com ${ui.attackers.length}${extra ? ` (paga ${extra} de mana)` : ''}`, `class="main" ${extra > state.players[me].mana ? 'disabled' : ''}`);
       else if (canAtk) buttons += btn('all', 'Selecionar todos');
+      if (stuck() && myTurn()) hint = 'Sem jogadas possíveis: passando a vez…';
       if (state.added) { hint = 'Magia posicionada em segredo. Confirme para o oponente poder responder.'; buttons = btn('ok', 'Confirmar magia', 'class="main"'); }
       else buttons += btn('ok', state.passes ? 'Encerrar rodada' : 'Passar a vez', ui.attackers.length ? '' : 'class="main"');
     }
@@ -669,7 +678,7 @@
       const top = state.stack[state.stack.length - 1];
       if (top && top.owner === me && !top.shown) buttons += btn('retract', 'Retirar magia');
     }
-    return `<div class="actions row center"><div class="hint">${ui.error ? `<b style="color:var(--bad)">${esc(ui.error)}</b>` : esc(hint)}</div>${buttons}</div>`;
+    return `<div class="actions row center"><div class="hint">${ui.error ? `<b style="color:var(--bad)">${esc(ui.error)}</b>` : esc(hint)}</div>${buttons}${tenBar()}</div>`;
   }
 
   function hand() {
@@ -685,7 +694,7 @@
   /* a mão do oponente: só a ponta das costas das cartas aparecendo no alto da mesa, dá para contar */
   const foeFan = p => {
     const n = state.players[p].hand.length;
-    return `<div class="foehand" role="img" aria-label="${esc(state.players[p].name)} tem ${n} ${n === 1 ? 'carta' : 'cartas'} na mão">${Array.from({ length: n }, (_, i) => `<i style="--a:${((i - (n - 1) / 2) * 4).toFixed(1)}deg;background-image:url(${IMG_BACK})"></i>`).join('')}</div>`;
+    return `<button type="button" data-act="foefan" class="foehand ${ui.foeOpen ? 'aberta' : ''}" aria-label="${esc(state.players[p].name)} tem ${n} ${n === 1 ? 'carta' : 'cartas'} na mão. Toque para ${ui.foeOpen ? 'recolher' : 'ampliar'}">${Array.from({ length: n }, (_, i) => `<i style="--a:${((i - (n - 1) / 2) * 4).toFixed(1)}deg;background-image:url(${IMG_BACK})"></i>`).join('')}</button>`;
   };
 
   function board() {
@@ -961,6 +970,25 @@
     }
   }
 
+  /* sem jogada possível: espera um instante para o jogador perceber, e então passa a vez */
+  const stuck = () => state && state.autoPass === 'wait' && state.phase === 'play' && !state.prompt && E.context(state) === 'main' && !E.canDoAnything(state, E.whoActs(state));
+  function idleWatch() {
+    clearTimeout(ui.idleT);
+    if (ui.screen !== 'game' || ui.playing || ui.covered || !stuck()) return;
+    const p = E.whoActs(state), seq = state.seq;
+    if (ui.net && p !== ui.net.me) return;
+    ui.idleT = setTimeout(() => { if (state && state.seq === seq && !ui.playing && stuck()) send({ type: 'ok' }); }, 1800);
+  }
+
+  function endScene() {
+    if (ui.overBusy) return;
+    ui.overBusy = true;
+    const w = state.winner, key = state.logCount, me = ui.net ? ui.net.me : null;
+    const text = w === 'draw' ? 'Empate!' : me !== null ? (w === me ? 'Você venceu!' : 'Você perdeu...') : 'Vitória de ' + state.players[w].name + '!';
+    const loser = w === 'draw' ? 1 - ui.viewer : 1 - w;
+    window.Fx.victory(app, text, loser, ui.viewer).then(() => { ui.overBusy = false; ui.overDone = key; render(); });
+  }
+
   let renders = 0;
   function render() {
     renders++;
@@ -983,7 +1011,10 @@
     else if (ui.screen === 'room') out = roomScreen();
     else {
       if (ui.covered) out = cover();
-      else if (state.phase === 'over') out = gameOver();
+      else if (state.phase === 'over') {
+        if (ui.overDone === state.logCount || window.Fx.calm()) out = gameOver();
+        else { out = board(); ui.overNow = true; }
+      }
       else if (state.phase === 'mulligan') {
         out = !ui.net || !state.players[ui.net.me].mulliganDone ? mulligan()
           : overlay(`<img class="cardback" src="${IMG_BACK}" alt=""><h2>${esc(state.players[1 - ui.net.me].name)} está escolhendo a mão inicial</h2>${clockBar()}${btn('home', 'Sair')}`, 'solid');
@@ -1019,6 +1050,8 @@
     if (ui.screen === 'game' && state) window.Talk.watch(state);
     if (ui.screen === 'game' && state && app.querySelector('.bench')) { window.Fx.table(app, state, ui.viewer); ui.lastViewer = ui.viewer; }
     ui.shown = null;
+    idleWatch();
+    if (ui.overNow) { ui.overNow = false; endScene(); }
     window.Fx.music(ui.screen === 'game' ? 'game' : 'menu');
     if (ui.error && ui.error !== lastError) window.Fx.error();
     lastError = ui.error;
@@ -1180,6 +1213,7 @@
     attack: () => send({ type: 'attack', units: ui.attackers.slice() }),
     all: () => { ui.attackers = state.players[ui.viewer].board.filter(u => !u.lock && !u.stun && E.power(u) > 0).map(u => u.uid); },
     ok: () => send({ type: 'ok' }),
+    foefan: () => { ui.foeOpen = !ui.foeOpen; },
     retract: () => send({ type: 'retract' }),
     answer: d => send({ type: 'answer', choice: d.c }),
     peek: () => { ui.peek = true; },

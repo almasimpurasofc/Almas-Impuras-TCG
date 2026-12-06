@@ -650,16 +650,20 @@
       if (!el || !target) continue;
       const r = el.getBoundingClientRect(), a = center(r), b = center(target.getBoundingClientRect());
       /* quem bate ao mesmo tempo se encontra no meio do caminho */
-      let k = hits.some(o => o.src === h.tgt && o.tgt === h.src) ? 0.42 : 0.8;
-      /* na Alma: avança até o limite do campo de batalha, sem chegar nela */
+      const k = hits.some(o => o.src === h.tgt && o.tgt === h.src) ? 0.42 : 0.8;
+      /* na Alma: avança em linha reta até bater na borda do campo de batalha */
+      let straight = null;
       if (h.tgt === 'alma') {
-        const ar = app.querySelector('.arena'), dist = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+        const ar = app.querySelector('.arena');
         if (ar) {
-          const q = ar.getBoundingClientRect(), dx = (b.x - a.x) / dist, dy = (b.y - a.y) / dist;
-          const edge = (p0, d, lo, hi) => d > 1e-6 ? (hi - p0) / d : d < -1e-6 ? (lo - p0) / d : Infinity;
-          const reach = Math.min(edge(a.x, dx, q.left, q.right), edge(a.y, dy, q.top, q.bottom)) - (Math.abs(dx) * r.width + Math.abs(dy) * r.height) / 2;
-          k = Math.max(0.2, Math.min(0.8, reach / dist));
-        } else k = 0.55;
+          const q = ar.getBoundingClientRect(), vertical = Math.abs(b.y - a.y) >= Math.abs(b.x - a.x);
+          straight = vertical
+            ? { x: 0, y: b.y > a.y ? q.bottom - r.bottom : q.top - r.top }
+            : { x: b.x > a.x ? q.right - r.right : q.left - r.left, y: 0 };
+          const lim = Math.hypot(b.x - a.x, b.y - a.y) * 0.8, len = Math.hypot(straight.x, straight.y);
+          if (len > lim) straight = { x: straight.x * lim / len, y: straight.y * lim / len };
+          if ((straight.x * (b.x - a.x) + straight.y * (b.y - a.y)) < 0) straight = { x: 0, y: 0 };
+        }
       }
       const ghost = make('fx-lunge');
       ghost.appendChild(el.cloneNode(true));
@@ -677,8 +681,9 @@
         put(echo, r, 700);
         echo.animate([{ transform: 'none', opacity: 0.5 }, { transform: 'translate(' + (b.x - a.x) * k + 'px,' + (b.y - a.y) * k + 'px)', opacity: 0 }], { duration: 330, delay: wait, fill: 'both' });
       }
-      let at = { x: (b.x - a.x) * k, y: (b.y - a.y) * k }, point = { x: a.x + (b.x - a.x) * (k < 0.5 ? 0.5 : 1), y: a.y + (b.y - a.y) * (k < 0.5 ? 0.5 : 1) };
+      let at = straight || { x: (b.x - a.x) * k, y: (b.y - a.y) * k }, point = { x: a.x + (b.x - a.x) * (k < 0.5 ? 0.5 : 1), y: a.y + (b.y - a.y) * (k < 0.5 ? 0.5 : 1) };
       /* duelo por efeito (Amalia): os dois vão ao centro do campo de ataque, lado a lado, e se golpeiam */
+      if (straight) point = { x: a.x + straight.x + (Math.abs(straight.x) > 0 ? Math.sign(straight.x) * r.width / 2 : 0), y: a.y + straight.y + (Math.abs(straight.y) > 0 ? Math.sign(straight.y) * r.height / 2 : 0) };
       const pair = h.effect && hits.findIndex(o => o.src === h.tgt && o.tgt === h.src && o.effect);
       const arena = app.querySelector('.arena');
       if (pair >= 0 && pair !== false && arena) {
@@ -730,6 +735,35 @@
       const el = unit(m.h.src);
       if (el) el.style.visibility = '';
     }
+  }
+
+  /* fim da partida: a Alma de quem perdeu se parte e o resultado aparece */
+  async function victory(app, text, loser, viewer, dark) {
+    const hud = app.querySelectorAll('.hud')[loser === viewer ? 1 : 0], orb = hud && hud.querySelector('.orb');
+    if (orb) {
+      const r = orb.getBoundingClientRect(), c = center(r), light = !!hud.querySelector('.alma.luz');
+      orb.style.visibility = 'hidden';
+      play('death');
+      const ring = make('fx-ring');
+      ring.style.cssText = 'left:' + c.x + 'px;top:' + c.y + 'px';
+      put(ring, null, 900);
+      ring.animate([{ transform: 'translate(-50%,-50%) scale(.3)', opacity: .9 }, { transform: 'translate(-50%,-50%) scale(5)', opacity: 0 }], { duration: 800, easing: 'ease-out' });
+      for (let i = 0; i < 16; i++) {
+        const bit = make('fx-orbshard');
+        const sz = rnd(8, 16), a = i / 16 * Math.PI * 2 + rnd(-.2, .2), far = rnd(50, 150);
+        bit.style.cssText = 'left:' + c.x + 'px;top:' + c.y + 'px;width:' + sz + 'px;height:' + sz + 'px;background:' + (light ? '#fff2c2' : '#3a1a5c') + ';box-shadow:0 0 8px ' + (light ? '#ffe99b' : '#8a4cff');
+        put(bit, null, 1300);
+        bit.animate([{ transform: 'translate(-50%,-50%) rotate(0)', opacity: 1 }, { transform: 'translate(' + (Math.cos(a) * far - sz / 2) + 'px,' + (Math.sin(a) * far + 60 - sz / 2) + 'px) rotate(' + rnd(-300, 300) + 'deg)', opacity: 0 }], { duration: rnd(800, 1200), easing: 'cubic-bezier(.2,.7,.4,1)' });
+      }
+      shake(app);
+      await pause(900);
+    }
+    play('rise');
+    const el = make('fx-victory', '<b></b>');
+    el.firstChild.textContent = text;
+    put(el, null, 3200);
+    el.animate([{ opacity: 0, transform: 'scale(.5)' }, { opacity: 1, transform: 'scale(1.08)', offset: .25 }, { opacity: 1, transform: 'scale(1)', offset: .8 }, { opacity: 0, transform: 'scale(1.1)' }], { duration: 2600, easing: 'ease-out', fill: 'both' });
+    await pause(2600);
   }
 
   const GEM = '<svg viewBox="0 0 100 100" aria-hidden="true">';
@@ -991,5 +1025,5 @@
   /* alguns navegadores deixam tocar sem toque (site já visitado, atalho na tela inicial) */
   startMusic();
 
-  root.Fx = { tokenIcon, playlist: () => LIST.map(x => x.name), trackIndex: () => gi, pickTrack, onTrack: fn => { onTrack = fn; }, update, reset, table, strike, effect, showLevel, calm, pull, shuffle: shuffleScene, toggle, music, error: () => play('error'), muted: () => muted, musicOff: () => noMusic, hasMusic: () => !!MUSIC };
+  root.Fx = { tokenIcon, playlist: () => LIST.map(x => x.name), trackIndex: () => gi, pickTrack, onTrack: fn => { onTrack = fn; }, update, reset, table, strike, effect, showLevel, victory, calm, pull, shuffle: shuffleScene, toggle, music, error: () => play('error'), muted: () => muted, musicOff: () => noMusic, hasMusic: () => !!MUSIC };
 })(typeof window !== 'undefined' ? window : globalThis);
