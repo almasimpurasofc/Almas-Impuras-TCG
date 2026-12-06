@@ -659,6 +659,12 @@
     },
 
     spell: (s, op) => {
+      const before = snap(s), { id, owner, target } = op.item;
+      OPS.spellBody(s, op);
+      record(s, { type: 'cast', id, owner, tgts: Array.isArray(target) ? target.slice() : typeof target === 'number' ? [target] : [], soul: target === 'alma' || target === 'foe_alma' ? target : null, before, after: snap(s) });
+    },
+
+    spellBody: (s, op) => {
       const { id, owner, target } = op.item;
       const d = CARDS[id];
       const unit = Array.isArray(target) ? findUnit(s, target[0]) : typeof target === 'number' ? findUnit(s, target) : null;
@@ -742,9 +748,11 @@
         if (u.id === 'filipe' && !u.attacked) {
           if (pl.board.length >= RULES.boardSize) log(s, 'Sem espaço no campo de ataque: o Lobo Atroz é destruído.');
           else {
+            const before = snap(s);
             const wolf = makeUnit(s, 'lobo', p);
             pl.board.splice(pl.board.indexOf(u) + 1, 0, wolf);
             c.lanes.splice(c.lanes.findIndex(l => l.a === uid) + 1, 0, { a: wolf.uid, b: null, blocked: false });
+            record(s, { type: 'howl', uid: wolf.uid, src: uid, before, after: snap(s) });
             log(s, 'Um Lobo Atroz ataca ao lado de Filipe.');
           }
         }
@@ -1070,6 +1078,7 @@
         s.queue.unshift({ op: 'damage', hits: [hit(src, t, true), hit(t, src, false)] }, { op: 'deaths' }, { op: 'endDuel', uid: src.uid, prev });
       }
       if (pr.kind === 'filipe') {
+        record(s, { type: 'arrow', src: src.uid, tgt: t.uid, before: snap(s) });
         s.queue.unshift({ op: 'damage', hits: [{ src: src.uid, srcOwner: p, tgt: t.uid, amt: 2, kind: 'effect', stage: 0 }] }, { op: 'deaths' });
       }
       return;

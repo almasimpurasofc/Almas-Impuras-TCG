@@ -150,7 +150,7 @@
 
   function play(name, delay) {
     if (muted || !ctx || ctx.state !== 'running') return;
-    SOUND[name](delay || 0);
+    if (SOUND[name]) SOUND[name](delay || 0);
   }
 
   /* ---------- música ---------- */
@@ -442,10 +442,40 @@
 
   function fuse(playerName) {
     scene({
-      kind: 'fusion', sound: 'fusion', time: 5200, label: 'Isabel e Amanda se uniram',
+      kind: 'fusion', sounds: [['zap', 0.6], ['hit', 1.1], ['zap', 1.8], ['hit', 2.4], ['quake', 3.3], ['fusion', 2.4]], time: 6600, label: 'Isabel e Amanda se uniram',
+      start: fusionStart,
       html: '<span class="lv-title fu-title">Unidas!</span><span class="fu-stage">' + picture('fu-a', 'isabel') + picture('fu-b', 'amanda') +
-        '<span class="fu-flash"></span>' + picture('fu-new', 'fusao') + '</span><span class="lv-who">' + escape('Isabel e Amanda de ' + playerName) + '</span>'
+        '<span class="fu-wall"></span><span class="fu-flash"></span>' + picture('fu-new', 'fusao') + '</span><span class="lv-who">' + escape('Isabel e Amanda de ' + playerName) + '</span>'
     });
+  }
+
+  /* Isabel (luz) e Amanda (trevas) se repelem, tentam de novo e, por fim, rompem a barreira e se unem */
+  function fusionStart(el) {
+    const a = el.querySelector('.fu-a'), b = el.querySelector('.fu-b'), flash = el.querySelector('.fu-flash'), nova = el.querySelector('.fu-new'), wall = el.querySelector('.fu-wall'), title = el.querySelector('.fu-title');
+    const live = () => el.isConnected, at = (ms, fn) => setTimeout(() => { if (live()) fn(); }, ms);
+    el.style.animationDuration = '6.6s';
+    a.style.animation = b.style.animation = flash.style.animation = 'none';
+    nova.style.animation = 'fu-born .9s 3.9s cubic-bezier(.2,1.4,.4,1) both, lv-glow 1.4s 4.9s ease-in-out 2';
+    title.style.animationDelay = '4.6s';
+    nova.style.opacity = 0;
+    flash.style.opacity = 0;
+    a.style.filter = 'drop-shadow(0 0 16px #ffe99b) brightness(1.08)';
+    b.style.filter = 'drop-shadow(0 0 16px #7a2cff) brightness(.82) saturate(1.1)';
+    if (calm()) { a.style.display = b.style.display = wall.style.display = flash.style.display = 'none'; nova.style.opacity = 1; nova.style.animation = 'none'; title.style.animation = 'none'; title.style.opacity = 1; return; }
+    const side = (dir, x, rot) => 'translateX(' + dir * x + '%) rotate(' + (dir * rot) + 'deg)';
+    /* [tempo ms, distância ao centro em %] */
+    const path = [[0, 95], [700, 34], [1000, 22], [1250, 26], [1500, 52], [2000, 46], [2300, 20], [2700, 10], [2950, 12], [3200, 44], [3600, 36], [3800, 14], [4100, 0]];
+    const total = 4100;
+    for (const [el2, dir] of [[a, -1], [b, 1]]) {
+      el2.animate(path.map(([ms, x], i) => ({ offset: ms / total, transform: side(dir, x, x > 30 ? 0 : (i % 2 ? 3 : -3)) })), { duration: total, easing: 'ease-in-out', fill: 'both' });
+    }
+    /* parede entre elas: aparece quando se aproximam, treme, trinca e rompe */
+    wall.animate([{ opacity: 0 }, { opacity: 1, offset: .2 }, { opacity: .8, offset: .6 }, { opacity: 1, offset: .85 }, { opacity: 0 }], { duration: 3700, delay: 400, fill: 'both' });
+    const sparks = () => { const w = wall.getBoundingClientRect(); for (let i = 0; i < 7; i++) { const s = document.createElement('i'); s.className = 'fu-spark ' + (i % 2 ? 'l' : 'd'); s.style.left = w.left + w.width / 2 + 'px'; s.style.top = w.top + rnd(0, w.height) + 'px'; el.appendChild(s); const dx = (i % 2 ? -1 : 1) * rnd(20, 90); s.animate([{ transform: 'translate(0,0) scale(1)', opacity: 1 }, { transform: 'translate(' + dx + 'px,' + rnd(-40, 40) + 'px) scale(.2)', opacity: 0 }], { duration: 600 }).onfinish = () => s.remove(); } };
+    for (const ms of [800, 1050, 2200, 2450, 2800, 3050]) at(ms, sparks);
+    for (const ms of [1050, 2350, 3100]) at(ms, () => { const r = document.createElement('i'); r.className = 'fu-ring'; wall.parentNode.appendChild(r); r.animate([{ transform: 'translate(-50%,-50%) scale(.2)', opacity: .9 }, { transform: 'translate(-50%,-50%) scale(2.6)', opacity: 0 }], { duration: 700 }).onfinish = () => r.remove(); });
+    at(3500, () => wall.classList.add('trinca'));
+    at(3850, () => flash.animate([{ transform: 'scale(.3)', opacity: 1 }, { transform: 'scale(9)', opacity: 0 }], { duration: 1100, easing: 'ease-out' }));
   }
 
   function shuffleScene() {
@@ -737,6 +767,176 @@
     }
   }
 
+  /* ---------- magias e munições ---------- */
+  const SPARK = { fogo: ['#fff1b0', '#ff9a2e', '#ff4d1f'], veneno: ['#e4ffb0', '#8ee04a', '#3c9a2a'], raio: ['#f4ffff', '#78d6ff', '#7a5cff'], luz: ['#ffffff', '#ffe99b', '#f0b94a'], terra: ['#e0c9a0', '#a7794a', '#6b4a2a'], cura: ['#f4fff0', '#8cf0a0', '#3ccf7a'], arcano: ['#ffffff', '#c9a8ff', '#7a4fd0'] };
+  const dot = (c, size, color, extra) => {
+    const d = make('fx-dot');
+    d.style.cssText = 'left:' + (c.x - size / 2) + 'px;top:' + (c.y - size / 2) + 'px;width:' + size + 'px;height:' + size + 'px;background:radial-gradient(circle,' + color[0] + ' 0,' + color[1] + ' 45%,' + color[2] + '00 75%);box-shadow:0 0 ' + size * .8 + 'px ' + color[1] + (extra || '');
+    return d;
+  };
+  /* bolinha que sai de a e chega em b (em arco, se arc != 0) */
+  function flyDot(a, b, color, ms, size, arc) {
+    const d = dot(a, size || 22, color);
+    put(d, null, ms + 200);
+    const dx = b.x - a.x, dy = b.y - a.y;
+    d.animate([{ transform: 'translate(0,0) scale(.6)', opacity: 0 }, { opacity: 1, offset: .12 }, { transform: 'translate(' + dx / 2 + 'px,' + (dy / 2 - (arc || 0)) + 'px) scale(1.15)', offset: .55 }, { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(.9)', opacity: 1 }], { duration: ms, easing: 'ease-in', fill: 'both' });
+    return pause(ms);
+  }
+  /* faíscas que saem de um ponto; up: sobem, down: caem */
+  function puff(c, color, n, spread, dir, size) {
+    for (let i = 0; i < n; i++) {
+      const d = dot({ x: c.x + rnd(-spread / 3, spread / 3), y: c.y }, size || rnd(5, 11), color);
+      put(d, null, 1300);
+      const a = rnd(0, Math.PI * 2), r = rnd(spread * .3, spread), lift = dir === 'up' ? -rnd(30, 90) : dir === 'down' ? rnd(30, 80) : 0;
+      d.animate([{ transform: 'translate(0,0) scale(1)', opacity: 1 }, { transform: 'translate(' + Math.cos(a) * r + 'px,' + (Math.sin(a) * r * .7 + lift) + 'px) scale(.2)', opacity: 0 }], { duration: rnd(600, 1100), delay: rnd(0, 200), easing: 'ease-out', fill: 'both' });
+    }
+  }
+  /* raio em zigue-zague entre dois pontos */
+  function bolt(a, b, color, ms) {
+    const len = Math.hypot(b.x - a.x, b.y - a.y), ang = Math.atan2(b.y - a.y, b.x - a.x);
+    const pts = []; const n = Math.max(4, Math.round(len / 28));
+    for (let i = 0; i <= n; i++) pts.push((len * i / n).toFixed(1) + ',' + (i === 0 || i === n ? 0 : rnd(-12, 12)).toFixed(1));
+    const el = make('fx-bolt', '<svg width="' + len + '" height="40" viewBox="0 -20 ' + len + ' 40" overflow="visible"><polyline points="' + pts.join(' ') + '" fill="none" stroke="' + color[0] + '" stroke-width="3" stroke-linejoin="round"/><polyline points="' + pts.join(' ') + '" fill="none" stroke="' + color[1] + '" stroke-width="8" opacity=".35" stroke-linejoin="round"/></svg>');
+    el.style.cssText = 'left:' + a.x + 'px;top:' + a.y + 'px;transform-origin:0 50%;transform:translateY(-20px) rotate(' + ang + 'rad)';
+    put(el, null, ms + 100);
+    el.animate([{ opacity: 0 }, { opacity: 1, offset: .15 }, { opacity: .3, offset: .4 }, { opacity: 1, offset: .55 }, { opacity: 0 }], { duration: ms });
+  }
+  const tint = (rect, color, ms) => {
+    const g = make('fx-tint');
+    g.style.cssText = 'background:' + color + ';border-radius:7px';
+    put(g, rect, ms + 100);
+    g.animate([{ opacity: 0 }, { opacity: .75, offset: .3 }, { opacity: 0 }], { duration: ms });
+  };
+
+  async function cast(app, f, viewer, hidden) {
+    await settled();
+    const hudEl = side => app.querySelectorAll('.hud')[side === viewer ? 1 : 0];
+    const almaEl = side => { const h = hudEl(side); return h && h.querySelector('.alma'); };
+    const src = (() => { const a = almaEl(f.owner); return a ? center(a.getBoundingClientRect()) : { x: root.innerWidth / 2, y: root.innerHeight * .8 }; })();
+    const els = f.tgts.map(uid => app.querySelector('.unit[data-uid="' + uid + '"]')).filter(Boolean);
+    const soulEl = f.soul ? almaEl(f.soul === 'alma' ? f.owner : 1 - f.owner) : null;
+    const first = els[0] || soulEl;
+    const rect = el => { const r = el.getBoundingClientRect(); return { left: r.left, top: r.top, width: r.width, height: r.height }; };
+    const at = first ? center(first.getBoundingClientRect()) : src;
+    const foot = els[0] ? { x: at.x, y: els[0].getBoundingClientRect().bottom } : at;
+    const id = f.id;
+    if (id === 'mun_fogo') {
+      play('attack'); await flyDot(src, at, SPARK.fogo, 480, 26, 70);
+      play('hit'); burst(at); puff(at, SPARK.fogo, 14, 70); if (els[0]) tint(rect(els[0]), 'radial-gradient(circle,#ff7a2e99,transparent 70%)', 600); shake(first);
+      await pause(520);
+    } else if (id === 'mun_veneno') {
+      play('attack'); await flyDot(src, at, SPARK.veneno, 520, 22, 110);
+      play('hit'); puff(at, SPARK.veneno, 16, 60, 'up'); if (els[0]) { tint(rect(els[0]), 'linear-gradient(#4fcf3a99,#1f7a1599)', 1100); puff({ x: at.x, y: els[0].getBoundingClientRect().top + 10 }, SPARK.veneno, 8, 36, 'down', 6); }
+      await pause(900);
+    } else if (id === 'mun_incap') {
+      play('attack'); await flyDot(src, at, SPARK.arcano, 440, 20, 40);
+      play('zap'); if (els[0]) { tint(rect(els[0]), 'repeating-linear-gradient(45deg,#c9a8ff88 0 4px,transparent 4px 9px)', 900); const q = rect(els[0]); for (const k of [0.3, 0.7]) bolt({ x: q.left, y: q.top + q.height * k }, { x: q.left + q.width, y: q.top + q.height * (1 - k) }, SPARK.arcano, 500); }
+      puff(at, SPARK.arcano, 10, 50);
+      await pause(800);
+    } else if (id === 'criar_mun') {
+      play('rise'); const c = { x: src.x, y: src.y - 20 };
+      const fl = make('fx-flask', '<svg viewBox="0 0 24 32"><path d="M9 2h6v2h-1v7l6 14a3 3 0 0 1-3 5H7a3 3 0 0 1-3-5l6-14V4H9z" fill="#ffd9a0aa" stroke="#fff3d6" stroke-width="1.4"/><path d="M7 21h10l3 5a2 2 0 0 1-2 3H6a2 2 0 0 1-2-3z" fill="#ff9a2e"/></svg>');
+      fl.style.cssText = 'left:' + (c.x - 18) + 'px;top:' + (c.y - 24) + 'px';
+      put(fl, null, 1400);
+      fl.animate([{ transform: 'translateY(30px) scale(.4)', opacity: 0 }, { transform: 'translateY(-20px) scale(1.1)', opacity: 1, offset: .45 }, { transform: 'translateY(-60px) scale(1)', opacity: 0 }], { duration: 1200, easing: 'ease-out', fill: 'both' });
+      puff(c, SPARK.fogo, 12, 50, 'up', 6);
+      await pause(1000);
+    } else if (id === 'escudo_roch') {
+      play('quake'); const r = els[0] && rect(els[0]);
+      if (r) {
+        const sh = make('fx-earth', '<svg viewBox="0 0 100 120" preserveAspectRatio="none"><path d="M50 4 94 22V62C94 92 70 110 50 116 30 110 6 92 6 62V22Z" fill="#9a6b3e" stroke="#e0c9a0" stroke-width="4"/><path d="M50 4V116M6 40H94M16 80H84" stroke="#5e3f22" stroke-width="3" opacity=".6"/></svg>');
+        put(sh, { left: r.left - r.width * .08, top: r.top, width: r.width * 1.16, height: r.height }, 1500);
+        sh.animate([{ transform: 'translateY(40%) scaleY(.2)', opacity: 0 }, { transform: 'translateY(0) scaleY(1.06)', opacity: 1, offset: .35 }, { transform: 'scaleY(1)', opacity: 1, offset: .75 }, { transform: 'scaleY(1)', opacity: 0 }], { duration: 1350, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'both' });
+        for (let i = 0; i < 18; i++) {
+          const d = dot({ x: r.left + rnd(0, r.width), y: r.top + r.height }, rnd(5, 10), SPARK.terra);
+          d.style.borderRadius = '2px'; d.style.clipPath = 'polygon(50% 0,100% 100%,0 100%)';
+          put(d, null, 1600);
+          d.animate([{ transform: 'translateY(0) rotate(0)', opacity: 1 }, { transform: 'translateY(' + -rnd(40, r.height * 1.1) + 'px) rotate(' + rnd(-200, 200) + 'deg)', opacity: 1, offset: .5 }, { transform: 'translateY(' + rnd(0, 14) + 'px) rotate(' + rnd(-300, 300) + 'deg)', opacity: 0 }], { duration: rnd(900, 1400), delay: rnd(0, 350), easing: 'cubic-bezier(.2,.8,.4,1)', fill: 'both' });
+        }
+      }
+      setTimeout(() => play('barrier'), 350);
+      await pause(1250);
+    } else if (id === 'pocao') {
+      play('heal'); puff({ x: at.x, y: at.y + 20 }, SPARK.cura, 18, 40, 'up', 8);
+      const plus = make('fx-plus', '+'); plus.style.cssText = 'left:' + (at.x - 16) + 'px;top:' + (at.y - 24) + 'px'; put(plus, null, 1100);
+      plus.animate([{ transform: 'translateY(10px) scale(.4)', opacity: 0 }, { transform: 'translateY(-14px) scale(1.2)', opacity: 1, offset: .4 }, { transform: 'translateY(-44px) scale(1)', opacity: 0 }], { duration: 1000, fill: 'both' });
+      if (els[0]) tint(rect(els[0]), 'radial-gradient(circle,#8cf0a0aa,transparent 70%)', 800);
+      await pause(900);
+    } else if (id === 'bencao') {
+      play('rise'); const r = els[0] && rect(els[0]);
+      if (r) {
+        const beam = make('fx-beam'); put(beam, { left: r.left - r.width * .15, top: r.top - 200, width: r.width * 1.3, height: r.height + 220 }, 1500);
+        beam.animate([{ opacity: 0, transform: 'scaleX(.2)' }, { opacity: 1, transform: 'scaleX(1)', offset: .3 }, { opacity: 1, offset: .7 }, { opacity: 0, transform: 'scaleX(.6)' }], { duration: 1300, fill: 'both' });
+      }
+      puff({ x: at.x, y: at.y + 30 }, SPARK.luz, 22, 46, 'up', 7);
+      await pause(1200);
+    } else if (id === 'ritmo') {
+      play('slash'); const r = els[0];
+      if (r) for (let i = 1; i <= 3; i++) {
+        const ghost = make('fx-lunge eco'); ghost.appendChild(r.cloneNode(true)); put(ghost, rect(r), 900);
+        ghost.animate([{ transform: 'translateX(0)', opacity: .65, filter: 'hue-rotate(160deg) saturate(2)' }, { transform: 'translateX(' + (-i * 26) + 'px)', opacity: 0, filter: 'hue-rotate(160deg) saturate(2)' }], { duration: 560, delay: i * 70, fill: 'both' });
+        bolt({ x: at.x - 10, y: at.y + (i - 2) * 20 }, { x: at.x - 90, y: at.y + (i - 2) * 20 }, SPARK.raio, 400);
+      }
+      puff(at, SPARK.raio, 10, 50);
+      await pause(800);
+    } else if (id === 'corrente') {
+      play('thunder'); let prev = els[0] ? center(els[0].getBoundingClientRect()) : src;
+      for (const e of els.slice(1)) {
+        const c = center(e.getBoundingClientRect());
+        bolt(prev, c, SPARK.raio, 520); puff(c, SPARK.raio, 8, 40); tint(rect(e), 'radial-gradient(circle,#78d6ffaa,transparent 70%)', 520);
+        prev = c; play('zap'); await pause(260);
+      }
+      if (els[0]) tint(rect(els[0]), 'radial-gradient(circle,#78d6ffaa,transparent 70%)', 500);
+      await pause(500);
+    } else if (id === 'comprar_equip' || id === 'espada_escudo') {
+      play('rise'); const c = { x: src.x, y: src.y - 10 };
+      puff(c, SPARK.luz, 16, 56, 'up', 7);
+      const ic = make('fx-gear', tokenIcon('both')); ic.style.cssText = 'left:' + (c.x - 24) + 'px;top:' + (c.y - 30) + 'px'; put(ic, null, 1400);
+      ic.animate([{ transform: 'translateY(24px) scale(.4)', opacity: 0 }, { transform: 'translateY(-24px) scale(1.2)', opacity: 1, offset: .45 }, { transform: 'translateY(-56px) scale(1)', opacity: 0 }], { duration: 1200, fill: 'both', easing: 'ease-out' });
+      await pause(1000);
+    } else {
+      play('rise'); puff(at, SPARK.arcano, 12, 50, 'up'); await pause(600);
+    }
+  }
+
+  /* Lobo Atroz: surge da névoa, com um uivo */
+  async function howl(app, f, hidden) {
+    await settled();
+    const el = app.querySelector('.unit[data-uid="' + f.uid + '"]');
+    if (!el) return;
+    const r = el.getBoundingClientRect(), c = center(r);
+    el.style.visibility = 'hidden'; hidden.add(f.uid);
+    play('howl');
+    for (let i = 0; i < 3; i++) {
+      const ring = make('fx-howl'); ring.style.cssText = 'left:' + c.x + 'px;top:' + (c.y - 10) + 'px'; put(ring, null, 1400);
+      ring.animate([{ transform: 'translate(-50%,-50%) scale(.2,.1)', opacity: .8 }, { transform: 'translate(-50%,-110%) scale(2.2,1.3)', opacity: 0 }], { duration: 1000, delay: i * 260, easing: 'ease-out', fill: 'both' });
+    }
+    puff({ x: c.x, y: c.y + r.height * .3 }, ['#d8d8e8', '#8b8ba0', '#4a4a60'], 16, r.width, 'up', 16);
+    await pause(520);
+    el.style.visibility = '';
+    hidden.delete(f.uid);
+    el.animate([{ transform: 'scale(.55)', opacity: 0, filter: 'brightness(2.4)' }, { transform: 'scale(1.1)', opacity: 1, filter: 'brightness(1.6)', offset: .6 }, { transform: 'scale(1)', opacity: 1, filter: 'none' }], { duration: 560, easing: 'cubic-bezier(.2,1.2,.4,1)' });
+    await pause(700);
+  }
+
+  /* flecha de Filipe */
+  async function arrow(app, f) {
+    await settled();
+    const a = app.querySelector('.unit[data-uid="' + f.src + '"]'), b = app.querySelector('.unit[data-uid="' + f.tgt + '"]');
+    if (!a || !b) return;
+    const s = center(a.getBoundingClientRect()), e = center(b.getBoundingClientRect());
+    const ang = Math.atan2(e.y - s.y, e.x - s.x), len = Math.hypot(e.x - s.x, e.y - s.y);
+    const sh = make('fx-arrow', '<svg viewBox="0 0 70 12"><path d="M2 6H62" stroke="#e8d9b0" stroke-width="2.4"/><path d="M62 1 70 6 62 11Z" fill="#d6d6e0"/><path d="M2 6 10 1M2 6 10 11M10 6 16 1M10 6 16 11" stroke="#c94a3a" stroke-width="2" fill="none"/></svg>');
+    sh.style.cssText = 'left:' + (s.x - 35) + 'px;top:' + (s.y - 6) + 'px';
+    put(sh, null, 800);
+    play('arrow');
+    const arcY = -Math.min(40, len * .12);
+    sh.animate([{ transform: 'translate(0,0) rotate(' + ang + 'rad) scale(.6)', opacity: 0 }, { opacity: 1, offset: .1 }, { transform: 'translate(' + (e.x - s.x) / 2 + 'px,' + ((e.y - s.y) / 2 + arcY) + 'px) rotate(' + ang + 'rad)', offset: .5 }, { transform: 'translate(' + (e.x - s.x) + 'px,' + (e.y - s.y) + 'px) rotate(' + ang + 'rad)', opacity: 1 }], { duration: 420, easing: 'ease-in', fill: 'both' });
+    await pause(400);
+    play('hit'); burst(e); puff(e, SPARK.fogo, 8, 40);
+    await pause(260);
+  }
+
   /* fim da partida: a Alma de quem perdeu se parte e o resultado aparece */
   async function victory(app, text, loser, viewer, dark) {
     const hud = app.querySelectorAll('.hud')[loser === viewer ? 1 : 0], orb = hud && hud.querySelector('.orb');
@@ -1025,5 +1225,5 @@
   /* alguns navegadores deixam tocar sem toque (site já visitado, atalho na tela inicial) */
   startMusic();
 
-  root.Fx = { tokenIcon, playlist: () => LIST.map(x => x.name), trackIndex: () => gi, pickTrack, onTrack: fn => { onTrack = fn; }, update, reset, table, strike, effect, showLevel, victory, calm, pull, shuffle: shuffleScene, toggle, music, error: () => play('error'), muted: () => muted, musicOff: () => noMusic, hasMusic: () => !!MUSIC };
+  root.Fx = { tokenIcon, playlist: () => LIST.map(x => x.name), trackIndex: () => gi, pickTrack, onTrack: fn => { onTrack = fn; }, update, reset, table, strike, effect, showLevel, victory, cast, howl, arrow, fuse, calm, pull, shuffle: shuffleScene, toggle, music, error: () => play('error'), muted: () => muted, musicOff: () => noMusic, hasMusic: () => !!MUSIC };
 })(typeof window !== 'undefined' ? window : globalThis);

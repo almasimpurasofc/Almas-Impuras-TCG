@@ -572,3 +572,21 @@ button.alma.target{box-shadow:0 0 0 3px var(--gold),0 0 14px var(--gold)}
 .rachas[data-n="1"] path:nth-child(-n+1),.rachas[data-n="2"] path:nth-child(-n+2),.rachas[data-n="3"] path:nth-child(-n+3),.rachas[data-n="4"] path:nth-child(-n+4),.rachas[data-n="5"] path:nth-child(-n+5),.rachas[data-n="6"] path:nth-child(-n+6){opacity:1}
 .dez{flex:none;display:inline-block;width:64px;height:8px;border-radius:99px;background:#0008;border:1px solid #ff6b6b88;overflow:hidden;align-self:center}
 .dez i{display:block;height:100%;background:linear-gradient(90deg,#ff3b3b,#ffb347);transition:width .25s linear}
+.fx-dot{position:absolute;border-radius:50%;pointer-events:none}
+.fx-bolt{position:absolute;pointer-events:none;filter:drop-shadow(0 0 6px #78d6ff)}
+.fx-tint{position:absolute;pointer-events:none;mix-blend-mode:screen}
+.fx-flask{position:absolute;width:36px;height:48px;filter:drop-shadow(0 0 8px #ffb347)}
+.fx-earth{position:absolute;transform-origin:50% 100%;filter:drop-shadow(0 4px 6px #000a)}
+.fx-earth svg{width:100%;height:100%}
+.fx-plus{position:absolute;width:32px;text-align:center;font:700 34px/1 var(--body,sans-serif);color:#b8ffc8;text-shadow:0 0 10px #3ccf7a}
+.fx-beam{position:absolute;background:linear-gradient(90deg,transparent,#ffe99b88 30%,#fff 50%,#ffe99b88 70%,transparent);filter:blur(1px);mix-blend-mode:screen}
+.fx-gear{position:absolute;width:48px;height:48px;filter:drop-shadow(0 0 8px #ffe99b)}
+.fx-gear svg{width:100%;height:100%}
+.fu-wall{position:absolute;left:50%;top:-4%;width:6px;height:108%;margin-left:-3px;background:linear-gradient(#ffe99b,#fff,#7a2cff);box-shadow:-10px 0 18px #ffe99b,10px 0 18px #7a2cff;border-radius:3px;opacity:0;z-index:2}
+.fu-wall.trinca{animation:fu-crack .35s steps(3) infinite}
+@keyframes fu-crack{50%{transform:skewX(8deg) scaleY(1.04);filter:brightness(2)}}
+.fu-spark{position:fixed;width:8px;height:8px;border-radius:50%;pointer-events:none}
+.fu-spark.l{background:#ffe99b;box-shadow:0 0 10px #ffe99b}.fu-spark.d{background:#8a4cff;box-shadow:0 0 10px #8a4cff}
+.fu-ring{position:absolute;left:50%;top:50%;width:90px;height:90px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 14px #c9a8ff;pointer-events:none;z-index:3}
+.fx-howl{position:absolute;width:120px;height:80px;border:3px solid #dfe6ff;border-radius:50%;box-shadow:0 0 14px #9fb4ff;pointer-events:none}
+.fx-arrow{position:absolute;width:70px;height:12px;pointer-events:none;filter:drop-shadow(0 0 4px #fff8)}

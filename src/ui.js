@@ -938,6 +938,29 @@
       for (let i = 0; i < frames.length; i++) {
         const f = frames[i];
         if (!live()) break;
+        if (f.type === 'howl') {
+          show(f.before);
+          await wait(120);
+          show(f.after);
+          await window.Fx.howl(app, f, hidden);
+          if (ui.playing && window.Talk) { /* a fala do Filipe vem da observação do campo */ }
+          continue;
+        }
+        if (f.type === 'arrow') {
+          show(f.before);
+          await wait(120);
+          await window.Fx.arrow(app, f);
+          continue;
+        }
+        if (f.type === 'cast') {
+          show(f.before);
+          await wait(120);
+          if (!live()) break;
+          await window.Fx.cast(app, f, viewer, hidden);
+          show(f.after);
+          await wait(200);
+          continue;
+        }
         if (f.type === 'level') {
           show(f.after);
           await window.Fx.showLevel(f.id, state.players[f.p].name);
@@ -948,6 +971,7 @@
           await wait(160);
           if (!live()) break;
           await window.Fx.effect(app, f.kind, f.uid, hidden, () => show(f.after));
+          if (f.kind === 'resiliencia') { const am = E.findUnit(state, f.uid); if (am && (am.id === 'amalia' || am.id === 'amalia_up')) window.Talk.speak('amalia_resiliencia', f.uid, 'm', C[am.id].short.replace(/ \(nível 2\)/, '')); }
           await fall(f, i);
           continue;
         }
@@ -971,7 +995,7 @@
   }
 
   /* sem jogada possível: espera um instante para o jogador perceber, e então passa a vez */
-  const stuck = () => state && state.autoPass === 'wait' && state.phase === 'play' && !state.prompt && E.context(state) === 'main' && !E.canDoAnything(state, E.whoActs(state));
+  const stuck = () => !!state && state.autoPass === 'wait' && state.phase === 'play' && !state.prompt && E.context(state) === 'main' && (!ui.net || E.whoActs(state) === ui.net.me) && !E.canDoAnything(state, E.whoActs(state));
   function idleWatch() {
     clearTimeout(ui.idleT);
     if (ui.screen !== 'game' || ui.playing || ui.covered || !stuck()) return;

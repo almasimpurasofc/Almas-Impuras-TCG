@@ -14,6 +14,21 @@
     morre_baldric_I: [['b', 'Ava... Desculpe. Acho que não vou conseguir voltar desta vez...'], ['a', 'Baldric? Não! Você prometeu, seu idiota!']],
     morre_baldric_II: [['b', 'Ava... Eu queria ter dito...'], ['a', 'Não ouse terminar essa frase, Baldric!']],
     nivel_baldric: [['b', 'Ava... me desculpa por tudo que eu fiz.'], ['a', 'Baldric... Eu não te culpo por isso.']],
+    /* soldados, comandantes e generais */
+    crimson_chega: [['s', 'Protegeremos nosso reino com nossa vida!']],
+    crimson_amalia: [['s', 'Fique atrás de nós, Vossa Alteza.']],
+    morre_crimson: [['s', 'Nosso escudo... Seguirá de pé...']],
+    valandur_chega: [['s', 'Vamos orgulhar Valandur!']],
+    valandur_eldrac: [['s', 'Vamos os defender com nossas vidas!']],
+    gorrion_chega: [['g', 'Vamos homens! Não se amedrontem!']],
+    gorrion_efeito: [['g', 'Vamos homens! Não se amedrontem!'], ['s', 'Seguiremos ao seu lado comandante!']],
+    gorrion_resposta: [['s', 'Vamos orgulhar Valandur!'], ['g', 'Homens, avante!']],
+    morre_gorrion: [['g', 'Cairei com honra...']],
+    panko_chega: [['s', 'Vamos derrubar um deles antes de cair!']],
+    panko_general: [['s', 'General, qual o próximo passo?']],
+    panko_timur: [['s', 'Comandante, seguiremos pela honra da espada e escudo.']],
+    filipe_lobo: [['f', 'Obrigado pela ajuda amigão.']],
+    amalia_resiliencia: [['m', 'Eu ainda não provei do que eu sou capaz.']],
     /* durante a partida, no começo de uma rodada com os dois em campo */
     conversa_I_1: [['a', 'Ainda guarda aquela bugiganga que encontrei para você?'], ['b', 'Claro! Você disse que dava sorte!'], ['a', 'E dava?'], ['b', 'Bem... Estou aqui, não estou?']],
     conversa_I_2: [['b', 'Aposto que ainda não consegue me vencer numa corrida!'], ['a', 'Quer mesmo passar vergonha na frente de todo mundo?']],
@@ -111,7 +126,7 @@
     }
     const el = current.el;
     el.dataset.who = who;
-    el.querySelector('b').textContent = who === 'a' ? 'Ava' : 'Baldric';
+    el.querySelector('b').textContent = (current.names && current.names[who]) || (who === 'a' ? 'Ava' : 'Baldric');
     const words = text.split(' ');
     typeOut(el.querySelector('p'), words);
     anchor();
@@ -125,12 +140,12 @@
   }
 
   /* um abate interrompe qualquer conversa que não seja sobre outro abate */
-  function say(key, owner, baldric, uids) {
-    const once = key + ':' + owner;
+  function say(key, owner, baldric, uids, extra) {
+    const once = (extra && extra.once || key) + ':' + owner;
     if (mem.said.has(once)) return false;
     mem.said.add(once);
     if (off) return false;
-    const item = { key, baldric, uids };
+    const item = { key, baldric, uids, names: extra && extra.names };
     if (key.startsWith('morre')) {
       queue = queue.filter(q => q.key.startsWith('morre'));
       if (current && !current.key.startsWith('morre')) close();
@@ -154,6 +169,7 @@
     document.querySelectorAll('.mesa .unit[data-uid]').forEach(el => places.set(+el.dataset.uid, el.getBoundingClientRect()));
     const old = mem.units, newRound = state.round > mem.round;
     mem.units = units; mem.round = state.round; mem.log = state.logCount;
+    groups(state, old, units, newRound);
     for (let p = 0; p < 2; p++) {
       const now = [...units.values()].filter(u => u.owner === p), was = [...old.values()].filter(u => u.owner === p);
       const ava = now.find(u => u.id === 'ava'), bal = now.find(u => isBaldric(u.id));
@@ -176,6 +192,46 @@
     }
   }
 
+  /* falas de uma só carta ou de um grupo (soldados, Gorrion, Filipe...). Só enfeite, uma vez por rodada. */
+  const CS = () => (root.Engine && root.Engine.CARDS) || {};
+  const nm = id => (CS()[id] || {}).short || id;
+  function groups(state, old, units, newRound) {
+    for (let p = 0; p < 2; p++) {
+      const now = [...units.values()].filter(u => u.owner === p), was = [...old.values()].filter(u => u.owner === p);
+      const fresh = now.filter(u => !old.has(u.uid)), has = ids => now.filter(u => ids.includes(u.id)), r = state.round;
+      const one = (key, once, who, names) => say(key, p, null, who, { once: once + ':r' + r, names });
+      const sc = has(['sold_crimson']), sv = has(['sold_valandur']), sp = has(['sold_panko']), gor = has(['gorrion'])[0];
+      const freshOf = ids => fresh.filter(u => ids.includes(u.id));
+      const ams = has(['amalia', 'amalia_up']);
+      if (freshOf(['sold_crimson']).length) one('crimson_chega', 'cc', { s: freshOf(['sold_crimson'])[0].uid }, { s: nm('sold_crimson') });
+      else if (sc.length && ams.length && (freshOf(['amalia', 'amalia_up']).length || newRound || !mem.seenAm)) { mem.seenAm = true; one('crimson_amalia', 'ca', { s: sc[0].uid }, { s: nm('sold_crimson') }); }
+      const deadC = was.find(u => u.id === 'sold_crimson' && !units.has(u.uid));
+      if (deadC) one('morre_crimson', 'mc', { s: deadC.uid }, { s: nm('sold_crimson') });
+      const freshSv = freshOf(['sold_valandur']), freshG = freshOf(['gorrion']);
+      if (gor && freshG.length && sv.length) one('gorrion_efeito', 'ge', { g: gor.uid, s: sv[0].uid }, { g: nm('gorrion'), s: nm('sold_valandur') });
+      else if (freshG.length) one('gorrion_chega', 'gc', { g: gor.uid }, { g: nm('gorrion') });
+      else if (freshSv.length && gor) one('gorrion_resposta', 'gr', { g: gor.uid, s: freshSv[0].uid }, { g: nm('gorrion'), s: nm('sold_valandur') });
+      else if (freshSv.length) one('valandur_chega', 'vc', { s: freshSv[0].uid }, { s: nm('sold_valandur') });
+      else if (sv.length && has(['baldric', 'baldric_up', 'isabel', 'fusao']).length && (freshOf(['baldric', 'baldric_up', 'isabel', 'fusao']).length || newRound)) one('valandur_eldrac', 've', { s: sv[0].uid }, { s: nm('sold_valandur') });
+      const deadG = was.find(u => u.id === 'gorrion' && !units.has(u.uid));
+      if (deadG) one('morre_gorrion', 'mg', { g: deadG.uid }, { g: nm('gorrion') });
+      const generals = ['filipe', 'frederick', 'luxan', 'carlos'];
+      if (freshOf(['sold_panko']).length) one('panko_chega', 'pc', { s: freshOf(['sold_panko'])[0].uid }, { s: nm('sold_panko') });
+      else if (sp.length && has(['timur', 'timur_up']).length && (freshOf(['timur', 'timur_up']).length || newRound)) one('panko_timur', 'pt', { s: sp[0].uid }, { s: nm('sold_panko') });
+      else if (sp.length && has(generals).length && (freshOf(generals).length || newRound)) one('panko_general', 'pg', { s: sp[0].uid }, { s: nm('sold_panko') });
+      const fil = has(['filipe'])[0];
+      if (fil && freshOf(['lobo']).length) one('filipe_lobo', 'fl', { f: fil.uid }, { f: nm('filipe') });
+    }
+  }
+
+  /* chamada pela tela quando Resiliência salva a Amalia */
+  function speak(key, uid, who, name) {
+    if (off || !mem) return;
+    const item = { key, baldric: null, uids: { [who]: uid }, names: { [who]: name } };
+    if (queue.length < 2) queue.push(item);
+    next();
+  }
+
   function reset() { queue = []; close(); mem = null; places.clear(); }
 
   function toggle() {
@@ -184,5 +240,5 @@
     if (off) { queue = []; close(); }
   }
 
-  root.Talk = { watch, reset, toggle, off: () => off, CONVERSAS };
+  root.Talk = { watch, speak, reset, toggle, off: () => off, CONVERSAS };
 })(typeof window !== 'undefined' ? window : globalThis);
