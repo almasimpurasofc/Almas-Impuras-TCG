@@ -432,9 +432,9 @@
   /* A Alma de quem vê é de luz; a do oponente, de trevas. O baralho fica no canto. */
   function hud(p) {
     const pl = state.players[p], mine = p === ui.viewer, side = mine ? 'luz' : 'trevas';
-    const targetAlma = mine && ui.targeting && ui.targeting.targets.includes('alma');
+    const targetAlma = ui.targeting && ui.targeting.targets.includes(mine ? 'alma' : 'foe_alma');
     const orb = `<i class="orb" aria-hidden="true"></i><span><small>Alma</small> <b>${pl.alma}</b></span>`;
-    const alma = targetAlma ? btn('almatarget', orb, `class="alma ${side} target"`) : `<span class="alma ${side}">${orb}</span>`;
+    const alma = targetAlma ? btn('almatarget', orb, `class="alma ${side} target" data-who="${mine ? 'me' : 'foe'}"`) : `<span class="alma ${side}">${orb}</span>`;
     const holds = state.attackToken === p, used = holds && state.tokenUsed && !pl.rally;
     const token = holds || pl.rally ? `<span class="token ${used ? 'used' : ''}">${used ? 'Ataque usado' : 'Ficha de ataque'}</span>` : '';
     return `<div class="hud ${mine ? 'mine' : ''}">${alma}
@@ -520,7 +520,8 @@
         barrier: 'Timur: toque num aliado para dar Barreira 1.',
         stun: 'Timur: toque num inimigo para paralisar até a próxima rodada.',
         taunt: 'Carlos Martel: toque no inimigo que será obrigado a bloqueá-lo.',
-        filipe: 'Filipe: toque no inimigo que vai sofrer 2 de dano.'
+        filipe: 'Filipe: toque no inimigo que vai sofrer 2 de dano.',
+        amalia: 'Amalia: toque na criatura inimiga que ela vai atacar.'
       }[ask.kind];
       if (ask.optional) buttons = btn('answer', 'Não usar', 'data-c="skip"');
     } else if (state.prompt) {
@@ -674,6 +675,10 @@
     escudo: [['espada', 'Combina com'], ['timur', 'Criado por'], ['espada_escudo', 'Comprado por']],
     helena: [['espadas', 'Cria e usa']],
     espadas: [['helena', 'Criada por']],
+    amalia: [['amalia_up', 'Sobe de nível para'], ['resiliencia', 'Cópia na mão vira']],
+    amalia_up: [['amalia', 'Antes de subir de nível'], ['resiliencia', 'Cópia na mão vira']],
+    resiliencia: [['amalia', 'Coloca no baralho']],
+    escudo_roch: [['amalia', 'Combina com']],
     filipe: [['lobo', 'Invoca']],
     lobo: [['filipe', 'Invocado por']]
   };
@@ -729,7 +734,7 @@
       ${sec('Combate', ['Até 5 unidades por lado. Quem tem a ficha ataca uma vez por rodada.', 'Atacante bloqueado não fere a Alma, a não ser com Atropelar. O dano nas unidades permanece.', 'Resolve da esquerda para a direita.'])}
       ${sec('Velocidades', ['Lento: fora de combate; o oponente pode responder.', 'Foco: fora de combate; resolve na hora.', 'Rápido: também em combate; pode ser respondido.', 'Instantâneo: também em combate; resolve na hora.', 'Reação: o jogo oferece quando a condição acontece.'])}
       ${sec('Palavras-chave', ['Barreira: vida extra até ser destruída; não soma, vale a maior.', 'Ataque Rápido: ao atacar, golpeia primeiro.', 'Atropelar: o dano que sobra vai para a Alma.', 'Roubo de Vida: o dano causado cura sua Alma.', 'Elusivo: só é bloqueado por Elusivo.', 'Oculto: não pode ser alvo de magias durante o combate.', 'Fúria: +1/+1 com menos da metade da vida.', 'Temporal: recupera toda a vida no início da rodada.', 'Ataque Duplo: ao atacar, golpeia primeiro e depois outra vez junto com o bloqueador.', 'Paralisado: não ataca nem bloqueia até a próxima rodada.', 'Fugaz: sai da mão no fim da rodada.', 'Consumível: usado uma vez. Outros equipamentos ficam na unidade até ela sair do campo.'])}
-      ${sec('Como o jogo interpreta as cartas', ['Troca Rápida vale quando um atacante vai acertar uma unidade sua. Basta Isabel estar em campo, no combate ou não.', 'Poção de Cura é usada fora de combate, sem passar a vez, em aliados ou na sua Alma (máximo 20).', 'Ava, Arthon, Criar Munição e Baldric nível 2 deixam você escolher a Munição. Baldric nível 1 cria uma sorteada.', 'Helena já entra equipada; se for abatida, as Espadas Luminosas voltam para a mão.', 'Bênção de Lúmen não traz velocidade na carta: o jogo trata como magia lenta.', 'Comprar Equipamento compra o equipamento mais perto do topo do baralho; se não houver, não compra nada.', 'Incapacitante acumula (+1 de mana por uso) e dura até o próximo ataque do lado da unidade.', 'Soldados de Valandur ganham +1/+1 só com um Eldrac aliado em campo (Baldric, Isabel ou Isabel e Amanda). Se perderem o bônus já feridos, podem cair.', 'Reduções de ataque e o bônus de Amalia são permanentes.', 'Baldric conta criaturas abatidas dos dois lados enquanto está em campo. Ao subir de nível, todas as cópias sobem.', 'Com o campeão em campo, as outras cópias na mão viram a magia dele: Baldric, Criar Munição Alquímica; Timur, Espada da Honra e Escudo da Ignorância.', 'Com o campo cheio não dá para invocar.'])}
+      ${sec('Como o jogo interpreta as cartas', ['Troca Rápida vale quando um atacante vai acertar uma unidade sua. Basta Isabel estar em campo, no combate ou não.', 'Poção de Cura é usada fora de combate, sem passar a vez, em aliados ou na sua Alma (máximo 20).', 'Ava, Arthon, Criar Munição e Baldric nível 2 deixam você escolher a Munição. Baldric nível 1 cria uma sorteada.', 'Helena já entra equipada; se for abatida, as Espadas Luminosas voltam para a mão.', 'Bênção de Lúmen não traz velocidade na carta: o jogo trata como magia lenta.', 'Comprar Equipamento compra o equipamento mais perto do topo do baralho; se não houver, não compra nada.', 'Incapacitante acumula (+1 de mana por uso) e dura até o próximo ataque do lado da unidade.', 'Soldados de Valandur ganham +1/+1 só com um Eldrac aliado em campo (Baldric, Isabel ou Isabel e Amanda). Se perderem o bônus já feridos, podem cair.', 'Reduções de ataque e o bônus de Amalia nível 2 são permanentes.', 'Amalia: ao ser invocada ela ataca a criatura inimiga escolhida (só criaturas, não campeões) e os dois se golpeiam ao mesmo tempo; o excesso do Atropelar vai para a Alma inimiga. A Barreira 2 dura só esse ataque. Os abates dela contam em qualquer momento (3 para subir de nível).', 'Amalia nível 2 entra com Barreira 3 ao subir de nível. Resiliência vale para qualquer unidade com Barreira, inclusive campeões.', 'Munição Alquímica Flamejante: 1 de dano em unidade ou Alma de qualquer lado; o excesso de dano em unidade vai para a Alma inimiga de quem conjurou.', 'Baldric conta criaturas abatidas dos dois lados enquanto está em campo. Ao subir de nível, todas as cópias sobem.', 'Com o campeão em campo, as outras cópias na mão viram a magia dele: Baldric, Criar Munição Alquímica; Amalia, Resiliência; Timur, Espada da Honra e Escudo da Ignorância.', 'Com o campo cheio não dá para invocar.'])}
       ${sec('Equipamentos', ['Equipar é como invocar: fora de combate, e a vez passa para o oponente.', 'Uma unidade leva um equipamento; só Espada e Escudo vão juntos.', 'Se a unidade for abatida, os equipamentos voltam para a mão. O Escudo usado para salvá-la é destruído.'])}
       ${sec('Interpretações do deck do Timur', ['Espada e Escudo (magia do Timur) é lenta: compra do baralho o equipamento escolhido; se não houver, cria um na mão.', 'Paralisar (Timur nível 2) é obrigatório e só em inimigos. A Barreira 1 é opcional.', 'Luxan dá uma ficha de ataque se você não tiver uma pronta; o oponente não perde a dele.', 'Frederick: o +0/+1 é concedido só quando ele ataca, a quem ataca à direita dele. É permanente e acumula a cada ataque. Receber o dano no lugar de um aliado vale em qualquer combate.', 'Oculto vale contra magias dos dois lados, incluindo Resiliência e Troca Rápida.', 'Lobo Atroz entra já atacando, ao lado de Filipe. Sem espaço, é destruído e não conta como criatura abatida.', 'Carlos: a escolha vale na rodada; o bloqueio é obrigatório se a unidade puder bloquear.', 'Ritmo Acelerado dá Ataque Duplo para sempre.', 'Corrente de Trovões: golpes simultâneos, um inimigo por vez, até o aliado cair.'])}
       ${btn('closerules', 'Fechar', 'class="main"')}`, 'solid', 'wide');
@@ -1007,7 +1012,7 @@
     },
     unit: d => tapUnit(+d.uid),
     info: d => { const u = E.findUnit(state, +d.uid); ui.zoom = { id: u.id, uid: u.uid, from: 'board' }; },
-    almatarget: () => send({ type: 'play', card: ui.targeting.card, target: 'alma' }),
+    almatarget: d => send({ type: 'play', card: ui.targeting.card, target: d && d.who === 'foe' ? 'foe_alma' : 'alma' }),
     lane: d => { ui.blocks[+d.i] = ui.blocker; ui.blocker = null; },
     block: () => send({ type: 'block', blocks: blocksNow() }),
     attack: () => send({ type: 'attack', units: ui.attackers.slice() }),
@@ -1047,7 +1052,7 @@
       const check = E.canPlay(state, ui.viewer, drag.uid);
       if (!check.ok) return;
       if (check.targets) {
-        for (const t of check.targets) mark(t === 'alma' ? '.hud.mine .alma' : `.unit[data-uid="${t}"]`, t === 'alma' ? 'drop' : 'target');
+        for (const t of check.targets) mark(t === 'alma' ? '.hud.mine .alma' : t === 'foe_alma' ? '.hud:not(.mine) .alma' : `.unit[data-uid="${t}"]`, /alma/.test(t) ? 'drop' : 'target');
         mark('.arena');
       } else { mark('.arena'); mark('.bench.mine'); }
     } else if (drag.kind === 'attack') mark('.arena');
@@ -1098,12 +1103,13 @@
       const check = E.canPlay(state, me, d.uid);
       if (!check.ok) { ui.error = check.reason; return; }
       if (!check.targets) { handlers.play({ uid: d.uid }); return; }
-      const unit = under.closest('.unit[data-uid]'), alma = under.closest('.hud.mine .alma');
-      const target = unit ? +unit.dataset.uid : alma ? 'alma' : null;
+      const unit = under.closest('.unit[data-uid]'), alma = under.closest('.hud.mine .alma'), foe = under.closest('.hud:not(.mine) .alma');
+      const target = unit ? +unit.dataset.uid : alma ? 'alma' : foe ? 'foe_alma' : null;
       /* abre a escolha de alvo; se soltou em cima de um alvo válido, já escolhe */
       handlers.play({ uid: d.uid });
       if (!ui.targeting || target === null || !ui.targeting.targets.includes(target)) return;
       if (target === 'alma') handlers.almatarget();
+      else if (target === 'foe_alma') handlers.almatarget({ who: 'foe' });
       else tapUnit(target);
       return;
     }

@@ -3,7 +3,7 @@
 (function (root) {
   'use strict';
   /* campeão -> carta de nível 2 */
-  const LEVEL = { baldric: 'baldric_up', timur: 'timur_up' };
+  const LEVEL = { baldric: 'baldric_up', timur: 'timur_up', amalia: 'amalia_up' };
 
   const snapshot = (s, actor) => ({
     names: s.players.map(p => p.name).join('|'), log: s.logCount, round: s.round, winner: s.winner,
@@ -138,6 +138,11 @@
     death: t => { tone(t, 300, 0.55, { to: 55, type: 'sawtooth', vol: 0.09 }); hiss(t, 0.4, 700, { to: 120, type: 'lowpass', vol: 0.2 }); },
     soul: t => { tone(t, 90, 0.45, { to: 40, vol: 0.4 }); tone(t, 620, 0.25, { to: 310, type: 'triangle', vol: 0.08 }); },
     heal: t => chord(t, [660, 880], 0.09, 0.25, { vol: 0.08 }),
+    slash: t => { hiss(t, 0.2, 3600, { to: 700, vol: 0.22 }); tone(t, 1100, 0.14, { to: 220, type: 'sawtooth', vol: 0.06 }); },
+    thunder: t => { hiss(t, 1, 700, { to: 70, type: 'lowpass', vol: 0.32 }); tone(t, 80, 0.9, { to: 32, vol: 0.32 }); },
+    zap: t => { hiss(t, 0.16, 5200, { to: 1400, vol: 0.16 }); tone(t, 1900, 0.11, { to: 260, type: 'sawtooth', vol: 0.05 }); },
+    quake: t => { tone(t, 110, 0.5, { to: 40, type: 'triangle', vol: 0.3 }); hiss(t, 0.35, 500, { to: 120, type: 'lowpass', vol: 0.25 }); },
+    rise: t => chord(t, [330, 440, 554, 740, 988], 0.1, 0.7, { type: 'triangle', vol: 0.11 }),
     level: t => { chord(t, [523, 659, 784, 1047, 1319], 0.12, 0.5, { type: 'triangle', vol: 0.14 }); chord(t + 0.7, [523, 784, 1047], 0, 1.1, { vol: 0.09 }); hiss(t, 1, 300, { to: 6000, vol: 0.07 }); },
     win: t => chord(t, [523, 659, 784, 1047], 0.15, 0.6, { type: 'triangle', vol: 0.14 }),
     lose: t => chord(t, [392, 330, 262, 196], 0.2, 0.6, { type: 'triangle', vol: 0.12 })
@@ -187,7 +192,8 @@
     document.body.appendChild(el);
     if (scene.start) scene.start(el);
     showing = { el, done: scene.done, timer: setTimeout(nextScene, scene.time) };
-    play(scene.sound, 0.15);
+    if (scene.sound) play(scene.sound, 0.15);
+    for (const [n, d] of scene.sounds || []) play(n, d);
   }
 
   function scene(item) {
@@ -198,12 +204,201 @@
   const picture = (cls, id) => '<img class="' + cls + '" alt="" src="' + IMG_FULL[id] + '">';
   const escape = t => String(t).replace(/[&<>"]/g, c => '&#' + c.charCodeAt(0) + ';');
 
+  /* Subida de nível: cada herói tem a sua cena. Baldric cai e renasce; Amalia golpeia e ergue a Barreira; Timur chama raios. */
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const HERO = {
+    baldric: { time: 6400, sounds: [['slash', 0.5], ['death', 0.95], ['soul', 2.4], ['rise', 3.5]], start: heroBaldric },
+    amalia: { time: 6600, sounds: [['slash', 0.5], ['quake', 0.55], ['slash', 0.85], ['quake', 0.9], ['slash', 1.2], ['quake', 1.25], ['slash', 1.55], ['barrier', 2], ['barrier', 2.15], ['rise', 2.7]], start: heroAmalia },
+    timur: { time: 6400, sounds: [['thunder', 0.2], ['zap', 0.5], ['zap', 0.9], ['thunder', 1.5], ['rise', 2.5], ['zap', 3.2], ['zap', 4]], start: heroTimur }
+  };
+
+  /* ajudantes das cenas: tudo some junto com a cena */
+  function toolkit(el) {
+    const stage = el.querySelector('.lv-stage'), card = el.querySelector('.lv-card'), fx = el.querySelector('.lv-fx'), title = el.querySelector('.lv-title');
+    const live = () => el.isConnected;
+    const at = (ms, fn) => setTimeout(() => { if (live()) fn(); }, ms);
+    const piece = (cls, css, parent) => { const d = make(cls); Object.assign(d.style, css || {}); (parent || fx).appendChild(d); return d; };
+    const go = (d, frames, opt) => d.animate(frames, Object.assign({ fill: 'both', easing: 'ease-out' }, opt));
+    const flip = (ms, dur) => at(ms, () => go(card, [{ transform: 'rotateY(0) scale(.9)' }, { transform: 'rotateY(90deg) scale(1.18)', offset: .5 }, { transform: 'rotateY(180deg) scale(1)' }], { duration: dur || 1000, easing: 'cubic-bezier(.45,.05,.25,1)' }));
+    const pop = ms => at(ms, () => go(title, [{ opacity: 0, transform: 'scale(.6)' }, { opacity: 1, transform: 'scale(1.12)', offset: .7 }, { opacity: 1, transform: 'scale(1)' }], { duration: 600 }));
+    const shake = (px, dur) => go(stage, [{ transform: 'translate(0,0)' }, { transform: 'translate(' + rnd(-px, px) + 'px,' + rnd(-px, px) + 'px)' }, { transform: 'translate(' + rnd(-px, px) + 'px,' + rnd(-px, px) + 'px)' }, { transform: 'translate(0,0)' }], { duration: dur || 260 });
+    const flash = (color, peak, dur) => { const f = piece('lv-flash', { background: color }, el); go(f, [{ opacity: 0 }, { opacity: peak, offset: .15 }, { opacity: 0 }], { duration: dur || 600 }).onfinish = () => f.remove(); };
+    const rect = () => stage.getBoundingClientRect();
+    return { stage, card, fx, title, live, at, piece, go, flip, pop, shake, flash, rect };
+  }
+  function calmEnd(k) { k.card.style.transform = 'rotateY(180deg)'; k.title.style.opacity = 1; }
+
+  function heroBaldric(el) {
+    const k = toolkit(el);
+    if (calm()) return calmEnd(k);
+    const COLS = 4, ROWS = 5;
+    const shards = id => Array.from({ length: COLS * ROWS }, (_, i) => {
+      const c = i % COLS, r = Math.floor(i / COLS);
+      const d = k.piece('lv-shard', { left: c * 100 / COLS + '%', top: r * 100 / ROWS + '%', width: 100 / COLS + '%', height: 100 / ROWS + '%',
+        backgroundImage: 'url(' + IMG_FULL[id] + ')', backgroundSize: COLS * 100 + '% ' + ROWS * 100 + '%', backgroundPosition: c * 100 / (COLS - 1) + '% ' + r * 100 / (ROWS - 1) + '%' });
+      d.hidden = true; d.dataset.c = c; d.dataset.r = r;
+      return d;
+    });
+    const dark = k.piece('bd-dark', {}, el);
+    k.go(dark, [{ opacity: 0 }, { opacity: .8, offset: .22 }, { opacity: .8, offset: .62 }, { opacity: 0 }], { duration: 3600, delay: 850, easing: 'linear' });
+    /* golpe vermelho */
+    k.at(450, () => {
+      const sl = k.piece('bd-slash');
+      k.go(sl, [{ transform: 'rotate(-34deg) scaleX(0)', opacity: 1 }, { transform: 'rotate(-34deg) scaleX(1)', opacity: 1, offset: .35 }, { transform: 'rotate(-34deg) scaleX(1)', opacity: 0 }], { duration: 480 });
+      k.go(k.card, [{ filter: 'none' }, { filter: 'brightness(2.4) saturate(0) sepia(1) hue-rotate(-30deg)', offset: .3 }, { filter: 'none' }], { duration: 420, delay: 120, fill: 'none' });
+      k.shake(7, 300);
+    });
+    /* a carta cai em pedaços */
+    k.at(900, () => {
+      k.card.style.visibility = 'hidden';
+      shards('baldric').forEach(d => {
+        d.hidden = false;
+        const c = +d.dataset.c, r = +d.dataset.r;
+        k.go(d, [{ transform: 'none', opacity: 1 }, { transform: 'translate(' + (c - 1.5) * rnd(50, 110) + 'px,' + ((r - 2) * rnd(20, 60) + rnd(120, 300)) + 'px) rotate(' + rnd(-160, 160) + 'deg) scale(' + rnd(.6, 1) + ')', opacity: 0 }],
+          { duration: rnd(1100, 1500), easing: 'cubic-bezier(.4,0,.9,.6)' }).onfinish = () => d.remove();
+      });
+      for (let i = 0; i < 16; i++) {
+        const e = k.piece('bd-ember', { left: rnd(15, 85) + '%', top: rnd(35, 80) + '%' });
+        k.go(e, [{ transform: 'translate(0,0) scale(1)', opacity: 0 }, { opacity: .9, offset: .2 }, { transform: 'translate(' + rnd(-40, 40) + 'px,' + -rnd(90, 220) + 'px) scale(.2)', opacity: 0 }], { duration: rnd(1200, 2000), delay: rnd(0, 700), easing: 'ease-out' }).onfinish = () => e.remove();
+      }
+    });
+    /* batimento: ele se recusa a cair */
+    for (const ms of [2300, 2750]) k.at(ms, () => {
+      const h = k.piece('bd-heart');
+      k.go(h, [{ transform: 'scale(.5)', opacity: .85 }, { transform: 'scale(1.7)', opacity: 0 }], { duration: 700 }).onfinish = () => h.remove();
+    });
+    /* os pedaços do novo Baldric voltam de longe */
+    k.at(2600, () => {
+      const back = shards('baldric_up');
+      back.forEach((d, i) => {
+        d.hidden = false;
+        k.go(d, [{ transform: 'translate(' + rnd(-340, 340) + 'px,' + rnd(-380, 300) + 'px) rotate(' + rnd(-200, 200) + 'deg) scale(.35)', opacity: 0 }, { opacity: 1, offset: .5 }, { transform: 'none', opacity: 1 }],
+          { duration: 900, delay: i * 22, easing: 'cubic-bezier(.2,.8,.3,1)' });
+      });
+      k.at(1000, () => {
+        k.flash('radial-gradient(circle,#fff7d0,#ff9a3c88 55%,transparent 75%)', .95, 800);
+        k.card.style.visibility = 'visible';
+        k.card.style.transform = 'rotateY(180deg)';
+        k.go(k.card, [{ filter: 'brightness(2.2)' }, { filter: 'none' }], { duration: 900, fill: 'none' });
+        back.forEach(d => d.remove());
+        k.shake(9, 360);
+        for (let i = 0; i < 30; i++) {
+          const petal = k.piece('bd-petal', { left: rnd(-10, 100) + '%', top: rnd(60, 110) + '%', '--r': rnd(-40, 40) + 'deg' });
+          k.go(petal, [{ transform: 'translate(0,0) rotate(0)', opacity: 0 }, { opacity: 1, offset: .15 }, { transform: 'translate(' + rnd(-70, 70) + 'px,' + -rnd(260, 520) + 'px) rotate(' + rnd(-260, 260) + 'deg)', opacity: 0 }], { duration: rnd(1800, 2800), delay: rnd(0, 900), easing: 'ease-out' }).onfinish = () => petal.remove();
+        }
+      });
+    });
+    k.pop(3700);
+  }
+
+  function heroAmalia(el) {
+    const k = toolkit(el);
+    if (calm()) return calmEnd(k);
+    const slash = ms => k.at(ms, () => {
+      const ang = rnd(-70, 70), x = rnd(5, 95), y = rnd(15, 85);
+      const sl = k.piece('am-slash', { left: x + '%', top: y + '%', '--a': ang + 'deg' });
+      k.go(sl, [{ transform: 'translate(-50%,-50%) rotate(' + ang + 'deg) scaleX(0)', opacity: 1 }, { transform: 'translate(-50%,-50%) rotate(' + ang + 'deg) scaleX(1)', opacity: 1, offset: .35 }, { transform: 'translate(-50%,-50%) rotate(' + ang + 'deg) scaleX(1)', opacity: 0 }], { duration: 420 }).onfinish = () => sl.remove();
+      const ring = k.piece('am-ring', { left: x + '%', top: y + '%' });
+      k.go(ring, [{ transform: 'translate(-50%,-50%) scale(.1)', opacity: .9 }, { transform: 'translate(-50%,-50%) scale(2.6)', opacity: 0 }], { duration: 700 }).onfinish = () => ring.remove();
+      for (let i = 0; i < 7; i++) {
+        const rock = k.piece('am-rock', { left: x + '%', top: y + '%', '--s': rnd(7, 16) + 'px' });
+        const a = rnd(0, Math.PI * 2), d = rnd(60, 190);
+        k.go(rock, [{ transform: 'translate(0,0) rotate(0)', opacity: 1 }, { transform: 'translate(' + Math.cos(a) * d + 'px,' + (Math.sin(a) * d * .6 + 70) + 'px) rotate(' + rnd(-300, 300) + 'deg)', opacity: 0 }], { duration: rnd(700, 1100), easing: 'cubic-bezier(.2,.7,.4,1)' }).onfinish = () => rock.remove();
+      }
+      k.shake(8, 240);
+      k.go(k.card, [{ transform: 'scale(1)' }, { transform: 'scale(1.07) rotate(' + rnd(-3, 3) + 'deg)', offset: .35 }, { transform: 'scale(1)' }], { duration: 320 });
+      k.flash('radial-gradient(circle at ' + x + '% ' + y + '%,#ffd9d980,transparent 60%)', .8, 420);
+    });
+    [500, 820, 1130, 1420, 1680].forEach(slash);
+    /* a Barreira aparece em volta */
+    k.at(1950, () => {
+      const dome = k.piece('am-barrier');
+      k.go(dome, [{ transform: 'scale(.25)', opacity: 0 }, { transform: 'scale(1.12)', opacity: 1, offset: .6 }, { transform: 'scale(1)', opacity: 1 }], { duration: 800, easing: 'cubic-bezier(.2,.9,.3,1.2)' });
+      const wave = k.piece('am-ring big');
+      k.go(wave, [{ transform: 'translate(-50%,-50%) scale(.3)', opacity: 1 }, { transform: 'translate(-50%,-50%) scale(3.2)', opacity: 0 }], { duration: 900 }).onfinish = () => wave.remove();
+      k.flash('radial-gradient(circle,#fff6c8aa,transparent 65%)', .9, 700);
+      for (let i = 0; i < 18; i++) {
+        const sp = k.piece('am-spark', { left: rnd(-8, 108) + '%', top: rnd(-6, 106) + '%' });
+        k.go(sp, [{ transform: 'scale(0)', opacity: 0 }, { transform: 'scale(1)', opacity: 1, offset: .4 }, { transform: 'scale(0) translateY(-20px)', opacity: 0 }], { duration: rnd(900, 1500), delay: rnd(0, 800), iterations: 3 });
+      }
+    });
+    k.flip(2600, 1000);
+    k.at(3000, () => { k.flash('radial-gradient(circle,#fff,#ffcf7a66 50%,transparent 75%)', .9, 700); k.shake(6, 300); });
+    k.pop(3200);
+  }
+
+  function heroTimur(el) {
+    const k = toolkit(el);
+    if (calm()) return calmEnd(k);
+    const NS = 'http://www.w3.org/2000/svg';
+    const sky = document.createElementNS(NS, 'svg');
+    sky.setAttribute('class', 'tm-sky');
+    sky.setAttribute('viewBox', '0 0 ' + root.innerWidth + ' ' + root.innerHeight);
+    el.appendChild(sky);
+    const storm = k.piece('tm-storm', {}, el);
+    k.go(storm, [{ opacity: .25 }, { opacity: .55, offset: .5 }, { opacity: .25 }], { duration: 1700, iterations: 4, easing: 'ease-in-out' });
+    const jag = (a, b, heavy) => {
+      const n = Math.round(rnd(7, 12)), dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy) || 1, nx = -dy / len, ny = dx / len;
+      const pts = [[a.x, a.y]];
+      for (let i = 1; i < n; i++) { const off = rnd(-1, 1) * len * .07; pts.push([a.x + dx * i / n + nx * off, a.y + dy * i / n + ny * off]); }
+      pts.push([b.x, b.y]);
+      return pts;
+    };
+    const bolt = (a, b, heavy) => {
+      const g = document.createElementNS(NS, 'g'), pts = jag(a, b, heavy);
+      const d = 'M' + pts.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L');
+      const mk = (cls, w) => { const path = document.createElementNS(NS, 'path'); path.setAttribute('d', d); path.setAttribute('class', cls); path.setAttribute('stroke-width', w); g.appendChild(path); };
+      mk('tm-glow', heavy ? 14 : 8); mk('tm-core', heavy ? 4 : 2.2);
+      if (heavy || Math.random() < .5) {
+        const s = pts[Math.floor(pts.length / 2)], e = { x: s[0] + rnd(-90, 90), y: s[1] + rnd(20, 110) };
+        const br = jag({ x: s[0], y: s[1] }, e), bd = 'M' + br.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L');
+        const path = document.createElementNS(NS, 'path'); path.setAttribute('d', bd); path.setAttribute('class', 'tm-core'); path.setAttribute('stroke-width', 1.6); g.appendChild(path);
+      }
+      sky.appendChild(g);
+      const f = g.animate([{ opacity: 1 }, { opacity: .2, offset: .25 }, { opacity: 1, offset: .4 }, { opacity: 0 }], { duration: heavy ? 420 : 260 });
+      f.onfinish = () => g.remove();
+      const spark = k.piece('tm-spark', { left: b.x + 'px', top: b.y + 'px' }, el);
+      k.go(spark, [{ transform: 'translate(-50%,-50%) scale(.2)', opacity: 1 }, { transform: 'translate(-50%,-50%) scale(1.6)', opacity: 0 }], { duration: 380 }).onfinish = () => spark.remove();
+    };
+    const around = () => {
+      const r = k.rect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      const a = rnd(0, Math.PI * 2), m = rnd(.62, 1.05);
+      return { x: cx + Math.cos(a) * r.width * m, y: cy + Math.sin(a) * r.height * m * .72 };
+    };
+    /* raios que saltam em volta da carta, de ponto em ponto */
+    const chain = () => {
+      let prev = { x: rnd(0, root.innerWidth), y: -10 };
+      const hops = Math.round(rnd(3, 5));
+      for (let i = 0; i < hops; i++) {
+        const next = around(), from = prev;
+        k.at(i * 70, () => bolt(from, next, false));
+        prev = next;
+      }
+      k.shake(4, 200);
+    };
+    [250, 650, 1000, 1300].forEach(ms => k.at(ms, chain));
+    /* o grande raio acerta a carta */
+    k.at(1550, () => {
+      const r = k.rect(), top = { x: r.left + r.width * .55, y: -10 };
+      bolt(top, { x: r.left + r.width / 2, y: r.top + r.height / 2 }, true);
+      k.flash('#e8f6ff', 1, 700);
+      k.shake(12, 420);
+      k.go(k.card, [{ filter: 'none' }, { filter: 'brightness(2.6) saturate(.4)', offset: .2 }, { filter: 'none' }], { duration: 700, fill: 'none' });
+    });
+    k.flip(1750, 1000);
+    k.at(2300, () => k.card.parentNode.classList.add('tm-aura'));
+    for (let ms = 2600; ms < 5600; ms += 380) k.at(ms, chain);
+    k.pop(2800);
+  }
+
   function levelUp(id, playerName, cards, done) {
+    const hero = HERO[id];
+    const stage = '<span class="lv-stage"><span class="lv-card">' + picture('lv-front', id) + picture('lv-back', LEVEL[id]) + '</span>' + (hero ? '<span class="lv-fx"></span>' : '') + '</span>';
     scene({
       done,
-      kind: 'levelup', sound: 'level', time: 4200, label: cards[id].short + ' subiu de nível',
-      html: '<span class="lv-title">Subiu de nível!</span><span class="lv-stage"><span class="lv-card">' + picture('lv-front', id) + picture('lv-back', LEVEL[id]) +
-        '</span></span><span class="lv-who">' + escape(cards[id].short + ' de ' + playerName) + '</span>'
+      kind: 'levelup' + (hero ? ' hero hero-' + id : ''), sound: hero ? '' : 'level', sounds: hero && hero.sounds, start: hero && hero.start,
+      time: hero ? hero.time : 4200, label: cards[id].short + ' subiu de nível',
+      html: '<span class="lv-title">Subiu de nível!</span>' + stage + '<span class="lv-who">' + escape(cards[id].short + ' de ' + playerName) + '</span>'
     });
   }
 

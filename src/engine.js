@@ -11,20 +11,22 @@
 
   const CARDS = {
     alfred:        { name: 'Alfred Heleganto', short: 'Alfred', type: 'criatura', cost: 1, power: 1, health: 1, elements: ['Água'], region: 'Valandur' },
-    amalia:        { name: 'Amalia Gowen, a Princesa de Crimson', short: 'Amalia', type: 'criatura', cost: 5, power: 3, health: 3, barrier: 3, elements: ['Terra'], region: 'Crimson' },
+    amalia:        { name: 'Amalia Gowen, a Princesa de Crimson', short: 'Amalia', type: 'campeao', cost: 6, power: 4, health: 3, keywords: ['atropelar'], elements: ['Terra'], region: 'Crimson' },
     amanda:        { name: 'Amanda Mitler', short: 'Amanda', type: 'criatura', cost: 3, power: 2, health: 3, elements: ['Trevas'], region: 'Valandur' },
     arthon:        { name: 'Arthon Eldrin, o Mestre Alquimista', short: 'Arthon', type: 'criatura', cost: 2, power: 1, health: 1, elements: ['Água'], region: 'Crimson' },
     ava:           { name: 'Ava Thorsten', short: 'Ava', type: 'criatura', cost: 2, power: 1, health: 2, elements: ['Neutro'], region: 'Crimson' },
     baldric:       { name: 'Baldric Eldrac, o Cavaleiro do Tormento', short: 'Baldric', type: 'campeao', cost: 2, power: 1, health: 3, elements: ['Fogo', 'Água'], region: 'Valandur' },
     gorrion:       { name: 'Gorrion, Comandante de Valandur', short: 'Gorrion', type: 'criatura', cost: 4, power: 3, health: 3, keywords: ['atropelar'], elements: ['Fogo'], region: 'Valandur' },
     isabel:        { name: 'Isabel Eldrac, a Princesa de Valandur', short: 'Isabel', type: 'criatura', cost: 3, power: 3, health: 2, elements: ['Luz'], region: 'Valandur' },
-    resiliencia:   { name: 'Resiliência', short: 'Resiliência', type: 'magia', cost: 2, speed: 'reacao', elements: ['Terra'], region: 'Crimson' },
+    escudo_roch:   { name: 'Escudo Rochoso', short: 'Escudo Rochoso', type: 'magia', cost: 3, speed: 'rapido', target: 'ally', elements: ['Terra'], region: 'Crimson' },
     sold_crimson:  { name: 'Soldados de Crimson', short: 'Sold. Crimson', type: 'criatura', cost: 2, power: 2, health: 2, barrier: 1, elements: ['Neutro'], region: 'Crimson' },
     sold_valandur: { name: 'Soldados de Valandur', short: 'Sold. Valandur', type: 'criatura', cost: 1, power: 2, health: 1, elements: ['Neutro'], region: 'Valandur' },
 
+    amalia_up:     { name: 'Amalia Gowen (nível 2)', short: 'Amalia II', type: 'campeao', cost: 6, power: 5, health: 4, barrier: 3, keywords: ['atropelar'], elements: ['Terra'], region: 'Crimson', created: true },
+    resiliencia:   { name: 'Resiliência', short: 'Resiliência', type: 'magia', cost: 2, speed: 'reacao', elements: ['Terra'], region: 'Crimson', created: true },
     baldric_up:    { name: 'Baldric Eldrac (nível 2)', short: 'Baldric II', type: 'campeao', cost: 2, power: 2, health: 4, elements: ['Fogo', 'Água'], region: 'Valandur', created: true },
     fusao:         { name: 'Isabel Eldrac e Amanda Mitler', short: 'Isabel e Amanda', type: 'criatura', cost: 6, power: 5, health: 5, elements: ['Luz', 'Trevas'], region: 'Valandur', created: true },
-    mun_fogo:      { name: 'Munição Alquímica Flamejante', short: 'Mun. Flamejante', type: 'magia', cost: 2, speed: 'rapido', fleeting: true, target: 'unit', munition: true, elements: ['Fogo'], region: 'Crimson', created: true },
+    mun_fogo:      { name: 'Munição Alquímica Flamejante', short: 'Mun. Flamejante', type: 'magia', cost: 2, speed: 'rapido', fleeting: true, target: 'any', munition: true, elements: ['Fogo'], region: 'Crimson', created: true },
     mun_incap:     { name: 'Munição Alquímica Incapacitante', short: 'Mun. Incapacitante', type: 'magia', cost: 2, speed: 'rapido', fleeting: true, target: 'unit', munition: true, elements: ['Água'], region: 'Crimson', created: true },
     mun_veneno:    { name: 'Munição Alquímica Venenosa', short: 'Mun. Venenosa', type: 'magia', cost: 2, speed: 'rapido', fleeting: true, target: 'unit', munition: true, elements: ['Água'], region: 'Crimson', created: true },
     pocao:         { name: 'Poção de Cura', short: 'Poção de Cura', type: 'equipamento', cost: 1, speed: 'foco', consumable: true, target: 'ally_or_alma', elements: ['Neutro'], region: 'Neutro', created: true },
@@ -55,14 +57,14 @@
   const MUNITIONS = ['mun_fogo', 'mun_incap', 'mun_veneno'];
   const ELDRAC = ['baldric', 'baldric_up', 'isabel', 'fusao'];
   const REGIONS = ['Valandur', 'Crimson', 'Panko', 'Fordoho', 'Artemísia'];
-  const LEVEL = { baldric: 'baldric_up', timur: 'timur_up' };
+  const LEVEL = { baldric: 'baldric_up', timur: 'timur_up', amalia: 'amalia_up' };
   const isTimur = id => id === 'timur' || id === 'timur_up';
   /* só a Espada e o Escudo podem ser usados juntos */
   const PAIR = ['espada', 'escudo'];
 
   const DEFAULT_DECK = {
     sold_valandur: 2, alfred: 2, sold_crimson: 2, arthon: 3, baldric: 3, amanda: 3,
-    ava: 3, isabel: 3, gorrion: 3, amalia: 3, resiliencia: 3
+    ava: 3, isabel: 3, gorrion: 3, amalia: 3, escudo_roch: 3
   };
 
   const TIMUR_DECK = {
@@ -71,7 +73,7 @@
   };
 
   const PRESETS = [
-    { id: 'baldric', name: 'Deck do Baldric', style: 'Controle', cards: DEFAULT_DECK },
+    { id: 'baldric', name: 'Deck do Baldric e Amalia', style: 'Controle', cards: DEFAULT_DECK },
     { id: 'timur', name: 'Deck do Timur', style: 'Equipamentos e ataque', cards: TIMUR_DECK }
   ];
 
@@ -142,7 +144,7 @@
       uid: uid || s.uid++, id, owner, damage: 0, powerMod: 0, tempPower: 0,
       barrier: CARDS[id].barrier || 0, lock: null, amandaUsed: false, saveUsed: false, seen: 0, fury: false, aura: false,
       equip: [], honor: 0, extra: [], stun: false, taunt: null, bless: 0, guardUsed: false, attacked: false,
-      killer: null, declined: false
+      killer: null, declined: false, kills: 0
     };
   }
 
@@ -256,6 +258,8 @@
     const t = CARDS[id].target;
     /* Oculto: durante o combate não pode ser alvo de magias */
     if (t === 'unit') return allUnits(s).filter(u => !(CARDS[id].type === 'magia' && hidden(s, u))).map(u => u.uid);
+    if (t === 'any') return allUnits(s).filter(u => !hidden(s, u)).map(u => u.uid).concat('alma', 'foe_alma');
+    if (t === 'ally') return s.players[p].board.filter(u => !hidden(s, u)).map(u => u.uid);
     if (t === 'ally_or_alma') return s.players[p].board.map(u => u.uid).concat('alma');
     if (t === 'equip') return s.players[p].board.filter(u => canEquip(u, id)).map(u => u.uid);
     /* Corrente de Trovões: primeiro o aliado; precisa haver pelo menos um inimigo */
@@ -332,7 +336,7 @@
   }
 
   /* Com o campeão em campo, as cópias na mão viram a magia dele; sem ele, voltam a ser o campeão. */
-  const CHAMPION_SPELL = { baldric: 'criar_mun', timur: 'espada_escudo' };
+  const CHAMPION_SPELL = { baldric: 'criar_mun', timur: 'espada_escudo', amalia: 'resiliencia' };
   function syncChampionSpells(s) {
     for (const pl of s.players) {
       for (const [base, spell] of Object.entries(CHAMPION_SPELL)) {
@@ -415,6 +419,10 @@
       case 'filipe':
         s.queue.unshift({ op: 'ask', kind: 'filipe', source: uid });
         break;
+      case 'amalia':
+      case 'amalia_up':
+        s.queue.unshift({ op: 'ask', kind: 'amalia', source: uid });
+        break;
     }
   }
 
@@ -457,7 +465,7 @@
         }
         hit.stage = 1;
       } else if (hit.stage === 1) {
-        if (def(t).type === 'criatura' && !hidden(s, t) && t.barrier > 0 && hit.amt >= t.barrier && findReaction(s, p, 'resiliencia'))
+        if (!hidden(s, t) && t.barrier > 0 && hit.amt >= t.barrier && findReaction(s, p, 'resiliencia'))
           return { type: 'resiliencia', player: p, index, target: t.uid, amount: hit.amt, source: hit.src };
         hit.stage = 2;
       } else if (hit.stage === 2) {
@@ -531,6 +539,7 @@
     if (first) pl.leveled.push(base);
     for (const u of pl.board) if (u.id === base) { u.id = up; log(s, CARDS[base].short + ' de ' + pl.name + ' subiu de nível!'); }
     for (const c of pl.hand.concat(pl.deck)) if (c.id === base) c.id = up;
+    for (const u of pl.board) if (u.id === up && CARDS[up].barrier) giveBarrier(u, CARDS[up].barrier);
     if (first && s.combat) record(s, { type: 'level', p, id: base, after: snap(s) });
   }
 
@@ -593,6 +602,11 @@
       const k = u.killer ? findUnit(s, u.killer) : null;
       if (k && k.equip.includes('espada') && k.honor < 3) { k.honor += 1; log(s, 'Espada da Honra: ' + def(k).short + ' ganha +1/+1.'); }
     }
+    for (const u of dying) {
+      const k = u.killer ? findUnit(s, u.killer) : null;
+      if (k && k.owner !== u.owner) k.kills += 1;
+    }
+    for (let p = 0; p < 2; p++) if (s.players[p].board.some(u => u.id === 'amalia' && u.kills >= 3)) levelUp(s, p, 'amalia');
     const creatures = dying.filter(u => def(u).type === 'criatura').length;
     const avaFell = dying.some(u => u.id === 'ava');
     for (let p = 0; p < 2; p++) {
@@ -647,9 +661,14 @@
       const { id, owner, target } = op.item;
       const d = CARDS[id];
       const unit = Array.isArray(target) ? findUnit(s, target[0]) : typeof target === 'number' ? findUnit(s, target) : null;
-      if (d.target && target !== 'alma' && !unit) { log(s, d.short + ' não encontrou o alvo.'); return; }
+      if (d.target && target !== 'alma' && target !== 'foe_alma' && !unit) { log(s, d.short + ' não encontrou o alvo.'); return; }
       log(s, d.short + ' de ' + name(s, owner) + ' resolve' + (unit ? ' em ' + def(unit).short : '') + '.');
-      if (id === 'mun_fogo') s.queue.unshift({ op: 'damage', hits: [{ src: null, srcOwner: owner, tgt: unit.uid, amt: 2, kind: 'spell', overwhelm: true, stage: 0 }] });
+      if (id === 'mun_fogo') {
+        if (target === 'alma') damageAlma(s, owner, 1);
+        else if (target === 'foe_alma') damageAlma(s, 1 - owner, 1);
+        else s.queue.unshift({ op: 'damage', hits: [{ src: null, srcOwner: owner, tgt: unit.uid, amt: 1, kind: 'spell', overwhelm: true, stage: 0 }] });
+      }
+      if (id === 'escudo_roch') giveBarrier(unit, 2);
       if (id === 'mun_veneno') reducePower(s, unit);
       if (id === 'criar_mun') {
         const pl = s.players[owner];
@@ -692,6 +711,7 @@
       const list = op.kind === 'barrier' ? own.filter(x => x.barrier < 1)
         : op.kind === 'stun' ? foes.filter(x => !x.stun)
         : op.kind === 'taunt' ? foes.filter(x => !x.stun)
+        : op.kind === 'amalia' ? foes.filter(x => def(x).type === 'criatura' && !hidden(s, x))
         : foes;
       if (!list.length) return;
       s.prompt = { type: 'target', kind: op.kind, player: u.owner, source: u.uid, targets: list.map(x => x.uid), optional: op.kind === 'barrier' };
@@ -704,6 +724,8 @@
       const strike = (x, y) => ({ src: x.uid, srcOwner: x.owner, tgt: y.uid, amt: power(x), kind: 'effect', lifesteal: hasKw(x, 'roubo_de_vida'), stage: 0 });
       s.queue.unshift({ op: 'damage', hits: [strike(a, b), strike(b, a)] });
     },
+
+    endDuel: (s, op) => { const u = findUnit(s, op.uid); if (u) u.barrier = Math.min(u.barrier, op.prev); },
 
     /* efeitos "ao atacar" */
     onAttack: s => {
@@ -817,7 +839,7 @@
         u.stun = false;
         u.taunt = null;
         if (hasKw(u, 'temporal')) { u.damage = 0; updateFury(u); }
-        if (u.id === 'amalia' && u.barrier > 0) { u.powerMod += 1; log(s, 'Amalia ganha +1 de ataque.'); }
+        if (u.id === 'amalia_up' && u.barrier > 0) { u.powerMod += 1; log(s, 'Amalia ganha +1 de ataque.'); }
       }
       const failed = [0, 1].filter(p => !draw(s, p));
       if (failed.length) {
@@ -992,6 +1014,13 @@
       if (pr.kind === 'barrier') { giveBarrier(t, 1); log(s, def(src).short + ' concede Barreira 1 a ' + def(t).short + '.'); }
       if (pr.kind === 'stun') { t.stun = true; log(s, def(src).short + ' paralisa ' + def(t).short + '.'); }
       if (pr.kind === 'taunt') { t.taunt = src.uid; log(s, def(t).short + ' fica obrigado(a) a bloquear ' + def(src).short + '.'); }
+      if (pr.kind === 'amalia') {
+        const prev = src.barrier;
+        giveBarrier(src, 2);
+        log(s, def(src).short + ' ataca ' + def(t).short + ' e recebe Barreira 2 até o fim do ataque.');
+        const hit = (x, y, first) => ({ src: x.uid, srcOwner: x.owner, tgt: y.uid, amt: power(x), kind: 'effect', overwhelm: first && hasKw(x, 'atropelar'), stage: 0 });
+        s.queue.unshift({ op: 'damage', hits: [hit(src, t, true), hit(t, src, false)] }, { op: 'deaths' }, { op: 'endDuel', uid: src.uid, prev });
+      }
       if (pr.kind === 'filipe') {
         s.queue.unshift({ op: 'damage', hits: [{ src: src.uid, srcOwner: p, tgt: t.uid, amt: 2, kind: 'effect', stage: 0 }] }, { op: 'deaths' });
       }
@@ -1033,7 +1062,8 @@
         payFor(s, p, card);
         discard(s, p, card);
         hit.resilient = true;
-        log(s, name(s, p) + ' usa Resiliência.');
+        insertInDeck(s, p, championId(s.players[p], 'amalia'));
+        log(s, name(s, p) + ' usa Resiliência e coloca uma Amalia no próprio baralho.');
       }
       hit.stage = 2;
     } else if (pr.type === 'fusao') {

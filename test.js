@@ -40,21 +40,28 @@ test('bloqueio: dano simultâneo e Barreira', () => {
   assert(!alive(s, b)); assert.strictEqual(a.damage, 2); assert.strictEqual(s.players[1].alma, 20);
 });
 test('Resiliência mantém 1 de Barreira', () => {
-  const s = game(), a = unit(s, 0, 'gorrion'), b = unit(s, 1, 'sold_crimson'); card(s, 1, 'resiliencia');
+  const s = game(), a = unit(s, 0, 'gorrion'), b = unit(s, 1, 'sold_crimson'); unit(s, 1, 'amalia'); card(s, 1, 'resiliencia');
   fight(s, [a], { 0: b.uid });
   assert.strictEqual(s.prompt.type, 'resiliencia');
   act(s, { type: 'answer', player: 1, choice: 'yes' });
   assert(alive(s, b)); assert.strictEqual(b.barrier, 1); assert.strictEqual(b.damage, 0);
 });
-test('Flamejante: sobra vai para a Alma inimiga', () => {
-  const s = game(), v = unit(s, 1, 'alfred'), c = card(s, 0, 'mun_fogo');
-  act(s, { type: 'play', player: 0, card: c.uid, target: v.uid }); act(s, { type: 'ok', player: 0 });
-  assert(!alive(s, v)); assert.strictEqual(s.players[1].alma, 19);
+test('Flamejante: 1 de dano na Alma, e sobra vai para a Alma inimiga', () => {
+  const s = game(), c = card(s, 0, 'mun_fogo');
+  assert(E.canPlay(s, 0, c.uid).targets.includes('alma') && E.canPlay(s, 0, c.uid).targets.includes('foe_alma'));
+  act(s, { type: 'play', player: 0, card: c.uid, target: 'foe_alma' }); act(s, { type: 'ok', player: 0 });
+  assert.strictEqual(s.players[1].alma, 19);
+  const s2 = game(), v = unit(s2, 1, 'alfred'); v.damage = 0; v.powerMod = 0; v.tempPower = 0; E.CARDS.alfred.health; const c2 = card(s2, 0, 'mun_fogo');
+  act(s2, { type: 'play', player: 0, card: c2.uid, target: v.uid }); act(s2, { type: 'ok', player: 0 });
+  assert(!alive(s2, v)); assert.strictEqual(s2.players[1].alma, 20);
+  const s3 = game(), w = unit(s3, 1, 'alfred'); w.damage = 1; const c3 = card(s3, 0, 'mun_fogo');
+  act(s3, { type: 'play', player: 0, card: c3.uid, target: w.uid }); act(s3, { type: 'ok', player: 0 });
+  assert.strictEqual(s3.players[1].alma, 19);
 });
 test('Flamejante: Barreira conta antes da sobra', () => {
   const s = game(), v = unit(s, 1, 'sold_crimson'), c = card(s, 0, 'mun_fogo');
   act(s, { type: 'play', player: 0, card: c.uid, target: v.uid }); act(s, { type: 'ok', player: 0 });
-  assert(alive(s, v)); assert.strictEqual(E.health(v), 1); assert.strictEqual(s.players[1].alma, 20);
+  assert(alive(s, v)); assert.strictEqual(E.health(v), 2); assert.strictEqual(v.barrier, 0); assert.strictEqual(s.players[1].alma, 20);
 });
 test('Baldric vira magia e volta a ser campeão', () => {
   const s = game(), c = card(s, 0, 'baldric'), d = card(s, 0, 'baldric');
@@ -71,10 +78,10 @@ test('Baldric vira magia e volta a ser campeão', () => {
   s.players[0].board = []; run(s); assert.strictEqual(e.id, 'baldric');
 });
 test('Baldric sobe de nível ao ver Ava cair, e a salvação funciona', () => {
-  const s = game(), bal = unit(s, 0, 'baldric'), ava = unit(s, 1, 'ava'), c = card(s, 0, 'mun_fogo');
+  const s = game(), bal = unit(s, 0, 'baldric'), ava = unit(s, 1, 'ava'), c = card(s, 0, 'mun_fogo'); ava.damage = 1;
   act(s, { type: 'play', player: 0, card: c.uid, target: ava.uid }); act(s, { type: 'ok', player: 0 });
   assert.strictEqual(bal.id, 'baldric_up');
-  bal.damage = 2; const v = unit(s, 1, 'gorrion'), c2 = card(s, 0, 'mun_fogo'); s.priority = 0;
+  bal.damage = 3; const v = unit(s, 1, 'gorrion'), c2 = card(s, 0, 'mun_fogo'); s.priority = 0;
   act(s, { type: 'play', player: 0, card: c2.uid, target: bal.uid }); act(s, { type: 'ok', player: 0 });
   assert(alive(s, bal)); assert.strictEqual(E.health(bal), 1); assert(!alive(s, v));
 });
@@ -89,26 +96,49 @@ test('Isabel e Amanda protegem um aliado', () => {
   assert(alive(s, b)); assert.strictEqual(f.damage, 3); assert.strictEqual(E.power(a), 2);
 });
 test('Troca Rápida redireciona o golpe', () => {
-  const s = game(), a = unit(s, 0, 'gorrion'), b = unit(s, 1, 'amalia'), i = unit(s, 1, 'isabel'); card(s, 1, 'troca');
+  const s = game(), a = unit(s, 0, 'gorrion'), b = unit(s, 1, 'amalia_up'), i = unit(s, 1, 'isabel'); card(s, 1, 'troca');
   fight(s, [a], { 0: b.uid }); assert.strictEqual(s.prompt.type, 'troca');
   act(s, { type: 'answer', player: 1, choice: 'yes' });
   assert(!alive(s, i)); assert.strictEqual(b.barrier, 3);
 });
 test('Troca Rápida vale com Isabel também no combate', () => {
-  const s = game(), a = unit(s, 0, 'gorrion'), a2 = unit(s, 0, 'alfred'), b = unit(s, 1, 'amalia'), i = unit(s, 1, 'isabel'); card(s, 1, 'troca');
+  const s = game(), a = unit(s, 0, 'gorrion'), a2 = unit(s, 0, 'alfred'), b = unit(s, 1, 'amalia_up'), i = unit(s, 1, 'isabel'); card(s, 1, 'troca');
   fight(s, [a, a2], { 0: b.uid, 1: i.uid }); assert.strictEqual(s.prompt.type, 'troca');
   act(s, { type: 'answer', player: 1, choice: 'yes' });
   assert(!alive(s, i)); assert.strictEqual(b.barrier, 3);
 });
 test('Amanda reduz o ataque uma vez', () => {
-  const s = game(), a = unit(s, 0, 'amalia'), m = unit(s, 1, 'amanda'); fight(s, [a], { 0: m.uid });
-  assert.strictEqual(E.power(a), 2); assert(a.barrier === 1);
+  const s = game(), a = unit(s, 0, 'amalia_up'), m = unit(s, 1, 'amanda'); fight(s, [a], { 0: m.uid });
+  assert.strictEqual(E.power(a), 4); assert(a.barrier === 1);
 });
 test('Gorrion e Amalia', () => {
-  const s = game(), am = unit(s, 0, 'amalia'), g = card(s, 0, 'gorrion');
-  act(s, { type: 'play', player: 0, card: g.uid }); assert.strictEqual(E.power(am), 4);
-  endRound(s); assert.strictEqual(E.power(am), 4);
+  const s = game(), am = unit(s, 0, 'amalia_up'), g = card(s, 0, 'gorrion');
+  act(s, { type: 'play', player: 0, card: g.uid }); assert.strictEqual(E.power(am), 6);
+  endRound(s); assert.strictEqual(E.power(am), 6);
 });
+test('Amalia: ataca ao ser invocada com Barreira 2 e sobe de nível com 3 abates', () => {
+  const s = game(), v = unit(s, 1, 'alfred'), c = card(s, 0, 'amalia');
+  act(s, { type: 'play', player: 0, card: c.uid });
+  s.queue.length && run(s);
+  assert.strictEqual(s.prompt.type, 'target'); assert.strictEqual(s.prompt.kind, 'amalia');
+  act(s, { type: 'answer', player: 0, choice: v.uid });
+  const am = s.players[0].board.find(u => u.id === 'amalia');
+  assert(!alive(s, v)); assert.strictEqual(am.damage, 0); assert.strictEqual(am.barrier, 0); assert.strictEqual(am.kills, 1);
+  assert.strictEqual(s.players[1].alma, 20 - 3);
+  am.kills = 2; const w = unit(s, 1, 'alfred'); s.players[0].board.forEach(u => { u.lock = null; });
+  w.killer = am.uid; w.damage = 1; run(s); s.queue.unshift({ op: 'deaths' }); run(s);
+  assert.strictEqual(am.id, 'amalia_up'); assert.strictEqual(am.barrier, 3);
+});
+test('Escudo Rochoso dá Barreira 2; Resiliência cria Amalia no baralho', () => {
+  const s = game(), a = unit(s, 0, 'gorrion'), c = card(s, 0, 'escudo_roch');
+  act(s, { type: 'play', player: 0, card: c.uid, target: a.uid }); act(s, { type: 'ok', player: 0 });
+  assert.strictEqual(a.barrier, 2);
+  const s2 = game(), x = unit(s2, 0, 'gorrion'), y = unit(s2, 1, 'sold_crimson'); unit(s2, 1, 'amalia'); card(s2, 1, 'resiliencia');
+  const n = s2.players[1].deck.length;
+  fight(s2, [x], { 0: y.uid }); act(s2, { type: 'answer', player: 1, choice: 'yes' });
+  assert.strictEqual(s2.players[1].deck.length, n + 1);
+});
+
 test('Arthon, Alfred, Isabel, Ava', () => {
   const s = game();
   const play = id => { const c = card(s, 0, id); s.priority = 0; act(s, { type: 'play', player: 0, card: c.uid }); };
@@ -160,16 +190,16 @@ test('palavras-chave futuras', () => {
 
 test('valores das cartas corrigidas', () => {
   const v = { alfred: [1, 1, 1], sold_valandur: [1, 2, 1], arthon: [2, 1, 1], ava: [2, 1, 2], amanda: [3, 2, 3], isabel: [3, 3, 2],
-    fusao: [6, 5, 5], baldric: [2, 1, 3], baldric_up: [2, 2, 4], gorrion: [4, 3, 3], amalia: [5, 3, 3] };
+    fusao: [6, 5, 5], baldric: [2, 1, 3], baldric_up: [2, 2, 4], gorrion: [4, 3, 3], amalia: [6, 4, 3], amalia_up: [6, 5, 4] };
   for (const [id, [c, p, h]] of Object.entries(v)) { const d = E.CARDS[id]; assert.deepStrictEqual([d.cost, d.power, d.health], [c, p, h], id); }
-  assert.strictEqual(E.CARDS.amalia.barrier, 3);
+  assert.strictEqual(E.CARDS.amalia_up.barrier, 3);
 });
 test('Soldados de Valandur ganham e perdem o bônus', () => {
   const s = game(), sv = unit(s, 0, 'sold_valandur'); run(s); assert.strictEqual(E.power(sv), 2);
   unit(s, 1, 'baldric'); run(s); assert.strictEqual(E.power(sv), 2, 'Eldrac inimigo não conta');
   const c = card(s, 0, 'isabel'); act(s, { type: 'play', player: 0, card: c.uid });
   assert.strictEqual(E.power(sv), 3); assert.strictEqual(E.health(sv), 2);
-  sv.damage = 1; const isa = s.players[0].board.find(u => u.id === 'isabel');
+  sv.damage = 1; const isa = s.players[0].board.find(u => u.id === 'isabel'); isa.damage = 1;
   const m = card(s, 1, 'mun_fogo'); act(s, { type: 'play', player: 1, card: m.uid, target: isa.uid }); act(s, { type: 'ok', player: 1 });
   while (s.stack.length) act(s, { type: 'ok', player: s.priority });
   assert(!alive(s, isa)); assert(!alive(s, sv), 'ferido, cai ao perder o bônus');
@@ -196,7 +226,7 @@ test('Incapacitante acumula e depois acaba', () => {
 
 test('efeitos: subida de nível, morte e magia são percebidas', () => {
   const fx = require('./src/fx.js');
-  const s = game(); unit(s, 0, 'baldric'); const ava = unit(s, 0, 'ava'); run(s);
+  const s = game(); unit(s, 0, 'baldric'); const ava = unit(s, 0, 'ava'); ava.damage = 1; run(s);
   const before = fx.snapshot(s);
   assert.deepStrictEqual(fx.diff(before, fx.snapshot(s), E.CARDS), []);
   const m = card(s, 0, 'mun_fogo'); s.priority = 0;
@@ -217,7 +247,7 @@ test('decks prontos válidos e limite de duas regiões', () => {
   for (const pr of E.PRESETS) assert(E.checkDeck(pr.cards).ok, pr.id + ' ' + E.checkDeck(pr.cards).errors);
   assert.deepStrictEqual(E.regionsOf(TIMUR), ['Panko', 'Fordoho']);
   assert.deepStrictEqual(E.regionsOf(E.DEFAULT_DECK), ['Valandur', 'Crimson']);
-  const mix = Object.assign({}, E.DEFAULT_DECK, { resiliencia: 0, ritmo: 3 });
+  const mix = Object.assign({}, E.DEFAULT_DECK, { escudo_roch: 0, ritmo: 3 });
   assert(!E.checkDeck(mix).ok && /regiões/.test(E.checkDeck(mix).errors.join()));
   for (const id of ['timur_up', 'espada', 'escudo', 'lobo', 'espada_escudo']) assert(!E.deckable().includes(id), id);
 });
@@ -263,7 +293,7 @@ test('Espada ganha +1/+1 por abate, até +3', () => {
   a.honor = 3; const c = unit(s, 1, 'alfred'); s.priority = 0; s.tokenUsed = false; s.combat = null; fight(s, [a], { 0: c.uid }); assert.strictEqual(a.honor, 3);
 });
 test('Soldados de Panko ferem a Alma ao atacar, mesmo bloqueados', () => {
-  const s = game(), a = unit(s, 0, 'sold_panko'), b = unit(s, 1, 'amalia'); fight(s, [a], { 0: b.uid });
+  const s = game(), a = unit(s, 0, 'sold_panko'), b = unit(s, 1, 'amalia_up'); fight(s, [a], { 0: b.uid });
   assert.strictEqual(s.players[1].alma, 19);
   const s2 = game(), x = unit(s2, 0, 'sold_panko'); s2.players[1].alma = 1;
   act(s2, { type: 'attack', player: 0, units: [x.uid] }); assert.strictEqual(s2.phase, 'over'); assert.strictEqual(s2.winner, 0);

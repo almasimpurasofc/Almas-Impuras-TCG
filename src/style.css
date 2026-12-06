@@ -462,3 +462,42 @@ button.alma.target{box-shadow:0 0 0 3px var(--gold),0 0 14px var(--gold)}
   .mesa .hint{font-size:11px}
   .mesa .top .icobtn{padding:4px 8px}
 }
+
+/* ---- subida de nível: cenas de cada herói ---- */
+.levelup.hero{overflow:hidden;animation:lv-fade-h 6.6s ease both}
+@keyframes lv-fade-h{0%{opacity:0}4%,94%{opacity:1}100%{opacity:0}}
+.hero .lv-title{animation:none;opacity:0}
+.hero .lv-card{animation:none}
+.hero .lv-stage{position:relative;transform-style:preserve-3d}
+.hero .lv-back{animation:none;box-shadow:0 0 30px 4px var(--gold)}
+.lv-fx{position:absolute;inset:0;pointer-events:none;z-index:3}
+.lv-flash{position:fixed;inset:0;pointer-events:none;z-index:6;opacity:0}
+.lv-shard{position:absolute;background-repeat:no-repeat;will-change:transform,opacity;box-shadow:0 0 0 .5px #0008}
+.lv-shard[hidden]{display:none}
+.hero-baldric .lv-back{box-shadow:0 0 34px 6px #ff9a3c}
+/* Baldric */
+.bd-dark{position:fixed;inset:0;pointer-events:none;z-index:1;opacity:0;background:radial-gradient(circle at 50% 50%,#2a0508cc,#000 75%)}
+.bd-slash{position:absolute;left:-25%;top:48%;width:150%;height:5px;border-radius:3px;background:linear-gradient(90deg,transparent,#fff 20%,#ff3b3b 60%,transparent);box-shadow:0 0 18px 4px #ff2a2a;transform-origin:left center;opacity:0}
+.bd-ember{position:absolute;width:6px;height:6px;border-radius:50%;background:radial-gradient(circle,#ff7a3c,#5a0a0a);box-shadow:0 0 8px #ff3b1a;opacity:0}
+.bd-heart{position:absolute;left:50%;top:50%;width:70%;aspect-ratio:1;margin:-35% 0 0 -35%;border-radius:50%;background:radial-gradient(circle,#ff2a3acc,#ff2a3a33 55%,transparent 70%);opacity:0}
+.bd-petal{position:absolute;width:12px;height:16px;border-radius:50% 0 50% 0;background:linear-gradient(135deg,#ffc25a,#ff7a1c);box-shadow:0 0 8px #ffa53c;opacity:0;transform:rotate(var(--r))}
+/* Amalia */
+.am-slash{position:absolute;width:190%;height:6px;border-radius:3px;background:linear-gradient(90deg,transparent,#fff 25%,#ff8a8a 55%,#b3122f 80%,transparent);box-shadow:0 0 14px 3px #ff5a6a;transform-origin:center;opacity:0}
+.am-ring{position:absolute;width:70%;aspect-ratio:1;border-radius:50%;border:4px solid #ffb199;box-shadow:0 0 22px #ff6a4a,inset 0 0 18px #ff6a4a88;opacity:0}
+.am-ring.big{left:50%;top:50%;width:90%;border-color:#ffe9a8;box-shadow:0 0 30px #ffd36a,inset 0 0 24px #ffd36a88}
+.am-rock{position:absolute;width:var(--s);height:var(--s);background:linear-gradient(135deg,#9b7a55,#4b3622);clip-path:polygon(10% 0,90% 15%,100% 70%,55% 100%,0 80%);opacity:0}
+.am-barrier{position:absolute;inset:-14% -22%;border-radius:50%;opacity:0;
+  background:radial-gradient(closest-side,transparent 58%,#ffe9a822 72%,#ffe9a8aa 94%,#fff8 100%),
+  repeating-linear-gradient(60deg,#ffffff12 0 2px,transparent 2px 22px),repeating-linear-gradient(-60deg,#ffffff12 0 2px,transparent 2px 22px);
+  box-shadow:0 0 36px 6px #ffd36acc,inset 0 0 40px #ffd36a99;animation:am-pulse 1.6s ease-in-out 1s infinite}
+@keyframes am-pulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.5) saturate(1.2)}}
+.am-spark{position:absolute;width:8px;height:8px;border-radius:50%;background:#fff;box-shadow:0 0 10px 3px #ffd36a;opacity:0}
+/* Timur */
+.tm-sky{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+.tm-glow{fill:none;stroke:#35c8ff;opacity:.55;stroke-linejoin:round;stroke-linecap:round;filter:blur(3px)}
+.tm-core{fill:none;stroke:#f4fcff;stroke-linejoin:round;stroke-linecap:round}
+.tm-storm{position:fixed;inset:0;pointer-events:none;z-index:1;background:radial-gradient(circle at 50% 30%,#2a62ff55,#050818 70%)}
+.tm-spark{position:fixed;width:26px;height:26px;border-radius:50%;background:radial-gradient(circle,#fff,#6fdcff 40%,transparent 70%);z-index:5;pointer-events:none;opacity:0}
+.tm-aura .lv-back{box-shadow:0 0 34px 8px #35c8ff,0 0 80px 14px #2a62ff88;animation:tm-buzz .5s linear infinite}
+@keyframes tm-buzz{0%,100%{filter:brightness(1)}50%{filter:brightness(1.35)}}
+@media (prefers-reduced-motion:reduce){.am-barrier{animation:none;opacity:1}}
