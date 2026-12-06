@@ -944,6 +944,11 @@
     if (s.added) {
       s.added = false;
       s.priority = 1 - p;
+      for (let i = s.stack.length - 1; i >= 0 && s.stack[i].owner === p && !s.stack[i].shown; i--) {
+        const it = s.stack[i], sd = def(it), tg = findUnit(s, Array.isArray(it.target) ? it.target[0] : it.target);
+        it.shown = true;
+        log(s, name(s, p) + ' conjura ' + sd.short + (tg ? ' mirando ' + def(tg).short : '') + '.');
+      }
       return;
     }
     if (s.combat) {
@@ -1157,6 +1162,7 @@
       const pl = s.players[a.player];
       const card = pl.hand.find(c => c.uid === a.card);
       const d = def(card);
+      const before = { mana: pl.mana, spell: pl.spellMana };
       payFor(s, a.player, card);
       pl.hand = pl.hand.filter(c => c.uid !== card.uid);
       if (check.replace) {
@@ -1182,18 +1188,34 @@
       } else {
         pl.graveyard.push(card.id);
         const item = { uid: card.uid, id: card.id, owner: a.player, target: !d.target ? null : Array.isArray(a.target) ? a.target.slice() : a.target };
+        item.card = card;
+        item.refund = { mana: before.mana, spell: before.spell };
         if (d.speed === 'instantaneo' || d.speed === 'foco') {
           log(s, pl.name + ' usa ' + d.short + '.');
           s.queue.push({ op: 'spell', item }, { op: 'deaths' });
         } else {
+          item.prev = { added: s.added, passes: s.passes, starter: s.chainStarter };
           s.stack.push(item);
           if (!s.combat && s.chainStarter === null) s.chainStarter = a.player;
           s.added = true;
           s.passes = 0;
-          const t = findUnit(s, Array.isArray(item.target) ? item.target[0] : item.target);
-          log(s, pl.name + ' conjura ' + d.short + (t ? ' mirando ' + def(t).short : '') + '.');
+          log(s, pl.name + ' posiciona uma magia (ainda não confirmada).');
         }
       }
+    } else if (a.type === 'retract') {
+      const top = s.stack[s.stack.length - 1];
+      if (!s.added || s.priority !== a.player || s.prompt || !top || top.owner !== a.player || top.shown || !top.card) return fail('Não há magia para retirar.');
+      const pl = s.players[a.player];
+      s.stack.pop();
+      pl.mana = top.refund.mana;
+      pl.spellMana = top.refund.spell;
+      const gi = pl.graveyard.lastIndexOf(top.id);
+      if (gi >= 0) pl.graveyard.splice(gi, 1);
+      pl.hand.push(top.card);
+      s.added = top.prev.added;
+      s.passes = top.prev.passes;
+      s.chainStarter = top.prev.starter;
+      log(s, pl.name + ' retira a magia posicionada.');
     } else if (a.type === 'attack') {
       if (!canAttack(s, a.player)) return fail('Você não pode atacar agora.');
       const pl = s.players[a.player];
@@ -1246,6 +1268,12 @@
       pl.deck = pl.deck.map(hidden);
       if (i !== p) pl.hand = pl.hand.map(hidden);
     });
+    if (s.added) {
+      for (let i = v.stack.length - 1; i >= 0 && v.stack[i].owner === s.priority && !v.stack[i].shown; i--) {
+        if (v.stack[i].owner !== p) v.stack[i] = { uid: 0, id: null, owner: v.stack[i].owner, target: null, hidden: true };
+      }
+    }
+    v.stack.forEach(it => { delete it.card; delete it.refund; delete it.prev; });
     if (v.prompt && v.prompt.player !== p) v.prompt = { type: 'wait', player: v.prompt.player };
     return v;
   }

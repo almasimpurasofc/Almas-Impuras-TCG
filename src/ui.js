@@ -586,6 +586,7 @@
       out += `<div class="lanes staged" style="--n:5">${lanes}</div>`;
     }
     out += state.stack.slice().reverse().map((it, i) => {
+      if (!it.id) return `<div class="stackline"><span class="back stackback" aria-hidden="true"></span><div><b>${esc(state.players[it.owner].name)}</b> posicionou uma magia. Ainda não foi confirmada.</div></div>`;
       const t = E.findUnit(state, Array.isArray(it.target) ? it.target[0] : it.target);
       return `<div class="stackline">${btn('zoomid', `<img src="${IMG_FULL[it.id]}" alt="">`, `class="img-btn" data-id="${it.id}" aria-label="Ler ${esc(C[it.id].name)}"`)}<div>${i === 0 ? '<b>Próxima a resolver.</b> ' : ''}${esc(state.players[it.owner].name)}: ${esc(C[it.id].short)}${t ? ' em ' + esc(C[t.id].short) + ' de ' + esc(state.players[t.owner].name) : ''}</div></div>`;
     }).join('');
@@ -646,7 +647,12 @@
       hint = canAtk ? 'Arraste cartas para o campo. Para atacar, arraste ou toque nas suas unidades.' : 'Arraste ou toque numa carta para jogar, ou passe.';
       if (ui.attackers.length) buttons += btn('attack', `Atacar com ${ui.attackers.length}${extra ? ` (paga ${extra} de mana)` : ''}`, `class="main" ${extra > state.players[me].mana ? 'disabled' : ''}`);
       else if (canAtk) buttons += btn('all', 'Selecionar todos');
-      buttons += btn('ok', state.passes ? 'Encerrar rodada' : 'Passar a vez', ui.attackers.length ? '' : 'class="main"');
+      if (state.added) { hint = 'Magia posicionada em segredo. Confirme para o oponente poder responder.'; buttons = btn('ok', 'Confirmar magia', 'class="main"'); }
+      else buttons += btn('ok', state.passes ? 'Encerrar rodada' : 'Passar a vez', ui.attackers.length ? '' : 'class="main"');
+    }
+    if (myTurn() && state.added && !state.prompt) {
+      const top = state.stack[state.stack.length - 1];
+      if (top && top.owner === me && !top.shown) buttons += btn('retract', 'Retirar magia');
     }
     return `<div class="actions row center"><div class="hint">${ui.error ? `<b style="color:var(--bad)">${esc(ui.error)}</b>` : esc(hint)}</div>${buttons}</div>`;
   }
@@ -1135,6 +1141,7 @@
     attack: () => send({ type: 'attack', units: ui.attackers.slice() }),
     all: () => { ui.attackers = state.players[ui.viewer].board.filter(u => !u.lock && !u.stun && E.power(u) > 0).map(u => u.uid); },
     ok: () => send({ type: 'ok' }),
+    retract: () => send({ type: 'retract' }),
     answer: d => send({ type: 'answer', choice: d.c }),
     peek: () => { ui.peek = true; },
     unpeek: () => { ui.peek = false; },

@@ -141,6 +141,24 @@ test('campo cheio: só com swap, destruindo uma unidade escolhida', () => {
   act(s, { type: 'play', player: 0, card: c.uid, replace: us[2].uid });
   assert(!alive(s, us[2]) && s.players[0].board.length === 5);
 });
+test('magia rápida fica escondida do oponente e pode ser retirada antes de confirmar', () => {
+  const s = game();
+  const c = card(s, 0, 'escudo_roch'); const u = unit(s, 0, 'lobo');
+  const m0 = s.players[0].mana;
+  act(s, { type: 'play', player: 0, card: c.uid, target: u.uid });
+  assert(s.added && s.stack.length === 1);
+  const v = E.viewFor(s, 1);
+  assert.strictEqual(v.stack[0].id, null);
+  assert(!JSON.stringify(v.log).includes('Escudo'));
+  assert(!E.apply(s, { type: 'retract', player: 1 }).ok);
+  act(s, { type: 'retract', player: 0 });
+  assert(!s.added && s.stack.length === 0 && s.players[0].mana === m0 && s.players[0].hand.some(h => h.uid === c.uid));
+  unit(s, 1, 'lobo'); card(s, 1, 'escudo_roch');
+  act(s, { type: 'play', player: 0, card: c.uid, target: u.uid });
+  act(s, { type: 'ok', player: 0 });
+  assert.strictEqual(E.viewFor(s, 1).stack[0].id, 'escudo_roch');
+  assert(!E.apply(s, { type: 'retract', player: s.priority }).ok);
+});
 test('Escudo Rochoso dá Barreira 2; Resiliência cria Amalia no baralho', () => {
   const s = game(), a = unit(s, 0, 'gorrion'), c = card(s, 0, 'escudo_roch');
   act(s, { type: 'play', player: 0, card: c.uid, target: a.uid }); act(s, { type: 'ok', player: 0 });
