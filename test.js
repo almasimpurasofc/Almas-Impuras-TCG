@@ -129,6 +129,18 @@ test('Amalia: ataca ao ser invocada com Barreira 2 e sobe de nível com 3 abates
   w.killer = am.uid; w.damage = 1; run(s); s.queue.unshift({ op: 'deaths' }); run(s);
   assert.strictEqual(am.id, 'amalia_up'); assert.strictEqual(am.barrier, 3);
 });
+test('campo cheio: só com swap, destruindo uma unidade escolhida', () => {
+  const s = game();
+  const us = [0,1,2,3,4].map(() => unit(s, 0, 'lobo'));
+  const c = card(s, 0, 'lobo');
+  assert(!E.canPlay(s, 0, c.uid).ok);
+  s.swap = true;
+  const ck = E.canPlay(s, 0, c.uid);
+  assert(ck.ok && ck.replace.length === 5);
+  assert(!E.apply(s, { type: 'play', player: 0, card: c.uid }).ok);
+  act(s, { type: 'play', player: 0, card: c.uid, replace: us[2].uid });
+  assert(!alive(s, us[2]) && s.players[0].board.length === 5);
+});
 test('Escudo Rochoso dá Barreira 2; Resiliência cria Amalia no baralho', () => {
   const s = game(), a = unit(s, 0, 'gorrion'), c = card(s, 0, 'escudo_roch');
   act(s, { type: 'play', player: 0, card: c.uid, target: a.uid }); act(s, { type: 'ok', player: 0 });

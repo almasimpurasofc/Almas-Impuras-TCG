@@ -203,7 +203,7 @@
   function createGame(opts) {
     const seed = (opts.seed === undefined ? Math.floor(Math.random() * 4294967296) : opts.seed) >>> 0;
     const s = {
-      v: 6, seq: 0, autoPass: !!opts.autoPass, rng: seed, uid: 1, round: 0, attackToken: 0, tokenUsed: false, priority: 0, passes: 0,
+      v: 6, seq: 0, autoPass: !!opts.autoPass, swap: !!opts.swap, rng: seed, uid: 1, round: 0, attackToken: 0, tokenUsed: false, priority: 0, passes: 0,
       added: false, chainStarter: null, phase: 'mulligan', winner: null, stack: [], combat: null,
       queue: [], prompt: null, log: [], logCount: 0, players: []
     };
@@ -288,10 +288,11 @@
     if (speed === 'reacao') return no('Reação: o jogo oferece esta carta na hora certa.');
     if ((speed === 'unidade' || speed === 'lento' || speed === 'foco') && context(s) !== 'main') return no('Só pode ser usada fora de combate e sem magias pendentes.');
     if (costOf(card) > manaFor(pl, card.id)) return no('Mana insuficiente.');
-    if (speed === 'unidade' && pl.board.length >= RULES.boardSize) return no('Seu campo está cheio.');
+    const full = speed === 'unidade' && pl.board.length >= RULES.boardSize;
+    if (full && !s.swap) return no('Seu campo está cheio.');
     const targets = d.target ? validTargets(s, p, card.id) : null;
     if (targets && !targets.length) return no('Não há alvo disponível.');
-    return { ok: true, targets, chain: d.target === 'chain' ? s.players[1 - p].board.map(u => u.uid) : null };
+    return { ok: true, targets, replace: full ? pl.board.map(u => u.uid) : null, chain: d.target === 'chain' ? s.players[1 - p].board.map(u => u.uid) : null };
   }
 
   function hasCastable(s, p) {
@@ -564,7 +565,7 @@
   function processDeaths(s) {
     /* 1. Baldric nível 2 se recusa a cair uma vez */
     for (const u of allUnits(s)) {
-      if (health(u) > 0 || u.id !== 'baldric_up' || u.saveUsed) continue;
+      if (health(u) > 0 || u.id !== 'baldric_up' || u.saveUsed || u.sacrificed) continue;
       const before = snap(s);
       let fallen = null;
       u.saveUsed = true;
@@ -1152,11 +1153,20 @@
       const check = canPlay(s, a.player, a.card);
       if (!check.ok) return fail(check.reason);
       if (check.chain ? !validChain(s, a.player, a.target) : check.targets && !check.targets.includes(a.target)) return fail('Alvo inválido.');
+      if (check.replace && !check.replace.includes(a.replace)) return fail('Campo cheio: escolha uma unidade para destruir e dar lugar à nova.');
       const pl = s.players[a.player];
       const card = pl.hand.find(c => c.uid === a.card);
       const d = def(card);
       payFor(s, a.player, card);
       pl.hand = pl.hand.filter(c => c.uid !== card.uid);
+      if (check.replace) {
+        const old = findUnit(s, a.replace);
+        old.sacrificed = true;
+        old.damage = maxHealth(old) + old.barrier + 9;
+        old.killer = null;
+        log(s, pl.name + ' destrói ' + def(old).short + ' para dar lugar a ' + d.short + '.');
+        processDeaths(s);
+      }
       if (isUnitCard(card.id)) {
         const unit = makeUnit(s, card.id, a.player, card.uid);
         pl.board.push(unit);

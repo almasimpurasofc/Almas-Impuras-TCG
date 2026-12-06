@@ -79,7 +79,7 @@
   function startGame() {
     const names = ui.names.map((n, i) => n.trim() || 'Jogador ' + (i + 1));
     if (names[0] === names[1]) names[1] += ' (2)';
-    state = E.createGame({ names, decks: ui.decks, autoPass: true });
+    state = E.createGame({ names, decks: ui.decks, autoPass: true, swap: true });
     clearSelection();
     ui.seen = [0, 0];
     ui.played = null;
@@ -165,7 +165,7 @@
   function newOnlineGame() {
     const n = ui.net, names = [myName(), n.guestName];
     if (names[0] === names[1]) names[1] += ' (2)';
-    state = E.createGame({ names, decks: [ui.decks[0], n.decks], autoPass: true });
+    state = E.createGame({ names, decks: [ui.decks[0], n.decks], autoPass: true, swap: true });
     ui.screen = 'game'; ui.viewer = 0; ui.covered = false; ui.played = null;
     n.firstDone = false; n.ready = false;
     clearSelection();
@@ -628,7 +628,7 @@
       if (n > 1) buttons = btn('chain', `Lançar em ${n - 1}`, 'class="main"');
       buttons += btn('cancel', 'Cancelar');
     } else if (ui.targeting) {
-      hint = 'Escolha o alvo de ' + C[ui.targeting.id].short + '.';
+      hint = ui.targeting.replace ? 'Campo cheio: toque na unidade que será destruída para invocar ' + C[ui.targeting.id].short + '.' : 'Escolha o alvo de ' + C[ui.targeting.id].short + '.';
       buttons = btn('cancel', 'Cancelar');
     } else if (ctx === 'block') {
       const n = Object.keys(blocksNow()).length;
@@ -1027,7 +1027,7 @@
       return;
     }
     if (ui.targeting) {
-      if (ui.targeting.targets.includes(uid)) send({ type: 'play', card: ui.targeting.card, target: uid });
+      if (ui.targeting.targets.includes(uid)) send(ui.targeting.replace ? { type: 'play', card: ui.targeting.card, replace: uid } : { type: 'play', card: ui.targeting.card, target: uid });
       return;
     }
     if (E.context(state) === 'block') {
@@ -1123,7 +1123,8 @@
       if (!check.ok || !myTurn()) return;
       const card = state.players[ui.viewer].hand.find(c => c.uid === +d.uid);
       ui.zoom = null; ui.attackers = []; ui.error = '';
-      if (check.targets) ui.targeting = { card: card.uid, id: card.id, targets: check.targets, allies: check.targets, chain: check.chain, picked: [] };
+      if (check.replace && !check.targets) ui.targeting = { card: card.uid, id: card.id, targets: check.replace, replace: true, picked: [] };
+      else if (check.targets) ui.targeting = { card: card.uid, id: card.id, targets: check.targets, allies: check.targets, chain: check.chain, picked: [] };
       else send({ type: 'play', card: card.uid });
     },
     unit: d => tapUnit(+d.uid),
