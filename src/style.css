@@ -673,3 +673,38 @@ input[type=email],input[type=password]{width:100%;font:600 15px var(--body);back
 }
 .logo-canto{z-index:3}
 .detalhe>.main{position:sticky;bottom:0;box-shadow:0 -10px 14px rgba(14,6,9,.9)}
+
+/* ===== montagem de baralho (estilo LoR) ===== */
+.lordeck{position:fixed;inset:0;z-index:1;display:grid;grid-template-columns:clamp(230px,29vw,330px) minmax(0,1fr);background:radial-gradient(120% 90% at 70% 0,#2a121c,#0c0509);text-align:left;padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+.lista{display:flex;flex-direction:column;gap:8px;padding:10px;background:linear-gradient(90deg,rgba(22,9,14,.98),rgba(34,14,21,.95));border-right:2px solid var(--gold);min-height:0}
+.lista #deckname{width:100%;font:600 15px var(--body);background:rgba(0,0,0,.35);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:9px}
+.linhas{flex:1;overflow:auto;display:flex;flex-direction:column;gap:5px;min-height:0}
+.linha{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:0 10px 0 0;height:42px;border-radius:21px 8px 8px 21px;border:1px solid #6b4a2a;background:linear-gradient(90deg,rgba(20,9,13,.95) 30%,rgba(20,9,13,.55)),var(--art) right center/cover;overflow:hidden}
+.linha.camp{border-color:var(--gold);box-shadow:inset 0 0 12px rgba(211,168,92,.35)}
+.linha .custo{flex:none;display:grid;place-items:center;width:34px;height:34px;margin-left:3px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#6c9cff,#1f3f8f);border:2px solid #cfd8ee;font:700 15px var(--display)}
+.linha .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 13px var(--body);text-shadow:0 1px 3px #000}
+.linha .qtd{flex:none;font:700 14px var(--body);background:rgba(0,0,0,.55);border:1px solid var(--line);border-radius:5px;padding:1px 7px}
+.contadores{display:flex;justify-content:space-between;gap:6px;font-size:11px;color:var(--muted);border-top:1px solid var(--line);padding-top:8px}
+.contadores b{color:var(--gold);font-size:15px}
+.aviso{margin:0;color:#ffb27a;font-size:12px}
+.row.mini button{padding:5px 8px;font-size:11px}
+.catalogo-box{display:flex;flex-direction:column;gap:8px;padding:10px 12px;min-width:0;min-height:0;overflow:auto}
+.busca{display:flex;gap:8px;align-items:center;position:sticky;top:0;z-index:2;background:linear-gradient(#150a10 70%,transparent);padding-bottom:4px}
+.busca input{flex:1;min-width:0;font:600 15px var(--body);background:rgba(0,0,0,.45);color:var(--ink);border:1px solid var(--gold);border-radius:99px;padding:9px 14px}
+.chips{gap:6px}
+.catgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(110px,15vw,170px),1fr));gap:12px 10px;padding-bottom:20px}
+.catcard{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px}
+.catcard .img-btn{display:block;padding:0;background:none;border:0;width:100%}
+.catcard .img-btn img{width:100%;display:block;border-radius:8px}
+.catcard.tem img{box-shadow:0 0 0 2px var(--gold),0 0 14px rgba(211,168,92,.5)}
+.catcard.travada .img-btn{filter:grayscale(.85) brightness(.55)}
+.catcard .info{position:absolute;top:4px;right:4px;width:24px;height:24px;border-radius:50%;padding:0;font:italic 700 13px var(--body);background:rgba(0,0,0,.7);border:1px solid var(--gold);color:#fff}
+.tres{display:flex;gap:6px}.tres i{width:11px;height:11px;border-radius:50%;background:#2a1a1a;border:1px solid #7a5a35}.tres i.on{background:var(--gold);box-shadow:0 0 6px var(--gold)}
+@media (max-width:700px) and (orientation:portrait){
+  .lordeck{grid-template-columns:1fr;grid-template-rows:42vh minmax(0,1fr)}
+  .lista{border-right:0;border-bottom:2px solid var(--gold)}
+}
+.linha{flex:none}
+.catcard.travada.tem .img-btn{filter:none}
+.catcard.travada.tem img{opacity:.8}
+.lista .row{flex-wrap:wrap}

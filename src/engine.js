@@ -63,7 +63,7 @@
   const PAIR = ['espada', 'escudo'];
 
   const DEFAULT_DECK = {
-    sold_valandur: 2, alfred: 2, sold_crimson: 2, arthon: 3, baldric: 3, amanda: 3,
+    sold_valandur: 2, alfred: 1, sold_crimson: 2, arthon: 2, helena: 2, baldric: 3, amanda: 3,
     ava: 3, isabel: 3, gorrion: 3, amalia: 3, escudo_roch: 3
   };
 

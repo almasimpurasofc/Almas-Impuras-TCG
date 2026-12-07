@@ -54,7 +54,7 @@ Mesa: `hud` (Alma de luz para quem vê, de trevas para o oponente; baralho no ca
 
 - Munição à escolha: Ava, Arthon, Criar Munição, Baldric II (Baldric I sorteia).
 - Comprar Equipamento compra qualquer equipamento do baralho (sem listar na carta ampliada); sem nenhum, não compra.
-- Helena, Espadas Luminosas e Bênção de Lúmen não fazem parte de deck pronto.
+- Espadas Luminosas e Bênção de Lúmen não fazem parte de deck pronto. Helena (2 cópias) está no deck pronto do Baldric, a pedido do dono.
 
 ## Decks prontos
 `E.PRESETS` (`src/engine.js`): Baldric (Valandur e Crimson) e Timur (Panko e Fordoho). Subida de nível: `LEVEL` em `src/engine.js` e em `src/fx.js`.

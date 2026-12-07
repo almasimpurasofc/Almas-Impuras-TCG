@@ -30,7 +30,7 @@
     hero: store.get('hero', 'random'), heroRoll: Math.floor(Math.random() * 6), heroPick: false, contaOpen: false, ctEmail: '', ctPass: '',
     net: null, roomName: '', roomPass: '', rooms: null, roomsBusy: false, passes: {}, joinCode: invited, notice: '', copied: false,
     splash: !(window.Fx.muted() && window.Fx.musicOff()), presets: null,
-    filters: { region: [], element: [], cost: [], type: [] }, showFilters: true, dealt: '',
+    filters: { region: [], element: [], cost: [], type: [] }, showFilters: false, q: '', deckMsg: '', dealt: '',
     fit: store.get('fit', 'auto'),
     musicOpen: false, playing: null, played: null, peek: false, peekKey: '', lastViewer: 0, shown: null
   };
@@ -579,7 +579,15 @@
     ['type', 'Tipo', [['campeao', 'Campeão'], ['criatura', 'Criatura'], ['magia', 'Magia'], ['equipamento', 'Equipamento']], (c, v) => c.type === v]
   ];
   /* dentro de um grupo vale qualquer um dos marcados; entre grupos, todos precisam valer */
-  const passes = id => FILTERS.every(([key, , , match]) => !ui.filters[key].length || ui.filters[key].some(v => match(C[id], v)));
+  const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  /* pesquisa: nome, região, elemento, tipo, palavra-chave ou custo */
+  const matches = id => {
+    const q = norm(ui.q).trim();
+    if (!q) return true;
+    const c = C[id], hay = norm([c.name, c.short, c.region, c.type, (c.elements || []).join(' '), (c.keywords || []).join(' ').replace(/_/g, ' '), 'custo ' + c.cost].join(' '));
+    return q.split(/\s+/).every(w => hay.includes(w));
+  };
+  const passes = id => matches(id) && FILTERS.every(([key, , , match]) => !ui.filters[key].length || ui.filters[key].some(v => match(C[id], v)));
 
   function filterBar() {
     const active = Object.values(ui.filters).reduce((n, list) => n + list.length, 0);
@@ -590,28 +598,49 @@
     return `<div class="filters"><div class="row">${btn('togglefilters', ui.showFilters ? 'Esconder filtros' : `Mostrar filtros${active ? ` (${active})` : ''}`)}${active ? btn('clearfilters', 'Limpar filtros') : ''}</div>${ui.showFilters ? groups : ''}</div>`;
   }
 
+  /* por que a carta não entrou no baralho (null = pode) */
+  function whyNot(id) {
+    const check = E.checkDeck(ui.draft), n = ui.draft[id] || 0;
+    if (n >= 3) return 'No máximo 3 cópias de cada carta.';
+    if (check.total >= 30) return 'O baralho já tem 30 cartas.';
+    if (check.regions.length >= E.RULES.maxRegions && !check.regions.includes(C[id].region)) return 'No máximo 2 regiões por baralho.';
+    if (C[id].type === 'campeao' && check.champions >= 6) return 'No máximo 6 campeões.';
+    return null;
+  }
+
+  function catalogGrid() {
+    const ids = E.deckable().filter(passes);
+    if (!ids.length) return '<p class="muted vazio">Nenhuma carta encontrada.</p>';
+    return `<div class="catgrid">${ids.map(id => {
+      const n = ui.draft[id] || 0, no = whyNot(id);
+      return `<div class="catcard ${no ? 'travada' : ''} ${n ? 'tem' : ''}">${btn('pick', img(id), `class="img-btn" data-id="${id}" aria-label="Pôr ${esc(C[id].name)} no baralho (${n} de 3)"`)}${btn('zoomdeck', 'i', `class="info" data-id="${id}" aria-label="Ler ${esc(C[id].name)}"`)}<span class="tres" aria-hidden="true">${[0, 1, 2].map(i => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span></div>`;
+    }).join('')}</div>`;
+  }
+
+  /* montagem de baralho no estilo do Legends of Runeterra: lista à esquerda, cartas à direita */
   function deckScreen() {
     const check = E.checkDeck(ui.draft);
-    const full = check.regions.length >= E.RULES.maxRegions;
-    const card = id => {
-      const n = ui.draft[id] || 0;
-      const blocked = n >= 3 || check.total >= 30 || (full && !check.regions.includes(C[id].region));
-      return `<div class="pickcard ${n ? '' : 'zero'}">${btn('zoomdeck', img(id), `class="img-btn" data-id="${id}"`)}
-        <div class="step">${btn('less', '−', `data-id="${id}" aria-label="Tirar ${esc(C[id].name)}" ${n ? '' : 'disabled'}`)}<b>${n}/3</b>${btn('more', '+', `data-id="${id}" aria-label="Pôr ${esc(C[id].name)}" ${blocked ? 'disabled' : ''}`)}</div></div>`;
-    };
-    const groups = E.REGIONS.map(r => {
-      const ids = E.deckable().filter(id => C[id].region === r && passes(id));
-      if (!ids.length) return '';
-      const note = check.regions.includes(r) ? 'no baralho' : full ? 'bloqueada: já há duas regiões' : '';
-      return `<h3 class="region">${r} <span class="muted">${note}</span></h3><div class="deckgrid">${ids.map(card).join('')}</div>`;
-    }).join('');
-    return `<div class="top"><h2>Baralho de ${esc(ui.names[ui.editing])}</h2>${btn('settings', icon('gear'), 'class="icobtn" aria-label="Configurações"')}</div>
-      <p class="muted">30 cartas, até 3 cópias, no máximo 6 campeões e 2 regiões. Cartas criadas por efeitos não aparecem aqui. Toque numa carta para ler.</p>
-      <label class="deckname"><span class="muted">Nome do baralho</span><input type="text" id="deckname" maxlength="24" placeholder="Ex.: Meu deck de Fogo" value="${esc(ui.draftName)}"></label>
-      ${filterBar()}
-      ${groups || '<p class="muted">Nenhuma carta com esses filtros ainda.</p>'}
-      <div class="stick"><b>${check.total}/30 cartas · campeões ${check.champions}/6 · ${check.regions.join(' e ') || 'sem região'}</b>
-      <div class="row">${btn('mydecks', 'Meus decks', `data-p="${ui.editing}"`)}${btn('presets', 'Decks prontos', `data-p="${ui.editing}"`)}${btn('emptydeck', 'Esvaziar')}${btn('canceldeck', 'Cancelar')}${btn('savedeck', 'Salvar', `class="main" ${check.ok ? '' : 'disabled'}`)}</div></div>`;
+    const ids = Object.keys(ui.draft).filter(id => ui.draft[id] > 0)
+      .sort((a, b) => (C[b].type === 'campeao') - (C[a].type === 'campeao') || C[a].cost - C[b].cost || C[a].name.localeCompare(C[b].name, 'pt'));
+    const rows = ids.map(id => btn('less', `<span class="custo">${C[id].cost}</span><span class="nm">${esc(C[id].name)}</span><span class="qtd">${ui.draft[id]}</span>`, `class="linha ${C[id].type === 'campeao' ? 'camp' : ''}" data-id="${id}" style="--art:url(${IMG_ART[id]})" aria-label="Tirar uma ${esc(C[id].name)}"`)).join('');
+    const regionChips = E.REGIONS.map(r => btn('filter', r, `class="chip ${ui.filters.region.includes(r) ? 'on' : ''}" data-g="region" data-v="${r}" aria-pressed="${ui.filters.region.includes(r)}"`)).join('');
+    const sh = ui.deckMsg ? `<p class="aviso" role="status">${esc(ui.deckMsg)}</p>` : '';
+    return `<div class="lordeck">
+      <aside class="lista">
+        <input type="text" id="deckname" maxlength="24" placeholder="Nome do baralho..." aria-label="Nome do baralho" value="${esc(ui.draftName)}">
+        <div class="linhas">${rows || '<p class="muted vazio">Toque nas cartas à direita para montar o baralho. Toque numa linha daqui para tirar uma cópia.</p>'}</div>
+        ${sh}
+        <div class="contadores"><span title="Campeões"><b>${check.champions}</b>/6 campeões</span><span title="Cartas"><b>${check.total}</b>/30 cartas</span><span title="Regiões"><b>${check.regions.length}</b>/2 regiões</span></div>
+        <div class="row">${btn('savedeck', 'Concluído', `class="main grow" ${check.ok ? '' : 'disabled'}`)}${btn('canceldeck', 'Cancelar')}</div>
+        <div class="row mini">${btn('mydecks', 'Meus decks', `data-p="${ui.editing}"`)}${btn('presets', 'Prontos', `data-p="${ui.editing}"`)}${btn('emptydeck', 'Esvaziar')}</div>
+      </aside>
+      <section class="catalogo-box">
+        <div class="busca"><input type="search" id="q" placeholder="Pesquisar carta: nome, região, elemento, tipo, custo..." aria-label="Pesquisar carta" autocomplete="off" value="${esc(ui.q)}">${btn('settings', icon('gear'), 'class="icobtn" aria-label="Configurações"')}</div>
+        <div class="row wrap chips">${regionChips}${btn('togglefilters', ui.showFilters ? 'Menos filtros' : 'Mais filtros')}</div>
+        ${ui.showFilters ? filterBar() : ''}
+        <div id="catalogo">${catalogGrid()}</div>
+      </section>
+    </div>`;
   }
 
   /* lista de baralhos pré-criados; na montagem, preenche o rascunho para o jogador ajustar */
@@ -1441,7 +1470,8 @@
     togglefilters: () => { ui.showFilters = !ui.showFilters; },
     deck: d => { if (ui.net) deckChanged(); ui.editing = +d.p; ui.draft = Object.assign({}, ui.decks[ui.editing]); const known = ui.lib.find(x => sameDeck(x.cards, ui.draft)); ui.libId = known ? known.id : null; ui.draftName = known ? known.name : ''; ui.screen = 'deck'; },
     more: d => { ui.draft[d.id] = (ui.draft[d.id] || 0) + 1; },
-    less: d => { ui.draft[d.id] -= 1; },
+    pick: d => { const no = whyNot(d.id); ui.deckMsg = no || ''; if (!no) ui.draft[d.id] = (ui.draft[d.id] || 0) + 1; },
+    less: d => { ui.deckMsg = ''; ui.draft[d.id] = Math.max(0, (ui.draft[d.id] || 0) - 1); if (!ui.draft[d.id]) delete ui.draft[d.id]; },
     emptydeck: () => { ui.draft = {}; },
     canceldeck: () => { ui.screen = ui.net ? 'room' : 'home'; },
     savedeck: () => {
@@ -1692,6 +1722,7 @@
   app.addEventListener('input', ev => {
     const t = ev.target;
     if (t.id === 'deckname') ui.draftName = t.value;
+    if (t.id === 'q') { ui.q = t.value; const box = app.querySelector('#catalogo'); if (box) box.innerHTML = catalogGrid(); }
     if (t.id === 'ctemail') ui.ctEmail = t.value;
     if (t.id === 'ctpass') ui.ctPass = t.value;
     if (t.id === 'nameconta') { ui.names[0] = t.value; store.set('names', ui.names); }
