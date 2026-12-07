@@ -18,7 +18,7 @@ faixas=[('abertura-flecha-de-ebano','Abertura: Flecha de Ébano'),('adrien-x-tim
  ('tema-rudiguer','Tema de Rudiguer'),('tema-strivenhart','Tema de Strivenhart'),('you-wanted-this','You Wanted This')]
 music={'menu':'audio/menu.mp3','game':[{'name':n,'src':'audio/%s.mp3'%f} for f,n in faixas]}
 sound=lambda m:js('const SFX_DATA=%s;\nconst MUSIC=%s;\n'%(json.dumps(sfx),json.dumps(m)))
-body=lambda net,m=None:('<div id="app"></div>\n'+js("const BUILD='%s';\n"%version)+js(r('assets/cards.js'))+js(r('src/engine.js'))+js(r('src/bot.js'))+net+sound(m)+js(r('src/fx.js'))+js(r('src/dialogos.js'))+js(r('src/chat.js'))+js(r('src/ui.js')))
+body=lambda net,m=None:('<div id="app"></div>\n'+js("const BUILD='%s';\n"%version)+js(r('assets/cards.js'))+js(r('src/engine.js'))+js(r('src/bot.js'))+net+sound(m)+js(r('src/fx.js'))+js(r('src/dialogos.js'))+js(r('src/conta.js'))+js(r('src/chat.js'))+js(r('src/ui.js')))
 local='<meta name="claude:viewport-fit-sides" content="cover">\n'+head+body('')
 net='<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>\n'+js(r('src/net.js'))
 site=('<!doctype html>\n<html lang="pt-BR">\n<head>\n<meta charset="utf-8">\n'

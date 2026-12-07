@@ -1,0 +1,62 @@
+/* Conta (Google ou e-mail) para levar decks, capas e herói de um aparelho a outro.
+   Funciona com o Firebase (gratuito). Sem configuração, o jogo segue só com o salvamento deste aparelho.
+   Para ligar: crie o projeto, ative Authentication (Google e E-mail/senha) e Firestore, e cole a
+   configuração do app web abaixo no lugar de null. Passo a passo em CONTA.md. */
+(function () {
+  'use strict';
+  const FIREBASE = null;
+  const V = '10.12.2', SDK = ['app', 'auth', 'firestore'].map(n => `https://www.gstatic.com/firebasejs/${V}/firebase-${n}-compat.js`);
+  let auth = null, db = null, user = null, loading = null, bridge = null, timer = 0, error = '', working = false, synced = '';
+  const subs = [];
+  const emit = () => subs.forEach(f => { try { f(); } catch (e) { /* tela cuida */ } });
+  const load = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error('Sem conexão com o serviço de contas.')); document.head.appendChild(s); });
+  const MSG = {
+    'auth/invalid-credential': 'E-mail ou senha incorretos.', 'auth/wrong-password': 'E-mail ou senha incorretos.', 'auth/user-not-found': 'Não existe conta com esse e-mail.',
+    'auth/email-already-in-use': 'Já existe uma conta com esse e-mail. Use Entrar.', 'auth/weak-password': 'A senha precisa de pelo menos 6 caracteres.',
+    'auth/invalid-email': 'E-mail inválido.', 'auth/popup-closed-by-user': 'Login cancelado.', 'auth/network-request-failed': 'Sem conexão.',
+    'auth/unauthorized-domain': 'Este endereço do site ainda não foi autorizado no Firebase (Authentication > Configurações > Domínios autorizados).',
+    'auth/popup-blocked': 'O navegador bloqueou a janela de login. Libere pop-ups e tente de novo.', 'auth/too-many-requests': 'Muitas tentativas. Espere um pouco.'
+  };
+  const fail = e => { error = MSG[e && e.code] || (e && e.message) || 'Algo deu errado.'; working = false; emit(); };
+
+  function init() {
+    if (!FIREBASE) return Promise.resolve(false);
+    if (loading) return loading;
+    loading = (async () => {
+      for (const s of SDK) await load(s);
+      const fb = window.firebase;
+      if (!fb.apps.length) fb.initializeApp(FIREBASE);
+      auth = fb.auth(); db = fb.firestore();
+      auth.onAuthStateChanged(async u => { user = u; error = ''; if (u) { try { await pull(); } catch (e) { error = 'Entrou, mas não consegui sincronizar: ' + (e.message || e); } } emit(); });
+      return true;
+    })().catch(e => { error = e.message; loading = null; emit(); return false; });
+    return loading;
+  }
+  const ref = () => db.collection('users').doc(user.uid);
+  async function pull() {
+    if (!bridge) return;
+    const snap = await ref().get();
+    if (snap.exists) { try { bridge.merge(JSON.parse(snap.data().dados)); } catch (e) { /* dado antigo ou ilegível: o local vale */ } }
+    await push();
+  }
+  async function push() {
+    if (!user || !bridge) return;
+    const dados = JSON.stringify(bridge.get());
+    await ref().set({ dados, atualizado: Date.now() });
+    synced = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); emit();
+  }
+  const run = async f => { await init(); if (!auth) return; working = true; error = ''; emit(); try { await f(); working = false; emit(); } catch (e) { fail(e); } };
+
+  window.Conta = {
+    configured: () => !!FIREBASE,
+    user: () => user, error: () => error, working: () => working, synced: () => synced,
+    label: () => user ? (user.displayName || user.email || 'Conta') : '',
+    subscribe: f => subs.push(f),
+    bind: b => { bridge = b; if (FIREBASE) init(); },
+    touch: () => { if (!user) return; clearTimeout(timer); timer = setTimeout(() => push().catch(() => { /* tenta no próximo ajuste */ }), 1500); },
+    google: () => run(() => { const fb = window.firebase; return auth.signInWithPopup(new fb.auth.GoogleAuthProvider()); }),
+    email: (mail, pass, create) => run(() => create ? auth.createUserWithEmailAndPassword(mail, pass) : auth.signInWithEmailAndPassword(mail, pass)),
+    reset: mail => run(async () => { await auth.sendPasswordResetEmail(mail); error = 'Enviei um e-mail para redefinir a senha.'; }),
+    out: () => run(() => auth.signOut())
+  };
+})();

@@ -4,9 +4,10 @@
   const app = document.getElementById('app');
   const esc = t => String(t).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 
+  const SYNC = ['lib', 'covers', 'hero', 'names', 'decks', 'botlevel'];
   const store = {
     get(k, d) { try { const v = localStorage.getItem('almas:' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
-    set(k, v) { try { if (v === null) localStorage.removeItem('almas:' + k); else localStorage.setItem('almas:' + k, JSON.stringify(v)); } catch (e) { /* sem armazenamento: segue sem salvar */ } }
+    set(k, v) { try { if (v === null) localStorage.removeItem('almas:' + k); else localStorage.setItem('almas:' + k, JSON.stringify(v)); } catch (e) { /* sem armazenamento: segue sem salvar */ } if (SYNC.includes(k) && window.Conta) window.Conta.touch(); }
   };
 
   /* a magia do Timur saiu da montagem: quem a tinha salva passa para o deck pronto atual */
@@ -25,6 +26,8 @@
     decks: store.get('decks', [null, null]).map(validDeck),
     hide: store.get('hide', true),
     bot: null, botTries: {}, botLevel: store.get('botlevel', 'mediano'),
+    tab: invited ? 'jogar' : 'inicio', mode: invited ? 'online' : null, deckSel: null, covers: store.get('covers', {}), coverFor: false,
+    hero: store.get('hero', 'random'), heroRoll: Math.floor(Math.random() * 6), heroPick: false, contaOpen: false, ctEmail: '', ctPass: '',
     net: null, roomName: '', roomPass: '', rooms: null, roomsBusy: false, passes: {}, joinCode: invited, notice: '', copied: false,
     splash: !(window.Fx.muted() && window.Fx.musicOff()), presets: null,
     filters: { region: [], element: [], cost: [], type: [] }, showFilters: true, dealt: '',
@@ -44,7 +47,11 @@
   const ICONS = {
     gear: 'M12 8.5a3.5 3.5 0 100 7 3.5 3.5 0 000-7zM19 12l2-1-1-3-2.2.3-1.4-1.9.9-2-2.8-1.4L13 5h-2L9.5 3 6.7 4.4l.9 2-1.4 1.9L4 8l-1 3 2 1v1l-2 1 1 3 2.2-.3 1.4 1.9-.9 2 2.8 1.4L11 20h2l1.5 2 2.8-1.4-.9-2 1.4-1.9 2.2.3 1-3-2-1z',
     chat: 'M4 5h16v11H11l-5 4v-4H4zM8 10h8',
-    note: 'M9 18V6l10-2v12M9 18a3 3 0 11-2-2.8M19 16a3 3 0 11-2-2.8'
+    note: 'M9 18V6l10-2v12M9 18a3 3 0 11-2-2.8M19 16a3 3 0 11-2-2.8',
+    inicio: 'M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10',
+    decks: 'M7 3h11a2 2 0 012 2v13M4 6h11a2 2 0 012 2v12a1 1 0 01-1 1H5a1 1 0 01-1-1z',
+    jogar: 'M4 20L17 7M14 4l6 6M20 20L7 7M4 10l6-6M3 21l3-3M21 21l-3-3',
+    user: 'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c0-4 3.5-7 8-7s8 3 8 7'
   };
   const icon = k => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[k]}"/></svg>`;
 
@@ -396,36 +403,156 @@
 
   /* ---------- telas ---------- */
 
-  function home() {
-    const saved = savedGame();
-    const seat = (i, label) => `<div class="seat"><label for="name${i}" class="muted">${label}</label>
-        <input type="text" id="name${i}" maxlength="18" value="${esc(ui.names[i])}">
-        <div><b>${deckName(ui.decks[i])}</b><div class="muted">${E.regionsOf(ui.decks[i]).join(' e ')} · 30 cartas</div></div>
-        <div class="row">${btn('mydecks', `Meus decks${ui.lib.length ? ' (' + ui.lib.length + ')' : ''}`, `class="grow" data-p="${i}"`)}${btn('presets', 'Decks prontos', `class="grow" data-p="${i}"`)}${btn('deck', 'Montar baralho', `class="grow" data-p="${i}"`)}</div></div>`;
-    const hideBox = `<label class="check"><input type="checkbox" id="hide" ${ui.hide ? 'checked' : ''}><span>Esconder a mão entre as vezes (tela para passar o aparelho). Desmarque para testar sozinho.</span></label>`;
-    const lvls = Object.entries(window.Bot.LEVELS).map(([k, l]) => btn('botlevel', l.name, `class="chip ${ui.botLevel === k ? 'on' : ''}" data-v="${k}" aria-pressed="${ui.botLevel === k}"`)).join('');
-    const botBox = `<div class="seat"><b>Treinar contra o bot</b><div class="muted">O bot usa o deck do segundo jogador acima (pronto, salvo ou montado por você).</div>
-        <div class="row wrap" role="group" aria-label="Dificuldade">${lvls}</div>${btn('startbot', 'Jogar contra o bot ' + window.Bot.LEVELS[ui.botLevel].name)}</div>`;
-    const resume = saved ? btn('continue', 'Continuar partida salva', 'class="main"') : '';
-    const title = `<h1>${logo()}</h1>`;
-    if (!online) {
-      return `<main class="home">${title}${resume}${seat(0, 'Nome do jogador 1')}${seat(1, 'Nome do jogador 2')}${hideBox}
-        ${botBox}<div class="row center">${btn('startlocal', 'Começar partida', saved ? '' : 'class="main"')}${btn('rules', 'Regras')}${soundToggles()}</div></main>`;
+  /* ---------- tela inicial (no estilo do Legends of Runeterra) ---------- */
+
+  /* heróis que aparecem ao fundo: [carta, cor das partículas, efeito] */
+  const HEROES = [
+    ['timur', '#ffd98a', 'brasas'], ['timur_up', '#fff0b0', 'raios'],
+    ['baldric', '#ff9d4d', 'brasas'], ['baldric_up', '#ffc27a', 'petalas'],
+    ['amalia', '#ff5f7e', 'petalas'], ['amalia_up', '#ffc86b', 'petalas']
+  ];
+  const heroNow = () => HEROES.find(h => h[0] === ui.hero) || HEROES[ui.heroRoll % HEROES.length];
+
+  /* o fundo vive fora de #app: redesenhar a tela não reinicia a animação */
+  const fundo = document.createElement('div');
+  fundo.id = 'fundo'; fundo.setAttribute('aria-hidden', 'true');
+  fundo.innerHTML = '<div class="arte"></div><div class="brilho"></div><div class="particulas"></div><div class="vinheta"></div>';
+  document.body.insertBefore(fundo, app);
+  let fundoKey = '';
+  function paintFundo() {
+    const h = heroNow();
+    if (fundoKey === h[0]) return;
+    fundoKey = h[0];
+    const arte = fundo.querySelector('.arte');
+    arte.style.setProperty('--img', `url(arte/${h[0]}.jpg)`);
+    fundo.dataset.fx = h[2]; fundo.style.setProperty('--cor', h[1]);
+    arte.classList.remove('entra'); void arte.offsetWidth; arte.classList.add('entra');
+    fundo.querySelector('.particulas').innerHTML = Array.from({ length: 24 }, (_, i) =>
+      `<i style="left:${(i * 47 + 13) % 100}%;--d:${7 + (i * 7) % 9}s;--a:${-((i * 3) % 12)}s;--s:${3 + (i * 5) % 6}px;--x:${(i % 2 ? 1 : -1) * (10 + (i * 13) % 50)}px"></i>`).join('');
+  }
+  /* a arte acompanha o ponteiro (ou o dedo) de leve, como nos papéis de parede vivos */
+  let moveRaf = 0, mx = 0, my = 0;
+  document.addEventListener('pointermove', ev => {
+    if (!document.body.classList.contains('lor')) return;
+    mx = ev.clientX / window.innerWidth - .5; my = ev.clientY / window.innerHeight - .5;
+    if (!moveRaf) moveRaf = requestAnimationFrame(() => { moveRaf = 0; fundo.style.setProperty('--mx', mx.toFixed(3)); fundo.style.setProperty('--my', my.toFixed(3)); });
+  });
+
+  const NAV = [['inicio', 'Início'], ['decks', 'Decks'], ['jogar', 'Jogar']];
+  const MODES = [
+    ['local', 'Mesmo aparelho', 'Dois jogadores revezando o celular ou o computador.'],
+    ['online', 'Contra um jogador', 'Crie uma sala ou entre na de um amigo.'],
+    ['bot', 'Contra o bot', 'Treine contra o computador, em cinco dificuldades.']
+  ];
+
+  /* qual baralho é este (salvo, pronto ou montado na hora) e qual carta é a capa dele */
+  const deckKey = cards => { const l = ui.lib.find(x => sameDeck(x.cards, cards)); if (l) return 'lib:' + l.id; const p = E.PRESETS.find(x => sameDeck(x.cards, cards)); return p ? 'preset:' + p.id : ''; };
+  function coverOf(key, cards) {
+    const mine = ui.covers[key];
+    if (mine && cards[mine]) return mine;
+    const ids = Object.keys(cards).filter(id => IMG_ART[id]);
+    ids.sort((a, b) => (C[b].type === 'campeao') - (C[a].type === 'campeao') || C[b].cost - C[a].cost);
+    return ids[0] || 'timur';
+  }
+  const capa = (cards, key) => `<span class="capa" style="background-image:url(${IMG_ART[coverOf(key, cards)]})"></span>`;
+
+  function slot(i, label) {
+    const d = ui.decks[i], key = deckKey(d);
+    return `<div class="dslot">${capa(d, key)}<div class="grow"><span class="muted">${label}</span><b>${esc(deckName(d))}</b><div class="muted">${E.regionsOf(d).join(' e ')} · 30 cartas</div></div>
+      <div class="col">${btn('mydecks', 'Meus decks', `data-p="${i}"`)}${btn('presets', 'Prontos', `data-p="${i}"`)}${btn('deck', 'Montar', `data-p="${i}"`)}</div></div>`;
+  }
+  const nameField = (i, label) => `<label class="campo"><span class="muted">${label}</span><input type="text" id="name${i}" maxlength="18" value="${esc(ui.names[i])}"></label>`;
+
+  function detalheJogar() {
+    const m = ui.mode;
+    if (m === 'local') {
+      return `<h3>Mesmo aparelho</h3>${nameField(0, 'Jogador 1')}${slot(0, 'Deck do jogador 1')}${nameField(1, 'Jogador 2')}${slot(1, 'Deck do jogador 2')}
+        <label class="check"><input type="checkbox" id="hide" ${ui.hide ? 'checked' : ''}><span>Esconder a mão entre as vezes (para passar o aparelho). Desmarque para testar sozinho.</span></label>
+        ${btn('startlocal', 'Começar partida', 'class="main"')}`;
     }
-    const room = savedRoom();
-    return `<main class="home">${title}
-      ${ui.notice ? `<p role="alert" class="banner">${esc(ui.notice)}</p>` : ''}
-      ${seat(0, 'Seu nome')}
-      <div class="seat"><b>Jogar online</b>
+    if (m === 'bot') {
+      const lv = window.Bot.LEVELS, cur = lv[ui.botLevel];
+      const list = Object.entries(lv).map(([k, l], i) => btn('botlevel', `<span class="estrelas" aria-hidden="true">${'◆'.repeat(i + 1)}${'◇'.repeat(4 - i)}</span><b>${l.name}</b><small>${l.desc}</small>`, `class="nivel ${ui.botLevel === k ? 'on' : ''}" data-v="${k}" aria-pressed="${ui.botLevel === k}"`)).join('');
+      return `<h3>Contra o bot</h3>${nameField(0, 'Seu nome')}${slot(0, 'Seu deck')}<span class="muted">Dificuldade</span><div class="niveis">${list}</div>${slot(1, 'Deck do bot')}
+        ${btn('startbot', `Jogar contra o bot ${cur.name}`, 'class="main"')}`;
+    }
+    if (m === 'online') {
+      if (!online) return '<h3>Contra um jogador</h3><p class="muted">Partidas online não estão disponíveis neste navegador.</p>';
+      const room = savedRoom();
+      return `<h3>Contra um jogador</h3>${ui.notice ? `<p role="alert" class="banner">${esc(ui.notice)}</p>` : ''}${nameField(0, 'Seu nome')}${slot(0, 'Seu deck')}
         ${room ? btn('reopen', `Voltar à sala ${esc(room.code)}`, 'class="main"') : ''}
         <div class="row"><input type="text" id="roomname" class="grow" maxlength="24" placeholder="Nome da sala (opcional)" aria-label="Nome da sala" autocomplete="off" value="${esc(ui.roomName)}"><input type="text" id="roompass" maxlength="16" placeholder="Senha (opcional)" aria-label="Senha da sala" autocomplete="off" value="${esc(ui.roomPass)}"></div>
-        ${btn('create', 'Criar sala', invited || room ? '' : 'class="main"')}
-        ${btn('findrooms', 'Procurar salas')}
-        <div class="row"><input type="text" id="code" class="grow codein" maxlength="5" placeholder="Código" aria-label="Código da sala" autocomplete="off" autocapitalize="characters" value="${esc(ui.joinCode)}">${btn('join', 'Entrar na sala', invited ? 'class="main"' : '')}</div>
-      </div>
-      <details ${ui.local ? 'open' : ''}><summary data-act="local">Jogar no mesmo aparelho</summary>
-        ${resume}${seat(1, 'Nome do segundo jogador')}${hideBox}${btn('startlocal', 'Começar partida')}${botBox}</details>
-      <div class="row center">${btn('rules', 'Regras')}${soundToggles()}</div></main>`;
+        <div class="row">${btn('create', 'Criar sala', invited || room ? 'class="grow"' : 'class="main grow"')}${btn('findrooms', 'Procurar salas', 'class="grow"')}</div>
+        <div class="row"><input type="text" id="code" class="grow codein" maxlength="5" placeholder="Código da sala" aria-label="Código da sala" autocomplete="off" autocapitalize="characters" value="${esc(ui.joinCode)}">${btn('join', 'Entrar na sala', invited ? 'class="main"' : '')}</div>`;
+    }
+    return '<p class="muted vazio">Escolha como quer jogar.</p>';
+  }
+
+  function decksTab() {
+    const items = ui.lib.map(x => ({ key: 'lib:' + x.id, id: x.id, name: x.name, cards: x.cards, own: true }))
+      .concat(E.PRESETS.map(p => ({ key: 'preset:' + p.id, id: p.id, name: p.name, cards: p.cards, own: false })));
+    const sel = items.find(x => x.key === ui.deckSel);
+    const tiles = items.map(x => btn('tilesel', `${capa(x.cards, x.key)}<b>${esc(x.name)}</b><small>${E.regionsOf(x.cards).join(' e ')}${x.own ? '' : ' · pronto'}</small>`, `class="tile ${sel === x ? 'on' : ''}" data-k="${esc(x.key)}" aria-pressed="${sel === x}"`)).join('');
+    const ask = sel && sel.own && ui.delAsk === sel.id;
+    const acts = sel ? `<div class="acoes"><b>${esc(sel.name)}</b>
+      ${btn('usemine', 'Usar como meu deck', 'class="main"')}${btn('usebot', 'Usar para o bot')}${btn('editsel', sel.own ? 'Editar' : 'Editar uma cópia')}${btn('coverpick', 'Escolher capa')}
+      ${sel.own ? (ask ? btn('dellib', 'Confirmar exclusão', `data-id="${sel.id}"`) + btn('nodel', 'Não') : btn('askdel', 'Excluir', `data-id="${sel.id}"`)) : ''}</div>` : '<p class="muted">Toque num deck para usar, editar ou trocar a capa.</p>';
+    return `<div class="barra"><h3>Seus decks</h3>${btn('newdeck', 'Novo deck', 'class="main"')}</div><div class="tiles">${tiles}</div>${acts}`;
+  }
+
+  function home() {
+    const saved = savedGame(), tab = ui.tab, h = heroNow();
+    const nav = NAV.map(([k, label]) => btn('tab', `${icon(k)}<span>${label}</span>`, `class="nav ${tab === k ? 'on' : ''}" data-v="${k}" aria-current="${tab === k}"`)).join('');
+    const who = window.Conta.user() ? window.Conta.label() : myName();
+    const topo = `${window.Fx.playlist().length ? btn('musica', icon('note'), 'class="icobtn" aria-label="Músicas"') : ''}${btn('settings', icon('gear'), 'class="icobtn" aria-label="Configurações"')}${btn('conta', `${icon('user')}<span class="contanome">${esc(who)}</span>`, 'class="icobtn conta" aria-label="Conta"')}`;
+    let body;
+    if (tab === 'decks') body = decksTab();
+    else if (tab === 'jogar') {
+      const list = MODES.map(([k, t, d]) => btn('mode', `<b>${t}</b><small>${d}</small>`, `class="modo ${ui.mode === k ? 'on' : ''}" data-v="${k}" aria-pressed="${ui.mode === k}"`)).join('');
+      body = `<div class="duas"><div class="coluna">${saved ? btn('continue', 'Continuar partida salva', 'class="main"') : ''}${list}</div><div class="detalhe">${detalheJogar()}</div></div>`;
+    } else {
+      body = `<div class="heroi"><span class="muted">${ui.hero === 'random' ? 'Herói sorteado' : 'Seu herói'}</span><h2>${esc(C[h[0]].name)}</h2>
+        <div class="row">${btn('pickhero', 'Escolher herói')}${btn('rules', 'Regras')}</div></div>
+        ${saved ? `<div class="destaque"><span class="muted">Partida em andamento</span>${btn('continue', 'Continuar partida salva', 'class="main"')}</div>` : ''}`;
+    }
+    return `<main class="lor"><img class="logo-canto" src="${IMG_LOGO}" alt="Almas Impuras"><nav class="lateral" aria-label="Menu">${nav}</nav><div class="topo">${topo}</div><section class="painel ${tab}">${body}</section></main>`;
+  }
+
+  /* escolher o herói que fica ao fundo */
+  function heroView() {
+    const cards = HEROES.map(h => btn('sethero', `<img src="arte/${h[0]}-p.jpg" alt=""><span>${esc(C[h[0]].name)}</span>`, `class="heroi-op ${ui.hero === h[0] ? 'on' : ''}" data-v="${h[0]}"`)).join('');
+    return overlay(`<h2>Escolher herói</h2><p class="muted">Ele aparece na tela inicial sempre que você abrir o jogo.</p>
+      <div class="heroes">${cards}</div>
+      <div class="row center">${btn('sethero', 'Sortear a cada visita', `data-v="random" class="${ui.hero === 'random' ? 'main' : ''}"`)}${btn('closehero', 'Fechar')}</div>`, 'tela', 'wide');
+  }
+
+  function coverView() {
+    const sel = ui.deckSel, cards = (ui.lib.find(x => 'lib:' + x.id === sel) || E.PRESETS.find(p => 'preset:' + p.id === sel) || {}).cards || {};
+    const ids = Object.keys(cards).filter(id => IMG_ART[id]).sort((a, b) => C[a].cost - C[b].cost);
+    return overlay(`<h2>Capa do deck</h2><p class="muted">A carta escolhida aparece no deck.</p>
+      <div class="deckgrid">${ids.map(id => btn('coverset', img(id), `class="img-btn ${coverOf(sel, cards) === id ? 'on' : ''}" data-id="${id}"`)).join('')}</div>${btn('closecover', 'Fechar')}`, 'tela', 'wide');
+  }
+
+  function contaView() {
+    const K = window.Conta, u = K.user();
+    let inner;
+    if (!K.configured()) {
+      inner = `<p>Seu progresso (decks, capas e herói) fica salvo neste aparelho.</p>
+        <p class="muted">Entrar com Google ou e-mail, para levar tudo a outros aparelhos, ainda não está ligado: o dono do jogo precisa criar o projeto gratuito no Firebase e colar a configuração em <code>src/conta.js</code> (passo a passo em <code>CONTA.md</code>).</p>
+        <label class="campo"><span class="muted">Seu nome</span><input type="text" id="nameconta" maxlength="18" value="${esc(ui.names[0])}"></label>`;
+    } else if (u) {
+      inner = `<p>Conectado como <b>${esc(K.label())}</b>.</p><p class="muted">${K.synced() ? 'Sincronizado às ' + K.synced() + '. ' : ''}Decks, capas, herói e nome seguem você em qualquer aparelho.</p>
+        ${K.error() ? `<p role="alert" class="banner">${esc(K.error())}</p>` : ''}${btn('contaout', 'Sair da conta')}`;
+    } else {
+      inner = `${K.error() ? `<p role="alert" class="banner">${esc(K.error())}</p>` : ''}
+        ${btn('contagoogle', 'Entrar com Google', `class="main" ${K.working() ? 'disabled' : ''}`)}
+        <p class="muted">ou com e-mail</p>
+        <input type="email" id="ctemail" placeholder="E-mail" aria-label="E-mail" autocomplete="email" value="${esc(ui.ctEmail)}">
+        <input type="password" id="ctpass" placeholder="Senha (mínimo 6)" aria-label="Senha" autocomplete="current-password" value="${esc(ui.ctPass)}">
+        <div class="row">${btn('contaemail', 'Entrar', `class="grow" ${K.working() ? 'disabled' : ''}`)}${btn('contanova', 'Criar conta', `class="grow" ${K.working() ? 'disabled' : ''}`)}${btn('contareset', 'Esqueci a senha')}</div>
+        <p class="muted">Sem conta, tudo continua salvo só neste aparelho.</p>`;
+    }
+    return overlay(`<h2>Conta</h2>${inner}${btn('conta', 'Fechar')}`, 'tela');
   }
 
   /* Filtros da montagem. As listas já trazem o que ainda não tem carta, para quando chegar. */
@@ -462,7 +589,7 @@
       const note = check.regions.includes(r) ? 'no baralho' : full ? 'bloqueada: já há duas regiões' : '';
       return `<h3 class="region">${r} <span class="muted">${note}</span></h3><div class="deckgrid">${ids.map(card).join('')}</div>`;
     }).join('');
-    return `<h2>Baralho de ${esc(ui.names[ui.editing])}</h2>
+    return `<div class="top"><h2>Baralho de ${esc(ui.names[ui.editing])}</h2>${btn('settings', icon('gear'), 'class="icobtn" aria-label="Configurações"')}</div>
       <p class="muted">30 cartas, até 3 cópias, no máximo 6 campeões e 2 regiões. Cartas criadas por efeitos não aparecem aqui. Toque numa carta para ler.</p>
       <label class="deckname"><span class="muted">Nome do baralho</span><input type="text" id="deckname" maxlength="24" placeholder="Ex.: Meu deck de Fogo" value="${esc(ui.draftName)}"></label>
       ${filterBar()}
@@ -1089,6 +1216,9 @@
     const hand0 = app.querySelector('.hand');
     const scroll = hand0 ? hand0.scrollLeft : 0;
     let out = '';
+    const lor = ui.screen === 'home';
+    document.body.classList.toggle('lor', lor);
+    if (lor) paintFundo();
     if (ui.splash && ui.screen !== 'game') { app.innerHTML = splash(); window.Fx.music('menu'); return; }
     if (ui.screen === 'home') out = home();
     else if (ui.screen === 'deck') out = deckScreen();
@@ -1123,6 +1253,9 @@
     if (ui.musicOpen && window.Fx.playlist().length) out += musicView();
     if (ui.zoom) out += zoom();
     if (ui.rules) out += rules();
+    if (ui.screen === 'home' && ui.heroPick) out += heroView();
+    if (ui.screen === 'home' && ui.coverFor) out += coverView();
+    if (ui.contaOpen) out += contaView();
     app.innerHTML = out;
     document.body.classList.toggle('jogo', !!app.querySelector('.mesa'));
     if (!ui.net) window.Chat.reset();
@@ -1192,7 +1325,30 @@
     ui.zoom = { id: u.id, uid, from: 'board' };
   }
 
+  const selDeck = () => {
+    const k = ui.deckSel, l = ui.lib.find(x => 'lib:' + x.id === k), p = E.PRESETS.find(x => 'preset:' + x.id === k);
+    return l ? { own: true, id: l.id, name: l.name, cards: l.cards } : p ? { own: false, id: p.id, name: p.name, cards: p.cards } : null;
+  };
   const handlers = {
+    tab: d => { ui.tab = d.v; ui.delAsk = null; },
+    mode: d => { ui.mode = ui.mode === d.v ? null : d.v; },
+    tilesel: d => { ui.deckSel = ui.deckSel === d.k ? null : d.k; ui.delAsk = null; },
+    usemine: () => { const x = selDeck(); if (x) { ui.decks[0] = Object.assign({}, x.cards); store.set('decks', ui.decks); ui.tab = 'jogar'; ui.mode = ui.mode || 'bot'; } },
+    usebot: () => { const x = selDeck(); if (x) { ui.decks[1] = Object.assign({}, x.cards); store.set('decks', ui.decks); ui.tab = 'jogar'; ui.mode = 'bot'; } },
+    newdeck: () => { ui.editing = 0; ui.draft = {}; ui.libId = null; ui.draftName = ''; ui.screen = 'deck'; },
+    editsel: () => { const x = selDeck(); if (!x) return; ui.editing = 0; ui.draft = Object.assign({}, x.cards); ui.libId = x.own ? x.id : null; ui.draftName = x.own ? x.name : x.name + ' (cópia)'; ui.screen = 'deck'; },
+    coverpick: () => { if (ui.deckSel) ui.coverFor = true; },
+    closecover: () => { ui.coverFor = false; },
+    coverset: d => { ui.covers[ui.deckSel] = d.id; store.set('covers', ui.covers); ui.coverFor = false; },
+    pickhero: () => { ui.heroPick = true; },
+    closehero: () => { ui.heroPick = false; },
+    sethero: d => { ui.hero = d.v; store.set('hero', d.v); ui.heroPick = false; },
+    conta: () => { ui.contaOpen = !ui.contaOpen; ui.settings = false; },
+    contagoogle: () => window.Conta.google(),
+    contaemail: () => window.Conta.email(ui.ctEmail.trim(), ui.ctPass, false),
+    contanova: () => window.Conta.email(ui.ctEmail.trim(), ui.ctPass, true),
+    contareset: () => window.Conta.reset(ui.ctEmail.trim()),
+    contaout: () => window.Conta.out(),
     startlocal: () => startGame(),
     startbot: () => startGame(ui.botLevel),
     botlevel: d => { ui.botLevel = d.v; store.set('botlevel', d.v); },
@@ -1234,7 +1390,7 @@
     home: () => { leaveNet(); ui.screen = 'home'; ui.quit = false; clearSelection(); },
     quit: () => { ui.quit = true; ui.settings = false; },
     stay: () => { ui.quit = false; },
-    enter: () => { ui.splash = false; },
+    enter: () => { ui.splash = false; if (!document.fullscreenElement && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => {}), () => {}); },
     presets: d => { ui.presets = +d.p; },
     mydecks: d => { ui.libOpen = +d.p; ui.delAsk = null; },
     closelib: () => { ui.libOpen = null; ui.delAsk = null; },
@@ -1518,6 +1674,9 @@
   app.addEventListener('input', ev => {
     const t = ev.target;
     if (t.id === 'deckname') ui.draftName = t.value;
+    if (t.id === 'ctemail') ui.ctEmail = t.value;
+    if (t.id === 'ctpass') ui.ctPass = t.value;
+    if (t.id === 'nameconta') { ui.names[0] = t.value; store.set('names', ui.names); }
     if (t.id === 'name0' || t.id === 'name1') { ui.names[+t.id.slice(-1)] = t.value; store.set('names', ui.names); }
     if (t.id === 'code') ui.joinCode = t.value;
     if (t.id === 'roomname') ui.roomName = t.value;
@@ -1539,6 +1698,22 @@
   root_.addEventListener('orientationchange', applyFit);
   document.addEventListener('fullscreenchange', () => { applyFit(); render(); });
   applyFit();
+
+  /* conta: o que sincroniza entre aparelhos */
+  window.Conta.bind({
+    get: () => ({ lib: ui.lib, covers: ui.covers, hero: ui.hero, name: ui.names[0], decks: ui.decks, botlevel: ui.botLevel }),
+    merge: d => {
+      const ids = new Set(ui.lib.map(x => x.id));
+      for (const x of d.lib || []) if (x && x.cards && E.checkDeck(x.cards).ok) { const at = ui.lib.findIndex(y => y.id === x.id); if (at < 0) ui.lib.push(x); else ui.lib[at] = x; }
+      store.set('lib', ui.lib);
+      ui.covers = Object.assign({}, ui.covers, d.covers || {}); store.set('covers', ui.covers);
+      if (d.hero) { ui.hero = d.hero; store.set('hero', d.hero); }
+      if (d.name) { ui.names[0] = d.name; store.set('names', ui.names); }
+      if (Array.isArray(d.decks) && !state) { ui.decks = d.decks.map(validDeck); store.set('decks', ui.decks); }
+      if (window.Bot.LEVELS[d.botlevel]) { ui.botLevel = d.botlevel; store.set('botlevel', d.botlevel); }
+    }
+  });
+  window.Conta.subscribe(() => { if (ui.screen === 'home' && !ui.playing) render(); });
 
   function boot(data) {
     if (data && data.state && data.state.v === 6) { state = data.state; ui.seen = data.seen; ui.bot = data.bot && window.Bot.LEVELS[data.bot.level] ? { level: data.bot.level } : null; ui.screen = 'game'; ui.viewer = ui.bot ? 0 : E.whoActs(state) || 0; ui.covered = ui.hide && !ui.bot && state.phase !== 'over'; }

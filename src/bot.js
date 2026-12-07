@@ -12,11 +12,11 @@
   const C = E.CARDS;
 
   const LEVELS = {
-    facil:   { name: 'Fácil', min: 500, budget: 0 },
-    mediano: { name: 'Mediano', min: 800, budget: 0 },
-    dificil: { name: 'Difícil', min: 1200, budget: 700, rounds: 0, samples: 2, top: 6 },
-    divino:  { name: 'Divino', min: 1800, budget: 1800, rounds: 0, samples: 8, top: 12 },
-    profano: { name: 'Profano', min: 2600, budget: 3200, rounds: 0, samples: 12, top: 16, peek: true }
+    facil:   { name: 'Fácil', desc: 'Joga quase ao acaso e erra de propósito. Bom para aprender as regras e conhecer as cartas.', min: 500, budget: 0 },
+    mediano: { name: 'Mediano', desc: 'Segue o básico: joga a carta mais cara que pode, ataca com o que é seguro e bloqueia quando compensa.', min: 800, budget: 0 },
+    dificil: { name: 'Difícil', desc: 'Confere a mesa depois de cada jogada possível e simula o combate seguinte. Quase não desperdiça cartas.', min: 1200, budget: 700, rounds: 0, samples: 2, top: 6 },
+    divino:  { name: 'Divino', desc: 'Testa muitas jogadas com simulações até o fim da rodada, tentando adivinhar a sua mão. Pensa por mais tempo e planeja ataques e bloqueios.', min: 1800, budget: 1800, rounds: 0, samples: 8, top: 12 },
+    profano: { name: 'Profano', desc: 'O mais implacável: simula a fundo e enxerga a sua mão. Treino extremo, para quem já domina o jogo.', min: 2600, budget: 3200, rounds: 0, samples: 12, top: 16, peek: true }
   };
 
   const OPT = { atk: 'simples', order: 'custo', trade: 0 };

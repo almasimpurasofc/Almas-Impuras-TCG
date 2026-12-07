@@ -30,6 +30,8 @@ Mesa: `hud` (Alma de luz para quem vê, de trevas para o oponente; baralho no ca
 
 - Bots: `src/bot.js` (`Bot.think` é gerador, a tela o roda em fatias em `botWatch` de `src/ui.js`; `ui.bot`, `solo()` = lugar fixo do humano). Níveis Fácil/Mediano/Difícil/Divino/Profano em `LEVELS` (`min` = tempo mínimo de "pensando"). O deck do bot é o do segundo jogador da tela inicial. `node arena.js [partidas] [nivelA] [nivelB]` mede um nível contra o outro (só indício; diferença entre Difícil, Divino e Profano é pequena).
 
+- Tela inicial estilo LoR (`home()` em `src/ui.js`): menu lateral Início/Decks/Jogar (`ui.tab`), modos em Jogar (`ui.mode`: local, online, bot; bot com descrição de cada nível em `Bot.LEVELS[].desc`), música/configurações/conta no topo direito. Arte do herói ao fundo em `#fundo` (fora de `#app`; `HEROES`, artes em `assets/arte/*.jpg`, `python3 assets.py` gera `docs/arte/`), segue o ponteiro e tem partículas. Herói escolhido em `ui.hero` ('random' sorteia a cada visita). Decks: capa por deck em `ui.covers` (`coverOf`). Conta: `src/conta.js` (Firebase; só liga quando `FIREBASE` tiver a configuração; passo a passo em `CONTA.md`; sincroniza as chaves de `SYNC` em `src/ui.js`). Ao tocar em "Toque para entrar" o jogo tenta tela cheia e paisagem.
+
 ## Regras definidas pelo dono
 - 20 Pontos de Alma; baralho de 30; mão inicial 4 com uma troca; mana até 9, até 3 reservada para magias.
 - Ficha de ataque alterna; ações alternadas com resposta; até 5 unidades por lado.

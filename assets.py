@@ -31,3 +31,10 @@ mask=Image.new('L',(1600,1600),0); ImageDraw.Draw(mask).ellipse((22,50,1578,1548
 icon.putalpha(mask.resize((400,400),Image.LANCZOS)); icon.thumbnail((160,160),Image.LANCZOS)
 back=Image.open('assets/marca/verso.png').convert('RGBA'); bg=Image.new('RGB',back.size,(0,0,0)); bg.paste(back,(0,0),back)
 open('assets/cards.js','a').write('const IMG_LOGO='+json.dumps(png(logo))+';\nconst IMG_ICON='+json.dumps(png(icon))+';\nconst IMG_BACK='+json.dumps(uri(bg.resize((300,420),Image.LANCZOS),82))+';\n')
+
+# artes da tela inicial: assets/arte/<id>.jpg -> docs/arte/<id>.jpg (grande) e <id>-p.jpg (miniatura)
+os.makedirs('docs/arte',exist_ok=True)
+for f in sorted(glob.glob('assets/arte/*.jpg')):
+    k=os.path.splitext(os.path.basename(f))[0]; im=Image.open(f).convert('RGB')
+    g=im.copy(); g.thumbnail((1600,900),Image.LANCZOS); g.save('docs/arte/%s.jpg'%k,quality=78,optimize=True,progressive=True)
+    t=im.copy(); t.thumbnail((420,240),Image.LANCZOS); t.save('docs/arte/%s-p.jpg'%k,quality=76,optimize=True)
