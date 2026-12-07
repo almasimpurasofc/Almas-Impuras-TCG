@@ -28,6 +28,8 @@ Mesa: `hud` (Alma de luz para quem vê, de trevas para o oponente; baralho no ca
 - `state.replay` também grava `cast` (magias/munições), `howl` (Lobo Atroz) e `arrow` (flecha do Filipe); animações em `Fx.cast/howl/arrow/fuse/victory`. O fim de partida só é decidido depois do combate; `endScene` mostra a Alma quebrando e "Você venceu!".
 - Falas de soldados/Gorrion/Filipe em `groups()` (`src/dialogos.js`). Ícone do app e manifesto são gerados no `build.py`.
 
+- Bots: `src/bot.js` (`Bot.think` é gerador, a tela o roda em fatias em `botWatch` de `src/ui.js`; `ui.bot`, `solo()` = lugar fixo do humano). Níveis Fácil/Mediano/Difícil/Divino/Profano em `LEVELS` (`min` = tempo mínimo de "pensando"). O deck do bot é o do segundo jogador da tela inicial. `node arena.js [partidas] [nivelA] [nivelB]` mede um nível contra o outro (só indício; diferença entre Difícil, Divino e Profano é pequena).
+
 ## Regras definidas pelo dono
 - 20 Pontos de Alma; baralho de 30; mão inicial 4 com uma troca; mana até 9, até 3 reservada para magias.
 - Ficha de ataque alterna; ações alternadas com resposta; até 5 unidades por lado.

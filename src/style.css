@@ -590,3 +590,6 @@ button.alma.target{box-shadow:0 0 0 3px var(--gold),0 0 14px var(--gold)}
 .fu-ring{position:absolute;left:50%;top:50%;width:90px;height:90px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 14px #c9a8ff;pointer-events:none;z-index:3}
 .fx-howl{position:absolute;width:120px;height:80px;border:3px solid #dfe6ff;border-radius:50%;box-shadow:0 0 14px #9fb4ff;pointer-events:none}
 .fx-arrow{position:absolute;width:70px;height:12px;pointer-events:none;filter:drop-shadow(0 0 4px #fff8)}
+.pontos::after{content:'';animation:pts 1.2s steps(4) infinite}
+@keyframes pts{0%{content:''}25%{content:'.'}50%{content:'..'}75%{content:'...'}}
+.row.wrap{flex-wrap:wrap}

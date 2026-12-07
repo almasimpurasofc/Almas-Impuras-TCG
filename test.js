@@ -559,4 +559,19 @@ for (let g = 0; g < 2000; g++) {
     finished++;
   } catch (e) { console.log('partida', g, e.message); process.exitCode = 1; break; }
 }
+
+test('bots de todas as dificuldades terminam partidas com jogadas legais', () => {
+  const Bot = require('./src/bot.js');
+  for (const lv of Object.keys(Bot.LEVELS)) {
+    const s = E.createGame({ names: ['A', 'B'], decks: [E.PRESETS[0].cards, E.PRESETS[1].cards], autoPass: true, swap: true, seed: 7 });
+    let n = 0;
+    while (s.phase !== 'over' && n++ < 1500) {
+      const p = E.whoActs(s);
+      const a = Bot.chooseSync(s, p, n % 2 ? lv : 'mediano'); a.player = p;
+      const r = E.apply(s, a);
+      assert(r.ok, lv + ' ' + JSON.stringify(a) + ' ' + r.error);
+    }
+    assert(s.phase === 'over', lv + ' não terminou');
+  }
+});
 console.log(passed + ' testes ok; ' + finished + ' partidas aleatórias terminadas');

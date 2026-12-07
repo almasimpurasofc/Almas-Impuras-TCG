@@ -24,6 +24,7 @@
     names: store.get('names', ['Jogador 1', 'Jogador 2']),
     decks: store.get('decks', [null, null]).map(validDeck),
     hide: store.get('hide', true),
+    bot: null, botTries: {}, botLevel: store.get('botlevel', 'mediano'),
     net: null, roomName: '', roomPass: '', rooms: null, roomsBusy: false, passes: {}, joinCode: invited, notice: '', copied: false,
     splash: !(window.Fx.muted() && window.Fx.musicOff()), presets: null,
     filters: { region: [], element: [], cost: [], type: [] }, showFilters: true, dealt: '',
@@ -53,16 +54,18 @@
 
   function clearSelection() { ui.attackers = []; ui.blocker = null; ui.blocks = {}; ui.targeting = null; ui.zoom = null; ui.mull = []; ui.error = ''; }
 
-  function save() { if (state && !ui.net) store.set('save', state.phase === 'over' ? null : { state, seen: ui.seen }); }
+  /* lugar fixo de quem joga: online ou contra o bot; null quando dois dividem o aparelho */
+  const solo = () => ui.net ? ui.net.me : ui.bot ? 0 : null;
+  function save() { if (state && !ui.net) store.set('save', state.phase === 'over' ? null : { state, seen: ui.seen, bot: ui.bot ? { level: ui.bot.level } : null }); }
 
   function syncViewer() {
-    if (ui.net) { ui.viewer = ui.net.me; ui.covered = false; return; }
+    if (solo() !== null) { ui.viewer = solo(); ui.covered = false; return; }
     const actor = E.whoActs(state);
     if (actor === null) { ui.covered = false; return; }
     if (actor !== ui.viewer) { clearSelection(); ui.viewer = actor; ui.covered = ui.hide; }
   }
 
-  const myTurn = () => !ui.playing && (!ui.net || (state && (state.phase === 'mulligan' && !state.prompt ? !state.players[ui.net.me].mulliganDone : E.whoActs(state) === ui.net.me) && ui.net.status === 'on' && !ui.net.waiting));
+  const myTurn = () => !ui.playing && (ui.bot ? !!state && E.whoActs(state) === 0 : !ui.net || (state && (state.phase === 'mulligan' && !state.prompt ? !state.players[ui.net.me].mulliganDone : E.whoActs(state) === ui.net.me) && ui.net.status === 'on' && !ui.net.waiting));
 
   function send(action) {
     if (ui.net) { sendOnline(action); return; }
@@ -77,16 +80,19 @@
     render();
   }
 
-  function startGame() {
+  function startGame(botLevel) {
+    ui.bot = botLevel ? { level: botLevel } : null;
+    clearTimeout(ui.botT); ui.botTries = {};
     const names = ui.names.map((n, i) => n.trim() || 'Jogador ' + (i + 1));
-    if (names[0] === names[1]) names[1] += ' (2)';
+    if (botLevel) names[1] = 'Bot ' + window.Bot.LEVELS[botLevel].name;
+    else if (names[0] === names[1]) names[1] += ' (2)';
     state = E.createGame({ names, decks: ui.decks, autoPass: 'wait', swap: true });
     clearSelection();
     ui.seen = [0, 0];
     ui.played = null;
     ui.screen = 'game';
     ui.viewer = 0;
-    ui.covered = ui.hide;
+    ui.covered = ui.hide && !botLevel;
     save();
   }
 
@@ -397,11 +403,14 @@
         <div><b>${deckName(ui.decks[i])}</b><div class="muted">${E.regionsOf(ui.decks[i]).join(' e ')} · 30 cartas</div></div>
         <div class="row">${btn('mydecks', `Meus decks${ui.lib.length ? ' (' + ui.lib.length + ')' : ''}`, `class="grow" data-p="${i}"`)}${btn('presets', 'Decks prontos', `class="grow" data-p="${i}"`)}${btn('deck', 'Montar baralho', `class="grow" data-p="${i}"`)}</div></div>`;
     const hideBox = `<label class="check"><input type="checkbox" id="hide" ${ui.hide ? 'checked' : ''}><span>Esconder a mão entre as vezes (tela para passar o aparelho). Desmarque para testar sozinho.</span></label>`;
+    const lvls = Object.entries(window.Bot.LEVELS).map(([k, l]) => btn('botlevel', l.name, `class="chip ${ui.botLevel === k ? 'on' : ''}" data-v="${k}" aria-pressed="${ui.botLevel === k}"`)).join('');
+    const botBox = `<div class="seat"><b>Treinar contra o bot</b><div class="muted">O bot usa o deck do segundo jogador acima (pronto, salvo ou montado por você).</div>
+        <div class="row wrap" role="group" aria-label="Dificuldade">${lvls}</div>${btn('startbot', 'Jogar contra o bot ' + window.Bot.LEVELS[ui.botLevel].name)}</div>`;
     const resume = saved ? btn('continue', 'Continuar partida salva', 'class="main"') : '';
     const title = `<h1>${logo()}</h1>`;
     if (!online) {
       return `<main class="home">${title}${resume}${seat(0, 'Nome do jogador 1')}${seat(1, 'Nome do jogador 2')}${hideBox}
-        <div class="row center">${btn('start', 'Começar partida', saved ? '' : 'class="main"')}${btn('rules', 'Regras')}${soundToggles()}</div></main>`;
+        ${botBox}<div class="row center">${btn('startlocal', 'Começar partida', saved ? '' : 'class="main"')}${btn('rules', 'Regras')}${soundToggles()}</div></main>`;
     }
     const room = savedRoom();
     return `<main class="home">${title}
@@ -415,7 +424,7 @@
         <div class="row"><input type="text" id="code" class="grow codein" maxlength="5" placeholder="Código" aria-label="Código da sala" autocomplete="off" autocapitalize="characters" value="${esc(ui.joinCode)}">${btn('join', 'Entrar na sala', invited ? 'class="main"' : '')}</div>
       </div>
       <details ${ui.local ? 'open' : ''}><summary data-act="local">Jogar no mesmo aparelho</summary>
-        ${resume}${seat(1, 'Nome do segundo jogador')}${hideBox}${btn('start', 'Começar partida')}</details>
+        ${resume}${seat(1, 'Nome do segundo jogador')}${hideBox}${btn('startlocal', 'Começar partida')}${botBox}</details>
       <div class="row center">${btn('rules', 'Regras')}${soundToggles()}</div></main>`;
   }
 
@@ -646,6 +655,7 @@
     let hint = '', buttons = '';
     if (!myTurn()) {
       const who = esc(state.players[E.whoActs(state)].name);
+      if (!ui.net) return `<div class="actions row center"><div class="hint pensando">${ui.error ? `<b style="color:var(--bad)">${esc(ui.error)}</b>` : `${who} está pensando<span class="pontos"></span>`}</div></div>`;
       hint = ui.net.status !== 'on' ? 'Aguardando a conexão.' : ui.net.waiting ? 'Enviando…' : `Vez de ${who}.`;
       const pv = foePreview(), a = pv.attackers.length, b = Object.keys(pv.blocks).length;
       if (ui.net.status === 'on' && a) hint = `${who} está montando o ataque: ${a} atacante${a > 1 ? 's' : ''}.`;
@@ -1023,14 +1033,37 @@
     clearTimeout(ui.idleT);
     if (ui.screen !== 'game' || ui.playing || ui.covered || !stuck()) return;
     const p = E.whoActs(state), seq = state.seq;
-    if (ui.net && p !== ui.net.me) return;
+    if (solo() !== null && p !== solo()) return;
     ui.idleT = setTimeout(() => { if (state && state.seq === seq && !ui.playing && stuck()) send({ type: 'ok' }); }, 1800);
+  }
+
+  /* o bot pensa em fatias (não trava a tela) e joga depois do tempo mínimo da dificuldade */
+  function botWatch() {
+    clearTimeout(ui.botT);
+    if (!ui.bot || ui.screen !== 'game' || !state || state.phase === 'over' || ui.playing || E.whoActs(state) !== 1) return;
+    const seq = state.seq, lv = window.Bot.LEVELS[ui.bot.level], t0 = Date.now();
+    const tries = ui.botTries[seq] = (ui.botTries[seq] || 0) + 1;
+    const alive = () => state && ui.bot && state.seq === seq && ui.screen === 'game' && !ui.playing;
+    const act = a => { if (alive()) { send(a); if (state && state.seq === seq && ui.bot) { clearTimeout(ui.botT); ui.botT = setTimeout(botWatch, 60); } } };
+    if (tries > 2) { act({ type: 'ok' }); return; }
+    if (tries > 1) { ui.botT = setTimeout(() => act(window.Bot.basic(state, 1)), 300); return; }
+    let gen;
+    try { gen = window.Bot.think(state, 1, ui.bot.level); } catch (e) { act({ type: 'ok' }); return; }
+    const step = () => {
+      if (!alive()) return;
+      let r;
+      try { r = gen.next(); } catch (e) { r = { done: true, value: { type: 'ok' } }; }
+      if (!r.done) { ui.botT = setTimeout(step, 0); return; }
+      const move = r.value;
+      ui.botT = setTimeout(() => act(move), Math.max(0, lv.min - (Date.now() - t0)));
+    };
+    ui.botT = setTimeout(step, 40);
   }
 
   function endScene() {
     if (ui.overBusy) return;
     ui.overBusy = true;
-    const w = state.winner, key = state.logCount, me = ui.net ? ui.net.me : null;
+    const w = state.winner, key = state.logCount, me = solo();
     const text = w === 'draw' ? 'Empate!' : me !== null ? (w === me ? 'Você venceu!' : 'Você perdeu...') : 'Vitória de ' + state.players[w].name + '!';
     const loser = w === 'draw' ? 1 - ui.viewer : 1 - w;
     let ended = false;
@@ -1068,12 +1101,12 @@
         else { out = board(); ui.overNow = true; }
       }
       else if (state.phase === 'mulligan') {
-        out = !ui.net || !state.players[ui.net.me].mulliganDone ? mulligan()
-          : overlay(`<img class="cardback" src="${IMG_BACK}" alt=""><h2>${esc(state.players[1 - ui.net.me].name)} está escolhendo a mão inicial</h2>${clockBar()}${btn('home', 'Sair')}`, 'solid');
+        out = solo() === null || !state.players[solo()].mulliganDone ? mulligan()
+          : overlay(`<img class="cardback" src="${IMG_BACK}" alt=""><h2>${esc(state.players[1 - solo()].name)} está escolhendo a mão inicial</h2>${clockBar()}${btn('home', 'Sair')}`, 'solid');
       }
       else {
         const pr = state.prompt;
-        const decision = pr && pr.type !== 'target' && (!ui.net || pr.player === ui.net.me);
+        const decision = pr && pr.type !== 'target' && (solo() === null || pr.player === solo());
         /* uma pergunta nova sempre aparece aberta */
         const key = decision ? [pr.type, pr.player, pr.target, pr.amount, state.logCount].join() : '';
         if (key !== ui.peekKey) { ui.peekKey = key; ui.peek = false; }
@@ -1097,12 +1130,13 @@
     if (hand1) hand1.scrollLeft = scroll;
     const g = app.querySelector('.gallery');
     if (g && ui.zoom.i) g.scrollLeft = ui.zoom.i * g.clientWidth;
-    if (ui.screen === 'game' && state) window.Fx.update(state, ui.net ? ui.net.me : null, ui.shown);
+    if (ui.screen === 'game' && state) window.Fx.update(state, solo(), ui.shown);
     else { window.Fx.reset(); window.Talk.reset(); }
     if (ui.screen === 'game' && state) window.Talk.watch(state);
     if (ui.screen === 'game' && state && app.querySelector('.bench')) { window.Fx.table(app, state, ui.viewer); ui.lastViewer = ui.viewer; }
     ui.shown = null;
     idleWatch();
+    botWatch();
     if (ui.overNow) { ui.overNow = false; endScene(); }
     window.Fx.music(ui.screen === 'game' ? 'game' : 'menu');
     if (ui.error && ui.error !== lastError) window.Fx.error();
@@ -1159,8 +1193,11 @@
   }
 
   const handlers = {
+    startlocal: () => startGame(),
+    startbot: () => startGame(ui.botLevel),
+    botlevel: d => { ui.botLevel = d.v; store.set('botlevel', d.v); },
     start: () => {
-      if (!ui.net) { startGame(); return; }
+      if (!ui.net) { startGame(ui.bot ? ui.bot.level : undefined); return; }
       if (ui.net.me === 0 && ui.net.status === 'on') newOnlineGame();
     },
     create: () => { ui.copied = false; openRoom(null); },
@@ -1191,8 +1228,8 @@
     continue: () => {
       const saved = savedGame();
       if (!saved) return;
-      state = saved.state; ui.seen = saved.seen || [0, 0];
-      clearSelection(); ui.screen = 'game'; ui.viewer = E.whoActs(state); ui.covered = ui.hide;
+      state = saved.state; ui.seen = saved.seen || [0, 0]; ui.bot = saved.bot && window.Bot.LEVELS[saved.bot.level] ? { level: saved.bot.level } : null; ui.botTries = {};
+      clearSelection(); ui.screen = 'game'; ui.viewer = ui.bot ? 0 : E.whoActs(state); ui.covered = ui.hide && !ui.bot;
     },
     home: () => { leaveNet(); ui.screen = 'home'; ui.quit = false; clearSelection(); },
     quit: () => { ui.quit = true; ui.settings = false; },
@@ -1504,7 +1541,7 @@
   applyFit();
 
   function boot(data) {
-    if (data && data.state && data.state.v === 6) { state = data.state; ui.seen = data.seen; ui.screen = 'game'; ui.viewer = E.whoActs(state) || 0; ui.covered = ui.hide && state.phase !== 'over'; }
+    if (data && data.state && data.state.v === 6) { state = data.state; ui.seen = data.seen; ui.bot = data.bot && window.Bot.LEVELS[data.bot.level] ? { level: data.bot.level } : null; ui.screen = 'game'; ui.viewer = ui.bot ? 0 : E.whoActs(state) || 0; ui.covered = ui.hide && !ui.bot && state.phase !== 'over'; }
     render();
   }
   window.claude?.hot?.snapshot?.(() => ui.screen === 'game' && !ui.net ? { state, seen: ui.seen } : {});
