@@ -1010,7 +1010,11 @@
     const w = state.winner, key = state.logCount, me = ui.net ? ui.net.me : null;
     const text = w === 'draw' ? 'Empate!' : me !== null ? (w === me ? 'Você venceu!' : 'Você perdeu...') : 'Vitória de ' + state.players[w].name + '!';
     const loser = w === 'draw' ? 1 - ui.viewer : 1 - w;
-    window.Fx.victory(app, text, loser, ui.viewer).then(() => { ui.overBusy = false; ui.overDone = key; render(); });
+    let ended = false;
+    const finish = () => { if (ended) return; ended = true; ui.overBusy = false; ui.overDone = key; render(); };
+    /* se a animação falhar ou travar, o resultado aparece do mesmo jeito */
+    setTimeout(finish, 7000);
+    try { window.Fx.victory(app, text, loser, ui.viewer).then(finish, finish); } catch (e) { finish(); }
   }
 
   let renders = 0;
@@ -1034,7 +1038,7 @@
     else if (ui.screen === 'deck') out = deckScreen();
     else if (ui.screen === 'room') out = roomScreen();
     else {
-      if (ui.covered) out = cover();
+      if (ui.covered && state.phase !== 'over') out = cover();
       else if (state.phase === 'over') {
         if (ui.overDone === state.logCount || window.Fx.calm()) out = gameOver();
         else { out = board(); ui.overNow = true; }

@@ -157,6 +157,9 @@
 
   /* chamada a cada desenho da partida, inclusive durante o combate golpe a golpe */
   function watch(state) {
+    try { watchNow(state); } catch (e) { /* diálogos são só enfeite: nunca travam a partida */ }
+  }
+  function watchNow(state) {
     if (!state || state.phase !== 'play') { if (state && state.phase === 'mulligan') reset(); return; }
     const key = state.players.map(p => p.name).join('|');
     const units = new Map();
