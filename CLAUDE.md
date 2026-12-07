@@ -21,6 +21,13 @@ Online, o ataque e os bloqueios ainda não confirmados aparecem no outro aparelh
 
 Mesa: `hud` (Alma de luz para quem vê, de trevas para o oponente; baralho no canto) e layout horizontal em `src/style.css` (`orientation:landscape`). Chat só online em `src/chat.js` (mensagem `chat`; nada é guardado). Início: d20 em `createGame` (`state.dice`), animado em `diceScene` (`src/fx.js`).
 
+## Recursos recentes (resumo técnico)
+- Online: lobby (escolha de deck, chat, "pronto"), tempos (45 s primeira vez, 35 s depois, troca inicial 50 s; host decide), barra dos últimos 10 s. Salas com nome e senha opcional, lista em "Procurar salas": sem servidor, o primeiro anfitrião vira o "quadro de avisos" (`Net.publish`/`Net.list` em `src/net.js`).
+- `createGame`: `autoPass:'wait'` (UI passa a vez após ~1,8 s sem jogada) e `swap:true` (campo cheio: escolher unidade a destruir, `replace` em `play`).
+- Magia lenta/rápida fica escondida do oponente até "Confirmar magia"; `retract` a devolve. Decks nomeados em "Meus decks" (`lib` no localStorage).
+- `state.replay` também grava `cast` (magias/munições), `howl` (Lobo Atroz) e `arrow` (flecha do Filipe); animações em `Fx.cast/howl/arrow/fuse/victory`. O fim de partida só é decidido depois do combate; `endScene` mostra a Alma quebrando e "Você venceu!".
+- Falas de soldados/Gorrion/Filipe em `groups()` (`src/dialogos.js`). Ícone do app e manifesto são gerados no `build.py`.
+
 ## Regras definidas pelo dono
 - 20 Pontos de Alma; baralho de 30; mão inicial 4 com uma troca; mana até 9, até 3 reservada para magias.
 - Ficha de ataque alterna; ações alternadas com resposta; até 5 unidades por lado.
@@ -37,6 +44,7 @@ Mesa: `hud` (Alma de luz para quem vê, de trevas para o oponente; baralho no ca
 - Oculto: não pode ser alvo de magias durante a fase de combate.
 - Jogadores automáticos só usam Espada e Escudo no Timur; sem ele, guardam na mão.
 - Lobo Atroz sem espaço no ataque é destruído.
+- Amalia: ao invocar, escolhe criatura ou campeão inimigo e o desafia.
 - Baralho com no máximo 2 regiões: Fordoho, Valandur, Crimson, Panko, Artemísia.
 - Elementos: Ar, Fogo, Terra, Água, Eletricidade, Trevas, Criação, Maldição de Mana (sem elemento, conta como Neutro: não tem filtro próprio); cartas também usam Luz e Neutro.
 

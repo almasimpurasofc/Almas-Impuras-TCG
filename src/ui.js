@@ -24,7 +24,7 @@
     names: store.get('names', ['Jogador 1', 'Jogador 2']),
     decks: store.get('decks', [null, null]).map(validDeck),
     hide: store.get('hide', true),
-    net: null, joinCode: invited, notice: '', copied: false,
+    net: null, roomName: '', roomPass: '', rooms: null, roomsBusy: false, passes: {}, joinCode: invited, notice: '', copied: false,
     splash: !(window.Fx.muted() && window.Fx.musicOff()), presets: null,
     filters: { region: [], element: [], cost: [], type: [] }, showFilters: true, dealt: '',
     fit: store.get('fit', 'auto'),
@@ -107,7 +107,7 @@
 
   function saveRoom() {
     const n = ui.net;
-    if (n && n.me === 0 && state) store.set('room', { v: BUILD, code: n.code, guest: n.guest, decks: n.decks, state });
+    if (n && n.me === 0 && state) store.set('room', { v: BUILD, code: n.code, guest: n.guest, decks: n.decks, state, name: n.name, pass: n.pass });
   }
 
   /* depois de qualquer mudança vinda da rede: limpa só as seleções que deixaram de valer */
@@ -233,11 +233,15 @@
     state = saved ? saved.state : null;
     if (saved) n.guestName = state.players[1].name;
     clearSelection(); ui.notice = ''; ui.screen = state ? 'game' : 'room'; ui.viewer = 0; ui.covered = false;
+    n.name = saved && saved.name || (ui.roomName || '').trim().slice(0, 24) || 'Sala de ' + myName();
+    n.pass = saved && saved.pass || (ui.roomPass || '').trim().slice(0, 16);
+    n.pub = window.Net.publish(BUILD, () => ui.net === n && !state && !n.peer ? { code: n.code, name: n.name, host: myName(), lock: !!n.pass } : null);
     n.session = window.Net.session('host', n.code, {
       status: s => { n.status = s; n.sent = ''; if (s !== 'on') { clearTimeout(n.clockTimer); n.clock = null; n.ready = false; if (n.peer) n.peer.ready = false; } render(); },
       hello: m => {
         if (m.v !== BUILD) return 'As versões do jogo são diferentes. Os dois precisam recarregar a página.';
         if (n.guest && n.guest !== m.token) return 'Esta sala já tem dois jogadores.';
+        if (n.pass && n.guest !== m.token && String(m.pass || '') !== n.pass) return 'Senha incorreta.';
         if (!state && !E.checkDeck(m.deck).ok) return 'O baralho enviado não é válido.';
         n.guest = String(m.token);
         if (!state) { n.guestName = String(m.name || 'Convidado').slice(0, 18); n.decks = m.deck; n.peer = Object.assign({ name: n.guestName, ready: false }, deckInfo(m.deck)); }
@@ -263,13 +267,13 @@
     render();
   }
 
-  function joinRoom(code) {
+  function joinRoom(code, pass) {
     leaveNet();
-    const n = ui.net = { me: 1, code, status: 'connecting', waiting: false, ready: false, peer: null, clock: null };
+    const n = ui.net = { me: 1, code, pass: pass || '', status: 'connecting', waiting: false, ready: false, peer: null, clock: null };
     state = null; clearSelection(); ui.notice = ''; ui.screen = 'room'; ui.viewer = 1; ui.covered = false;
     n.session = window.Net.session('guest', code, {
       status: s => { n.status = s; n.sent = ''; if (s !== 'on') { n.waiting = false; n.ready = false; } render(); },
-      helloMsg: () => ({ t: 'hello', v: BUILD, token: token(), name: myName(), deck: ui.decks[0] }),
+      helloMsg: () => ({ t: 'hello', v: BUILD, token: token(), name: myName(), deck: ui.decks[0], pass: n.pass }),
       message: m => {
         if (m.t === 'rejected') { n.waiting = false; ui.error = String(m.msg); render(); return; }
         if (m.t === 'preview') { gotPreview(m); return; }
@@ -296,6 +300,7 @@
   function leaveNet() {
     if (!ui.net) return;
     window.Chat.reset();
+    if (ui.net.pub) ui.net.pub.stop();
     ui.net.session.close();
     ui.net = null;
     state = null;
@@ -353,11 +358,27 @@
       ${btn('home', 'Sair da sala')}</main>`;
   }
 
+  /* salas anunciadas por outros anfitriões */
+  function loadRooms() {
+    if (ui.roomsBusy) return;
+    ui.roomsBusy = true; ui.rooms = null;
+    window.Net.list(BUILD, rooms => { ui.roomsBusy = false; ui.rooms = rooms; if (ui.screen === 'rooms') render(); });
+  }
+  function roomsScreen() {
+    const rows = (ui.rooms || []).map(r => `<div class="seat sala"><div><b>${esc(r.name)}</b><div class="muted">Anfitrião: ${esc(r.host)} · ${r.lock ? 'com senha' : 'aberta'}</div></div>
+      <div class="row">${r.lock ? `<input type="password" class="grow" data-pass="${esc(r.code)}" placeholder="Senha" aria-label="Senha de ${esc(r.name)}" autocomplete="off" value="${esc(ui.passes[r.code] || '')}">` : ''}${btn('joinlisted', 'Entrar', `class="main" data-code="${esc(r.code)}"`)}</div></div>`).join('');
+    return `<main class="home">${logo()}
+      ${ui.notice ? `<p role="alert" class="banner">${esc(ui.notice)}</p>` : ''}
+      <h2>Salas abertas</h2>
+      ${ui.roomsBusy || ui.rooms === null ? '<p class="muted" role="status">Procurando salas…</p>' : rows || '<p class="muted">Nenhuma sala aberta agora. Crie a sua ou entre com um código.</p>'}
+      <div class="row center">${btn('refreshrooms', 'Atualizar')}${btn('home', 'Voltar')}</div></main>`;
+  }
+
   function roomScreen() {
     const n = ui.net;
     if (n.status === 'on' && !state) return lobby();
     const body = n.me === 0
-      ? `<p>Passe este código para o seu amigo:</p><div class="code">${n.code}</div>
+      ? `<p>Sala <b>${esc(n.name)}</b>${n.pass ? ' (com senha)' : ''}: ela aparece em "Procurar salas". Ou passe este código para o seu amigo:</p><div class="code">${n.code}</div>
          <p class="muted link">${esc(inviteLink())}</p>${btn('copy', ui.copied ? 'Link copiado' : 'Copiar link de convite', 'class="main"')}
          <p class="muted">Deixe esta tela aberta até ele entrar.</p>`
       : `<p>Entrando na sala</p><div class="code">${esc(n.code)}</div>`;
@@ -388,7 +409,9 @@
       ${seat(0, 'Seu nome')}
       <div class="seat"><b>Jogar online</b>
         ${room ? btn('reopen', `Voltar à sala ${esc(room.code)}`, 'class="main"') : ''}
+        <div class="row"><input type="text" id="roomname" class="grow" maxlength="24" placeholder="Nome da sala (opcional)" aria-label="Nome da sala" autocomplete="off" value="${esc(ui.roomName)}"><input type="text" id="roompass" maxlength="16" placeholder="Senha (opcional)" aria-label="Senha da sala" autocomplete="off" value="${esc(ui.roomPass)}"></div>
         ${btn('create', 'Criar sala', invited || room ? '' : 'class="main"')}
+        ${btn('findrooms', 'Procurar salas')}
         <div class="row"><input type="text" id="code" class="grow codein" maxlength="5" placeholder="Código" aria-label="Código da sala" autocomplete="off" autocapitalize="characters" value="${esc(ui.joinCode)}">${btn('join', 'Entrar na sala', invited ? 'class="main"' : '')}</div>
       </div>
       <details ${ui.local ? 'open' : ''}><summary data-act="local">Jogar no mesmo aparelho</summary>
@@ -1037,6 +1060,7 @@
     if (ui.screen === 'home') out = home();
     else if (ui.screen === 'deck') out = deckScreen();
     else if (ui.screen === 'room') out = roomScreen();
+    else if (ui.screen === 'rooms') out = roomsScreen();
     else {
       if (ui.covered && state.phase !== 'over') out = cover();
       else if (state.phase === 'over') {
@@ -1140,6 +1164,9 @@
       if (ui.net.me === 0 && ui.net.status === 'on') newOnlineGame();
     },
     create: () => { ui.copied = false; openRoom(null); },
+    findrooms: () => { ui.screen = 'rooms'; ui.notice = ''; loadRooms(); },
+    refreshrooms: () => loadRooms(),
+    joinlisted: d => { joinRoom(d.code, ui.passes[d.code] || ''); },
     reopen: () => { const r = savedRoom(); if (r) openRoom(r); },
     join: () => {
       const code = ui.joinCode.trim().toUpperCase();
@@ -1456,6 +1483,9 @@
     if (t.id === 'deckname') ui.draftName = t.value;
     if (t.id === 'name0' || t.id === 'name1') { ui.names[+t.id.slice(-1)] = t.value; store.set('names', ui.names); }
     if (t.id === 'code') ui.joinCode = t.value;
+    if (t.id === 'roomname') ui.roomName = t.value;
+    if (t.id === 'roompass') ui.roomPass = t.value;
+    if (t.dataset && t.dataset.pass) ui.passes[t.dataset.pass] = t.value;
     if (t.id === 'hide') { ui.hide = t.checked; store.set('hide', ui.hide); }
   });
 

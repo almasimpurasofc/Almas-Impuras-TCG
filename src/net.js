@@ -82,5 +82,54 @@
     };
   }
 
-  root.Net = { code, session, available: () => typeof root.Peer === 'function' };
+  /* ---------- lista de salas ----------
+     Não há servidor: o primeiro aparelho que abre uma sala vira o "quadro de avisos" (um ponto com nome fixo)
+     e guarda as salas que os outros anunciam. Se ele sair, o próximo anfitrião assume em poucos segundos. */
+  const clean = r => ({ code: String(r.code || '').slice(0, 5), name: String(r.name || 'Sala').slice(0, 24), host: String(r.host || 'Jogador').slice(0, 18), lock: !!r.lock });
+
+  function publish(build, getInfo) {
+    const ID = PREFIX + 'quadro-' + build, rooms = new Map();
+    let dead = false, board = null, claiming = false;
+    const sweep = () => { const now = Date.now(); for (const [k, v] of rooms) if (now - v.t > 25000) rooms.delete(k); };
+    function claim() {
+      if (claiming || board) return;
+      claiming = true;
+      const p = new root.Peer(ID);
+      p.on('open', () => { claiming = false; if (dead) { p.destroy(); return; } board = p; tick(); });
+      p.on('connection', c => c.on('data', m => {
+        if (!m || typeof m !== 'object') return;
+        if (m.t === 'put' && m.room && m.room.code) rooms.set(String(m.room.code), { room: clean(m.room), t: Date.now() });
+        else if (m.t === 'del') rooms.delete(String(m.code));
+        else if (m.t === 'list') { sweep(); try { c.send({ t: 'rooms', rooms: [...rooms.values()].map(v => v.room) }); } catch (e) { /* o pedido some */ } }
+      }));
+      p.on('error', () => { claiming = false; if (board === p) board = null; try { p.destroy(); } catch (e) { /* já fechou */ } });
+      p.on('close', () => { if (board === p) board = null; });
+    }
+    function tick() {
+      if (dead) return;
+      const info = getInfo();
+      if (board) { if (info) rooms.set(info.code, { room: clean(info), t: Date.now() }); else rooms.clear(); return; }
+      if (!info) return;
+      const p = new root.Peer();
+      const done = () => { try { p.destroy(); } catch (e) { /* já fechou */ } };
+      p.on('open', () => { const c = p.connect(ID, { reliable: true }); c.on('open', () => { c.send({ t: 'put', room: info }); setTimeout(done, 700); }); });
+      p.on('error', e => { done(); if (e.type === 'peer-unavailable') claim(); });
+      setTimeout(done, 6000);
+    }
+    const timer = setInterval(tick, 8000);
+    tick();
+    return { stop() { dead = true; clearInterval(timer); if (board) { try { board.destroy(); } catch (e) { /* já fechou */ } board = null; } } };
+  }
+
+  function list(build, cb) {
+    const ID = PREFIX + 'quadro-' + build;
+    let over = false, p = null;
+    const end = rooms => { if (over) return; over = true; try { p && p.destroy(); } catch (e) { /* já fechou */ } cb(rooms); };
+    p = new root.Peer();
+    p.on('open', () => { const c = p.connect(ID, { reliable: true }); c.on('open', () => c.send({ t: 'list' })); c.on('data', m => { if (m && m.t === 'rooms' && Array.isArray(m.rooms)) end(m.rooms.map(clean)); }); });
+    p.on('error', () => end([]));
+    setTimeout(() => end([]), 7000);
+  }
+
+  root.Net = { code, session, publish, list, available: () => typeof root.Peer === 'function' };
 })(window);

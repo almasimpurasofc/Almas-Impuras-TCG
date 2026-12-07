@@ -89,7 +89,7 @@ function match(deckA, deckB, seed, count) {
   return s;
 }
 
-module.exports = { match };
+module.exports = { match, choose };
 if (require.main === module) {
   const [A, B] = E.PRESETS;
   for (const [x, y] of [[A, A], [B, B], [A, B]]) {
