@@ -3980,7 +3980,14 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
    configuração do app web abaixo no lugar de null. Passo a passo em CONTA.md. */
 (function () {
   'use strict';
-  const FIREBASE = null;
+  const FIREBASE = {
+    apiKey: "AIzaSyCKht6BOd4_2-wPxrM_8B6TKlmegUdwxWY",
+    authDomain: "almas-impuras-tcg.firebaseapp.com",
+    projectId: "almas-impuras-tcg",
+    storageBucket: "almas-impuras-tcg.firebasestorage.app",
+    messagingSenderId: "292042788776",
+    appId: "1:292042788776:web:bba4de96045e3e20db579d"
+  };
   const V = '10.12.2', SDK = ['app', 'auth', 'firestore'].map(n => `https://www.gstatic.com/firebasejs/${V}/firebase-${n}-compat.js`);
   let auth = null, db = null, user = null, loading = null, bridge = null, timer = 0, error = '', working = false, synced = '';
   const subs = [];
