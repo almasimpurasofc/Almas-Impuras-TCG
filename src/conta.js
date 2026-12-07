@@ -4,7 +4,16 @@
    configuração do app web abaixo no lugar de null. Passo a passo em CONTA.md. */
 (function () {
   'use strict';
-  const FIREBASE = null;
+  // For Firebase JS SDK v7.20.0 and later, measurementId is optional
+const firebaseConfig = {
+  apiKey: "AIzaSyCKht6BOd4_2-wPxrM_8B6TKlmegUdwxWY",
+  authDomain: "almas-impuras-tcg.firebaseapp.com",
+  projectId: "almas-impuras-tcg",
+  storageBucket: "almas-impuras-tcg.firebasestorage.app",
+  messagingSenderId: "292042788776",
+  appId: "1:292042788776:web:bba4de96045e3e20db579d",
+  measurementId: "G-80D8ED3XJQ"
+};
   const V = '10.12.2', SDK = ['app', 'auth', 'firestore'].map(n => `https://www.gstatic.com/firebasejs/${V}/firebase-${n}-compat.js`);
   let auth = null, db = null, user = null, loading = null, bridge = null, timer = 0, error = '', working = false, synced = '';
   const subs = [];
