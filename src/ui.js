@@ -433,11 +433,28 @@
   /* a arte acompanha o ponteiro (ou o dedo) de leve, como nos papéis de parede vivos */
   let moveRaf = 0, mx = 0, my = 0;
   document.addEventListener('pointermove', ev => {
-    if (!document.body.classList.contains('lor')) return;
+    if (gyro || !document.body.classList.contains('lor')) return;
     mx = ev.clientX / window.innerWidth - .5; my = ev.clientY / window.innerHeight - .5;
     if (!moveRaf) moveRaf = requestAnimationFrame(() => { moveRaf = 0; fundo.style.setProperty('--mx', mx.toFixed(3)); fundo.style.setProperty('--my', my.toFixed(3)); });
   });
 
+  /* giroscópio do celular move a arte (iOS pede permissão num toque) */
+  let gyro = false;
+  function onTilt(ev) {
+    if (ev.gamma == null || !document.body.classList.contains('lor')) return;
+    gyro = true;
+    const cl = v => Math.max(-.5, Math.min(.5, v));
+    mx = cl(ev.gamma / 40); my = cl((ev.beta - 50) / 40);
+    if (!moveRaf) moveRaf = requestAnimationFrame(() => { moveRaf = 0; fundo.style.setProperty('--mx', mx.toFixed(3)); fundo.style.setProperty('--my', my.toFixed(3)); });
+  }
+  function enableTilt() {
+    try {
+      const D = window.DeviceOrientationEvent;
+      if (!D) return;
+      if (typeof D.requestPermission === 'function') D.requestPermission().then(r => { if (r === 'granted') window.addEventListener('deviceorientation', onTilt); }, () => {});
+      else window.addEventListener('deviceorientation', onTilt);
+    } catch (e) { /* sem giroscópio: só o ponteiro move a arte */ }
+  }
   const NAV = [['inicio', 'Início'], ['decks', 'Decks'], ['jogar', 'Jogar']];
   const MODES = [
     ['local', 'Mesmo aparelho', 'Dois jogadores revezando o celular ou o computador.'],
@@ -512,8 +529,7 @@
       body = `<div class="duas"><div class="coluna">${saved ? btn('continue', 'Continuar partida salva', 'class="main"') : ''}${list}</div><div class="detalhe">${detalheJogar()}</div></div>`;
     } else {
       body = `<div class="heroi"><span class="muted">${ui.hero === 'random' ? 'Herói sorteado' : 'Seu herói'}</span><h2>${esc(C[h[0]].name)}</h2>
-        <div class="row">${btn('pickhero', 'Escolher herói')}${btn('rules', 'Regras')}</div></div>
-        ${saved ? `<div class="destaque"><span class="muted">Partida em andamento</span>${btn('continue', 'Continuar partida salva', 'class="main"')}</div>` : ''}`;
+        <div class="row">${btn('pickhero', 'Escolher herói')}${btn('rules', 'Regras')}</div></div>`;
     }
     return `<main class="lor"><img class="logo-canto" src="${IMG_LOGO}" alt="Almas Impuras"><nav class="lateral" aria-label="Menu">${nav}</nav><div class="topo">${topo}</div><section class="painel ${tab}">${body}</section></main>`;
   }
@@ -781,7 +797,8 @@
     const me = ui.viewer, ctx = E.context(state);
     let hint = '', buttons = '';
     if (!myTurn()) {
-      const who = esc(state.players[E.whoActs(state)].name);
+      const who = esc((state.players[E.whoActs(state)] || {}).name || '');
+      if (state.phase === 'over') return '';
       if (!ui.net) return `<div class="actions row center"><div class="hint pensando">${ui.error ? `<b style="color:var(--bad)">${esc(ui.error)}</b>` : `${who} está pensando<span class="pontos"></span>`}</div></div>`;
       hint = ui.net.status !== 'on' ? 'Aguardando a conexão.' : ui.net.waiting ? 'Enviando…' : `Vez de ${who}.`;
       const pv = foePreview(), a = pv.attackers.length, b = Object.keys(pv.blocks).length;
@@ -1149,7 +1166,8 @@
       if (ui.playing === token) {
         ui.playing = null;
         ui.shown = frames.filter(f => f.type === 'level').map(f => f.id);
-        render();
+        /* se o redesenho falhar, a tela não pode ficar presa no último quadro do combate */
+        try { render(); } catch (e) { try { window.Fx.reset(); app.innerHTML = state && state.phase === 'over' ? gameOver() : ''; } catch (e2) { /* nada mais a fazer */ } }
       }
     }
   }
@@ -1390,7 +1408,7 @@
     home: () => { leaveNet(); ui.screen = 'home'; ui.quit = false; clearSelection(); },
     quit: () => { ui.quit = true; ui.settings = false; },
     stay: () => { ui.quit = false; },
-    enter: () => { ui.splash = false; if (!document.fullscreenElement && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => {}), () => {}); },
+    enter: () => { ui.splash = false; enableTilt(); if (!document.fullscreenElement && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => {}), () => {}); },
     presets: d => { ui.presets = +d.p; },
     mydecks: d => { ui.libOpen = +d.p; ui.delAsk = null; },
     closelib: () => { ui.libOpen = null; ui.delAsk = null; },
