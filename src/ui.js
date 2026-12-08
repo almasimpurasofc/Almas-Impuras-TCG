@@ -1028,11 +1028,15 @@
 
   function mulligan() {
     const pl = state.players[ui.viewer], foe = state.players[1 - ui.viewer];
-    const key = pl.hand.map(c => c.uid).join(), deal = ui.dealt !== key;
-    ui.dealt = key;
+    ui.dealtSet = ui.dealtSet || new Set();
+    const fresh = pl.hand.filter(c => !ui.dealtSet.has(c.uid));
+    pl.hand.forEach(c => ui.dealtSet.add(c.uid));
+    ui.dealing = ui.dealing || new Set();
+    if (fresh.length) { fresh.forEach(c => ui.dealing.add(c.uid)); ui.toDeal = fresh.map(c => c.uid); }
+    const deal = false;
     const cards = pl.hand.map((c, i) => {
       const out = ui.mull.includes(c.uid);
-      return `<div class="mcard ${out ? 'out' : ''} ${deal ? 'deal' : ''}" style="--i:${i}">${btn('zoomid', img(c.id), `class="img-btn" data-id="${c.id}" aria-label="Ler ${esc(C[c.id].name)}"`)}
+      return `<div class="mcard ${out ? 'out' : ''} ${out && ui.mullBusy || ui.dealing.has(c.uid) ? 'saindo' : ''} ${deal ? 'deal' : ''}" style="--i:${i}">${btn('zoomid', img(c.id), `class="img-btn" data-id="${c.id}" data-uid="${c.uid}" aria-label="Ler ${esc(C[c.id].name)}"`)}
         ${btn('mulltoggle', out ? 'Substituir ✓' : 'Substituir', `class="troca ${out ? 'on' : ''}" data-uid="${c.uid}" aria-pressed="${out}"`)}</div>`;
     }).join('');
     const backs = Array.from({ length: foe.hand.length }, () => `<i style="background-image:url(${IMG_BACK})"></i>`).join('');
@@ -1444,7 +1448,7 @@
     else if (ui.screen === 'rooms') out = roomsScreen();
     else {
       /* partida nova: carregamento, VS e entrada na arena antes da troca de cartas */
-      if (state.phase === 'mulligan' && state.round === 0 && ui.introKey !== state.seed) { ui.introKey = state.seed; ui.intro = { stage: 'load', t0: Date.now(), art: [0, 1].map(vsArt) }; clearTimeout(ui.introT); ui.introT = setTimeout(introTick, 1000); }
+      if (state.phase === 'mulligan' && state.round === 0 && ui.introKey !== state.seed) { ui.introKey = state.seed; ui.intro = { stage: 'load', t0: Date.now(), art: [0, 1].map(vsArt) }; ui.dealtSet = new Set(); ui.dealing = new Set(); clearTimeout(ui.introT); ui.introT = setTimeout(introTick, 1000); }
       if (ui.intro && state.phase === 'over') ui.intro = null;
       if (ui.intro && ui.intro.stage !== 'arena') out = introView();
       else if (ui.covered && state.phase !== 'over') out = cover();
@@ -1486,6 +1490,16 @@
     const hl = app.querySelector('.hist ol');
     if (hl) hl.scrollTop = hl.scrollHeight;
     if (ui.intro && ui.intro.stage === 'arena') introFly();
+    if (ui.toDeal && ui.toDeal.length && app.querySelector('.mcard')) {
+      const hand = state.players[ui.viewer].hand, uids = ui.toDeal;
+      ui.toDeal = [];
+      window.Fx.dealIn(app, uids, uids.map(u => (hand.find(c => c.uid === u) || {}).id), uid => {
+        if (uid === undefined) { ui.dealing.clear(); render(); return; }
+        ui.dealing.delete(uid);
+        const el = app.querySelector(`.mcard [data-uid="${uid}"]`);
+        if (el) el.parentNode.classList.remove('saindo');
+      });
+    }
     const g = app.querySelector('.carrossel');
     if (g) { const s = g.querySelectorAll('.slide')[ui.zoom.i || 0]; if (s) g.scrollLeft = s.offsetLeft + s.offsetWidth / 2 - g.clientWidth / 2; carousel(); }
     if (ui.screen === 'game' && state && !ui.intro) window.Fx.update(state, solo(), ui.shown);
@@ -1673,7 +1687,15 @@
     closelog: () => { ui.logOpen = false; },
     reveal: () => { ui.covered = false; ui.seen[ui.viewer] = state.logCount; },
     mulltoggle: d => { const u = +d.uid; ui.mull = ui.mull.includes(u) ? ui.mull.filter(x => x !== u) : ui.mull.concat(u); },
-    mulligan: () => { const swapped = ui.mull.length; send({ type: 'mulligan', uids: ui.mull.slice() }); if (swapped) window.Fx.shuffle(); },
+    mulligan: () => {
+      if (ui.mullBusy) return;
+      const uids = ui.mull.slice(), hand = state.players[ui.viewer].hand;
+      const out = uids.map(u => ({ el: app.querySelector(`.mcard [data-uid="${u}"]`), id: (hand.find(c => c.uid === u) || {}).id })).filter(x => x.el && x.id);
+      const ms = out.length ? window.Fx.dealOut(app, out.map(x => ({ el: x.el.querySelector('img') || x.el, id: x.id }))) : 0;
+      if (!ms) { send({ type: 'mulligan', uids }); return; }
+      ui.mullBusy = true;
+      setTimeout(() => { ui.mullBusy = false; send({ type: 'mulligan', uids }); render(); }, ms);
+    },
     hand: d => {
       const c = state.players[ui.viewer].hand.find(x => x.uid === +d.uid);
       ui.targeting = null;

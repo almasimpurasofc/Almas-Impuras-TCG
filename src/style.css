@@ -1165,3 +1165,8 @@ input[type=email],input[type=password]{width:100%;font:600 15px var(--body);back
 .feitico{width:calc(var(--uh,64px) * .434);height:calc(var(--uh,64px) * .434);min-width:30px;min-height:30px;border-width:2px}
 .centro .stackcap{position:absolute;top:100%;left:50%;translate:-50% 4px;white-space:nowrap}
 .carrossel{margin-left:calc((100% - var(--cwid)) / 2);margin-right:calc((100% - var(--cwid)) / 2)}
+/* troca inicial: cartas voando do/para o baralho */
+.fx-deal{position:fixed;z-index:70;pointer-events:none}
+.fx-deal .fx-flip img{border-radius:9px}
+.fx-drawglow{position:absolute;border-radius:16px;box-shadow:0 0 40px 14px #ffe7a8aa,0 0 90px 30px #d3a85c66;pointer-events:none}
+.mcard.saindo .img-btn{visibility:hidden}

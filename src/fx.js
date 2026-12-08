@@ -601,6 +601,11 @@
   /* a carta sai do baralho virada, aparece grande no centro e desce para a mão.
      show: mostrar no centro (a mão inicial vai direto, para não demorar) */
   function drawCard(app, uid, id, deck, target, wait, sound, show) {
+    if (!target.width || !target.height) {
+      const hc = app.querySelector('.hcard [data-uid="' + uid + '"]'), box = hc && hc.parentNode.getBoundingClientRect();
+      const w = box && box.width ? box.width : 90, h = w * 7 / 5, b = box && box.width ? box.bottom : root.innerHeight;
+      target = { left: box ? box.left : root.innerWidth - w - 20, top: (box && box.height > 10 ? box.top : b - h * 0.6), width: w, height: h };
+    }
     const to = inView(target), el = make('fx-draw', '<div class="fx-flip"><img alt="" src="' + IMG_BACK + '"><img alt="" class="face" src="' + IMG_FULL[id] + '"></div>');
     const time = show ? 1700 : 650;
     flying.add(uid);
@@ -609,16 +614,66 @@
     const w = Math.min(root.innerWidth * 0.62, root.innerHeight * 0.6 * 5 / 7, 300), h = w * 7 / 5;
     const mid = from({ left: (root.innerWidth - w) / 2, top: (root.innerHeight - h) / 2, width: w, height: h }, to);
     el.animate(show
-      ? [{ transform: from(deck, to), opacity: 0 }, { opacity: 1, offset: 0.05 }, { transform: mid, offset: 0.3 }, { transform: mid, offset: 0.78 }, { transform: 'none', opacity: 1 }]
+      ? [{ transform: from(deck, to) + ' rotate(-14deg)', opacity: 0 }, { opacity: 1, offset: 0.05 }, { transform: mid + ' rotate(3deg)', offset: 0.32 }, { transform: mid + ' scale(1.04)', offset: 0.46 }, { transform: mid, offset: 0.78 }, { transform: 'none', opacity: 1 }]
       : [{ transform: from(deck, to), opacity: 0 }, { opacity: 1, offset: 0.1 }, { transform: 'translateY(-40px) scale(1.25)', opacity: 1, offset: 0.65 }, { transform: 'none', opacity: 1 }], opt);
-    const turn = show ? [0.06, 0.3] : [0.2, 0.65];
-    el.firstChild.animate([{ transform: 'rotateY(0)' }, { transform: 'rotateY(0)', offset: turn[0] }, { transform: 'rotateY(180deg)', offset: turn[1] }, { transform: 'rotateY(180deg)' }], opt);
+    const turn = show ? [0.22, 0.44] : [0.2, 0.65];
+    el.firstChild.animate([{ transform: 'perspective(900px) rotateY(0)' }, { transform: 'perspective(900px) rotateY(0)', offset: turn[0] }, { transform: 'perspective(900px) rotateY(195deg) scale(1.05)', offset: turn[1] }, { transform: 'perspective(900px) rotateY(180deg)', offset: turn[1] + 0.06 }, { transform: 'perspective(900px) rotateY(180deg)' }], opt);
+    if (show && !calm()) el.animate([{ filter: 'none' }, { filter: 'none', offset: turn[1] - 0.03 }, { filter: 'drop-shadow(0 0 18px #ffe7a8) drop-shadow(0 0 40px #d3a85c)', offset: turn[1] + 0.05 }, { filter: 'drop-shadow(0 0 6px #d3a85c88)', offset: 0.75 }, { filter: 'none' }], { duration: time, delay: wait, fill: 'both' });
     if (sound) play('draw', wait / 1000);
     setTimeout(() => {
       flying.delete(uid);
       const real = app.querySelector('.hcard [data-uid="' + uid + '"]');
       if (real) real.parentNode.style.visibility = '';
     }, wait + time + 10);
+  }
+
+  /* ---------- troca inicial como no LoR: as cartas saem do baralho uma a uma, viradas, e giram no lugar;
+     as devolvidas giram de costas e voltam para o baralho ---------- */
+  function flipCard(id, rect) {
+    const el = document.createElement('div');
+    el.className = 'fx-deal';
+    el.innerHTML = '<div class="fx-flip"><img alt="" src="' + IMG_BACK + '"><img alt="" class="face" src="' + IMG_FULL[id] + '"></div>';
+    el.style.cssText = 'left:' + rect.left + 'px;top:' + rect.top + 'px;width:' + rect.width + 'px;height:' + rect.height + 'px';
+    document.body.appendChild(el);
+    return el;
+  }
+  const deckRect = app => { const d = app.querySelector('.hud.mine .deckpile .back') || app.querySelector('.hud.mine .deckpile'); return d && d.getBoundingClientRect(); };
+  /* imgs: [{ el: <img real>, id }] */
+  /* uids: cartas da troca inicial ainda escondidas (classe .chegando); espera as cenas (dado) acabarem */
+  function dealIn(app, uids, ids, done, ready) {
+    if (!ready) { setTimeout(() => dealIn(app, uids, ids, done, true), 80); return; }
+    if (showing || waiting.length) { setTimeout(() => dealIn(app, uids, ids, done, true), 200); return; }
+    const deck = deckRect(app);
+    if (!deck || calm()) { done(); return; }
+    let last = 0;
+    uids.forEach((uid, i) => {
+      const el = app.querySelector('.mcard [data-uid="' + uid + '"]');
+      if (!el) return;
+      const to = el.getBoundingClientRect();
+      const fx = flipCard(ids[i], to), wait = 120 + i * 260, time = 720;
+      last = wait + time;
+      const opt = { duration: time, delay: wait, easing: 'cubic-bezier(.25,.75,.3,1)', fill: 'both' };
+      fx.animate([{ transform: from(deck, to) + ' rotate(-12deg)', opacity: 0 }, { opacity: 1, offset: 0.08 }, { transform: 'translateY(-14px) scale(1.06) rotate(2deg)', offset: 0.72 }, { transform: 'none', opacity: 1 }], opt);
+      fx.firstChild.animate([{ transform: 'perspective(900px) rotateY(0)' }, { transform: 'perspective(900px) rotateY(0)', offset: 0.35 }, { transform: 'perspective(900px) rotateY(190deg)', offset: 0.85 }, { transform: 'perspective(900px) rotateY(180deg)' }], opt);
+      play('draw', wait / 1000);
+      setTimeout(() => { done(uid); fx.remove(); }, wait + time + 20);
+    });
+    if (!last) done();
+  }
+  function dealOut(app, items) {
+    const deck = deckRect(app);
+    if (!deck || calm()) return 0;
+    items.forEach(({ el, id }, i) => {
+      const to = el.getBoundingClientRect();
+      el.style.visibility = 'hidden';
+      const fx = flipCard(id, to), wait = i * 180, time = 620;
+      const opt = { duration: time, delay: wait, easing: 'cubic-bezier(.5,0,.7,.4)', fill: 'both' };
+      fx.firstChild.animate([{ transform: 'perspective(900px) rotateY(180deg)' }, { transform: 'perspective(900px) rotateY(0)', offset: 0.45 }, { transform: 'perspective(900px) rotateY(0)' }], opt);
+      fx.animate([{ transform: 'none' }, { transform: 'translateY(-16px) scale(1.04)', offset: 0.35 }, { transform: from(deck, to) + ' rotate(10deg)', opacity: 1, offset: 0.92 }, { transform: from(deck, to), opacity: 0 }], opt);
+      play('draw', wait / 1000);
+      setTimeout(() => fx.remove(), wait + time + 40);
+    });
+    return items.length * 180 + 640;
   }
 
   function spellFlash(id, who) {
@@ -1260,7 +1315,6 @@
     const next = snapshot(state, E.whoActs(state)), events = diff(last, next, E.CARDS);
     if (state.phase === 'mulligan' && (!last || last.phase !== 'mulligan')) {
       if (state.dice) diceScene(state.dice, state.players.map(p => p.name), state.attackToken);
-      shuffleScene();
     }
     last = next;
     const done = new Set();
@@ -1307,5 +1361,5 @@
   /* alguns navegadores deixam tocar sem toque (site já visitado, atalho na tela inicial) */
   startMusic();
 
-  root.Fx = { chains, corner, clock, seek, pauseMusic, toggleRepeat, tokenIcon, playlist: () => LIST.map(x => x.name), trackIndex: () => gi, pickTrack, onTrack: fn => { onTrack = fn; }, update, reset, table, strike, effect, showLevel, victory, cast, howl, arrow, fuse, calm, pull, shuffle: shuffleScene, toggle, music, error: () => play('error'), muted: () => muted, musicOff: () => noMusic, hasMusic: () => !!MUSIC };
+  root.Fx = { dealIn, dealOut, chains, corner, clock, seek, pauseMusic, toggleRepeat, tokenIcon, playlist: () => LIST.map(x => x.name), trackIndex: () => gi, pickTrack, onTrack: fn => { onTrack = fn; }, update, reset, table, strike, effect, showLevel, victory, cast, howl, arrow, fuse, calm, pull, shuffle: shuffleScene, toggle, music, error: () => play('error'), muted: () => muted, musicOff: () => noMusic, hasMusic: () => !!MUSIC };
 })(typeof window !== 'undefined' ? window : globalThis);
