@@ -48,3 +48,12 @@ for f in sorted(glob.glob('assets/arte/*.jpg')):
     k=os.path.splitext(os.path.basename(f))[0]; im=Image.open(f).convert('RGB')
     g=im.copy(); g.thumbnail((1600,900),Image.LANCZOS); g.save('docs/arte/%s.jpg'%k,quality=78,optimize=True,progressive=True)
     t=im.copy(); t.thumbnail((420,240),Image.LANCZOS); t.save('docs/arte/%s-p.jpg'%k,quality=76,optimize=True)
+
+# artes da abertura para as cartas que não são campeões: recorte da arte da própria carta
+# (os ids vêm da lista FALAS de src/abertura.js; quem já tem assets/arte fica com ela)
+import re
+falas=re.search(r'const FALAS = \[(.*?)\n  \]', open('src/abertura.js',encoding='utf-8').read(), re.S).group(1)
+for k in re.findall(r"\['([a-z_]+)',", falas):
+    if os.path.exists('assets/arte/%s.jpg'%k) or not os.path.exists('assets/cartas/%s.jpg'%k): continue
+    im=Image.open('assets/cartas/%s.jpg'%k).convert('RGB').crop((60,215,1440,1225))
+    im.save('docs/arte/%s.jpg'%k,quality=74,optimize=True,progressive=True)

@@ -1974,7 +1974,8 @@ body.ficha-voa-0 [data-slot="0"] .token,body.ficha-voa-1 [data-slot="1"] .token{
 .ab-painel figcaption strong{display:block;margin-top:2px;font:400 clamp(22px,3.3vw,38px)/1.1 var(--display);letter-spacing:.04em;color:#e9a85a;text-shadow:0 2px 6px #000}
 .ab-painel figcaption em{display:block;font:400 clamp(12px,1.4vw,15px)/1.3 var(--display);color:#cdb9a8;letter-spacing:.03em}
 .ab-painel blockquote{margin:clamp(6px,1.4vh,12px) 0 0;font:italic 400 clamp(13px,1.45vw,16px)/1.55 var(--body);color:#f4ece0;text-shadow:0 1px 3px #000}
-.ab-painel blockquote::before{content:"“"}.ab-painel blockquote::after{content:"”"}
+.ab-painel blockquote q{quotes:"“" "”"}
+.ab-painel blockquote cite{display:block;margin-top:4px;font-style:normal;font-size:.88em;color:var(--gold);text-align:right}
 .ab-rodape{position:absolute;left:0;right:0;bottom:clamp(8px,2.4vh,20px);display:flex;flex-direction:column;align-items:center;gap:4px;padding:0 16px;text-align:center}
 .ab-status{margin:0;font:400 clamp(17px,2.4vw,28px)/1.2 var(--display);letter-spacing:.1em;text-transform:uppercase;color:#d9b77e;text-shadow:0 2px 8px #000}
 .ab-status i{font-style:normal;animation:ab-ponto 1.4s infinite both}

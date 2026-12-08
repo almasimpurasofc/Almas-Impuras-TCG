@@ -29,7 +29,9 @@
   const regionIcon = r => `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="${REGION_ICONS[r] || REGION_ICONS.Neutro}"/></svg>`;
   root.REGION_ICONS = REGION_ICONS;
 
-  /* campeões com arte de fundo e a frase impressa na carta */
+  /* cartas com a frase impressa (o texto em itálico da carta), copiada como está na carta.
+     A arte de fundo é docs/arte/<id>.jpg: a dos campeões vem de assets/arte; a das outras
+     cartas, o assets.py recorta da própria carta (ele lê os ids desta lista). */
   const FALAS = [
     ['timur', 'A coragem alimenta as guerras, mas é o medo que as faz nascer.'],
     ['timur_up', 'As guerras vem e vão, mas meus soldados são eternos.'],
@@ -38,8 +40,36 @@
     ['amalia', 'O poder define quem merece governar.'],
     ['amalia_up', 'Não é o poder que nos torna dignos de governar, mas aquilo que somos capazes de proteger.'],
     ['marko', 'Diante de Clock, o Deus da Força, até os mais poderosos se curvam. Nada neste mundo será capaz de detê-lo!'],
-    ['marko_up', 'Passei minha vida acreditando que existia para servir a um deus. Hoje, pela primeira vez, existo por mim mesmo!']
-  ];
+    ['marko_up', 'Passei minha vida acreditando que existia para servir a um deus. Hoje, pela primeira vez, existo por mim mesmo!'],
+    ['alfred', 'Esse chapéu... Ele me traz tantas lembranças, Vossa Alteza, cuide bem dele.'],
+    ['amanda', 'Prometi minha vida como sua defensora. Não cairei sem lutar.'],
+    ['arthon', 'Nós somos a alquimia do Criador, seres mutáveis em evolução.'],
+    ['ava', 'A culpa não é sua Baldric, você não escolheu isso.'],
+    ['bencao', 'Lúmen, cure está alma ferida, para que possa continuar exercendo seu papel.'],
+    ['carlos', 'A honra cavalheiresca é filha da arrogância e da tolice.'],
+    ['corrente', 'Posso cair aqui, mas levarei ao menos um de vocês junto.'],
+    ['escudo', 'O muro que protege, mesmo contra o próprio conhecimento.'],
+    ['espada', 'A honra exige sacrifícios.'],
+    ['espada_escudo', 'Minha espada honra os que tombam. Meu escudo ignora a morte.'],
+    ['espadas', 'As armas que me acompanham e me protegem desde a infância. — Helena Crispin'],
+    ['faelin', 'As palavras têm a leveza do vento e a força da tempestade.'],
+    ['filipe', 'O lobo pode perder os dentes, porém sua natureza jamais.'],
+    ['frederick', 'A minha vida, existe para proteger o meu reino e todos que estão nele.'],
+    ['fusao', 'Eu cubro suas costas!'],
+    ['gorrion', 'Homens! Estou aqui, se for para cairmos, que caiamos juntos!'],
+    ['helena', 'Seus olhos não podem ver nada. Você não entende nada. O vazio dentro de mim... é tudo o que existe.'],
+    ['isabel', 'Tenho pessoas que confiam em mim mais do que eu mesma, não as decepcionarei.'],
+    ['lobo', 'Lobos comuns caçam por fome. Lobos atrozes caçam para lembrar à floresta quem manda.'],
+    ['luxan', 'No mundo invertido, até a luz hesita. O reflexo sorri... Mas não é você quem está olhando.'],
+    ['machado', 'Controlar a si mesmo é a verdadeira força. — Victor Reynard'],
+    ['resiliencia', 'O silêncio é um amigo que nunca trai.'],
+    ['sold_crimson', 'A defesa de Crimson é impenetrável, provaremos com nosso sangue!'],
+    ['sold_panko', 'Somos movidos pela honra, só cairemos lutando!'],
+    ['sold_valandur', 'Somos poucos... Mas somos Valandur!'],
+    ['transfiguracao', 'SEU DEUS CHEGOU!'],
+    ['victor', 'O verdadeiro homem mede a sua força quando se defronta com o obstáculo.']
+  ].filter(([id]) => C[id]);
+  const TIPO = { campeao: 'Campeão', criatura: 'Criatura', magia: 'Magia', equipamento: 'Equipamento' };
   const esc = t => String(t).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
   /* "Baldric Eldrac, o Cavaleiro do Tormento" -> nome grande e o título embaixo */
   const nome = id => { const [n, ...t] = C[id].name.replace(/ \(nível 2\)$/, '').split(', '); return [n, t.join(', ')]; };
@@ -50,6 +80,8 @@
   function montar() {
     const [id, fala] = FALAS[Math.floor(Math.random() * FALAS.length)];
     const c = C[id], up = /_up$/.test(id), [n, titulo] = nome(id);
+    /* frase com autor ("... — Nome"): o autor vai numa linha própria, fora das aspas */
+    const [frase, autor] = fala.split(' — ');
     tela = document.createElement('div');
     tela.id = 'abertura';
     tela.innerHTML = `
@@ -60,8 +92,8 @@
         <figure class="ab-painel">
           <span class="ab-regiao">${regionIcon(c.region)}</span>
           <span class="ab-mana" title="Custo de mana"><svg viewBox="0 0 40 46" aria-hidden="true"><path d="M20 1 38 11.5v23L20 45 2 34.5v-23Z"/></svg><b>${c.cost}</b></span>
-          <figcaption><small>${esc(c.region)} · Campeão${up ? ' · Nível 2' : ''}</small><strong>${esc(n)}</strong>${titulo ? `<em>${esc(titulo)}</em>` : ''}</figcaption>
-          <blockquote>${esc(fala)}</blockquote>
+          <figcaption><small>${esc(c.region)} · ${TIPO[c.type] || 'Carta'}${up ? ' · Nível 2' : ''}</small><strong>${esc(n)}</strong>${titulo ? `<em>${esc(titulo)}</em>` : ''}</figcaption>
+          <blockquote><q>${esc(frase)}</q>${autor ? `<cite>— ${esc(autor)}</cite>` : ''}</blockquote>
         </figure>
       </div>
       <div class="ab-rodape">
