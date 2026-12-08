@@ -1070,6 +1070,53 @@ input[type=email],input[type=password]{width:100%;font:600 15px var(--body);back
 .lado .faixa .champs img{height:auto;width:auto;max-width:calc(50% - 4px);max-height:min(28vh,260px);object-fit:contain}
 .lado .faixa{background:linear-gradient(#08040ab0,#14080ecc);backdrop-filter:blur(2px)}
 .lado[style*="--arte"]{background:linear-gradient(90deg,#0006,#0000 35%,#0000 65%,#0006),var(--arte) center 20%/cover}
+
+/* ---- como no LoR: bancos menores e centralizados (as cartas abrem para os lados conforme entram),
+   arena maior e cartas de combate deitadas e grandes ---- */
+@media (orientation:landscape) and (min-width:600px){
+  .mesa{--uh:clamp(48px,min(calc(var(--bh) * .155),calc((var(--bw) - 60px) / 8.2)),190px);
+    --hc:clamp(64px,calc(var(--bh) * .17),210px);
+    grid-template-columns:max(100px,calc(var(--uh) * 1.6 + 8px)) minmax(0,1fr) max(124px,calc(var(--uh) * 1.7 + 10px));
+    grid-template-rows:calc(var(--uh) * 1.04 + 10px) minmax(0,1fr) minmax(0,1fr) calc(var(--uh) * 1.04 + 10px)}
+  .mesa .bench{display:flex;justify-content:center;align-items:center;gap:calc(var(--uh) * .1);
+    justify-self:center;align-self:center;min-width:min(100%,calc(var(--uh) * 4.6));padding:4px calc(var(--uh) * .25);
+    border-radius:calc(var(--uh) * .18);background:linear-gradient(#0000,#d3a85c10,#0000);border:1px solid #d3a85c33}
+  .mesa .bench>.slot{display:none}
+  .mesa .bench>.unit{flex:0 0 calc(var(--uh) * .76);height:var(--uh);animation:entra .3s ease-out}
+  @keyframes entra{from{transform:scale(.6);opacity:0}}
+  .mesa .bench.drop{border-color:var(--gold);background:#d3a85c22}
+  /* arena: as cartas de combate ocupam quase meia arena e ficam deitadas */
+  .mesa .lanes{--lw:min(calc((50cqh - 8px) * 1.55),calc((100cqw - var(--n,1) * 14px) / var(--n,1)));--lh:calc(var(--lw) / 1.55);
+    grid-template-columns:repeat(var(--n,1),var(--lw));gap:6px 14px}
+  .mesa .lane>.unit .stat{height:calc(var(--lh) * .2);line-height:calc(var(--lh) * .2);font-size:calc(var(--lh) * .15)}
+  .mesa .lane>.unit .nm{bottom:calc(var(--lh) * .2);font-size:max(9px,calc(var(--lh) * .12))}
+  .mesa .lane>.unit .kws{bottom:calc(var(--lh) * .34)}
+  .mesa .hinfo .who{font-size:max(11px,calc(var(--uh) * .19))}
+}
+/* seta de nível dos campeões */
+.lvl{position:absolute;left:50%;translate:-50% 0;bottom:calc(var(--uh,64px) * .33);width:calc(var(--uh,64px) * .28);height:calc(var(--uh,64px) * .28);z-index:3;pointer-events:none;filter:drop-shadow(0 1px 2px #000)}
+.lvl i{position:absolute;inset:0;display:block}
+.lvl svg{width:100%;height:100%;fill:none;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+.lvl .v svg{stroke:#0009}
+.lvl .c{clip-path:inset(calc((1 - var(--p)) * 100%) 0 0 0)}
+.lvl .c svg{stroke:var(--gold)}
+.lvl b{position:absolute;left:50%;top:100%;translate:-50% -10%;font:700 max(8px,calc(var(--uh,64px) * .1)) var(--body);color:#f3dfb0;white-space:nowrap;text-shadow:0 1px 2px #000}
+.lvl.pronto{animation:pronto 1.2s ease-in-out infinite}
+.lvl.pronto .c svg{stroke:#ffe9a6}
+@keyframes pronto{50%{filter:drop-shadow(0 0 6px var(--gold)) drop-shadow(0 1px 2px #000);transform:translateY(-2px)}}
+.lane .lvl{bottom:calc(var(--lh,64px) * .34);width:calc(var(--lh,64px) * .26);height:calc(var(--lh,64px) * .26)}
+
+@media (orientation:landscape) and (min-width:600px){
+  .mesa .bench{min-height:calc(var(--uh) + 8px)}
+}
+/* seta de nível: medalhão na borda de baixo da carta, enche de dourado com o progresso */
+.lvl{bottom:auto;top:calc(var(--uh,64px) * -.02);left:calc(var(--uh,64px) * .06);translate:0 0;width:calc(var(--uh,64px) * .26);height:calc(var(--uh,64px) * .26);min-width:16px;min-height:16px;
+  border-radius:50%;background:#140a0ee6;border:1px solid var(--gold);box-sizing:border-box;padding:2px}
+.lvl i{inset:2px}
+.lvl .v svg{stroke:#8a7a66}
+.lvl b{display:none}
+.lane .lvl{top:calc(var(--lh,64px) * .02);left:calc(var(--lh,64px) * .04);bottom:auto;width:calc(var(--lh,64px) * .24);height:calc(var(--lh,64px) * .24)}
+.lvl.pronto{border-color:#ffe9a6;box-shadow:0 0 8px var(--gold)}
 </style>
 </head>
 <body>
@@ -5344,6 +5391,16 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
   /* camadas que ficam sobre a arte enquanto a palavra-chave vale */
   const AURAS = ['barreira', 'oculto', 'furia', 'temporal'];
 
+  /* quanto falta para o campeão subir de nível (seta como no LoR) */
+  const levelProg = u => u.id === 'baldric' ? [u.seen || 0, 3] : u.id === 'amalia' ? [u.kills || 0, 2]
+    : u.id === 'timur' ? [['espada', 'escudo'].filter(e => (u.equip || []).includes(e)).length, 2] : null;
+  const LVL_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l7-6 7 6M5 19l7-6 7 6"/></svg>';
+  function lvlBadge(u) {
+    const lp = levelProg(u);
+    if (!lp) return '';
+    const f = Math.min(1, lp[0] / lp[1]);
+    return `<span class="lvl ${f >= 1 ? 'pronto' : ''}" style="--p:${f}" title="Subir de nível: ${Math.min(lp[0], lp[1])}/${lp[1]}"><i class="v">${LVL_SVG}</i><i class="c">${LVL_SVG}</i><b>${Math.min(lp[0], lp[1])}/${lp[1]}</b></span>`;
+  }
   function unitHTML(u, opts) {
     const d = C[u.id], p = E.power(u), h = E.health(u);
     const pc = p > d.power ? 'up' : p < d.power ? 'down' : '';
@@ -5354,13 +5411,12 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
     if (hasEquip(u, 'espada')) tags.push(`<span class="eq">Espada${u.honor ? ' +' + u.honor : ''}</span>`);
     if (hasEquip(u, 'escudo')) tags.push('<span class="eq">Escudo</span>');
     if (u.lock) tags.push(`<span>Incap. ${u.lock.n || u.lock.next}</span>`);
-    if (u.id === 'baldric') tags.push(`<span>${u.seen}/3</span>`);
     if (opts.order) tags.push(`<span>${opts.order}º</span>`);
     const kws = keywordsOf(u);
     return `<div class="unit ${elClass(u.id)} ${opts.cls || ''} ${u.stun ? 'paralisado' : ''} ${kws.map(k => 'kw-' + k).join(' ')}" data-kws="${kws.join(' ')}" data-act="unit" data-uid="${u.uid}" tabindex="0" role="button" aria-label="${esc(d.short)}, ataque ${p}, vida ${h}${kws.map(k => ', ' + KEYWORDS[k][0]).join('')}">
       <img src="${IMG_ART[u.id]}" alt="">${kws.filter(k => AURAS.includes(k)).map(k => `<span class="aura a-${k}" aria-hidden="true"></span>`).join('')}${u.stun ? BOLTS : ''}<div class="kws">${kws.map(k => keywordIcon(k, u)).join('')}</div><div class="tag">${tags.join('')}</div>
       ${btn('info', 'i', `class="info" data-uid="${u.uid}" aria-label="Ver carta de ${esc(d.short)}"`)}
-      <div class="nm">${esc(d.short)}</div><div class="stat p ${pc}">${p}</div><div class="stat h ${hc}">${Math.max(0, h)}</div></div>`;
+      ${lvlBadge(u)}<div class="nm">${esc(d.short)}</div><div class="stat p ${pc}">${p}</div><div class="stat h ${hc}">${Math.max(0, h)}</div></div>`;
   }
 
   /* escolha pedida por um efeito (Timur, Carlos, Filipe): feita tocando no campo */
@@ -5452,17 +5508,17 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
         else bot = `<div class="slot">${l.blocked ? 'bloqueador saiu' : 'sem bloqueio'}</div>`;
         return `<div class="lane">${c.attacker === me ? bot + top : top + bot}</div>`;
       }).join('');
-      out += `<div class="lanes" style="--n:${Math.max(5, c.lanes.length)}">${lanes}</div>`;
+      out += `<div class="lanes" style="--n:${Math.max(1, c.lanes.length)}">${lanes}</div>`;
     }
     const staged = stagedNow();
     if (!c && staged.length) {
       const lanes = staged.map((uid, i) => `<div class="lane"><div class="slot">${i + 1}º golpe</div>${unitHTML(E.findUnit(state, uid), { cls: 'sel' })}</div>`).join('');
-      out += `<div class="lanes staged" style="--n:5">${lanes}</div>`;
+      out += `<div class="lanes staged" style="--n:${staged.length}">${lanes}</div>`;
     }
     const coming = foePreview().attackers;
     if (coming.length) {
       const lanes = coming.map((uid, i) => `<div class="lane">${unitHTML(E.findUnit(state, uid), { cls: 'previa' })}<div class="slot">${i + 1}º golpe</div></div>`).join('');
-      out += `<div class="lanes staged" style="--n:5">${lanes}</div>`;
+      out += `<div class="lanes staged" style="--n:${coming.length}">${lanes}</div>`;
     }
     if (state.stack.length) {
       const next = state.stack[state.stack.length - 1];

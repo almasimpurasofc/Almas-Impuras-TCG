@@ -697,6 +697,16 @@
   /* camadas que ficam sobre a arte enquanto a palavra-chave vale */
   const AURAS = ['barreira', 'oculto', 'furia', 'temporal'];
 
+  /* quanto falta para o campeão subir de nível (seta como no LoR) */
+  const levelProg = u => u.id === 'baldric' ? [u.seen || 0, 3] : u.id === 'amalia' ? [u.kills || 0, 2]
+    : u.id === 'timur' ? [['espada', 'escudo'].filter(e => (u.equip || []).includes(e)).length, 2] : null;
+  const LVL_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l7-6 7 6M5 19l7-6 7 6"/></svg>';
+  function lvlBadge(u) {
+    const lp = levelProg(u);
+    if (!lp) return '';
+    const f = Math.min(1, lp[0] / lp[1]);
+    return `<span class="lvl ${f >= 1 ? 'pronto' : ''}" style="--p:${f}" title="Subir de nível: ${Math.min(lp[0], lp[1])}/${lp[1]}"><i class="v">${LVL_SVG}</i><i class="c">${LVL_SVG}</i><b>${Math.min(lp[0], lp[1])}/${lp[1]}</b></span>`;
+  }
   function unitHTML(u, opts) {
     const d = C[u.id], p = E.power(u), h = E.health(u);
     const pc = p > d.power ? 'up' : p < d.power ? 'down' : '';
@@ -707,13 +717,12 @@
     if (hasEquip(u, 'espada')) tags.push(`<span class="eq">Espada${u.honor ? ' +' + u.honor : ''}</span>`);
     if (hasEquip(u, 'escudo')) tags.push('<span class="eq">Escudo</span>');
     if (u.lock) tags.push(`<span>Incap. ${u.lock.n || u.lock.next}</span>`);
-    if (u.id === 'baldric') tags.push(`<span>${u.seen}/3</span>`);
     if (opts.order) tags.push(`<span>${opts.order}º</span>`);
     const kws = keywordsOf(u);
     return `<div class="unit ${elClass(u.id)} ${opts.cls || ''} ${u.stun ? 'paralisado' : ''} ${kws.map(k => 'kw-' + k).join(' ')}" data-kws="${kws.join(' ')}" data-act="unit" data-uid="${u.uid}" tabindex="0" role="button" aria-label="${esc(d.short)}, ataque ${p}, vida ${h}${kws.map(k => ', ' + KEYWORDS[k][0]).join('')}">
       <img src="${IMG_ART[u.id]}" alt="">${kws.filter(k => AURAS.includes(k)).map(k => `<span class="aura a-${k}" aria-hidden="true"></span>`).join('')}${u.stun ? BOLTS : ''}<div class="kws">${kws.map(k => keywordIcon(k, u)).join('')}</div><div class="tag">${tags.join('')}</div>
       ${btn('info', 'i', `class="info" data-uid="${u.uid}" aria-label="Ver carta de ${esc(d.short)}"`)}
-      <div class="nm">${esc(d.short)}</div><div class="stat p ${pc}">${p}</div><div class="stat h ${hc}">${Math.max(0, h)}</div></div>`;
+      ${lvlBadge(u)}<div class="nm">${esc(d.short)}</div><div class="stat p ${pc}">${p}</div><div class="stat h ${hc}">${Math.max(0, h)}</div></div>`;
   }
 
   /* escolha pedida por um efeito (Timur, Carlos, Filipe): feita tocando no campo */
@@ -805,17 +814,17 @@
         else bot = `<div class="slot">${l.blocked ? 'bloqueador saiu' : 'sem bloqueio'}</div>`;
         return `<div class="lane">${c.attacker === me ? bot + top : top + bot}</div>`;
       }).join('');
-      out += `<div class="lanes" style="--n:${Math.max(5, c.lanes.length)}">${lanes}</div>`;
+      out += `<div class="lanes" style="--n:${Math.max(1, c.lanes.length)}">${lanes}</div>`;
     }
     const staged = stagedNow();
     if (!c && staged.length) {
       const lanes = staged.map((uid, i) => `<div class="lane"><div class="slot">${i + 1}º golpe</div>${unitHTML(E.findUnit(state, uid), { cls: 'sel' })}</div>`).join('');
-      out += `<div class="lanes staged" style="--n:5">${lanes}</div>`;
+      out += `<div class="lanes staged" style="--n:${staged.length}">${lanes}</div>`;
     }
     const coming = foePreview().attackers;
     if (coming.length) {
       const lanes = coming.map((uid, i) => `<div class="lane">${unitHTML(E.findUnit(state, uid), { cls: 'previa' })}<div class="slot">${i + 1}º golpe</div></div>`).join('');
-      out += `<div class="lanes staged" style="--n:5">${lanes}</div>`;
+      out += `<div class="lanes staged" style="--n:${coming.length}">${lanes}</div>`;
     }
     if (state.stack.length) {
       const next = state.stack[state.stack.length - 1];
