@@ -614,7 +614,7 @@
     if (!ids.length) return '<p class="muted vazio">Nenhuma carta encontrada.</p>';
     return `<div class="catgrid">${ids.map(id => {
       const n = ui.draft[id] || 0, no = whyNot(id);
-      return `<div class="catcard ${no ? 'travada' : ''} ${n ? 'tem' : ''}">${btn('pick', img(id), `class="img-btn" data-id="${id}" aria-label="Pôr ${esc(C[id].name)} no baralho (${n} de 3)"`)}${btn('zoomdeck', 'i', `class="info" data-id="${id}" aria-label="Ler ${esc(C[id].name)}"`)}<span class="tres" aria-hidden="true">${[0, 1, 2].map(i => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span></div>`;
+      return `<div class="catcard ${no ? 'travada' : ''} ${n ? 'tem' : ''}">${btn('zoomdeck', img(id), `class="img-btn" data-id="${id}" aria-label="Ler ${esc(C[id].name)} (${n} de 3 no baralho). Arraste para a lista para adicionar"`)}${btn('zoomdeck', 'i', `class="info" data-id="${id}" aria-label="Ler ${esc(C[id].name)}"`)}<span class="tres" aria-hidden="true">${[0, 1, 2].map(i => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span></div>`;
     }).join('')}</div>`;
   }
 
@@ -818,14 +818,14 @@
     if (state.stack.length) {
       const next = state.stack[state.stack.length - 1];
       const chips = state.stack.slice().reverse().map((it, i) => {
-        if (!it.id) return `<span class="chip deles ${i === 0 ? 'prox' : ''}" title="${esc(state.players[it.owner].name)} posicionou uma magia" role="img" aria-label="Magia de ${esc(state.players[it.owner].name)} ainda escondida"><i class="back stackback" aria-hidden="true"></i><b>${i + 1}</b></span>`;
+        if (!it.id) return `<span class="feitico deles ${i === 0 ? 'prox' : ''}" title="${esc(state.players[it.owner].name)} posicionou uma magia" role="img" aria-label="Magia de ${esc(state.players[it.owner].name)} ainda escondida"><i class="back stackback" aria-hidden="true"></i><b>${i + 1}</b></span>`;
         const mineTop = i === 0 && it.owner === ui.viewer && !it.shown && state.added && myTurn() && !state.prompt;
-        return btn('zoomid', `<img src="${IMG_ART[it.id] || IMG_FULL[it.id]}" alt="" draggable="false"><b>${i + 1}</b>`, `class="chip ${it.owner === ui.viewer ? 'meu' : 'deles'} ${i === 0 ? 'prox' : ''} ${mineTop ? 'retiravel' : ''}" data-id="${it.id}" aria-label="Ler ${esc(C[it.id].name)}, de ${esc(state.players[it.owner].name)}"`);
+        return btn('zoomid', `<img src="${IMG_ART[it.id] || IMG_FULL[it.id]}" alt="" draggable="false"><b>${i + 1}</b>`, `class="feitico ${it.owner === ui.viewer ? 'meu' : 'deles'} ${i === 0 ? 'prox' : ''} ${mineTop ? 'retiravel' : ''}" data-id="${it.id}" aria-label="Ler ${esc(C[it.id].name)}, de ${esc(state.players[it.owner].name)}"`);
       }).join('');
       const t0 = next.id ? E.findUnit(state, Array.isArray(next.target) ? next.target[0] : next.target) : null;
       const cap = next.id ? `${esc(state.players[next.owner].name)}: ${esc(C[next.id].short)}${t0 ? ' em ' + esc(C[t0.id].short) : ''}` : `${esc(state.players[next.owner].name)} posicionou uma magia`;
       const retr = state.added && next.id && next.owner === ui.viewer && !next.shown && myTurn() && !state.prompt ? '<small>Arraste para a mão para retirar</small>' : '';
-      out += `<div class="centro" aria-live="polite"><div class="chips">${chips}</div><div class="stackcap">${cap}${retr}</div></div>`;
+      out += `<div class="centro" aria-live="polite"><div class="feiticos">${chips}</div><div class="stackcap">${cap}${retr}</div></div>`;
     }
     out += `<div class="ticker" aria-live="polite">${state.log.slice(-3).map(l => `<div>${esc(l.text)}</div>`).join('')}</div>`;
     return `<section class="arena">${out}</section>`;
@@ -1185,6 +1185,11 @@
           action = btn('play', `Jogar ${esc(C[card.id].short)}`, `class="main" data-uid="${card.uid}" ${check.ok && myTurn() ? '' : 'disabled'}`);
         }
       }
+    }
+    if (ui.screen === 'deck' && z.uid === undefined) {
+      const n = ui.draft[id] || 0, no = whyNot(id);
+      extra = `<p>No baralho: <b>${n}</b> de 3${no && n < 3 ? `. <span class="muted">${esc(no)}</span>` : ''}</p>`;
+      action = btn('pick', 'Adicionar', `class="main" data-id="${id}" ${no ? 'disabled' : ''}`) + btn('less', 'Tirar uma', `data-id="${id}" ${n ? '' : 'disabled'}`);
     }
     return overlay(`${gallery(id)}${extra}<div class="row center">${action}${btn('close', 'Fechar')}</div>`, 'tela');
   }
@@ -1663,9 +1668,16 @@
 
   /* o que pode ser arrastado: cartas da mão e unidades suas que atacam ou bloqueiam */
   function grab(target) {
+    if (ui.screen === 'deck') {
+      if (ui.zoom || ui.settings || target.closest('.overlay')) return null;
+      const c = target.closest('.catcard .img-btn'), l = target.closest('.linha');
+      if (c) return { kind: 'deckadd', cid: c.dataset.id, uid: 0, el: c.parentNode };
+      if (l) return { kind: 'deckdel', cid: l.dataset.id, uid: 0, el: l };
+      return null;
+    }
     if (ui.screen !== 'game' || !state || ui.playing || ui.zoom || state.phase !== 'play' || state.prompt || !myTurn()) return null;
     if (target.closest('.overlay,[data-act=info]')) return null;
-    const chip = target.closest('.chip.retiravel');
+    const chip = target.closest('.feitico.retiravel');
     if (chip) return { kind: 'retract', uid: 0, el: chip };
     const card = target.closest('.hand [data-act=hand]');
     if (card) return { kind: 'card', uid: +card.dataset.uid, el: card.parentNode };
@@ -1690,7 +1702,9 @@
         for (const t of check.targets) mark(t === 'alma' ? '.hud.mine .alma' : t === 'foe_alma' ? '.hud:not(.mine) .alma' : `.unit[data-uid="${t}"]`, /alma/.test(t) ? 'drop' : 'target');
         mark('.arena');
       } else { mark('.arena'); mark('.bench.mine'); }
-    } else if (drag.kind === 'retract') mark('.hand');
+    } else if (drag.kind === 'deckadd') mark('.lista');
+    else if (drag.kind === 'deckdel') mark('.catalogo-box');
+    else if (drag.kind === 'retract') mark('.hand');
     else if (drag.kind === 'attack') mark('.arena');
     else state.combat.lanes.forEach((lane, i) => {
       if (E.canBlock(state, drag.uid, lane.a) && !E.forcedBlocks(state)[i]) app.querySelectorAll('.lane')[i]?.classList.add('drop');
@@ -1733,6 +1747,8 @@
   /* devolve true se a jogada já foi desenhada */
   function release(d, x, y) {
     const under = document.elementFromPoint(x, y), hand = app.querySelector('.hand');
+    if (d.kind === 'deckadd') { if (under && under.closest('.lista')) handlers.pick({ id: d.cid }); return; }
+    if (d.kind === 'deckdel') { if (under && under.closest('.catalogo-box')) handlers.less({ id: d.cid }); return; }
     if (!under || !hand) return;
     const me = ui.viewer, mine = app.querySelectorAll('.bench')[1];
     ui.error = '';
@@ -1802,6 +1818,7 @@
       if (Math.hypot(dx, dy) < 9) return;
       /* no toque, movimento de lado continua rolando a mão */
       if (drag.touch && drag.kind === 'card' && Math.abs(dx) > Math.abs(dy)) { drag = null; return; }
+      if (drag.touch && /^deck/.test(drag.kind) && Math.abs(dy) > Math.abs(dx)) { drag = null; return; }
       startDrag();
     }
     ev.preventDefault();
