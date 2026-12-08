@@ -437,11 +437,12 @@
 
   /* heróis que aparecem ao fundo: [carta, cor das partículas, efeito] */
   /* para que lado o rosto de cada arte olha (e = esquerda, d = direita), para o VS deixar os dois se encarando */
-  const FACING = { timur: 'e', timur_up: 'e', baldric: 'd', baldric_up: 'e', amalia: 'd', amalia_up: 'd' };
+  const FACING = { timur: 'e', timur_up: 'e', baldric: 'd', baldric_up: 'e', amalia: 'd', amalia_up: 'd', marko: 'c', marko_up: 'c' };
   const HEROES = [
     ['timur', '#ffd98a', 'brasas'], ['timur_up', '#fff0b0', 'raios'],
     ['baldric', '#ff9d4d', 'brasas'], ['baldric_up', '#ffc27a', 'petalas'],
-    ['amalia', '#ff5f7e', 'petalas'], ['amalia_up', '#ffc86b', 'petalas']
+    ['amalia', '#ff5f7e', 'petalas'], ['amalia_up', '#ffc86b', 'petalas'],
+    ['marko', '#ff6a3d', 'brasas'], ['marko_up', '#ff9d6b', 'brasas']
   ];
   const heroNow = () => HEROES.find(h => h[0] === ui.hero) || HEROES[ui.heroRoll % HEROES.length];
 
@@ -749,12 +750,14 @@
     furia: ['Fúria', '<path d="M12 1.5c.8 3.6 4.2 5.2 5.6 8.4 1.6 3.8-.2 8.6-4.2 10.6.9-1.8.8-3.9-.6-5.4-.2 1.6-1.1 2.6-2.2 3-.1-2.4-1.5-3.4-2.6-4.8-1.1 2-1.6 4.2-.4 6.8-3.2-1.9-4-6.7-1.6-10.3.4 1.4 1.2 2.2 2.2 2.4C7.6 8 10 5.2 12 1.5z"/><path d="M8.2 9.4l2.4 1.5M15.8 9.4l-2.4 1.5" stroke="#1a0509" stroke-width="1.3" stroke-linecap="round"/>'],
     roubo_de_vida: ['Roubo de Vida', '<path d="M12 21.5 3.8 13.6C1.4 11.2 1.6 7.1 4.4 5.4 6.8 4 9.7 4.7 12 7.3c2.3-2.6 5.2-3.3 7.6-1.9 2.8 1.7 3 5.8.6 8.2z"/><path d="M8.4 8.8h2.9l-1.4 4.6zM12.7 8.8h2.9l-1.5 4.6z" fill="#1a0509"/><path d="M12 15.5c.8 1.2 1.3 2 1.3 2.6a1.3 1.3 0 01-2.6 0c0-.6.5-1.4 1.3-2.6z" fill="#1a0509"/>'],
     elusivo: ['Elusivo', '<path d="M21 2.5c-6.6.2-12.2 4.4-14.3 10.6l-.9 2.7 2.5-1c.3 1 1.2 1.6 2.4 1.5l-1.1 1.3c4.7-.4 8.6-3.7 10-8.3l-2.5.6 2.1-2.5C20.4 6 20.9 4.4 21 2.5z"/><path d="M2.5 21.5 15 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M15 9 9.8 14.2" stroke="#1a0509" stroke-width="1" stroke-linecap="round"/>'],
-    temporal: ['Temporal', '<path d="M4.5 1.8h15v2.4h-15zM4.5 19.8h15v2.4h-15z"/><path d="M6.8 4.2h10.4c0 4.2-3 6-4.3 7.8 1.3 1.8 4.3 3.6 4.3 7.8H6.8c0-4.2 3-6 4.3-7.8-1.3-1.8-4.3-3.6-4.3-7.8z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M8.7 6.3h6.6c-.6 1.7-2.1 2.8-3.3 4.1-1.2-1.3-2.7-2.4-3.3-4.1zM8.5 18.6c.5-1.9 2.1-3.1 3.5-4 1.4.9 3 2.1 3.5 4z"/>']
+    temporal: ['Temporal', '<path d="M4.5 1.8h15v2.4h-15zM4.5 19.8h15v2.4h-15z"/><path d="M6.8 4.2h10.4c0 4.2-3 6-4.3 7.8 1.3 1.8 4.3 3.6 4.3 7.8H6.8c0-4.2 3-6 4.3-7.8-1.3-1.8-4.3-3.6-4.3-7.8z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M8.7 6.3h6.6c-.6 1.7-2.1 2.8-3.3 4.1-1.2-1.3-2.7-2.4-3.3-4.1zM8.5 18.6c.5-1.9 2.1-3.1 3.5-4 1.4.9 3 2.1 3.5 4z"/>'],
+    desafiador: ['Desafiador', '<path d="M7.2 2.2h3.4v7.4h1.2V3.4h3.2v6.2h1.1V5.2h3v8.6c0 4.6-3.2 8-7.6 8-3.4 0-6.1-2-7.2-5.3L2.2 11l2.9-1.2 2.1 3.6z"/><path d="M8.4 15.6c1.6.9 4.5.9 6.4-.4" fill="none" stroke="#1a0509" stroke-width="1.3" stroke-linecap="round"/>'],
+    escudo_feitico: ['Escudo de Feitiço', '<path d="M12 1.5a10.5 10.5 0 1 1 0 21 10.5 10.5 0 0 1 0-21zm0 2.2a8.3 8.3 0 1 0 0 16.6 8.3 8.3 0 0 0 0-16.6z"/><path d="M12 5.2l1.6 5.2 5.2 1.6-5.2 1.6-1.6 5.2-1.6-5.2L5.2 12l5.2-1.6z"/>']
   };
   function keywordsOf(u) {
     const all = (C[u.id].keywords || []).concat(u.extra || [], ...(u.equip || []).map(id => C[id].grants || []));
     /* Fúria só aparece enquanto está ativa */
-    const list = Object.keys(KEYWORDS).filter(k => k !== 'barreira' && k !== 'furia' && all.includes(k));
+    const list = Object.keys(KEYWORDS).filter(k => k !== 'barreira' && k !== 'furia' && all.includes(k) && !(k === 'escudo_feitico' && u.shieldGone));
     if (u.barrier) list.unshift('barreira');
     if (u.fury) list.push('furia');
     return list;
@@ -763,7 +766,8 @@
 
   /* quanto falta para o campeão subir de nível (seta como no LoR) */
   const levelProg = u => u.id === 'baldric' ? [u.seen || 0, 3] : u.id === 'amalia' ? [u.kills || 0, 2]
-    : u.id === 'timur' ? [['espada', 'escudo'].filter(e => (u.equip || []).includes(e)).length, 2] : null;
+    : u.id === 'timur' ? [['espada', 'escudo'].filter(e => (u.equip || []).includes(e)).length, 2]
+    : u.id === 'marko' ? [Math.min(E.MARKO_SPELLS, state.players[u.owner].markoSpells || 0), E.MARKO_SPELLS] : null;
   const LVL_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l7-6 7 6M5 19l7-6 7 6"/></svg>';
   function lvlBadge(u) {
     const lp = levelProg(u);
@@ -827,7 +831,8 @@
   const CRACKS = '<svg class="rachas" data-n="0" viewBox="0 0 100 100">' + ['M52 4 46 22 56 34 48 50', 'M48 50 30 58 22 76', 'M48 50 66 56 74 72 70 90', 'M56 34 78 28 92 38', 'M46 22 28 16 14 26', 'M30 58 18 52 6 58'].map(d => '<path d="' + d + '"/>').join('') + '</svg>';
   function hud(p) {
     const pl = state.players[p], mine = p === ui.viewer, side = mine ? 'luz' : 'trevas';
-    const targetAlma = ui.targeting && ui.targeting.targets.includes(mine ? 'alma' : 'foe_alma');
+    const pick = asking() || ui.targeting;
+    const targetAlma = pick && pick.targets.includes(mine ? 'alma' : 'foe_alma');
     const cracks = Math.min(6, Math.ceil((E.RULES.alma - Math.max(0, pl.alma)) / 3.4));
     const orb = `<i class="orb" aria-hidden="true">${CRACKS.replace('data-n="0"', 'data-n="' + cracks + '"')}</i><span><small>Alma</small> <b>${pl.alma}</b></span>`;
     const alma = targetAlma ? btn('almatarget', orb, `class="alma ${side} target" data-who="${mine ? 'me' : 'foe'}"`) : `<span class="alma ${side}">${orb}</span>`;
@@ -963,7 +968,9 @@
         stun: 'Timur: toque num inimigo para paralisar até a próxima rodada.',
         taunt: 'Carlos Martel: toque no inimigo que será obrigado a bloqueá-lo.',
         filipe: 'Filipe: toque no inimigo que vai sofrer 2 de dano.',
-        amalia: 'Amalia: toque na criatura inimiga que ela vai atacar.'
+        amalia: 'Amalia: toque na criatura inimiga que ela vai atacar.',
+        faelin: 'Faelin: toque numa unidade ou numa Alma para causar 1 de dano.',
+        desafio: 'Desafiador: toque no inimigo que será obrigado a bloqueá-lo.'
       }[ask.kind];
       if (ask.optional) buttons = btn('answer', 'Não usar', 'data-c="skip"');
     } else if (state.prompt) {
@@ -1156,7 +1163,7 @@
   /* ---------- carregamento, VS e entrada na arena ---------- */
 
   const champsOf = p => [...new Set(state.players[p].deck.concat(state.players[p].hand).map(c => c.id))].filter(id => id && C[id] && C[id].type === 'campeao' && !LEVEL_UP.has(id));
-  const LEVEL_UP = new Set(['baldric_up', 'timur_up', 'amalia_up']);
+  const LEVEL_UP = new Set(['baldric_up', 'timur_up', 'amalia_up', 'marko_up']);
   const regionsFor = p => { const n = {}; for (const c of state.players[p].deck.concat(state.players[p].hand)) if (c.id && C[c.id]) n[c.id] = (n[c.id] || 0) + 1; return E.regionsOf(n); };
   const modeLabel = () => ui.bot ? 'Contra o computador' : ui.net ? 'Partida online' : 'Partida local';
   const sideOf = (p, cls) => {
@@ -1278,7 +1285,11 @@
     resiliencia: [['amalia', 'Coloca no baralho']],
     escudo_roch: [['amalia', 'Combina com']],
     filipe: [['lobo', 'Invoca']],
-    lobo: [['filipe', 'Invocado por']]
+    lobo: [['filipe', 'Invocado por']],
+    machado: [['victor', 'Frase de']],
+    victor: [['machado', 'Citado em']],
+    marko: [['marko_up', 'Sobe de nível para']],
+    marko_up: [['marko', 'Antes de subir de nível']]
   };
 
   /* A carta e, ao lado dela, as relacionadas: desliza com o dedo ou pelas setas. */
@@ -1357,7 +1368,9 @@
     elusivo: 'Só pode ser bloqueado por outra unidade Elusiva.',
     oculto: 'Não pode ser alvo de magias durante o combate.',
     furia: '+1/+1 enquanto estiver com menos da metade da vida (o ícone só aparece quando está ativa).',
-    temporal: 'Recupera toda a vida no início de cada rodada.'
+    temporal: 'Recupera toda a vida no início de cada rodada.',
+    desafiador: 'Ao atacar, escolhe qual inimigo é obrigado a bloqueá-lo.',
+    escudo_feitico: 'Anula a primeira magia ou efeito do inimigo que o mirar; depois some.'
   };
   const RULE_TABS = [['partida', 'Partida'], ['mesa', 'Mesa e símbolos'], ['combate', 'Combate'], ['magias', 'Magias'], ['palavras', 'Palavras-chave'], ['equip', 'Equipamentos'], ['cartas', 'Como o jogo lê as cartas']];
   function rules() {
@@ -1369,7 +1382,7 @@
     if (tab === 'partida') body = `<h3>Objetivo</h3>${lista(['Cada jogador tem uma <b>Alma</b> com 20 pontos. Quem chegar a 0 perde.', 'Precisar comprar com o baralho vazio também é derrota.'])}
       <h3>Antes de começar</h3>${lista(['Cada um rola um d20: quem tirar mais começa com a ficha de ataque (empate rola de novo).', 'Mão inicial de 4 cartas, com uma troca: marque "Substituir" nas que quiser devolver.'])}
       <h3>Cada rodada</h3>${lista(['+1 de mana (até 9) e 1 carta comprada.', 'A ficha de ataque muda de lado.', 'Até 3 de mana que sobrar vai para a reserva, só para magias.', 'As ações se alternam; a rodada acaba quando os dois passam seguidos.', 'Mão de no máximo 9 cartas: a décima é descartada.'])}
-      <h3>Baralho</h3>${lista(['30 cartas, até 3 cópias de cada e até 6 campeões.', 'No máximo 2 regiões: Fordoho, Valandur, Crimson, Panko e Artemísia.', 'Cartas criadas por efeito e campeões de nível 2 não entram na montagem.'])}`;
+      <h3>Baralho</h3>${lista(['30 cartas, até 3 cópias de cada e até 6 campeões.', 'No máximo 2 regiões: Fordoho, Valandur, Crimson, Panko, Artemísia e Garia.', 'Cartas criadas por efeito e campeões de nível 2 não entram na montagem.'])}`;
     else if (tab === 'mesa') body = `<div class="simbolos">
       ${sim('<i class="orbe-demo luz"></i>', 'Sua Alma', 'Esfera de luz no lado esquerdo, logo abaixo da linha central. O número é a vida que resta; ela racha conforme cai.')}
       ${sim('<i class="orbe-demo trevas"></i>', 'Alma do oponente', 'Esfera de trevas, logo acima da linha central.')}
@@ -1400,9 +1413,10 @@
       ${sim('<span class="kw-txt">Paralisado</span>', 'Paralisado', 'Não ataca nem bloqueia até a próxima rodada.')}
       ${sim('<span class="kw-txt">Fugaz</span>', 'Fugaz', 'Sai da mão no fim da rodada.')}
       ${sim('<span class="kw-txt">Consumível</span>', 'Consumível', 'Usado uma vez. Outros equipamentos ficam na unidade até ela sair do campo.')}</div>`;
-    else if (tab === 'equip') body = lista(['Equipar é como invocar: fora de combate, e a vez passa para o oponente.', 'Uma unidade leva um equipamento; só Espada e Escudo vão juntos.', 'Se a unidade for abatida, os equipamentos voltam para a mão. O Escudo usado para salvá-la é destruído.', 'Poções somem ao usar. Poção de Cura não é equipável e não passa a vez.']);
+    else if (tab === 'equip') body = lista(['Equipar é como invocar: fora de combate, e a vez passa para o oponente.', 'Uma unidade leva um equipamento; só Espada e Escudo vão juntos.', 'Se a unidade for abatida, os equipamentos voltam para a mão. O Escudo usado para salvá-la é destruído.', 'Poções somem ao usar. Poção de Cura e Poção de Mana não são equipáveis e não passam a vez.']);
     else body = `<h3>Deck de Baldric e Amalia</h3>${lista(['Troca Rápida vale quando um atacante vai acertar uma unidade sua. Basta Isabel estar em campo, no combate ou não.', 'Poção de Cura é usada fora de combate, sem passar a vez, em aliados ou na sua Alma (máximo 20).', 'Ava, Arthon, Criar Munição e Baldric nível 2 deixam você escolher a Munição. Baldric nível 1 cria uma sorteada.', 'Helena já entra equipada; se for abatida, as Espadas Luminosas voltam para a mão.', 'Bênção de Lúmen não traz velocidade na carta: o jogo trata como magia lenta.', 'Comprar Equipamento compra um equipamento do baralho; se não houver, não compra nada.', 'Incapacitante acumula (+1 de mana por uso) e dura até o próximo ataque do lado da unidade.', 'Soldados de Valandur ganham +1/+1 só com um Eldrac aliado em campo (Baldric, Isabel ou Isabel e Amanda). Se perderem o bônus já feridos, podem cair.', 'Reduções de ataque e o bônus de Amalia nível 2 são permanentes.', 'Amalia: ao ser invocada, escolhe uma criatura ou campeão inimigo e o puxa com as correntes: começa um ataque só com ela, e o alvo é obrigado a bloqueá-la. O combate segue as regras normais (o oponente pode responder com magias rápidas; palavras-chave como Ataque Rápido e Atropelar valem) e não gasta a ficha de ataque. A Barreira 2 dura só esse ataque. Os abates dela contam em qualquer momento (2 para subir de nível).', 'Amalia nível 2 entra com Barreira 3 ao subir de nível. Resiliência vale para qualquer unidade com Barreira, inclusive campeões.', 'Munição Alquímica Flamejante: 1 de dano em unidade ou Alma de qualquer lado; o excesso de dano em unidade vai para a Alma inimiga de quem conjurou.', 'Baldric conta criaturas abatidas dos dois lados enquanto está em campo. Ao subir de nível, todas as cópias sobem.', 'Com o campeão em campo, as outras cópias na mão viram a magia dele: Baldric, Criar Munição Alquímica; Amalia, Resiliência; Timur, Espada da Honra e Escudo da Ignorância.', 'Com o campo cheio, escolha uma unidade sua para dar lugar à nova.'])}
-      <h3>Deck do Timur</h3>${lista(['Espada e Escudo (magia do Timur) é lenta: compra do baralho o equipamento escolhido; se não houver, cria um na mão.', 'Paralisar (Timur nível 2) é obrigatório e só em inimigos. A Barreira 1 é opcional.', 'Luxan dá uma ficha de ataque se você não tiver uma pronta; o oponente não perde a dele.', 'Frederick: o +0/+1 é concedido só quando ele ataca, a quem ataca à direita dele. É permanente e acumula a cada ataque. Receber o dano no lugar de um aliado vale em qualquer combate.', 'Oculto vale contra magias dos dois lados, incluindo Resiliência e Troca Rápida.', 'Lobo Atroz entra já atacando, ao lado de Filipe. Sem espaço, é destruído e não conta como criatura abatida.', 'Carlos: a escolha vale na rodada; o bloqueio é obrigatório se a unidade puder bloquear.', 'Ritmo Acelerado dá Ataque Duplo para sempre.', 'Corrente de Trovões: golpes simultâneos, um inimigo por vez, até o aliado cair.'])}`;
+      <h3>Deck do Timur</h3>${lista(['Espada e Escudo (magia do Timur) é lenta: compra do baralho o equipamento escolhido; se não houver, cria um na mão.', 'Paralisar (Timur nível 2) é obrigatório e só em inimigos. A Barreira 1 é opcional.', 'Luxan dá uma ficha de ataque se você não tiver uma pronta; o oponente não perde a dele.', 'Frederick: o +0/+1 é concedido quando ele ataca ou bloqueia, ao aliado que está à direita dele no combate (a próxima faixa ocupada do lado dele). É permanente e acumula. Receber o dano no lugar de um aliado vale em qualquer combate.', 'Faelin: no início de cada rodada, escolhe uma unidade ou uma Alma (de qualquer lado) para causar 1 de dano. Se o tempo acabar, acerta a Alma inimiga.', 'Machado do Colosso: equipamento comum (+1/+0 e Atropelar); volta para a mão se a unidade cair.', 'Oculto vale contra magias dos dois lados, incluindo Resiliência e Troca Rápida.', 'Lobo Atroz entra já atacando, ao lado de Filipe. Sem espaço, é destruído e não conta como criatura abatida.', 'Carlos: a escolha vale na rodada; o bloqueio é obrigatório se a unidade puder bloquear.', 'Ritmo Acelerado dá Ataque Duplo para sempre.', 'Corrente de Trovões: golpes simultâneos, um inimigo por vez, até o aliado cair.'])}
+      <h3>Marko (Garia, ainda sem deck pronto)</h3>${lista(['Marko nível 1: no início de cada rodada, o adversário começa com 1 de mana a menos (só naquela rodada).', 'Sobe de nível depois de ver 3 magias conjuradas, suas ou do inimigo, enquanto está em campo. Poções não contam.', 'Marko nível 2: ao subir de nível (ou ao ser jogado já no nível 2), a reserva de mana do adversário é destruída e não volta mais pelo resto da partida, mesmo que Marko saia do campo. O -1 de mana do nível 1 deixa de valer.', 'Desafiador: ao atacar, escolhe um inimigo que é obrigado a bloqueá-lo (opcional).', 'Escudo de Feitiço: anula a primeira magia ou efeito do inimigo que o mire (incluindo a Faelin e a Corrente de Trovões) e some. Efeitos sem alvo não o quebram.', 'Marko ainda não tem magia de campeão: as cópias na mão continuam sendo o Marko.'])}`;
     const abas = RULE_TABS.map(([k, l]) => btn('ruletab', l, `class="aba ${tab === k ? 'on' : ''}" data-v="${k}" aria-current="${tab === k}"`)).join('');
     return overlay(`<div class="opcoes regras"><h2>Regras</h2><nav class="abas" aria-label="Capítulos">${abas}</nav>
       <div class="conteudo">${body}</div><div class="rodape">${btn('closerules', 'Fechar', 'class="main"')}</div></div>`, 'tela', 'opc');
@@ -1979,7 +1993,8 @@
     },
     unit: d => tapUnit(+d.uid),
     info: d => { const u = E.findUnit(state, +d.uid); ui.zoom = { id: u.id, uid: u.uid, from: 'board' }; },
-    almatarget: d => send({ type: 'play', card: ui.targeting.card, target: d && d.who === 'foe' ? 'foe_alma' : 'alma' }),
+    almatarget: d => asking() ? send({ type: 'answer', choice: d && d.who === 'foe' ? 'foe_alma' : 'alma' })
+      : send({ type: 'play', card: ui.targeting.card, target: d && d.who === 'foe' ? 'foe_alma' : 'alma' }),
     lane: d => { ui.blocks[+d.i] = ui.blocker; ui.blocker = null; },
     block: () => send({ type: 'block', blocks: blocksNow() }),
     attack: () => send({ type: 'attack', units: ui.attackers.slice() }),

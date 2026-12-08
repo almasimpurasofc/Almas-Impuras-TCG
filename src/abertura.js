@@ -23,6 +23,7 @@
     Panko: 'M12 1.5 3.5 4.7v6.4c0 5.3 3.6 9.9 8.5 11.4 4.9-1.5 8.5-6.1 8.5-11.4V4.7L12 1.5Zm0 4 1.6 4.4h4.6l-3.7 2.8 1.4 4.5L12 14.4l-3.9 2.8 1.4-4.5-3.7-2.8h4.6L12 5.5Z',
     Fordoho: 'M14 1 4 13.5h6.2L8.6 23 20 9.6h-6.4L14 1Z',
     'Artemísia': 'M12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10ZM11 0h2v5h-2V0Zm0 19h2v5h-2v-5ZM0 11h5v2H0v-2Zm19 0h5v2h-5v-2ZM3.2 4.6l1.4-1.4 3.5 3.5-1.4 1.4-3.5-3.5Zm13.3 13.3 1.4-1.4 3.5 3.5-1.4 1.4-3.5-3.5ZM3.2 19.4l3.5-3.5 1.4 1.4-3.5 3.5-1.4-1.4ZM16.5 6.1 20 2.6l1.4 1.4-3.5 3.5-1.4-1.4Z',
+    Garia: 'M12 1.5a10.5 10.5 0 1 1 0 21 10.5 10.5 0 0 1 0-21Zm0 2.4a8.1 8.1 0 1 0 0 16.2 8.1 8.1 0 0 0 0-16.2ZM6.5 6.5h11v4.2h-11V6.5Zm4.3 4.2h2.4v8.8h-2.4v-8.8Z',
     Neutro: 'M12 2 22 12 12 22 2 12 12 2Z'
   };
   const regionIcon = r => `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="${REGION_ICONS[r] || REGION_ICONS.Neutro}"/></svg>`;
@@ -35,7 +36,9 @@
     ['baldric', '‘Tá, tá, é uma promessa.’ Mais uma pra pilha... Droga Baldric.'],
     ['baldric_up', 'Matar você não é uma promessa, é uma profecia.'],
     ['amalia', 'O poder define quem merece governar.'],
-    ['amalia_up', 'Não é o poder que nos torna dignos de governar, mas aquilo que somos capazes de proteger.']
+    ['amalia_up', 'Não é o poder que nos torna dignos de governar, mas aquilo que somos capazes de proteger.'],
+    ['marko', 'Diante de Clock, o Deus da Força, até os mais poderosos se curvam. Nada neste mundo será capaz de detê-lo!'],
+    ['marko_up', 'Passei minha vida acreditando que existia para servir a um deus. Hoje, pela primeira vez, existo por mim mesmo!']
   ];
   const esc = t => String(t).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
   /* "Baldric Eldrac, o Cavaleiro do Tormento" -> nome grande e o título embaixo */

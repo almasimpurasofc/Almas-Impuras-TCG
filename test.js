@@ -23,7 +23,7 @@ const alive = (s, u) => !!E.findUnit(s, u.uid);
 
 test('baralho padrão válido e sem cartas criadas', () => {
   assert(E.checkDeck(E.DEFAULT_DECK).ok);
-  assert.strictEqual(E.deckable().length, 23);
+  assert.strictEqual(E.deckable().length, 28);
   assert(!E.checkDeck(Object.assign({}, E.DEFAULT_DECK, { criar_mun: 1 })).ok);
 });
 test('ava custa 2', () => assert.strictEqual(E.CARDS.ava.cost, 2));
@@ -387,7 +387,7 @@ test('Frederick: +0/+1 à direita ao atacar', () => {
   assert(alive(s, r) || s.prompt, 'com +1 sobrevive');
   assert.strictEqual(r.bless, 1);
 });
-test('Frederick não dá bônus fora do ataque dele', () => {
+test('Frederick não dá bônus a quem não está no combate', () => {
   const s = game(), f = unit(s, 0, 'frederick'), r = unit(s, 0, 'alfred'), x = unit(s, 0, 'gorrion'); unit(s, 1, 'ava'); card(s, 1, 'mun_fogo');
   act(s, { type: 'attack', player: 0, units: [x.uid] });
   assert.strictEqual(r.bless, 0, 'no banco'); assert.strictEqual(f.bless, 0);
@@ -395,6 +395,78 @@ test('Frederick não dá bônus fora do ataque dele', () => {
   act(s2, { type: 'attack', player: 0, units: [a.uid] });
   act(s2, { type: 'block', player: 1, blocks: { 0: g.uid } });
   assert.strictEqual(h.bless, 0, 'defendendo');
+});
+test('Frederick: +0/+1 à direita também ao bloquear', () => {
+  const s = game(), a1 = unit(s, 0, 'gorrion'), a2 = unit(s, 0, 'amanda'), g = unit(s, 1, 'frederick'), h = unit(s, 1, 'alfred');
+  act(s, { type: 'attack', player: 0, units: [a1.uid, a2.uid] });
+  act(s, { type: 'block', player: 1, blocks: { 0: g.uid, 1: h.uid } });
+  assert.strictEqual(h.bless, 1);
+});
+test('cartas novas: Faelin, Machado, Poções e Marko na montagem', () => {
+  for (const id of ['faelin', 'machado', 'pocao', 'pocao_mana', 'marko']) assert(E.deckable().includes(id), id);
+  assert(!E.deckable().includes('marko_up'));
+  const v = { faelin: [2, 1, 3], marko: [5, 4, 4], marko_up: [5, 5, 5] };
+  for (const [id, [c, a, h]] of Object.entries(v)) assert.deepStrictEqual([E.CARDS[id].cost, E.CARDS[id].power, E.CARDS[id].health], [c, a, h], id);
+  assert.strictEqual(Object.values(E.PRESETS[1].cards).reduce((a, b) => a + b, 0), 30);
+});
+test('Faelin: Elusivo e 1 de dano a qualquer coisa no início da rodada', () => {
+  const s = game(), f = unit(s, 0, 'faelin'), x = unit(s, 1, 'alfred'), y = unit(s, 1, 'faelin');
+  assert(!E.canBlock(s, x.uid, f.uid) && E.canBlock(s, y.uid, f.uid));
+  endRound(s);
+  assert.strictEqual(s.prompt.kind, 'faelin');
+  assert(s.prompt.targets.includes('foe_alma') && s.prompt.targets.includes('alma') && s.prompt.targets.includes(x.uid));
+  while (s.prompt && s.prompt.source !== f.uid) answer(s, 'foe_alma');
+  answer(s, x.uid);
+  assert(!alive(s, x));
+  const before = s.players[1].alma;
+  endRound(s); while (s.prompt && s.prompt.kind === 'faelin') answer(s, s.prompt.player === 0 ? 'foe_alma' : 'alma');
+  assert.strictEqual(s.players[1].alma, before - 2);
+});
+test('Machado do Colosso: +1/+0 e Atropelar', () => {
+  const s = game(), u = unit(s, 0, 'alfred'), c = card(s, 0, 'machado');
+  act(s, { type: 'play', player: 0, card: c.uid, target: u.uid });
+  assert.strictEqual(E.power(u), 2); assert(E.hasKw(u, 'atropelar'));
+});
+test('Poção de Mana recupera a reserva', () => {
+  const s = game(); s.players[0].spellMana = 0; const c = card(s, 0, 'pocao_mana');
+  act(s, { type: 'play', player: 0, card: c.uid });
+  while (s.stack.length || s.priority !== 0) act(s, { type: 'ok', player: s.priority });
+  assert.strictEqual(s.players[0].spellMana, 3);
+});
+test('Marko: -1 de mana do oponente, Escudo de Feitiço, Desafiador e nível 2', () => {
+  const s = game(), m = unit(s, 0, 'marko'), x = unit(s, 1, 'alfred'), y = unit(s, 1, 'amanda');
+  endRound(s);
+  assert.strictEqual(s.players[1].mana, s.players[1].maxMana - 1);
+  assert.strictEqual(s.players[0].mana, s.players[0].maxMana);
+  /* Escudo de Feitiço anula a primeira magia do inimigo */
+  s.priority = 1; s.players[1].mana = 9; const mf = card(s, 1, 'mun_fogo'), mf2 = card(s, 1, 'mun_fogo');
+  act(s, { type: 'play', player: 1, card: mf.uid, target: m.uid });
+  while (s.stack.length) act(s, { type: 'ok', player: s.priority });
+  assert.strictEqual(m.damage, 0); assert(!E.hasKw(m, 'escudo_feitico'));
+  s.priority = 1;
+  act(s, { type: 'play', player: 1, card: mf2.uid, target: m.uid });
+  while (s.stack.length) act(s, { type: 'ok', player: s.priority });
+  assert.strictEqual(m.damage, 1);
+  /* terceira magia vista: sobe de nível e destrói a reserva do oponente */
+  s.priority = 0; s.players[0].mana = 9; const r = card(s, 0, 'mun_fogo');
+  assert.strictEqual(s.players[0].markoSpells, 2);
+  act(s, { type: 'play', player: 0, card: r.uid, target: 'foe_alma' });
+  while (s.stack.length) act(s, { type: 'ok', player: s.priority });
+  assert.strictEqual(m.id, 'marko_up');
+  assert.strictEqual(s.players[1].spellMana, 0); assert(s.players[1].noReserve);
+  endRound(s); while (s.prompt) answer(s, s.prompt.optional ? 'skip' : s.prompt.targets[0]);
+  assert.strictEqual(s.players[1].spellMana, 0, 'reserva continua destruída');
+});
+test('Desafiador obriga o inimigo escolhido a bloquear', () => {
+  const s = game(), m = unit(s, 0, 'marko'), x = unit(s, 1, 'alfred'), y = unit(s, 1, 'amanda');
+  act(s, { type: 'attack', player: 0, units: [m.uid] });
+  assert.strictEqual(s.prompt.kind, 'desafio'); assert(s.prompt.optional);
+  answer(s, y.uid);
+  const r = E.apply(s, { type: 'block', player: 1, blocks: {} });
+  assert(!r.ok);
+  act(s, { type: 'block', player: 1, blocks: { 0: y.uid } });
+  while (s.combat) act(s, { type: 'ok', player: s.priority });
+  assert(!alive(s, y)); assert.strictEqual(y.taunt === null || !alive(s, y), true);
 });
 test('Frederick leva o golpe no lugar de um aliado, uma vez por batalha', () => {
   const s = game(), a = unit(s, 0, 'gorrion'), b = unit(s, 1, 'alfred'), f = unit(s, 1, 'frederick');
@@ -579,6 +651,22 @@ test('bots de todas as dificuldades terminam partidas com jogadas legais', () =>
     while (s.phase !== 'over' && n++ < 1500) {
       const p = E.whoActs(s);
       const a = Bot.chooseSync(s, p, n % 2 ? lv : 'mediano'); a.player = p;
+      const r = E.apply(s, a);
+      assert(r.ok, lv + ' ' + JSON.stringify(a) + ' ' + r.error);
+    }
+    assert(s.phase === 'over', lv + ' não terminou');
+  }
+});
+test('bots jogam com as cartas novas (Marko, Faelin, Machado, Poções)', () => {
+  const Bot = require('./src/bot.js');
+  const deck = { marko: 3, faelin: 3, machado: 3, pocao: 3, pocao_mana: 3, sold_panko: 3, luxan: 3, frederick: 3, carlos: 3, filipe: 3 };
+  assert(E.checkDeck(deck).ok, JSON.stringify(E.checkDeck(deck)));
+  for (const [lv, seed] of [['facil', 1], ['mediano', 2], ['dificil', 3], ['mediano', 4], ['facil', 5]]) {
+    const s = E.createGame({ names: ['A', 'B'], decks: [deck, seed % 2 ? E.PRESETS[0].cards : deck], autoPass: true, swap: true, seed });
+    let n = 0;
+    while (s.phase !== 'over' && n++ < 2000) {
+      const p = E.whoActs(s);
+      const a = Bot.chooseSync(s, p, lv); a.player = p;
       const r = E.apply(s, a);
       assert(r.ok, lv + ' ' + JSON.stringify(a) + ' ' + r.error);
     }

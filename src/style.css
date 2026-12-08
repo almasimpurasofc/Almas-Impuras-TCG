@@ -265,6 +265,7 @@ div.banner{position:fixed;left:16px;right:16px;top:calc(8px + env(safe-area-inse
 .kw.barreira,.fx-kw.barreira{color:#e4f3ff}.kw.oculto,.fx-kw.oculto{color:#c7a6ff}.kw.furia,.fx-kw.furia{color:#ff8a4c}
 .kw.roubo_de_vida,.fx-kw.roubo_de_vida{color:#ff6f86}.kw.elusivo,.fx-kw.elusivo{color:#9ff0d8}.kw.temporal,.fx-kw.temporal{color:#8ee59a}
 .kw.atropelar,.fx-kw.atropelar{color:#ffb35c}.kw.ataque_rapido,.fx-kw.ataque_rapido{color:#ffe36e}.kw.ataque_duplo,.fx-kw.ataque_duplo{color:#ff9d6e}
+.kw.desafiador,.fx-kw.desafiador{color:#ff7a5c}.kw.escudo_feitico,.fx-kw.escudo_feitico{color:#c9b8ff}
 
 .aura{position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:5px}
 .a-barreira{border:2px solid #bfeaff;box-shadow:inset 0 0 12px 3px #38b6ff;background:linear-gradient(115deg,transparent 38%,#ffffffa6 50%,transparent 62%) 0 0/300% 100%,radial-gradient(ellipse at 50% 42%,transparent 30%,#2f9dff59 62%,#45bbffcc 100%);animation:a-barreira 2.4s linear infinite}
@@ -1517,7 +1518,17 @@ button.okbtn,button.okbtn.main{background:radial-gradient(circle at 40% 30%,#6ea
 .a-elusivo{box-shadow:inset 0 0 12px #5fe6c477;background:linear-gradient(180deg,#9ff0d81a,#9ff0d84d)}
 .a-elusivo>i{inset:auto 10% 40% auto;width:26%;aspect-ratio:1;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M21 2.5c-6.6.2-12.2 4.4-14.3 10.6l-.9 2.7 2.5-1c.3 1 1.2 1.6 2.4 1.5l-1.1 1.3c4.7-.4 8.6-3.7 10-8.3l-2.5.6 2.1-2.5C20.4 6 20.9 4.4 21 2.5zM2.5 21.5 15 9' fill='%23c8fff0' stroke='%23c8fff0' stroke-width='.8'/%3E%3C/svg%3E") center/contain no-repeat;opacity:.8;filter:drop-shadow(0 0 4px #5fe6c4);animation:a-pena 3.2s ease-in-out infinite}
 @keyframes a-pena{0%,100%{transform:translate(0,0) rotate(-8deg)}50%{transform:translate(-30%,-40%) rotate(10deg)}}
-@media (prefers-reduced-motion:reduce){.aura>i,.a-roubo_de_vida{animation:none}}
+/* Desafiador: estandarte de duelo e brilho rubro nas bordas */
+.a-desafiador{box-shadow:inset 0 0 0 1px #ff7a5c66,inset 0 0 14px #c0301f66}
+.a-desafiador>i{inset:6% auto auto 8%;width:22%;aspect-ratio:3/4;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 40'%3E%3Cpath d='M3 1v38' stroke='%23ffd08a' stroke-width='2'/%3E%3Cpath d='M4 3h22l-5 7 5 7H4z' fill='%23c0301f' stroke='%23ffd08a' stroke-width='1.2'/%3E%3Cpath d='M11 7l6 6M17 7l-6 6' stroke='%23ffe9c0' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat;
+  transform-origin:10% 0;animation:a-estandarte 2.4s ease-in-out infinite;filter:drop-shadow(0 0 3px #ff5a3a)}
+@keyframes a-estandarte{0%,100%{transform:skewY(0)}50%{transform:skewY(-6deg) scaleX(.94)}}
+/* Escudo de Feitiço: bolha arcana com runas girando */
+.a-escudo_feitico{border-radius:50%/40%;box-shadow:inset 0 0 18px 2px #a58cff88,0 0 6px #a58cff55;background:radial-gradient(ellipse at 35% 25%,#ffffff33,transparent 40%),radial-gradient(ellipse,transparent 55%,#a58cff40)}
+.a-escudo_feitico>i{inset:8%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg fill='none' stroke='%23d9ccff' stroke-width='1.2' stroke-linecap='round'%3E%3Ccircle cx='50' cy='50' r='46' stroke-dasharray='6 9'/%3E%3Cpath d='M50 2l3 8-3 4-3-4zM50 98l3-8-3-4-3 4zM2 50l8 3 4-3-4-3zM98 50l-8 3-4-3 4-3z'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;
+  opacity:.75;animation:a-runas 9s linear infinite}
+@keyframes a-runas{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.aura>i,.a-escudo_feitico>i,.a-roubo_de_vida{animation:none}}
 .mesa .kw b{font-size:max(8px,calc(var(--uh) * .085));line-height:1.15;padding:0 2px;right:-7px;bottom:-4px;border-radius:4px}
 
 /* ---- moldura das unidades em campo (grimório): filigrana dourada nos cantos, faixa de couro nos atributos, joia do elemento no alto ---- */
@@ -1989,3 +2000,16 @@ body.leve [class*="kw-"],body.leve [class*="kw-"]>img,body.leve .hcard.fugaz img
 body.leve .arena::before,body.leve .arena::after,body.leve .splash span,body.leve .fim-raios,body.leve .fim-nevoa,
 body.leve .tm-aura .lv-back,body.leve .ab-arte{animation:none!important}
 body.leve .fim.anim .fim-nevoa,body.leve .fim.anim .fim-raios{opacity:1}
+
+/* carta abatida que ainda fala: fica no lugar, escurecendo devagar, até terminar a frase */
+.fx-despedida{animation:despedida 6s ease-out forwards}
+.fx-despedida .unit{box-shadow:0 0 14px #ff3b3b66}
+@keyframes despedida{from{filter:none}to{filter:grayscale(.75) brightness(.6) sepia(.3)}}
+
+/* ---- dados sem filtros (no Windows/Electron, filter e backdrop-filter sobre faces 3D faziam a tela piscar) ---- */
+.dado{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(6,2,5,.62)}
+.ico{will-change:transform;backface-visibility:hidden}
+.ico.luz .fc,.ico.trevas .fc{filter:none;box-shadow:inset 0 0 0 1px #d3a85c,inset 0 0 0 999px rgba(0,0,0,calc(.92 - var(--l)))}
+.ico.trevas .fc{box-shadow:inset 0 0 0 1px #d3a85c,inset 0 0 0 999px rgba(0,0,0,calc(.7 - var(--l)))}
+.d20.d3.venceu{filter:none;position:relative}
+.d20.d3.venceu::before{content:"";position:absolute;inset:-18%;border-radius:50%;background:radial-gradient(circle,#ffcf6a66,transparent 65%);pointer-events:none}

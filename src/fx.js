@@ -3,7 +3,7 @@
 (function (root) {
   'use strict';
   /* campeão -> carta de nível 2 */
-  const LEVEL = { baldric: 'baldric_up', timur: 'timur_up', amalia: 'amalia_up' };
+  const LEVEL = { baldric: 'baldric_up', timur: 'timur_up', amalia: 'amalia_up', marko: 'marko_up' };
 
   const snapshot = (s, actor) => ({
     names: s.players.map(p => p.name).join('|'), log: s.logCount, round: s.round, winner: s.winner,
@@ -148,11 +148,13 @@
     zap: t => { hiss(t, 0.16, 5200, { to: 1400, vol: 0.16 }); tone(t, 1900, 0.11, { to: 260, type: 'sawtooth', vol: 0.05 }); },
     quake: t => { tone(t, 110, 0.5, { to: 40, type: 'triangle', vol: 0.3 }); hiss(t, 0.35, 500, { to: 120, type: 'lowpass', vol: 0.25 }); },
     /* grasnado de corvo: voz áspera que cai de tom, três vezes */
-    crow: t => { for (const k of [0, 0.27, 0.5]) { const f = 560 + Math.random() * 120; tone(t + k, f, 0.2, { to: f * 0.55, type: 'sawtooth', vol: 0.07 }); tone(t + k, f * 2.02, 0.17, { to: f * 1.1, type: 'square', vol: 0.02 }); hiss(t + k, 0.19, 1500, { to: 800, vol: 0.13 }); } },
+    /* gralhas grasnando (gravação real, CC0); sem o arquivo, um grasnado gerado */
+    crow: t => { if (files.n_corvos) { file(t, 'n_corvos', 0.75); return; } for (const k of [0, 0.27, 0.5]) { const f = 560 + Math.random() * 120; tone(t + k, f, 0.2, { to: f * 0.55, type: 'sawtooth', vol: 0.07 }); hiss(t + k, 0.19, 1500, { to: 800, vol: 0.13 }); } },
     /* eletricidade que estala: zumbido grave e fagulhas curtas */
     crackle: t => { tone(t, 60, 1.3, { type: 'sawtooth', vol: 0.05 }); for (let i = 0; i < 14; i++) hiss(t + i * 0.085 + Math.random() * 0.05, 0.05 + Math.random() * 0.05, 3000 + Math.random() * 3500, { to: 900, vol: 0.1 }); },
     /* uivo: sobe, sustenta com vibrato e desce */
-    howl: t => { const at = ctx.currentTime + t, o = ctx.createOscillator(), lfo = ctx.createOscillator(), lg = ctx.createGain(), g = ctx.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(260, at); o.frequency.exponentialRampToValueAtTime(560, at + 0.55); o.frequency.setValueAtTime(560, at + 1.0); o.frequency.exponentialRampToValueAtTime(330, at + 1.7); lfo.frequency.value = 6; lg.gain.value = 12; lfo.connect(lg); lg.connect(o.frequency); g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(0.16, at + 0.3); g.gain.setValueAtTime(0.16, at + 1.1); g.gain.exponentialRampToValueAtTime(0.0001, at + 1.8); o.connect(g); g.connect(master()); o.start(at); lfo.start(at); o.stop(at + 1.85); lfo.stop(at + 1.85); hiss(t, 1.6, 900, { to: 600, vol: 0.03 }); },
+    /* uivo de lobo de verdade (gravação real, CC0); sem o arquivo, o uivo gerado */
+    howl: t => { if (files.n_uivo) { file(t, 'n_uivo', 0.8); return; } const at = ctx.currentTime + t, o = ctx.createOscillator(), lfo = ctx.createOscillator(), lg = ctx.createGain(), g = ctx.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(260, at); o.frequency.exponentialRampToValueAtTime(560, at + 0.55); o.frequency.setValueAtTime(560, at + 1.0); o.frequency.exponentialRampToValueAtTime(330, at + 1.7); lfo.frequency.value = 6; lg.gain.value = 12; lfo.connect(lg); lg.connect(o.frequency); g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(0.16, at + 0.3); g.gain.setValueAtTime(0.16, at + 1.1); g.gain.exponentialRampToValueAtTime(0.0001, at + 1.8); o.connect(g); g.connect(master()); o.start(at); lfo.start(at); o.stop(at + 1.85); lfo.stop(at + 1.85); hiss(t, 1.6, 900, { to: 600, vol: 0.03 }); },
     /* flecha: assobio rápido e batida seca */
     arrow: t => { hiss(t, 0.3, 2400, { to: 6000, vol: 0.09 }); tone(t + 0.36, 220, 0.09, { to: 90, type: 'square', vol: 0.1 }); },
     rise: t => chord(t, [330, 440, 554, 740, 988], 0.1, 0.7, { type: 'triangle', vol: 0.11 }),
@@ -311,7 +313,7 @@
   /* Subida de nível: cada herói tem a sua cena. Baldric cai e renasce; Amalia golpeia e ergue a Barreira; Timur chama raios. */
   const rnd = (a, b) => a + Math.random() * (b - a);
   const HERO = {
-    baldric: { time: 6400, sounds: [['slash', 0.5], ['death', 0.95], ['soul', 2.4], ['rise', 3.5], ['crow', 3.9], ['crow', 4.35], ['crow', 4.8], ['crow', 5.3]], start: heroBaldric },
+    baldric: { time: 6400, sounds: [['slash', 0.5], ['death', 0.95], ['soul', 2.4], ['rise', 3.5], ['crow', 3.9]], start: heroBaldric },
     amalia: { time: 6600, sounds: [['slash', 0.5], ['quake', 0.55], ['slash', 0.85], ['quake', 0.9], ['slash', 1.2], ['quake', 1.25], ['slash', 1.55], ['barrier', 2], ['barrier', 2.15], ['rise', 2.7]], start: heroAmalia },
     timur: { time: 6400, sounds: [['thunder', 0.2], ['zap', 0.5], ['zap', 0.9], ['thunder', 1.5], ['rise', 2.5], ['zap', 3.2], ['zap', 4], ['crackle', 3.5], ['crackle', 4.6]], start: heroTimur }
   };
@@ -844,7 +846,7 @@
     put(el, null, 420);
   }
 
-  const KW_NAMES = { ataque_rapido: 'Ataque Rápido', ataque_duplo: 'Ataque Duplo', atropelar: 'Atropelar', oculto: 'Oculto', barreira: 'Barreira', furia: 'Fúria', roubo_de_vida: 'Roubo de Vida', elusivo: 'Elusivo', temporal: 'Temporal' };
+  const KW_NAMES = { ataque_rapido: 'Ataque Rápido', ataque_duplo: 'Ataque Duplo', atropelar: 'Atropelar', oculto: 'Oculto', barreira: 'Barreira', furia: 'Fúria', roubo_de_vida: 'Roubo de Vida', elusivo: 'Elusivo', temporal: 'Temporal', desafiador: 'Desafiador', escudo_feitico: 'Escudo de Feitiço' };
   const kwsOf = el => (el.dataset.kws || '').split(' ').filter(Boolean);
 
   /* nome da palavra-chave saltando sobre a carta */
@@ -1440,7 +1442,15 @@
     if (old && !quiet) {
       if (!fused) for (const [uid, u] of old.units) {
         if (units.has(uid) || !u.el) continue;
-        shatter(u.el, { left: u.rect.left - sx, top: u.rect.top - sy, width: u.rect.width, height: u.rect.height });
+        const at = { left: u.rect.left - sx, top: u.rect.top - sy, width: u.rect.width, height: u.rect.height };
+        /* quem tem fala de despedida fica no lugar, escurecendo, até terminar a frase; só então se despedaça */
+        const hold = root.Talk && root.Talk.dying && root.Talk.dying(uid);
+        if (hold) {
+          const ghost = make('fx-ghost fx-despedida');
+          ghost.appendChild(u.el.cloneNode(true));
+          put(ghost, at, 16000);
+          hold.then(() => { if (ghost.isConnected) { ghost.remove(); shatter(u.el, at); } });
+        } else shatter(u.el, at);
       }
       state.players.forEach((p, i) => {
         const alma = hudOf(i) && hudOf(i).querySelector('.alma'), d = p.alma - old.alma[i];

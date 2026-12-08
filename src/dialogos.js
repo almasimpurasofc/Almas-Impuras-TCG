@@ -45,7 +45,15 @@
   const isBaldric = id => id === 'baldric' || id === 'baldric_up';
   const level = id => id === 'baldric_up' ? 'II' : 'I';
 
+  /* quem fala ao ser abatido: a carta fica na mesa até a conversa acabar (Fx.table espera esta promessa) */
+  const dying = new Map();
+  function release(item) {
+    if (!item || item.dead == null) return;
+    const d = dying.get(item.dead);
+    if (d) { dying.delete(item.dead); d.done(); }
+  }
   function close() {
+    release(current);
     clearTimeout(timer);
     clearInterval(follow);
     clearInterval(typing);
@@ -141,6 +149,15 @@
     if (off) return false;
     const item = { key, baldric, uids, names: extra && extra.names };
     if (key.startsWith('morre')) {
+      /* a carta abatida é a que fala na conversa sobre a própria morte */
+      item.dead = extra && extra.dead != null ? extra.dead : null;
+      if (item.dead != null && !dying.has(item.dead)) {
+        let done; const promise = new Promise(r => { done = r; });
+        /* nunca segura a carta mais que 14 s */
+        const t = setTimeout(() => { dying.delete(item.dead); done(); }, 14000);
+        dying.set(item.dead, { promise, done: () => { clearTimeout(t); done(); } });
+      }
+      queue.filter(q => !q.key.startsWith('morre')).forEach(release);
       queue = queue.filter(q => q.key.startsWith('morre'));
       if (current && !current.key.startsWith('morre')) close();
       queue.push(item);
@@ -173,9 +190,9 @@
       const deadAva = was.find(u => u.id === 'ava' && !units.has(u.uid)), deadBal = was.find(u => isBaldric(u.id) && !units.has(u.uid));
       if (deadAva && bal) {
         const before = old.get(bal.uid) || bal;
-        say('morre_ava_' + level(before.id), p, before.id, { a: deadAva.uid, b: bal.uid });
+        say('morre_ava_' + level(before.id), p, before.id, { a: deadAva.uid, b: bal.uid }, { dead: deadAva.uid });
       }
-      if (deadBal && ava) say('morre_baldric_' + level(deadBal.id), p, deadBal.id, { a: ava.uid, b: deadBal.uid });
+      if (deadBal && ava) say('morre_baldric_' + level(deadBal.id), p, deadBal.id, { a: ava.uid, b: deadBal.uid }, { dead: deadBal.uid });
       if (!ava || !bal) continue;
       const uids = { a: ava.uid, b: bal.uid };
       const newAva = !old.has(ava.uid), newBal = !old.has(bal.uid);
@@ -196,14 +213,14 @@
     for (let p = 0; p < 2; p++) {
       const now = [...units.values()].filter(u => u.owner === p), was = [...old.values()].filter(u => u.owner === p);
       const fresh = now.filter(u => !old.has(u.uid)), has = ids => now.filter(u => ids.includes(u.id)), r = state.round;
-      const one = (key, once, who, names) => say(key, p, null, who, { once: once + ':r' + r, names });
+      const one = (key, once, who, names, dead) => say(key, p, null, who, { once: once + ':r' + r, names, dead });
       const sc = has(['sold_crimson']), sv = has(['sold_valandur']), sp = has(['sold_panko']), gor = has(['gorrion'])[0];
       const freshOf = ids => fresh.filter(u => ids.includes(u.id));
       const ams = has(['amalia', 'amalia_up']);
       if (freshOf(['sold_crimson']).length) one('crimson_chega', 'cc', { s: freshOf(['sold_crimson'])[0].uid }, { s: nm('sold_crimson') });
       else if (sc.length && ams.length && (freshOf(['amalia', 'amalia_up']).length || newRound || !mem.seenAm)) { mem.seenAm = true; one('crimson_amalia', 'ca', { s: sc[0].uid }, { s: nm('sold_crimson') }); }
       const deadC = was.find(u => u.id === 'sold_crimson' && !units.has(u.uid));
-      if (deadC) one('morre_crimson', 'mc', { s: deadC.uid }, { s: nm('sold_crimson') });
+      if (deadC) one('morre_crimson', 'mc', { s: deadC.uid }, { s: nm('sold_crimson') }, deadC.uid);
       const freshSv = freshOf(['sold_valandur']), freshG = freshOf(['gorrion']);
       if (gor && freshG.length && sv.length) one('gorrion_efeito', 'ge', { g: gor.uid, s: sv[0].uid }, { g: nm('gorrion'), s: nm('sold_valandur') });
       else if (freshG.length) one('gorrion_chega', 'gc', { g: gor.uid }, { g: nm('gorrion') });
@@ -211,7 +228,7 @@
       else if (freshSv.length) one('valandur_chega', 'vc', { s: freshSv[0].uid }, { s: nm('sold_valandur') });
       else if (sv.length && has(['baldric', 'baldric_up', 'isabel', 'fusao']).length && (freshOf(['baldric', 'baldric_up', 'isabel', 'fusao']).length || newRound)) one('valandur_eldrac', 've', { s: sv[0].uid }, { s: nm('sold_valandur') });
       const deadG = was.find(u => u.id === 'gorrion' && !units.has(u.uid));
-      if (deadG) one('morre_gorrion', 'mg', { g: deadG.uid }, { g: nm('gorrion') });
+      if (deadG) one('morre_gorrion', 'mg', { g: deadG.uid }, { g: nm('gorrion') }, deadG.uid);
       const generals = ['filipe', 'frederick', 'luxan', 'carlos'];
       if (freshOf(['sold_panko']).length) one('panko_chega', 'pc', { s: freshOf(['sold_panko'])[0].uid }, { s: nm('sold_panko') });
       else if (sp.length && has(['timur', 'timur_up']).length && (freshOf(['timur', 'timur_up']).length || newRound)) one('panko_timur', 'pt', { s: sp[0].uid }, { s: nm('sold_panko') });
@@ -229,7 +246,7 @@
     next();
   }
 
-  function reset() { queue = []; close(); mem = null; places.clear(); }
+  function reset() { queue.forEach(release); queue = []; close(); mem = null; places.clear(); [...dying.values()].forEach(d => d.done()); dying.clear(); }
 
   function toggle() {
     off = !off;
@@ -237,5 +254,5 @@
     if (off) { queue = []; close(); }
   }
 
-  root.Talk = { watch, speak, reset, toggle, off: () => off, CONVERSAS };
+  root.Talk = { watch, speak, reset, toggle, off: () => off, CONVERSAS, dying: uid => (dying.get(uid) || {}).promise || null };
 })(typeof window !== 'undefined' ? window : globalThis);

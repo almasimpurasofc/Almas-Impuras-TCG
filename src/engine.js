@@ -29,7 +29,8 @@
     mun_fogo:      { name: 'Munição Alquímica Flamejante', short: 'Mun. Flamejante', type: 'magia', cost: 2, speed: 'rapido', fleeting: true, target: 'any', munition: true, elements: ['Fogo'], region: 'Crimson', created: true },
     mun_incap:     { name: 'Munição Alquímica Incapacitante', short: 'Mun. Incapacitante', type: 'magia', cost: 2, speed: 'rapido', fleeting: true, target: 'unit', munition: true, elements: ['Água'], region: 'Crimson', created: true },
     mun_veneno:    { name: 'Munição Alquímica Venenosa', short: 'Mun. Venenosa', type: 'magia', cost: 2, speed: 'rapido', fleeting: true, target: 'unit', munition: true, elements: ['Água'], region: 'Crimson', created: true },
-    pocao:         { name: 'Poção de Cura', short: 'Poção de Cura', type: 'equipamento', cost: 1, speed: 'foco', consumable: true, target: 'ally_or_alma', elements: ['Neutro'], region: 'Neutro', created: true },
+    pocao:         { name: 'Poção de Cura', short: 'Poção de Cura', type: 'equipamento', cost: 1, speed: 'foco', consumable: true, target: 'ally_or_alma', elements: ['Neutro'], region: 'Neutro' },
+    pocao_mana:    { name: 'Poção de Mana', short: 'Poção de Mana', type: 'equipamento', cost: 1, speed: 'foco', consumable: true, elements: ['Neutro'], region: 'Neutro' },
     criar_mun:     { name: 'Criar Munição Alquímica', short: 'Criar Munição', type: 'magia', cost: 2, speed: 'rapido', elements: ['Fogo', 'Água'], region: 'Valandur', created: true },
     helena:        { name: 'Helena Crispin', short: 'Helena', type: 'criatura', cost: 3, power: 2, health: 2, elements: ['Luz'], region: 'Crimson' },
     espadas:       { name: 'Espadas Luminosas', short: 'Espadas', type: 'equipamento', cost: 3, speed: 'foco', target: 'equip', plus: [1, 0], grants: ['ataque_duplo'], elements: ['Luz'], region: 'Crimson', created: true },
@@ -42,6 +43,8 @@
     frederick:     { name: 'Frederick Conrad', short: 'Frederick', type: 'criatura', cost: 3, power: 1, health: 4, elements: ['Luz'], region: 'Panko' },
     carlos:        { name: 'Carlos Martel', short: 'Carlos', type: 'criatura', cost: 4, power: 3, health: 3, keywords: ['ataque_rapido', 'oculto'], elements: ['Trevas'], region: 'Panko' },
     filipe:        { name: 'Filipe Constantino', short: 'Filipe', type: 'criatura', cost: 4, power: 3, health: 2, elements: ['Terra'], region: 'Panko' },
+    faelin:        { name: 'Faelin Arwen', short: 'Faelin', type: 'criatura', cost: 2, power: 1, health: 3, keywords: ['elusivo'], elements: ['Ar'], region: 'Panko' },
+    machado:       { name: 'Machado do Colosso', short: 'Machado', type: 'equipamento', cost: 3, speed: 'foco', target: 'equip', plus: [1, 0], grants: ['atropelar'], elements: ['Terra'], region: 'Panko' },
     victor:        { name: 'Victor Reynard', short: 'Victor', type: 'criatura', cost: 6, power: 5, health: 4, keywords: ['atropelar'], elements: ['Neutro'], region: 'Panko' },
     comprar_equip: { name: 'Comprar Equipamento', short: 'Comprar Equip.', type: 'magia', cost: 1, speed: 'rapido', elements: ['Neutro'], region: 'Panko' },
     espada_escudo: { name: 'Espada da Honra e Escudo da Ignorância', short: 'Espada e Escudo', type: 'magia', cost: 2, speed: 'lento', elements: ['Neutro'], region: 'Panko', created: true },
@@ -51,13 +54,18 @@
     timur_up:      { name: 'Timur De Lest (nível 2)', short: 'Timur II', type: 'campeao', cost: 4, power: 5, health: 5, keywords: ['ataque_rapido'], elements: ['Eletricidade'], region: 'Panko', created: true },
     espada:        { name: 'Espada da Honra', short: 'Espada', type: 'equipamento', cost: 3, speed: 'foco', target: 'equip', plus: [0, 0], elements: ['Água'], region: 'Panko', created: true },
     escudo:        { name: 'Escudo da Ignorância', short: 'Escudo', type: 'equipamento', cost: 2, speed: 'foco', target: 'equip', plus: [0, 1], elements: ['Terra'], region: 'Panko', created: true },
-    lobo:          { name: 'Lobo Atroz', short: 'Lobo Atroz', type: 'criatura', cost: 2, power: 2, health: 2, elements: ['Neutro'], region: 'Panko', created: true }
+    lobo:          { name: 'Lobo Atroz', short: 'Lobo Atroz', type: 'criatura', cost: 2, power: 2, health: 2, elements: ['Neutro'], region: 'Panko', created: true },
+
+    marko:         { name: 'Marko, Avatar de Clock', short: 'Marko', type: 'campeao', cost: 5, power: 4, health: 4, keywords: ['desafiador', 'escudo_feitico'], elements: ['Fogo'], region: 'Garia' },
+    marko_up:      { name: 'Marko (nível 2)', short: 'Marko II', type: 'campeao', cost: 5, power: 5, health: 5, keywords: ['desafiador', 'escudo_feitico'], elements: ['Fogo'], region: 'Garia', created: true }
   };
 
   const MUNITIONS = ['mun_fogo', 'mun_incap', 'mun_veneno'];
   const ELDRAC = ['baldric', 'baldric_up', 'isabel', 'fusao'];
-  const REGIONS = ['Valandur', 'Crimson', 'Panko', 'Fordoho', 'Artemísia'];
-  const LEVEL = { baldric: 'baldric_up', timur: 'timur_up', amalia: 'amalia_up' };
+  const REGIONS = ['Valandur', 'Crimson', 'Panko', 'Fordoho', 'Artemísia', 'Garia'];
+  const LEVEL = { baldric: 'baldric_up', timur: 'timur_up', amalia: 'amalia_up', marko: 'marko_up' };
+  /* Marko sobe de nível depois de ver 3 magias conjuradas (dele ou do inimigo) */
+  const MARKO_SPELLS = 3;
   const isTimur = id => id === 'timur' || id === 'timur_up';
   /* só a Espada e o Escudo podem ser usados juntos */
   const PAIR = ['espada', 'escudo'];
@@ -68,8 +76,8 @@
   };
 
   const TIMUR_DECK = {
-    sold_panko: 3, comprar_equip: 3, luxan: 3, frederick: 3, timur: 3, carlos: 3,
-    filipe: 3, ritmo: 3, victor: 3, corrente: 3
+    sold_panko: 3, comprar_equip: 2, luxan: 3, frederick: 3, timur: 3, carlos: 2,
+    filipe: 2, ritmo: 3, victor: 2, corrente: 3, faelin: 2, machado: 2
   };
 
   const PRESETS = [
@@ -146,8 +154,15 @@
 
   const def = x => CARDS[x.id];
   const isUnitCard = id => CARDS[id].type === 'criatura' || CARDS[id].type === 'campeao';
-  const hasKw = (u, kw) => (def(u).keywords || []).includes(kw) || (u.extra || []).includes(kw) ||
-    (u.equip || []).some(id => (CARDS[id].grants || []).includes(kw));
+  const hasKw = (u, kw) => !(kw === 'escudo_feitico' && u.shieldGone) && ((def(u).keywords || []).includes(kw) || (u.extra || []).includes(kw) ||
+    (u.equip || []).some(id => (CARDS[id].grants || []).includes(kw)));
+  /* Escudo de Feitiço: anula a próxima magia ou efeito do inimigo que a mire, e some */
+  function spellShield(s, u, by) {
+    if (!u || u.owner === by || !hasKw(u, 'escudo_feitico')) return false;
+    u.shieldGone = true;
+    log(s, 'O Escudo de Feitiço de ' + def(u).short + ' anula o efeito e se desfaz.');
+    return true;
+  }
   const equipBonus = (u, i) => (u.equip || []).reduce((t, id) => t + CARDS[id].plus[i], 0);
   const power = u => Math.max(0, def(u).power + u.powerMod + u.tempPower + (u.fury ? 1 : 0) + (u.aura ? 1 : 0) + equipBonus(u, 0) + (u.honor || 0));
   const maxHealth = u => def(u).health + (u.fury ? 1 : 0) + (u.aura ? 1 : 0) + equipBonus(u, 1) + (u.honor || 0) + (u.bless || 0);
@@ -460,6 +475,9 @@
       case 'amalia_up':
         s.queue.unshift({ op: 'ask', kind: 'amalia', source: uid });
         break;
+      case 'marko_up':
+        destroyReserve(s, 1 - p);
+        break;
     }
   }
 
@@ -577,7 +595,27 @@
     for (const u of pl.board) if (u.id === base) { u.id = up; log(s, CARDS[base].short + ' de ' + pl.name + ' subiu de nível!'); }
     for (const c of pl.hand.concat(pl.deck)) if (c.id === base) c.id = up;
     for (const u of pl.board) if (u.id === up && CARDS[up].barrier) giveBarrier(u, CARDS[up].barrier);
+    if (up === 'marko_up') destroyReserve(s, 1 - p);
     if (first && s.combat) record(s, { type: 'level', p, id: base, after: snap(s) });
+  }
+
+  /* Marko nível 2: a reserva de mana do oponente é destruída para o resto da partida */
+  function destroyReserve(s, p) {
+    const pl = s.players[p];
+    if (pl.noReserve) return;
+    pl.noReserve = true;
+    pl.spellMana = 0;
+    log(s, 'Marko destrói a reserva de mana de ' + pl.name + ' para sempre.');
+  }
+
+  /* Marko conta as magias conjuradas por qualquer lado enquanto está em campo */
+  function markoSeesSpell(s) {
+    for (let p = 0; p < 2; p++) {
+      const pl = s.players[p];
+      if (!pl.board.some(u => u.id === 'marko')) continue;
+      pl.markoSpells = (pl.markoSpells || 0) + 1;
+      if (pl.markoSpells >= MARKO_SPELLS) levelUp(s, p, 'marko');
+    }
   }
 
   /* Timur sobe de nível quando está com a Espada e o Escudo. */
@@ -699,6 +737,7 @@
       noteHist(s, owner, id);
       OPS.spellBody(s, op);
       record(s, { type: 'cast', id, owner, tgts: Array.isArray(target) ? target.slice() : typeof target === 'number' ? [target] : [], soul: target === 'alma' || target === 'foe_alma' ? target : null, before, after: snap(s) });
+      if (CARDS[id].type === 'magia') markoSeesSpell(s);
     },
 
     spellBody: (s, op) => {
@@ -706,6 +745,7 @@
       const d = CARDS[id];
       const unit = Array.isArray(target) ? findUnit(s, target[0]) : typeof target === 'number' ? findUnit(s, target) : null;
       if (d.target && target !== 'alma' && target !== 'foe_alma' && !unit) { log(s, d.short + ' não encontrou o alvo.'); return; }
+      if (d.target !== 'chain' && spellShield(s, unit, owner)) return;
       log(s, d.short + ' de ' + name(s, owner) + ' resolve' + (unit ? ' em ' + def(unit).short : '') + '.');
       if (id === 'mun_fogo') {
         if (target === 'alma') damageAlma(s, owner, 1);
@@ -727,7 +767,7 @@
       if (id === 'ritmo' && !unit.extra.includes('ataque_duplo')) unit.extra.push('ataque_duplo');
       if (id === 'corrente') {
         const ops = [];
-        for (const b of target.slice(1)) ops.push({ op: 'duel', a: target[0], b }, { op: 'deaths' });
+        for (const b of target.slice(1)) if (!spellShield(s, findUnit(s, b), owner)) ops.push({ op: 'duel', a: target[0], b }, { op: 'deaths' });
         s.queue.unshift(...ops);
       }
       if (id === 'comprar_equip') {
@@ -745,6 +785,11 @@
         if (options.length > 1) s.prompt = { type: 'equip', player: owner, options };
         else buyEquip(s, owner, options[0]);
       }
+      if (id === 'pocao_mana') {
+        const pl = s.players[owner];
+        if (pl.noReserve) log(s, 'Marko destruiu a reserva de ' + pl.name + ': a Poção de Mana não tem efeito.');
+        else { pl.spellMana = RULES.maxSpellMana; log(s, pl.name + ' recupera toda a reserva de mana.'); }
+      }
       if (id === 'pocao') {
         if (target === 'alma') healAlma(s, owner, 2);
         else { unit.damage = Math.max(0, unit.damage - 2); updateFury(unit); }
@@ -761,9 +806,13 @@
         : op.kind === 'stun' ? foes.filter(x => !x.stun)
         : op.kind === 'taunt' ? foes.filter(x => !x.stun)
         : op.kind === 'amalia' ? foes.filter(x => !hidden(s, x))
+        : op.kind === 'desafio' ? (s.combat && s.combat.step === 'block' ? foes.filter(x => !x.stun && !x.taunt && canBlock(s, x.uid, u.uid)) : [])
+        : op.kind === 'faelin' ? foes.concat(own)
         : foes;
-      if (!list.length) return;
-      s.prompt = { type: 'target', kind: op.kind, player: u.owner, source: u.uid, targets: list.map(x => x.uid), optional: op.kind === 'barrier' };
+      /* Faelin pode mirar as Almas também; a do oponente vem primeiro (é a escolha quando o tempo acaba) */
+      const targets = (op.kind === 'faelin' ? ['foe_alma'] : []).concat(list.map(x => x.uid), op.kind === 'faelin' ? ['alma'] : []);
+      if (!targets.length) return;
+      s.prompt = { type: 'target', kind: op.kind, player: u.owner, source: u.uid, targets, optional: op.kind === 'barrier' || op.kind === 'desafio' };
     },
 
     /* Corrente de Trovões: o aliado e um inimigo se golpeiam ao mesmo tempo */
@@ -795,7 +844,10 @@
         }
         u.attacked = true;
       }
-      frederickGrant(s);
+      frederickGrant(s, 'a');
+      /* Desafiador: escolhe qual inimigo é obrigado a bloqueá-lo */
+      const asks = c.duel ? [] : c.lanes.map(l => findUnit(s, l.a)).filter(u => u && hasKw(u, 'desafiador')).map(u => ({ op: 'ask', kind: 'desafio', source: u.uid }));
+      s.queue.unshift(...asks);
     },
 
     lane: (s, op) => {
@@ -846,6 +898,7 @@
       }
       for (const u of allUnits(s)) {
         u.guardUsed = false;
+        if (u.challenged) { u.taunt = null; u.challenged = false; }
       }
       s.combat = null;
       s.chainStarter = null;
@@ -866,7 +919,7 @@
         fuse(s, p);
         const pl = s.players[p];
         pl.hand = pl.hand.filter(c => !def(c).fleeting);
-        pl.spellMana = Math.min(RULES.maxSpellMana, pl.spellMana + pl.mana);
+        pl.spellMana = pl.noReserve ? 0 : Math.min(RULES.maxSpellMana, pl.spellMana + pl.mana);
         pl.mana = 0;
       }
       s.queue.unshift({ op: 'roundStart' });
@@ -884,6 +937,13 @@
       for (const pl of s.players) {
         pl.maxMana = Math.min(RULES.maxMana, pl.maxMana + 1);
         pl.mana = pl.maxMana;
+      }
+      /* Marko, Avatar de Clock: o adversário perde 1 runa de mana nesta rodada */
+      for (let p = 0; p < 2; p++) {
+        if (!s.players[p].board.some(u => u.id === 'marko')) continue;
+        const foe = s.players[1 - p];
+        foe.mana = Math.max(0, foe.mana - 1);
+        log(s, 'Marko tira 1 runa de mana de ' + foe.name + ' nesta rodada.');
       }
       for (const pl of s.players) pl.rally = false;
       for (const u of allUnits(s)) {
@@ -918,6 +978,7 @@
         for (const u of s.players[p].board) {
           if (isTimur(u.id)) asks.push({ op: 'ask', kind: 'barrier', source: u.uid });
           if (u.id === 'timur_up') asks.push({ op: 'ask', kind: 'stun', source: u.uid });
+          if (u.id === 'faelin') asks.push({ op: 'ask', kind: 'faelin', source: u.uid });
         }
       }
       for (const u of s.players[s.attackToken].board) if (u.id === 'carlos') asks.push({ op: 'ask', kind: 'taunt', source: u.uid });
@@ -1025,13 +1086,16 @@
     s.priority = c.attacker;
     s.added = false;
     log(s, name(s, defender) + (count ? ' bloqueia com ' + count + (count > 1 ? ' unidades.' : ' unidade.') : ' não bloqueia.'));
+    frederickGrant(s, 'b');
   }
 
-  /* Frederick: ao atacar, concede +0/+1 permanente a quem ataca à direita dele. */
-  function frederickGrant(s) {
+  /* Frederick: ao atacar ou ao bloquear, concede +0/+1 permanente ao aliado à direita dele no combate. */
+  function frederickGrant(s, side) {
     const lanes = s.combat.lanes;
     lanes.forEach((lane, i) => {
-      const f = findUnit(s, lane.a), next = lanes[i + 1] && findUnit(s, lanes[i + 1].a);
+      const f = lane[side] && findUnit(s, lane[side]);
+      const nextLane = lanes.slice(i + 1).find(l => l[side]);
+      const next = nextLane && findUnit(s, nextLane[side]);
       if (!f || f.id !== 'frederick' || !next) return;
       next.bless++;
       log(s, 'Frederick concede +0/+1 a ' + def(next).short + '.');
@@ -1103,11 +1167,24 @@
     }
     if (pr.type === 'target') {
       if (a.choice === 'skip') return;
+      if (pr.kind === 'faelin') {
+        const src = findUnit(s, pr.source);
+        if (!src) return;
+        if (findUnit(s, a.choice)) record(s, { type: 'arrow', src: src.uid, tgt: a.choice, before: snap(s) });
+        if (a.choice === 'alma') { damageAlma(s, p, 1); log(s, 'Faelin causa 1 de dano à Alma de ' + name(s, p) + '.'); return; }
+        if (a.choice === 'foe_alma') { damageAlma(s, 1 - p, 1); log(s, 'Faelin causa 1 de dano à Alma de ' + name(s, 1 - p) + '.'); return; }
+        const t = findUnit(s, a.choice);
+        if (!t || spellShield(s, t, p)) return;
+        log(s, 'Faelin causa 1 de dano a ' + def(t).short + '.');
+        s.queue.unshift({ op: 'damage', hits: [{ src: src.uid, srcOwner: p, tgt: t.uid, amt: 1, kind: 'effect', stage: 0 }] }, { op: 'deaths' });
+        return;
+      }
       const t = findUnit(s, a.choice), src = findUnit(s, pr.source);
       if (!t || !src) return;
       if (pr.kind === 'barrier') { giveBarrier(t, 1); log(s, def(src).short + ' concede Barreira 1 a ' + def(t).short + '.'); }
       if (pr.kind === 'stun') { t.stun = true; log(s, def(src).short + ' paralisa ' + def(t).short + '.'); }
       if (pr.kind === 'taunt') { t.taunt = src.uid; log(s, def(t).short + ' fica obrigado(a) a bloquear ' + def(src).short + '.'); }
+      if (pr.kind === 'desafio') { t.taunt = src.uid; t.challenged = true; log(s, def(src).short + ' desafia ' + def(t).short + ', que é obrigado(a) a bloqueá-lo.'); }
       if (pr.kind === 'amalia') {
         /* um ataque de verdade só com a Amalia, e o alvo puxado para bloqueá-la; não gasta a ficha de ataque */
         const before = snap(s), prev = src.barrier;
@@ -1334,7 +1411,7 @@
   const Engine = {
     viewFor,
     RULES, CARDS, MUNITIONS, DEFAULT_DECK, PRESETS, REGIONS, LEVEL, regionsOf, deckCode, fromCode, cardHash, forcedBlocks, hasToken, deckable, checkDeck, createGame, apply, whoActs, context, idleActions, canDoAnything,
-    canPlay, canAttack, canBlock, lockCost, power, health, maxHealth, costOf, findUnit, isUnitCard,
+    canPlay, canAttack, canBlock, lockCost, power, health, maxHealth, costOf, findUnit, isUnitCard, hasKw, MARKO_SPELLS,
     _internal: { makeUnit, makeCard, run, autoAdvance, giveBarrier }
   };
 

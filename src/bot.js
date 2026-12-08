@@ -71,6 +71,16 @@
       const pr = s.prompt;
       if (pr.type === 'ava' || pr.type === 'municao') return { type: 'answer', choice: 'mun_fogo' };
       if (pr.type === 'equip') return { type: 'answer', choice: pr.options.find(id => !me.hand.some(c => c.id === id) && !me.board.some(u => isTimur(u) && u.equip.includes(id))) || pr.options[0] };
+      if (pr.type === 'target' && pr.kind === 'faelin') {
+        const kill = best(pr.targets.map(uid => E.findUnit(s, uid)).filter(u => u && u.owner !== p && E.health(u) + u.barrier <= 1 && !E.hasKw(u, 'escudo_feitico')), unitValue);
+        return { type: 'answer', choice: kill ? kill.uid : 'foe_alma' };
+      }
+      if (pr.type === 'target' && pr.kind === 'desafio') {
+        const src = E.findUnit(s, pr.source), atk = src ? E.power(src) : 0, hp = src ? E.health(src) + src.barrier : 0;
+        const units = pr.targets.map(uid => E.findUnit(s, uid)).filter(Boolean);
+        const prey = best(units.filter(u => E.health(u) + u.barrier <= atk && E.power(u) < hp), unitValue) || best(units.filter(u => E.power(u) < hp), u => -E.health(u));
+        return { type: 'answer', choice: prey ? prey.uid : 'skip' };
+      }
       if (pr.type === 'target') {
         const units = pr.targets.map(uid => E.findUnit(s, uid));
         const mineT = units.filter(u => u.owner === p);

@@ -7,7 +7,7 @@ r=lambda p:open(p,encoding='utf-8').read()
 js=lambda t:'<script>\n'+t+'</script>\n'
 # quem tem versão diferente de regras ou cartas não pode jogar junto
 # versão do jogo (subir a cada atualização publicada; a primeira é a Alpha 0.1.0)
-VERSAO='0.1.0'; FASE='Alpha'
+VERSAO='0.1.1'; FASE='Alpha'
 NOME_VERSAO='%s %s'%(FASE,VERSAO)
 version=hashlib.sha1((r('src/engine.js')+r('assets/cards.js')+r('src/net.js')).encode()).hexdigest()[:8]
 head=('<title>Almas Impuras</title>\n'
