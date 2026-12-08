@@ -1895,6 +1895,35 @@ button.okbtn::after{content:"";position:absolute;inset:18%;z-index:-1;background
 .d20.d3.venceu{filter:drop-shadow(0 0 16px #ffcf6a)}
 @media (prefers-reduced-motion:reduce){.dado-lado.jogado .d20,.dado-lado.jogado .sombra,.d20.d3.rolando .ico{animation:none}}
 .dado{background:radial-gradient(ellipse at 50% 50%,#2a0810e6,#0a0306f2)}
+
+/* ---- números de ataque e vida um pouco mais altos (a moldura tapava a base) ---- */
+@media (orientation:landscape) and (min-width:600px){
+  .mesa .unit .stat{line-height:calc(var(--uh) * .165)}
+  .mesa .lane>.unit .stat{line-height:calc(var(--lh) * .165)}
+}
+.unit .stat.p::after{top:42%}
+
+/* ---- VS: a arte de fundo numa camada própria, que vira para os dois se encararem ---- */
+.lado[style*="--arte"]{background:#0c0306}
+.lado[style*="--arte"]::before{content:"";position:absolute;inset:0;background:var(--arte) center 20%/cover;z-index:0}
+.lado.vira::before{transform:scaleX(-1)}
+.lado[style*="--arte"]::after{content:"";position:absolute;inset:0;z-index:0;background:linear-gradient(90deg,#0007,#0000 35%,#0000 65%,#0007)}
+.lado .faixa{position:relative;z-index:1}
+
+/* ---- baralhos de cartas soltas, um pouco tortos e maiores; o meu sai do painel e fica ao lado do meu banco ---- */
+.deckpile .back{position:relative;z-index:3;rotate:-2deg;box-shadow:0 2px 0 #1a0b10,0 3px 0 #6d5230,0 6px 12px #000b}
+.deckpile .sob{position:absolute;inset:0;z-index:1;border-radius:4px;background-size:cover;background-position:center;box-shadow:0 2px 6px #000a;border:1px solid #2a0a10}
+.deckpile .s1{rotate:5deg;translate:3px 2px}
+.deckpile .s2{rotate:-8deg;translate:-4px 3px;z-index:0}
+.deckpile .s3{rotate:10deg;translate:5px 5px;z-index:-1}
+.deckpile b{z-index:4}
+@media (orientation:landscape) and (min-width:600px){
+  .mesa .deckpile{width:calc(var(--uh) * .62);height:calc(var(--uh) * .87)}
+  .mesa>.hud.mine{position:relative;overflow:visible}
+  .mesa>.hud.mine .deckpile{position:absolute;left:calc(100% + var(--uh) * .5);bottom:calc(var(--uh) * .14);z-index:5;margin:0}
+  .mesa>.hud.mine{grid-template-areas:"alma" "info"}
+  .mesa>.hud.mine .hinfo{justify-self:center;align-self:end;padding-bottom:calc(var(--uh) * .1)}
+}
 </style>
 </head>
 <body>
@@ -6241,6 +6270,8 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
   /* ---------- tela inicial (no estilo do Legends of Runeterra) ---------- */
 
   /* heróis que aparecem ao fundo: [carta, cor das partículas, efeito] */
+  /* para que lado o rosto de cada arte olha (e = esquerda, d = direita), para o VS deixar os dois se encarando */
+  const FACING = { timur: 'e', timur_up: 'e', baldric: 'd', baldric_up: 'e', amalia: 'd', amalia_up: 'd' };
   const HEROES = [
     ['timur', '#ffd98a', 'brasas'], ['timur_up', '#fff0b0', 'raios'],
     ['baldric', '#ff9d4d', 'brasas'], ['baldric_up', '#ffc27a', 'petalas'],
@@ -6636,7 +6667,7 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
     const alma = targetAlma ? btn('almatarget', orb, `class="alma ${side} target" data-who="${mine ? 'me' : 'foe'}"`) : `<span class="alma ${side}">${orb}</span>`;
     return `<div class="hud ${mine ? 'mine' : ''}">${alma}
       <div class="hinfo"><span class="who">${esc(pl.name)}</span></div>
-      <span class="deckpile" aria-label="Baralho: ${pl.deck.length} cartas"><span class="back" style="background-image:url(${IMG_BACK})"></span><b>${pl.deck.length}</b></span></div>`;
+      <span class="deckpile" aria-label="Baralho: ${pl.deck.length} cartas"><span class="back" style="background-image:url(${IMG_BACK})"></span>${pl.deck.length > 1 ? `<i class="sob s1" style="background-image:url(${IMG_BACK})"></i>` : ''}${pl.deck.length > 6 ? `<i class="sob s2" style="background-image:url(${IMG_BACK})"></i>` : ''}${pl.deck.length > 14 ? `<i class="sob s3" style="background-image:url(${IMG_BACK})"></i>` : ''}<b>${pl.deck.length}</b></span></div>`;
   }
 
   /* mana, reserva e ficha de ataque de cada jogador, junto do botão (como no LoR) */
@@ -6962,10 +6993,12 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
   const sideOf = (p, cls) => {
     const pl = state.players[p], me = p === (solo() === null ? 0 : solo());
     const art = ui.intro && ui.intro.art && ui.intro.art[p];
+    /* os dois se encaram: a arte vira quando o rosto olha para fora da tela */
+    const olha = art && FACING[art], vira = (cls === 'esq' && olha === 'e') || (cls === 'dir' && olha === 'd');
     /* retrato: o herói escolhido (meu) ou o campeão do deck dele (oponente) */
     const pic = me ? heroNow()[0] : art;
     const face = pic ? `<img src="arte/${pic}-p.jpg" alt="">` : '';
-    return `<div class="lado ${cls}" ${art ? `style="--arte:url(arte/${art}.jpg)"` : ''}><div class="faixa moldurado"><span class="retrato">${face}</span><h3>${esc(pl.name)}</h3>
+    return `<div class="lado ${cls} ${vira ? 'vira' : ''}" ${art ? `style="--arte:url(arte/${art}.jpg)"` : ''}><div class="faixa moldurado"><span class="retrato">${face}</span><h3>${esc(pl.name)}</h3>
       <div class="champs">${champsOf(p).map(id => `<img src="${IMG_FULL[id]}" alt="${esc(C[id].short)}">`).join('')}</div>
       <div class="regs">${regionsFor(p).map(r => `<span>${window.Icones.regiao(r)}${esc(r)}</span>`).join('')}</div></div></div>`;
   };

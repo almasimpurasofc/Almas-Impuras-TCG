@@ -434,6 +434,8 @@
   /* ---------- tela inicial (no estilo do Legends of Runeterra) ---------- */
 
   /* heróis que aparecem ao fundo: [carta, cor das partículas, efeito] */
+  /* para que lado o rosto de cada arte olha (e = esquerda, d = direita), para o VS deixar os dois se encarando */
+  const FACING = { timur: 'e', timur_up: 'e', baldric: 'd', baldric_up: 'e', amalia: 'd', amalia_up: 'd' };
   const HEROES = [
     ['timur', '#ffd98a', 'brasas'], ['timur_up', '#fff0b0', 'raios'],
     ['baldric', '#ff9d4d', 'brasas'], ['baldric_up', '#ffc27a', 'petalas'],
@@ -829,7 +831,7 @@
     const alma = targetAlma ? btn('almatarget', orb, `class="alma ${side} target" data-who="${mine ? 'me' : 'foe'}"`) : `<span class="alma ${side}">${orb}</span>`;
     return `<div class="hud ${mine ? 'mine' : ''}">${alma}
       <div class="hinfo"><span class="who">${esc(pl.name)}</span></div>
-      <span class="deckpile" aria-label="Baralho: ${pl.deck.length} cartas"><span class="back" style="background-image:url(${IMG_BACK})"></span><b>${pl.deck.length}</b></span></div>`;
+      <span class="deckpile" aria-label="Baralho: ${pl.deck.length} cartas"><span class="back" style="background-image:url(${IMG_BACK})"></span>${pl.deck.length > 1 ? `<i class="sob s1" style="background-image:url(${IMG_BACK})"></i>` : ''}${pl.deck.length > 6 ? `<i class="sob s2" style="background-image:url(${IMG_BACK})"></i>` : ''}${pl.deck.length > 14 ? `<i class="sob s3" style="background-image:url(${IMG_BACK})"></i>` : ''}<b>${pl.deck.length}</b></span></div>`;
   }
 
   /* mana, reserva e ficha de ataque de cada jogador, junto do botão (como no LoR) */
@@ -1155,10 +1157,12 @@
   const sideOf = (p, cls) => {
     const pl = state.players[p], me = p === (solo() === null ? 0 : solo());
     const art = ui.intro && ui.intro.art && ui.intro.art[p];
+    /* os dois se encaram: a arte vira quando o rosto olha para fora da tela */
+    const olha = art && FACING[art], vira = (cls === 'esq' && olha === 'e') || (cls === 'dir' && olha === 'd');
     /* retrato: o herói escolhido (meu) ou o campeão do deck dele (oponente) */
     const pic = me ? heroNow()[0] : art;
     const face = pic ? `<img src="arte/${pic}-p.jpg" alt="">` : '';
-    return `<div class="lado ${cls}" ${art ? `style="--arte:url(arte/${art}.jpg)"` : ''}><div class="faixa moldurado"><span class="retrato">${face}</span><h3>${esc(pl.name)}</h3>
+    return `<div class="lado ${cls} ${vira ? 'vira' : ''}" ${art ? `style="--arte:url(arte/${art}.jpg)"` : ''}><div class="faixa moldurado"><span class="retrato">${face}</span><h3>${esc(pl.name)}</h3>
       <div class="champs">${champsOf(p).map(id => `<img src="${IMG_FULL[id]}" alt="${esc(C[id].short)}">`).join('')}</div>
       <div class="regs">${regionsFor(p).map(r => `<span>${window.Icones.regiao(r)}${esc(r)}</span>`).join('')}</div></div></div>`;
   };

@@ -1884,3 +1884,32 @@ button.okbtn::after{content:"";position:absolute;inset:18%;z-index:-1;background
 .d20.d3.venceu{filter:drop-shadow(0 0 16px #ffcf6a)}
 @media (prefers-reduced-motion:reduce){.dado-lado.jogado .d20,.dado-lado.jogado .sombra,.d20.d3.rolando .ico{animation:none}}
 .dado{background:radial-gradient(ellipse at 50% 50%,#2a0810e6,#0a0306f2)}
+
+/* ---- números de ataque e vida um pouco mais altos (a moldura tapava a base) ---- */
+@media (orientation:landscape) and (min-width:600px){
+  .mesa .unit .stat{line-height:calc(var(--uh) * .165)}
+  .mesa .lane>.unit .stat{line-height:calc(var(--lh) * .165)}
+}
+.unit .stat.p::after{top:42%}
+
+/* ---- VS: a arte de fundo numa camada própria, que vira para os dois se encararem ---- */
+.lado[style*="--arte"]{background:#0c0306}
+.lado[style*="--arte"]::before{content:"";position:absolute;inset:0;background:var(--arte) center 20%/cover;z-index:0}
+.lado.vira::before{transform:scaleX(-1)}
+.lado[style*="--arte"]::after{content:"";position:absolute;inset:0;z-index:0;background:linear-gradient(90deg,#0007,#0000 35%,#0000 65%,#0007)}
+.lado .faixa{position:relative;z-index:1}
+
+/* ---- baralhos de cartas soltas, um pouco tortos e maiores; o meu sai do painel e fica ao lado do meu banco ---- */
+.deckpile .back{position:relative;z-index:3;rotate:-2deg;box-shadow:0 2px 0 #1a0b10,0 3px 0 #6d5230,0 6px 12px #000b}
+.deckpile .sob{position:absolute;inset:0;z-index:1;border-radius:4px;background-size:cover;background-position:center;box-shadow:0 2px 6px #000a;border:1px solid #2a0a10}
+.deckpile .s1{rotate:5deg;translate:3px 2px}
+.deckpile .s2{rotate:-8deg;translate:-4px 3px;z-index:0}
+.deckpile .s3{rotate:10deg;translate:5px 5px;z-index:-1}
+.deckpile b{z-index:4}
+@media (orientation:landscape) and (min-width:600px){
+  .mesa .deckpile{width:calc(var(--uh) * .62);height:calc(var(--uh) * .87)}
+  .mesa>.hud.mine{position:relative;overflow:visible}
+  .mesa>.hud.mine .deckpile{position:absolute;left:calc(100% + var(--uh) * .5);bottom:calc(var(--uh) * .14);z-index:5;margin:0}
+  .mesa>.hud.mine{grid-template-areas:"alma" "info"}
+  .mesa>.hud.mine .hinfo{justify-self:center;align-self:end;padding-bottom:calc(var(--uh) * .1)}
+}
