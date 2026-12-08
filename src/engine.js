@@ -57,7 +57,8 @@
     lobo:          { name: 'Lobo Atroz', short: 'Lobo Atroz', type: 'criatura', cost: 2, power: 2, health: 2, elements: ['Neutro'], region: 'Panko', created: true },
 
     marko:         { name: 'Marko, Avatar de Clock', short: 'Marko', type: 'campeao', cost: 5, power: 4, health: 4, keywords: ['desafiador', 'escudo_feitico'], elements: ['Fogo'], region: 'Garia' },
-    marko_up:      { name: 'Marko (nível 2)', short: 'Marko II', type: 'campeao', cost: 5, power: 5, health: 5, keywords: ['desafiador', 'escudo_feitico'], elements: ['Fogo'], region: 'Garia', created: true }
+    marko_up:      { name: 'Marko (nível 2)', short: 'Marko II', type: 'campeao', cost: 5, power: 5, health: 5, keywords: ['desafiador', 'escudo_feitico'], elements: ['Fogo'], region: 'Garia', created: true },
+    transfiguracao: { name: 'Transfiguração Divina', short: 'Transfiguração', type: 'magia', cost: 7, speed: 'lento', elements: ['Fogo'], region: 'Garia', created: true }
   };
 
   const MUNITIONS = ['mun_fogo', 'mun_incap', 'mun_veneno'];
@@ -154,8 +155,10 @@
 
   const def = x => CARDS[x.id];
   const isUnitCard = id => CARDS[id].type === 'criatura' || CARDS[id].type === 'campeao';
-  const hasKw = (u, kw) => !(kw === 'escudo_feitico' && u.shieldGone) && ((def(u).keywords || []).includes(kw) || (u.extra || []).includes(kw) ||
+  const hasKw = (u, kw) => (kw === 'atropelar' && !!u.tf) || !(kw === 'escudo_feitico' && u.shieldGone) && ((def(u).keywords || []).includes(kw) || (u.extra || []).includes(kw) ||
     (u.equip || []).some(id => (CARDS[id].grants || []).includes(kw)));
+  /* Transfiguração Divina: Marko fica imune a magias de custo 3 ou menor até o fim da rodada */
+  const immune = (u, id) => !!u && !!u.tf && CARDS[id].type === 'magia' && CARDS[id].cost <= 3;
   /* Escudo de Feitiço: anula a próxima magia ou efeito do inimigo que a mire, e some */
   function spellShield(s, u, by) {
     if (!u || u.owner === by || !hasKw(u, 'escudo_feitico')) return false;
@@ -164,8 +167,8 @@
     return true;
   }
   const equipBonus = (u, i) => (u.equip || []).reduce((t, id) => t + CARDS[id].plus[i], 0);
-  const power = u => Math.max(0, def(u).power + u.powerMod + u.tempPower + (u.fury ? 1 : 0) + (u.aura ? 1 : 0) + equipBonus(u, 0) + (u.honor || 0));
-  const maxHealth = u => def(u).health + (u.fury ? 1 : 0) + (u.aura ? 1 : 0) + equipBonus(u, 1) + (u.honor || 0) + (u.bless || 0);
+  const power = u => Math.max(0, def(u).power + u.powerMod + u.tempPower + (u.fury ? 1 : 0) + (u.aura ? 1 : 0) + equipBonus(u, 0) + (u.honor || 0) + (u.tf ? 2 : 0));
+  const maxHealth = u => def(u).health + (u.fury ? 1 : 0) + (u.aura ? 1 : 0) + equipBonus(u, 1) + (u.honor || 0) + (u.bless || 0) + (u.tf ? 2 : 0);
   const health = u => maxHealth(u) - u.damage;
   const costOf = card => Math.max(0, def(card).cost - card.discount);
   const name = (s, p) => s.players[p].name;
@@ -304,9 +307,9 @@
   function validTargets(s, p, id) {
     const t = CARDS[id].target;
     /* Oculto: durante o combate não pode ser alvo de magias */
-    if (t === 'unit') return allUnits(s).filter(u => !(CARDS[id].type === 'magia' && hidden(s, u))).map(u => u.uid);
-    if (t === 'any') return allUnits(s).filter(u => !hidden(s, u)).map(u => u.uid).concat('alma', 'foe_alma');
-    if (t === 'ally') return s.players[p].board.filter(u => !hidden(s, u)).map(u => u.uid);
+    if (t === 'unit') return allUnits(s).filter(u => !(CARDS[id].type === 'magia' && hidden(s, u)) && !immune(u, id)).map(u => u.uid);
+    if (t === 'any') return allUnits(s).filter(u => !hidden(s, u) && !immune(u, id)).map(u => u.uid).concat('alma', 'foe_alma');
+    if (t === 'ally') return s.players[p].board.filter(u => !hidden(s, u) && !immune(u, id)).map(u => u.uid);
     if (t === 'ally_or_alma') return s.players[p].board.map(u => u.uid).concat('alma');
     if (t === 'equip') return s.players[p].board.filter(u => canEquip(u, id)).map(u => u.uid);
     /* Corrente de Trovões: primeiro o aliado; precisa haver pelo menos um inimigo */
@@ -388,7 +391,7 @@
   }
 
   /* Com o campeão em campo, as cópias na mão viram a magia dele; sem ele, voltam a ser o campeão. */
-  const CHAMPION_SPELL = { baldric: 'criar_mun', timur: 'espada_escudo', amalia: 'resiliencia' };
+  const CHAMPION_SPELL = { baldric: 'criar_mun', timur: 'espada_escudo', amalia: 'resiliencia', marko: 'transfiguracao' };
   function syncChampionSpells(s) {
     for (const pl of s.players) {
       for (const [base, spell] of Object.entries(CHAMPION_SPELL)) {
@@ -745,7 +748,17 @@
       const d = CARDS[id];
       const unit = Array.isArray(target) ? findUnit(s, target[0]) : typeof target === 'number' ? findUnit(s, target) : null;
       if (d.target && target !== 'alma' && target !== 'foe_alma' && !unit) { log(s, d.short + ' não encontrou o alvo.'); return; }
+      if (d.target !== 'chain' && immune(unit, id)) { log(s, def(unit).short + ' está imune a ' + d.short + '.'); return; }
       if (d.target !== 'chain' && spellShield(s, unit, owner)) return;
+      if (id === 'transfiguracao') {
+        const markos = s.players[owner].board.filter(u => u.id === 'marko' || u.id === 'marko_up');
+        if (!markos.length) log(s, 'Marko não está em campo: a Transfiguração Divina não tem efeito.');
+        for (const u of markos) {
+          if (!u.tf) { u.tf = true; u.tfBarrier = u.barrier; }
+          giveBarrier(u, 2);
+          log(s, def(u).short + ' se transfigura: +2/+2, Atropelar, Barreira 2 e imune a magias de custo 3 ou menor até o fim da rodada.');
+        }
+      }
       log(s, d.short + ' de ' + name(s, owner) + ' resolve' + (unit ? ' em ' + def(unit).short : '') + '.');
       if (id === 'mun_fogo') {
         if (target === 'alma') damageAlma(s, owner, 1);
@@ -915,6 +928,15 @@
     },
 
     roundEnd: s => {
+      /* fim da Transfiguração Divina: Marko volta ao normal (sem cair por perder os +2 de vida) */
+      for (const u of allUnits(s)) {
+        if (!u.tf) continue;
+        u.tf = false;
+        u.barrier = Math.min(u.barrier, u.tfBarrier || 0);
+        u.damage = Math.min(u.damage, maxHealth(u) - 1);
+        updateFury(u);
+        log(s, def(u).short + ' volta à forma normal.');
+      }
       for (let p = 0; p < 2; p++) {
         fuse(s, p);
         const pl = s.players[p];

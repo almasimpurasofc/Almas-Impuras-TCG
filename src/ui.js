@@ -602,9 +602,28 @@
       body = `<div class="duas"><div class="coluna">${saved ? btn('continue', 'Continuar partida salva', 'class="main"') : ''}${list}</div><div class="detalhe">${detalheJogar()}</div></div>`;
     } else {
       body = `<div class="heroi"><span class="muted">${ui.hero === 'random' ? 'Campeão sorteado' : 'Seu campeão'}</span><h2>${esc(C[h[0]].name)}</h2>
-        <div class="row">${btn('pickhero', 'Escolher campeão')}${btn('rules', 'Regras')}</div></div>`;
+        <div class="row">${btn('pickhero', 'Escolher campeão')}${btn('rules', 'Regras')}${btn('notas', `Notas de atualização${notasNovas() ? '<i class="novidade" aria-label="novidade"></i>' : ''}`)}</div></div>`;
     }
     return shell(body, tab, tab, tab === 'inicio');
+  }
+
+  /* notas de atualização (a mais nova primeiro); o ponto dourado some depois de lidas */
+  const NOTAS = [
+    ['Alpha 0.1.1', [
+      ['Cartas novas', ['Faelin Arwen (Panko): Elusivo; no início de cada rodada causa 1 de dano a qualquer unidade ou Alma.', 'Machado do Colosso (Panko): equipamento, +1/+0 e Atropelar.', 'Poção de Mana: recupera toda a reserva de mana.', 'Poção de Cura agora entra na montagem de deck.', 'Marko, Avatar de Clock: o primeiro campeão de Garia, com Desafiador e Escudo de Feitiço. O oponente perde 1 runa de mana a cada rodada; sobe de nível depois de ver 3 magias e, no nível 2, destrói para sempre a reserva de mana do oponente.', 'Transfiguração Divina: a magia do Marko. +2/+2, Atropelar, Barreira 2 e imunidade a magias de custo 3 ou menor até o fim da rodada, com arte própria enquanto dura.']],
+      ['Palavras-chave e região', ['Desafiador: ao atacar, escolha o inimigo obrigado a bloquear.', 'Escudo de Feitiço: anula a primeira magia ou efeito inimigo que o mirar.', 'Nova região: Garia.']],
+      ['Balanceamento', ['Frederick: o +0/+1 agora também é concedido ao bloquear.', 'Deck do Timur: entram 2 Faelin e 2 Machados do Colosso; saem 1 Victor, 1 Comprar Equipamento, 1 Filipe e 1 Carlos.']],
+      ['Melhorias', ['Quem fala ao morrer termina a frase antes de a carta ser destruída.', 'Novos sons para os corvos do Baldric e para o uivo do Lobo Atroz.', 'Os dados do início da partida não piscam mais no Windows.', 'Tela de notas de atualização.']]
+    ]],
+    ['Alpha 0.1.0', [
+      ['Aplicativos', ['Primeira versão para Android (APK) e Windows (.exe).', 'Abertura com o logotipo e a tela "Verificando atualizações" com a arte e a frase de um campeão.', 'Opção Desempenho para celulares mais fracos.', 'Botão Voltar do Android e a tecla Esc fecham o que estiver aberto.']]
+    ]]
+  ];
+  const notasNovas = () => store.get('notas', '') !== NOTAS[0][0];
+  function notasView() {
+    const corpo = NOTAS.map(([v, secs], i) => `<section class="nota${i ? '' : ' atual'}"><h3>${esc(v)}${i ? '' : ' <small>versão atual</small>'}</h3>
+      ${secs.map(([t, itens]) => `<h4>${esc(t)}</h4><ul class="pergaminho">${itens.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`).join('')}</section>`).join('');
+    return overlay(`<h2>Notas de atualização</h2><div class="notas">${corpo}</div><div class="row center">${btn('closenotas', 'Fechar', 'class="main"')}</div>`, 'tela', 'wide moldurada');
   }
 
   /* escolher o herói que fica ao fundo */
@@ -755,7 +774,7 @@
     escudo_feitico: ['Escudo de Feitiço', '<path d="M12 1.5a10.5 10.5 0 1 1 0 21 10.5 10.5 0 0 1 0-21zm0 2.2a8.3 8.3 0 1 0 0 16.6 8.3 8.3 0 0 0 0-16.6z"/><path d="M12 5.2l1.6 5.2 5.2 1.6-5.2 1.6-1.6 5.2-1.6-5.2L5.2 12l5.2-1.6z"/>']
   };
   function keywordsOf(u) {
-    const all = (C[u.id].keywords || []).concat(u.extra || [], ...(u.equip || []).map(id => C[id].grants || []));
+    const all = (C[u.id].keywords || []).concat(u.extra || [], u.tf ? ['atropelar'] : [], ...(u.equip || []).map(id => C[id].grants || []));
     /* Fúria só aparece enquanto está ativa */
     const list = Object.keys(KEYWORDS).filter(k => k !== 'barreira' && k !== 'furia' && all.includes(k) && !(k === 'escudo_feitico' && u.shieldGone));
     if (u.barrier) list.unshift('barreira');
@@ -768,6 +787,8 @@
   const levelProg = u => u.id === 'baldric' ? [u.seen || 0, 3] : u.id === 'amalia' ? [u.kills || 0, 2]
     : u.id === 'timur' ? [['espada', 'escudo'].filter(e => (u.equip || []).includes(e)).length, 2]
     : u.id === 'marko' ? [Math.min(E.MARKO_SPELLS, state.players[u.owner].markoSpells || 0), E.MARKO_SPELLS] : null;
+  /* arte alternativa: Marko transfigurado (Transfiguração Divina) até o fim da rodada */
+  const skinOf = u => u.tf && IMG_FULL[u.id + '_tf'] ? u.id + '_tf' : u.id;
   const LVL_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l7-6 7 6M5 19l7-6 7 6"/></svg>';
   function lvlBadge(u) {
     const lp = levelProg(u);
@@ -790,7 +811,7 @@
     const fresh = !(ui.knownUnits || (ui.knownUnits = new Set())).has(u.uid + (opts.lane ? 'L' : ''));
     ui.knownUnits.add(u.uid + (opts.lane ? 'L' : ''));
     return `<div class="unit ${fresh ? 'novo' : ''} ${elClass(u.id)} ${opts.cls || ''} ${u.stun ? 'paralisado' : ''} ${kws.map(k => 'kw-' + k).join(' ')}" data-kws="${kws.join(' ')}" data-act="unit" data-uid="${u.uid}" tabindex="0" role="button" aria-label="${esc(d.short)}, ataque ${p}, vida ${h}${kws.map(k => ', ' + KEYWORDS[k][0]).join('')}">
-      <img src="${IMG_ART[u.id]}" alt="">${kws.map(k => `<span class="aura a-${k}" aria-hidden="true"><i></i></span>`).join('')}${u.stun ? BOLTS : ''}<div class="kws">${kws.map(k => keywordIcon(k, u)).join('')}</div><div class="tag">${tags.join('')}</div>
+      <img src="${IMG_ART[skinOf(u)]}" alt="">${kws.map(k => `<span class="aura a-${k}" aria-hidden="true"><i></i></span>`).join('')}${u.stun ? BOLTS : ''}<div class="kws">${kws.map(k => keywordIcon(k, u)).join('')}</div><div class="tag">${tags.join('')}</div>
       ${lvlBadge(u)}<div class="stat p ${pc}">${p}</div><div class="stat h ${hc}">${Math.max(0, h)}</div></div>`;
   }
 
@@ -1288,19 +1309,21 @@
     lobo: [['filipe', 'Invocado por']],
     machado: [['victor', 'Frase de']],
     victor: [['machado', 'Citado em']],
-    marko: [['marko_up', 'Sobe de nível para']],
-    marko_up: [['marko', 'Antes de subir de nível']]
+    marko: [['marko_up', 'Sobe de nível para'], ['transfiguracao', 'Cópia na mão vira']],
+    marko_up: [['marko', 'Antes de subir de nível'], ['transfiguracao', 'Cópia na mão vira']],
+    transfiguracao: [['marko', 'Transfigura'], ['marko_up', 'Transfigura']]
   };
 
   /* A carta e, ao lado dela, as relacionadas: desliza com o dedo ou pelas setas. */
   /* carta ampliada com as relacionadas num carrossel como no LoR: a do centro fica na frente e maior,
      as outras ficam atrás, dos dois lados; desliza com o dedo, o mouse (arrastar ou roda) ou as setas */
-  function gallery(id) {
+  function gallery(id, skin) {
     const related = RELATED[id];
-    if (!related) return img(id, 'bigcard');
+    const first = skin ? `<img class="bigcard" src="${IMG_FULL[skin]}" alt="${esc(C[id].name)} transfigurado">` : img(id, 'bigcard');
+    if (!related) return first;
     const slides = [[id, 'Esta carta']].concat(related);
     return `<div class="carrossel gallery" tabindex="0" aria-label="Carta e relacionadas: deslize para ver">${slides.map(([cid, label], j) =>
-      `<figure class="slide" data-i="${j}" data-label="${esc(label === 'Esta carta' ? 'Esta carta' : label + ': ' + C[cid].short)}">${img(cid, 'bigcard')}</figure>`).join('')}</div>
+      `<figure class="slide" data-i="${j}" data-label="${esc(label === 'Esta carta' ? 'Esta carta' : label + ': ' + C[cid].short)}">${j ? img(cid, 'bigcard') : first}</figure>`).join('')}</div>
       <p class="muted pilhalegenda" aria-live="polite">Esta carta · deslize para ver as relacionadas</p>`;
   }
 
@@ -1331,11 +1354,12 @@
 
   function zoom() {
     const z = ui.zoom;
-    let id = z.id, extra = '', action = '';
+    let id = z.id, extra = '', action = '', skin = null;
     if (z.uid !== undefined && state) {
       const u = E.findUnit(state, z.uid);
       if (z.from === 'board' && u) {
         id = u.id;
+        if (skinOf(u) !== id) skin = skinOf(u);
         extra = `<p>Agora: ataque <b>${E.power(u)}</b>, vida <b>${E.health(u)}</b>${u.barrier ? `, Barreira <b>${u.barrier}</b>` : ''}${u.lock ? `. Incapacitado: paga ${u.lock.n || u.lock.next} de mana para atacar` : ''}${u.id === 'baldric' ? `. Viu ${u.seen}/3 criaturas caírem` : ''}${u.stun ? '. Paralisado' : ''}${(u.extra || []).includes('ataque_duplo') ? '. Tem Ataque Duplo' : ''}${(u.equip || []).length ? '. Equipado: ' + u.equip.map(e => esc(C[e].short)).join(' e ') : ''}${u.honor ? ` (+${u.honor}/+${u.honor} da Espada)` : ''}.</p>`;
         /* legenda dos ícones que aparecem na carta em campo */
         const kws = keywordsOf(u);
@@ -1355,7 +1379,7 @@
       extra = `<p>No baralho: <b>${n}</b> de 3${no && n < 3 ? `. <span class="muted">${esc(no)}</span>` : ''}</p>`;
       action = btn('pick', 'Adicionar', `class="main" data-id="${id}" ${no ? 'disabled' : ''}`) + btn('less', 'Tirar uma', `data-id="${id}" ${n ? '' : 'disabled'}`);
     }
-    return overlay(`${gallery(id)}${extra}${action ? `<div class="row center">${action}</div>` : ''}<p class="muted fechar-dica">Toque fora da carta para fechar</p>`, 'tela zoomtela');
+    return overlay(`${gallery(id, skin)}${extra}${action ? `<div class="row center">${action}</div>` : ''}<p class="muted fechar-dica">Toque fora da carta para fechar</p>`, 'tela zoomtela');
   }
 
   /* Regras: um livro com abas. A aba "Mesa" mostra o que cada símbolo da partida significa. */
@@ -1414,9 +1438,9 @@
       ${sim('<span class="kw-txt">Fugaz</span>', 'Fugaz', 'Sai da mão no fim da rodada.')}
       ${sim('<span class="kw-txt">Consumível</span>', 'Consumível', 'Usado uma vez. Outros equipamentos ficam na unidade até ela sair do campo.')}</div>`;
     else if (tab === 'equip') body = lista(['Equipar é como invocar: fora de combate, e a vez passa para o oponente.', 'Uma unidade leva um equipamento; só Espada e Escudo vão juntos.', 'Se a unidade for abatida, os equipamentos voltam para a mão. O Escudo usado para salvá-la é destruído.', 'Poções somem ao usar. Poção de Cura e Poção de Mana não são equipáveis e não passam a vez.']);
-    else body = `<h3>Deck de Baldric e Amalia</h3>${lista(['Troca Rápida vale quando um atacante vai acertar uma unidade sua. Basta Isabel estar em campo, no combate ou não.', 'Poção de Cura é usada fora de combate, sem passar a vez, em aliados ou na sua Alma (máximo 20).', 'Ava, Arthon, Criar Munição e Baldric nível 2 deixam você escolher a Munição. Baldric nível 1 cria uma sorteada.', 'Helena já entra equipada; se for abatida, as Espadas Luminosas voltam para a mão.', 'Bênção de Lúmen não traz velocidade na carta: o jogo trata como magia lenta.', 'Comprar Equipamento compra um equipamento do baralho; se não houver, não compra nada.', 'Incapacitante acumula (+1 de mana por uso) e dura até o próximo ataque do lado da unidade.', 'Soldados de Valandur ganham +1/+1 só com um Eldrac aliado em campo (Baldric, Isabel ou Isabel e Amanda). Se perderem o bônus já feridos, podem cair.', 'Reduções de ataque e o bônus de Amalia nível 2 são permanentes.', 'Amalia: ao ser invocada, escolhe uma criatura ou campeão inimigo e o puxa com as correntes: começa um ataque só com ela, e o alvo é obrigado a bloqueá-la. O combate segue as regras normais (o oponente pode responder com magias rápidas; palavras-chave como Ataque Rápido e Atropelar valem) e não gasta a ficha de ataque. A Barreira 2 dura só esse ataque. Os abates dela contam em qualquer momento (2 para subir de nível).', 'Amalia nível 2 entra com Barreira 3 ao subir de nível. Resiliência vale para qualquer unidade com Barreira, inclusive campeões.', 'Munição Alquímica Flamejante: 1 de dano em unidade ou Alma de qualquer lado; o excesso de dano em unidade vai para a Alma inimiga de quem conjurou.', 'Baldric conta criaturas abatidas dos dois lados enquanto está em campo. Ao subir de nível, todas as cópias sobem.', 'Com o campeão em campo, as outras cópias na mão viram a magia dele: Baldric, Criar Munição Alquímica; Amalia, Resiliência; Timur, Espada da Honra e Escudo da Ignorância.', 'Com o campo cheio, escolha uma unidade sua para dar lugar à nova.'])}
+    else body = `<h3>Deck de Baldric e Amalia</h3>${lista(['Troca Rápida vale quando um atacante vai acertar uma unidade sua. Basta Isabel estar em campo, no combate ou não.', 'Poção de Cura é usada fora de combate, sem passar a vez, em aliados ou na sua Alma (máximo 20).', 'Ava, Arthon, Criar Munição e Baldric nível 2 deixam você escolher a Munição. Baldric nível 1 cria uma sorteada.', 'Helena já entra equipada; se for abatida, as Espadas Luminosas voltam para a mão.', 'Bênção de Lúmen não traz velocidade na carta: o jogo trata como magia lenta.', 'Comprar Equipamento compra um equipamento do baralho; se não houver, não compra nada.', 'Incapacitante acumula (+1 de mana por uso) e dura até o próximo ataque do lado da unidade.', 'Soldados de Valandur ganham +1/+1 só com um Eldrac aliado em campo (Baldric, Isabel ou Isabel e Amanda). Se perderem o bônus já feridos, podem cair.', 'Reduções de ataque e o bônus de Amalia nível 2 são permanentes.', 'Amalia: ao ser invocada, escolhe uma criatura ou campeão inimigo e o puxa com as correntes: começa um ataque só com ela, e o alvo é obrigado a bloqueá-la. O combate segue as regras normais (o oponente pode responder com magias rápidas; palavras-chave como Ataque Rápido e Atropelar valem) e não gasta a ficha de ataque. A Barreira 2 dura só esse ataque. Os abates dela contam em qualquer momento (2 para subir de nível).', 'Amalia nível 2 entra com Barreira 3 ao subir de nível. Resiliência vale para qualquer unidade com Barreira, inclusive campeões.', 'Munição Alquímica Flamejante: 1 de dano em unidade ou Alma de qualquer lado; o excesso de dano em unidade vai para a Alma inimiga de quem conjurou.', 'Baldric conta criaturas abatidas dos dois lados enquanto está em campo. Ao subir de nível, todas as cópias sobem.', 'Com o campeão em campo, as outras cópias na mão viram a magia dele: Baldric, Criar Munição Alquímica; Amalia, Resiliência; Timur, Espada da Honra e Escudo da Ignorância; Marko, Transfiguração Divina.', 'Com o campo cheio, escolha uma unidade sua para dar lugar à nova.'])}
       <h3>Deck do Timur</h3>${lista(['Espada e Escudo (magia do Timur) é lenta: compra do baralho o equipamento escolhido; se não houver, cria um na mão.', 'Paralisar (Timur nível 2) é obrigatório e só em inimigos. A Barreira 1 é opcional.', 'Luxan dá uma ficha de ataque se você não tiver uma pronta; o oponente não perde a dele.', 'Frederick: o +0/+1 é concedido quando ele ataca ou bloqueia, ao aliado que está à direita dele no combate (a próxima faixa ocupada do lado dele). É permanente e acumula. Receber o dano no lugar de um aliado vale em qualquer combate.', 'Faelin: no início de cada rodada, escolhe uma unidade ou uma Alma (de qualquer lado) para causar 1 de dano. Se o tempo acabar, acerta a Alma inimiga.', 'Machado do Colosso: equipamento comum (+1/+0 e Atropelar); volta para a mão se a unidade cair.', 'Oculto vale contra magias dos dois lados, incluindo Resiliência e Troca Rápida.', 'Lobo Atroz entra já atacando, ao lado de Filipe. Sem espaço, é destruído e não conta como criatura abatida.', 'Carlos: a escolha vale na rodada; o bloqueio é obrigatório se a unidade puder bloquear.', 'Ritmo Acelerado dá Ataque Duplo para sempre.', 'Corrente de Trovões: golpes simultâneos, um inimigo por vez, até o aliado cair.'])}
-      <h3>Marko (Garia, ainda sem deck pronto)</h3>${lista(['Marko nível 1: no início de cada rodada, o adversário começa com 1 de mana a menos (só naquela rodada).', 'Sobe de nível depois de ver 3 magias conjuradas, suas ou do inimigo, enquanto está em campo. Poções não contam.', 'Marko nível 2: ao subir de nível (ou ao ser jogado já no nível 2), a reserva de mana do adversário é destruída e não volta mais pelo resto da partida, mesmo que Marko saia do campo. O -1 de mana do nível 1 deixa de valer.', 'Desafiador: ao atacar, escolhe um inimigo que é obrigado a bloqueá-lo (opcional).', 'Escudo de Feitiço: anula a primeira magia ou efeito do inimigo que o mire (incluindo a Faelin e a Corrente de Trovões) e some. Efeitos sem alvo não o quebram.', 'Marko ainda não tem magia de campeão: as cópias na mão continuam sendo o Marko.'])}`;
+      <h3>Marko (Garia, ainda sem deck pronto)</h3>${lista(['Marko nível 1: no início de cada rodada, o adversário começa com 1 de mana a menos (só naquela rodada).', 'Sobe de nível depois de ver 3 magias conjuradas, suas ou do inimigo, enquanto está em campo. Poções não contam.', 'Marko nível 2: ao subir de nível (ou ao ser jogado já no nível 2), a reserva de mana do adversário é destruída e não volta mais pelo resto da partida, mesmo que Marko saia do campo. O -1 de mana do nível 1 deixa de valer.', 'Desafiador: ao atacar, escolhe um inimigo que é obrigado a bloqueá-lo (opcional).', 'Escudo de Feitiço: anula a primeira magia ou efeito do inimigo que o mire (incluindo a Faelin e a Corrente de Trovões) e some. Efeitos sem alvo não o quebram.', 'Com Marko em campo, as cópias na mão viram Transfiguração Divina (magia lenta): +2/+2, Atropelar, Barreira 2 e imune a magias de custo 3 ou menor (dos dois lados) até o fim da rodada; ele troca de arte enquanto dura. No fim da rodada volta ao normal sem cair por perder os +2 de vida (fica com pelo menos 1).'])}`;
     const abas = RULE_TABS.map(([k, l]) => btn('ruletab', l, `class="aba ${tab === k ? 'on' : ''}" data-v="${k}" aria-current="${tab === k}"`)).join('');
     return overlay(`<div class="opcoes regras"><h2>Regras</h2><nav class="abas" aria-label="Capítulos">${abas}</nav>
       <div class="conteudo">${body}</div><div class="rodape">${btn('closerules', 'Fechar', 'class="main"')}</div></div>`, 'tela', 'opc');
@@ -1714,6 +1738,7 @@
     if (ui.zoom) out += zoom();
     if (ui.rules) out += rules();
     if (ui.screen === 'home' && ui.heroPick) out += heroView();
+    if (ui.screen === 'home' && ui.notas) out += notasView();
     if (ui.screen === 'home' && ui.coverFor) out += coverView();
     if (ui.contaOpen) out += contaView();
     paint(out);
@@ -1851,6 +1876,8 @@
     closecover: () => { ui.coverFor = false; },
     coverset: d => { ui.covers[ui.deckSel] = d.id; store.set('covers', ui.covers); ui.coverFor = false; },
     pickhero: () => { ui.heroPick = true; },
+    notas: () => { ui.notas = true; store.set('notas', NOTAS[0][0]); },
+    closenotas: () => { ui.notas = false; },
     closehero: () => { ui.heroPick = false; },
     sethero: d => { ui.hero = d.v; store.set('hero', d.v); ui.heroPick = false; },
     conta: () => { ui.contaOpen = !ui.contaOpen; ui.settings = false; },
@@ -2350,7 +2377,7 @@
 
   /* Voltar (botão do Android ou Esc no computador): fecha o que estiver aberto, um passo de cada vez.
      Devolve false quando não há nada a fechar na tela inicial (o aplicativo então vai para segundo plano). */
-  const OPEN = [['zoom', null], ['foeOpen', false], ['handOpen', false], ['leaveAsk', null], ['delAsk', null], ['settings', false], ['contaOpen', false],
+  const OPEN = [['notas', false], ['zoom', null], ['foeOpen', false], ['handOpen', false], ['leaveAsk', null], ['delAsk', null], ['settings', false], ['contaOpen', false],
     ['musicOpen', false], ['histOpen', false], ['logOpen', false], ['rules', false], ['heroPick', false], ['coverFor', false], ['libOpen', null], ['showFilters', false], ['quit', false]];
   function back() {
     if (ui.playing || ui.intro) return true;

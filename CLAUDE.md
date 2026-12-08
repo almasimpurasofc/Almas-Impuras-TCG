@@ -73,7 +73,8 @@ Mesa: `hud` (Alma de luz para quem vê, de trevas para o oponente; baralho no ca
 - Espadas Luminosas e Bênção de Lúmen não fazem parte de deck pronto. Helena (2 cópias) está no deck pronto do Baldric, a pedido do dono.
 
 - Faelin: Elusivo; no início da rodada, prompt `ask` kind `faelin` (unidades e as duas Almas; padrão `foe_alma`). Machado do Colosso: equipamento +1/+0 e Atropelar. Poção de Cura e Poção de Mana entram na montagem (Mana enche a reserva).
-- Marko (Garia): Desafiador (ao atacar, `ask` kind `desafio` opcional usa `taunt` + `challenged`, limpo no fim do combate) e Escudo de Feitiço (`spellShield`, `u.shieldGone`). Nível 1: oponente com -1 de mana na rodada; sobe ao ver 3 magias (`pl.markoSpells`, `MARKO_SPELLS`). Nível 2: `destroyReserve` (`pl.noReserve`, para sempre). Ainda sem magia de campeão nem cena própria de subida de nível.
+- Marko (Garia): Desafiador (ao atacar, `ask` kind `desafio` opcional usa `taunt` + `challenged`, limpo no fim do combate) e Escudo de Feitiço (`spellShield`, `u.shieldGone`). Nível 1: oponente com -1 de mana na rodada; sobe ao ver 3 magias (`pl.markoSpells`, `MARKO_SPELLS`). Nível 2: `destroyReserve` (`pl.noReserve`, para sempre). Magia de campeão: Transfiguração Divina (`transfiguracao`, lenta, 7): `u.tf` até o fim da rodada (+2/+2, Atropelar, Barreira 2, `immune` a magias de custo ≤3); arte alternativa `assets/cartas/<id>_tf.jpg` (`skinOf` em `src/ui.js`). Sem cena própria de subida de nível.
+- Notas de atualização: `NOTAS` em `src/ui.js` (botão na aba Início, ponto dourado até ler; incluir a versão nova a cada publicação).
 - Imagens enviadas no chat ficam no transcript da sessão em base64 (dá para extrair e salvar em `assets/cartas/`).
 
 ## Decks prontos

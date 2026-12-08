@@ -457,6 +457,23 @@ test('Marko: -1 de mana do oponente, Escudo de Feitiço, Desafiador e nível 2',
   endRound(s); while (s.prompt) answer(s, s.prompt.optional ? 'skip' : s.prompt.targets[0]);
   assert.strictEqual(s.players[1].spellMana, 0, 'reserva continua destruída');
 });
+test('Transfiguração Divina: magia do Marko, +2/+2, Atropelar, Barreira 2, imune a magias baratas até o fim da rodada', () => {
+  const s = game(), m = unit(s, 0, 'marko'), c = card(s, 0, 'marko');
+  E._internal.run(s);
+  E.apply(s, { type: 'ok', player: 1 }); s.priority = 0;
+  const h = s.players[0].hand.find(x => x.uid === c.uid);
+  assert.strictEqual(h.id, 'transfiguracao', 'cópia vira a magia');
+  act(s, { type: 'play', player: 0, card: c.uid });
+  while (s.stack.length) act(s, { type: 'ok', player: s.priority });
+  assert(m.tf); assert.strictEqual(E.power(m), 6); assert.strictEqual(E.health(m), 6);
+  assert(E.hasKw(m, 'atropelar')); assert.strictEqual(m.barrier, 2);
+  s.priority = 1; s.players[1].mana = 9; const mf = card(s, 1, 'mun_fogo');
+  assert(!E.canPlay(s, 1, mf.uid).targets.includes(m.uid), 'Munição (2) não mira o Marko');
+  m.damage = 5;
+  endRound(s); while (s.prompt) answer(s, s.prompt.optional ? 'skip' : s.prompt.targets[0]);
+  assert(!m.tf); assert(alive(s, m)); assert.strictEqual(E.power(m), 4); assert.strictEqual(m.barrier, 0);
+  assert(!E.hasKw(m, 'atropelar')); assert.strictEqual(E.health(m), 1);
+});
 test('Desafiador obriga o inimigo escolhido a bloquear', () => {
   const s = game(), m = unit(s, 0, 'marko'), x = unit(s, 1, 'alfred'), y = unit(s, 1, 'amanda');
   act(s, { type: 'attack', player: 0, units: [m.uid] });
