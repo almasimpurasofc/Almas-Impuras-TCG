@@ -655,10 +655,11 @@
     const at = p => 'translate(' + p.x + 'px,' + p.y + 'px)';
     put(el, null, 1600 + wait);
     el.animate([
-      { transform: at(a) + ' scale(.5) rotate(0)', opacity: 0 }, { opacity: 1, offset: 0.08 },
-      { transform: at(mid) + ' scale(2.4) rotate(360deg)', offset: 0.4 }, { transform: at(mid) + ' scale(2.2) rotate(360deg)', offset: 0.6 },
-      { transform: at(b) + ' scale(.8) rotate(720deg)', opacity: 1, offset: 0.95 }, { transform: at(b) + ' scale(1.6) rotate(720deg)', opacity: 0 }
-    ], { duration: 1500, delay: wait, easing: 'ease-in-out', fill: 'both' });
+      /* gira como uma moeda jogada: sobe, vira várias vezes no ar e cai do outro lado */
+      { transform: at(a) + ' perspective(500px) scale(.6) rotateX(0)', opacity: 0 }, { opacity: 1, offset: 0.06 },
+      { transform: at(mid) + ' perspective(500px) scale(2.4) rotateX(900deg)', offset: 0.42 }, { transform: at(mid) + ' perspective(500px) scale(2.3) rotateX(1080deg)', offset: 0.58 },
+      { transform: at(b) + ' perspective(500px) scale(.9) rotateX(1800deg)', opacity: 1, offset: 0.92 }, { transform: at(b) + ' perspective(500px) scale(1.3) rotateX(1800deg)', opacity: 0 }
+    ], { duration: 1700, delay: wait, easing: 'cubic-bezier(.45,.05,.4,1)', fill: 'both' });
     setTimeout(() => play('turn'), wait);
   }
 
