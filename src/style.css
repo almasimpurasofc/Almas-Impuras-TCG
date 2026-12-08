@@ -1137,3 +1137,21 @@ input[type=email],input[type=password]{width:100%;font:600 15px var(--body);back
 .pilha .atras:hover,.pilha .atras:focus-visible{filter:none;transform:translateY(-4px)}
 .pilhalegenda{margin:4px 0 0;text-align:center}
 .overlay .pilha img.bigcard{width:100%;max-width:none}
+
+/* ---- carrossel de cartas relacionadas (como no LoR) ---- */
+.carrossel{--cw:min(calc(var(--bh,100vh) * .6 * .714),320px);--step:calc(var(--cw) * .5);
+  display:flex;width:min(100%,calc(var(--cw) * 3.2));margin:0 auto;overflow-x:auto;overflow-y:visible;scroll-snap-type:x mandatory;scrollbar-width:none;
+  padding:calc(var(--cw) * .06) calc(50% - var(--step) / 2);box-sizing:border-box;cursor:grab;touch-action:pan-x;
+  -webkit-mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+.carrossel.arrastando{cursor:grabbing;scroll-snap-type:none}
+.carrossel::-webkit-scrollbar{display:none}
+.carrossel .slide{--d:0;flex:0 0 var(--step);position:relative;height:calc(var(--cw) * 1.4);display:block;scroll-snap-align:center;scroll-snap-stop:normal;gap:0}
+.carrossel .slide .bigcard{position:absolute;left:50%;top:0;width:var(--cw);max-width:none;
+  transform:translateX(-50%) translateX(calc(var(--d) * var(--cw) * -.18)) scale(calc(1 - min(1, max(var(--d), calc(var(--d) * -1))) * .2)) rotate(calc(var(--d) * 4deg));
+  filter:brightness(calc(1 - min(1, max(var(--d), calc(var(--d) * -1))) * .4));box-shadow:0 10px 26px #000b;pointer-events:none;user-select:none;-webkit-user-drag:none}
+.overlay .carrossel img.bigcard{width:var(--cw);max-width:none}
+.carrossel{position:relative}
+@media (orientation:landscape) and (min-width:600px){
+  .mesa>.hand.aberta .hcard:not(.escolhida):hover,.mesa>.hand.aberta .hcard.erguida:not(.escolhida){bottom:calc(var(--hc2) * .1);transform:rotate(0) scale(1.3);z-index:13}
+  .mesa>.hand:not(.aberta) .hcard:hover,.mesa>.hand:not(.aberta) .hcard.erguida{bottom:calc(var(--hc) * .15)}
+}

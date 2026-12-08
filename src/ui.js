@@ -1167,25 +1167,40 @@
   };
 
   /* A carta e, ao lado dela, as relacionadas: desliza com o dedo ou pelas setas. */
-  /* carta ampliada: as relacionadas ficam atrás dela, à direita (como no LoR); tocar numa a traz para a frente */
+  /* carta ampliada com as relacionadas num carrossel como no LoR: a do centro fica na frente e maior,
+     as outras ficam atrás, dos dois lados; desliza com o dedo, o mouse (arrastar ou roda) ou as setas */
   function gallery(id) {
     const related = RELATED[id];
     if (!related) return img(id, 'bigcard');
     const slides = [[id, 'Esta carta']].concat(related);
-    const i = Math.min(ui.zoom.i || 0, slides.length - 1);
-    const rest = slides.map((s, j) => j).filter(j => j !== i);
-    const behind = rest.map((j, k) => btn('zpick', img(slides[j][0]), `class="atras" data-i="${j}" style="--k:${k + 1}" aria-label="Ver ${esc(C[slides[j][0]].short)}"`)).join('');
-    const [cid, label] = slides[i];
-    return `<div class="pilha" style="--m:${rest.length}">${behind}<figure class="frente">${img(cid, 'bigcard')}</figure></div>
-      <p class="muted pilhalegenda">${label === 'Esta carta' ? 'Toque nas cartas de trás para ver as relacionadas' : esc(label) + ': <b>' + esc(C[cid].short) + '</b>'}</p>`;
+    return `<div class="carrossel gallery" tabindex="0" aria-label="Carta e relacionadas: deslize para ver">${slides.map(([cid, label], j) =>
+      `<figure class="slide" data-i="${j}" data-label="${esc(label === 'Esta carta' ? 'Esta carta' : label + ': ' + C[cid].short)}">${img(cid, 'bigcard')}</figure>`).join('')}</div>
+      <p class="muted pilhalegenda" aria-live="polite">Esta carta · deslize para ver as relacionadas</p>`;
+  }
+
+  /* posição de cada carta do carrossel em relação ao centro */
+  function carousel() {
+    const g = app.querySelector('.carrossel');
+    if (!g) return;
+    const mid = g.scrollLeft + g.clientWidth / 2;
+    let best = 0, bd = 1e9;
+    g.querySelectorAll('.slide').forEach((s, j) => {
+      const c = s.offsetLeft + s.offsetWidth / 2, d = (c - mid) / s.offsetWidth;
+      s.style.setProperty('--d', d.toFixed(3));
+      s.style.zIndex = String(100 - Math.round(Math.abs(d) * 10));
+      if (Math.abs(d) < bd) { bd = Math.abs(d); best = j; }
+    });
+    if (ui.zoom) ui.zoom.i = best;
+    const cap = app.querySelector('.pilhalegenda'), s = g.querySelectorAll('.slide')[best];
+    if (cap && s) cap.textContent = s.dataset.label + ` (${best + 1} de ${g.children.length})`;
   }
 
   function slideTo(delta) {
-    const g = app.querySelector('.gallery');
+    const g = app.querySelector('.carrossel');
     if (!g) return;
-    const i = Math.max(0, Math.min(g.children.length - 1, Math.round(g.scrollLeft / g.clientWidth) + delta));
+    const list = g.querySelectorAll('.slide'), i = Math.max(0, Math.min(list.length - 1, (ui.zoom.i || 0) + delta));
     const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    g.scrollTo({ left: i * g.clientWidth, behavior: calm ? 'auto' : 'smooth' });
+    g.scrollTo({ left: list[i].offsetLeft + list[i].offsetWidth / 2 - g.clientWidth / 2, behavior: calm ? 'auto' : 'smooth' });
   }
 
   function zoom() {
@@ -1471,8 +1486,8 @@
     const hl = app.querySelector('.hist ol');
     if (hl) hl.scrollTop = hl.scrollHeight;
     if (ui.intro && ui.intro.stage === 'arena') introFly();
-    const g = app.querySelector('.gallery');
-    if (g && ui.zoom.i) g.scrollLeft = ui.zoom.i * g.clientWidth;
+    const g = app.querySelector('.carrossel');
+    if (g) { const s = g.querySelectorAll('.slide')[ui.zoom.i || 0]; if (s) g.scrollLeft = s.offsetLeft + s.offsetWidth / 2 - g.clientWidth / 2; carousel(); }
     if (ui.screen === 'game' && state && !ui.intro) window.Fx.update(state, solo(), ui.shown);
     else { window.Fx.reset(); window.Talk.reset(); }
     if (ui.screen === 'game' && state) window.Talk.watch(state);
@@ -1651,7 +1666,6 @@
       ui.decks[ui.editing] = ui.draft; store.set('decks', ui.decks); ui.screen = ui.net ? 'room' : 'home'; if (ui.net) deckChanged(); },
     zoomdeck: d => { ui.zoom = { id: d.id }; },
     zoomid: d => { ui.zoom = { id: d.id }; },
-    zpick: d => { if (ui.zoom) ui.zoom.i = +d.i; },
     close: () => { ui.zoom = null; },
     rules: () => { ui.rules = true; ui.settings = false; },
     closerules: () => { ui.rules = false; },
@@ -1663,7 +1677,7 @@
     hand: d => {
       const c = state.players[ui.viewer].hand.find(x => x.uid === +d.uid);
       ui.targeting = null;
-      if (!ui.handOpen) { ui.handOpen = true; ui.handSel = c.uid; return; }
+      if (!ui.handOpen) { ui.handOpen = true; ui.handSel = null; return; }
       if (ui.handSel !== c.uid) { ui.handSel = c.uid; return; }
       ui.zoom = { id: c.id, uid: c.uid, from: 'hand' };
     },
@@ -1867,6 +1881,30 @@
   });
   window.addEventListener('pointercancel', cancelDrag);
   app.addEventListener('dragstart', ev => ev.preventDefault());
+  let cDrag = null;
+  app.addEventListener('pointerdown', ev => {
+    const g = ev.pointerType === 'mouse' && ev.target.closest('.carrossel');
+    if (g) { cDrag = { g, x: ev.clientX, s: g.scrollLeft, moved: false }; g.classList.add('arrastando'); }
+  });
+  window.addEventListener('pointermove', ev => {
+    if (!cDrag) return;
+    const dx = ev.clientX - cDrag.x;
+    if (Math.abs(dx) > 3) cDrag.moved = true;
+    cDrag.g.scrollLeft = cDrag.s - dx;
+  });
+  window.addEventListener('pointerup', () => {
+    if (!cDrag) return;
+    const { g, moved } = cDrag;
+    cDrag = null;
+    g.classList.remove('arrastando');
+    if (moved) { dropped = Date.now(); slideTo(0); }
+  });
+  app.addEventListener('wheel', ev => {
+    const g = ev.target.closest && ev.target.closest('.carrossel');
+    if (!g || Math.abs(ev.deltaY) < Math.abs(ev.deltaX)) return;
+    ev.preventDefault();
+    slideTo(ev.deltaY > 0 ? 1 : -1);
+  }, { passive: false });
 
   /* passar o dedo pela mão ergue a carta que está embaixo dele (com o mouse, o CSS resolve) */
   function lift(x, y) {
@@ -1909,9 +1947,8 @@
   });
   app.addEventListener('scroll', ev => {
     const g = ev.target;
-    if (!ui.zoom || !g.classList || !g.classList.contains('gallery') || !g.clientWidth) return;
-    ui.zoom.i = Math.round(g.scrollLeft / g.clientWidth);
-    app.querySelector('.pager .count').textContent = `${ui.zoom.i + 1} de ${g.children.length}`;
+    if (!ui.zoom || !g.classList || !g.classList.contains('carrossel')) return;
+    carousel();
   }, true);
   app.addEventListener('keydown', ev => {
     if (ui.zoom && (ev.key === 'ArrowLeft' || ev.key === 'ArrowRight') && app.querySelector('.gallery')) { ev.preventDefault(); slideTo(ev.key === 'ArrowLeft' ? -1 : 1); }
