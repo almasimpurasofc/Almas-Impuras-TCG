@@ -743,6 +743,8 @@
   }
   const bemVindo = () => notificar('Bem-vindo, ' + window.Conta.label() + '! Seu progresso está sincronizado.', 'ok');
   function loginFim(r) {
+    /* a tela pode não ter sido redesenhada desde que a abertura saiu: marca o início aqui mesmo */
+    if (!ui.splash && !ui.loginDesde && !document.getElementById('abertura')) ui.loginDesde = Date.now();
     if (ui.splash || !ui.loginDesde) { setTimeout(() => loginFim(r), 250); return; }
     const falta = 1600 - (Date.now() - ui.loginDesde);
     if (falta > 0) { setTimeout(() => loginFim(r), falta); return; }
@@ -760,6 +762,13 @@
   function fazerLogin() {
     if (!ui.login) return;
     window.Abertura.pronta().then(() => window.Conta.ready(10000)).then(loginFim, () => loginFim({ offline: true }));
+    /* trava de segurança: aconteça o que acontecer, "Fazendo login..." não passa de 15 s depois de aparecer */
+    const trava = () => {
+      if (ui.login !== 'verificando') return;
+      if (ui.splash || !ui.loginDesde || Date.now() - ui.loginDesde < 15000) { setTimeout(trava, 1000); return; }
+      ui.login = null; notificar('O login demorou demais: você está jogando sem conta, e o progresso fica salvo só neste aparelho. Entre pela Conta quando quiser.', 'erro'); render();
+    };
+    setTimeout(trava, 1000);
   }
   function loginScreen() {
     const K = window.Conta, w = K.working() ? 'disabled' : '';
