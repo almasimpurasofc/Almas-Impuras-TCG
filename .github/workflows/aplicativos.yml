@@ -22,6 +22,7 @@ jobs:
       numero: ${{ steps.v.outputs.numero }}
       nome: ${{ steps.v.outputs.nome }}
       fase: ${{ steps.v.outputs.fase }}
+      semver: ${{ steps.v.outputs.semver }}
     steps:
       - uses: actions/checkout@v4
         with: { sparse-checkout: docs/versao.json, sparse-checkout-cone-mode: false }
@@ -30,6 +31,10 @@ jobs:
           echo "numero=$(jq -r .numero docs/versao.json)" >> "$GITHUB_OUTPUT"
           echo "nome=$(jq -r .nome docs/versao.json)" >> "$GITHUB_OUTPUT"
           echo "fase=$(jq -r .fase docs/versao.json | tr 'A-Z' 'a-z')" >> "$GITHUB_OUTPUT"
+          # o npm só aceita 3 números: 0.1.2.1 vira 0.1.2-alpha.1 no instalador do Windows
+          N=$(jq -r .numero docs/versao.json); F=$(jq -r .fase docs/versao.json | tr 'A-Z' 'a-z')
+          IFS=. read -r A B C D <<< "$N"
+          if [ -n "$D" ]; then echo "semver=$A.$B.$C-$F.$D" >> "$GITHUB_OUTPUT"; else echo "semver=$N-$F" >> "$GITHUB_OUTPUT"; fi
 
   android:
     needs: versao
@@ -77,7 +82,7 @@ jobs:
         shell: bash
         run: |
           npm ci
-          npm version "${{ needs.versao.outputs.numero }}-${{ needs.versao.outputs.fase }}" --no-git-tag-version --allow-same-version
+          npm version "${{ needs.versao.outputs.semver }}" --no-git-tag-version --allow-same-version
           npx electron-builder --win nsis portable --publish never
       - uses: actions/upload-artifact@v4
         with:

@@ -685,6 +685,9 @@
 
   /* notas de atualização (a mais nova primeiro); o ponto dourado some depois de lidas */
   const NOTAS = [
+    ['Alpha 0.1.2.1', [
+      ['Correções', ['O jogo não fica mais preso em "Fazendo login..." nos aplicativos.', 'Se o login demorar, o jogo segue depois de alguns segundos e avisa que o progresso fica salvo só no aparelho.']]
+    ]],
     ['Alpha 0.1.2', [
       ['Login', ['Ao abrir o jogo, a tela "Fazendo login..." confere sua conta e sincroniza o progresso.', 'Sem conta conectada: tela para entrar, criar conta ou entrar como convidado (convidado salva só neste aparelho).', 'Avisos quando o login falha ou não há internet.']],
       ['Bots', ['Novos níveis: Comum, Incomum, Sagrado, Lendário, Divino e Profano, cada um com uma descrição da sua força.', 'Bots mais fortes: leem as palavras-chave e o efeito de cada carta antes de jogar, comparam mais grupos de ataque e jeitos de bloquear e simulam mais futuros possíveis.']],
