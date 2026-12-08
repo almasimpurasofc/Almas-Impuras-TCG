@@ -1617,3 +1617,114 @@ button.okbtn,button.okbtn.main{background:radial-gradient(circle at 40% 30%,#6ea
 .fim-log .news{margin-top:8px;max-height:24vh;overflow:auto;background:#14040ad9;border:1px solid #6b4a2a;border-radius:4px;padding:8px 12px;font-size:13px}
 @media (max-height:500px){.fim-centro{gap:10px}.placa{padding:14px 40px}.fim-log .news{max-height:20vh}}
 @media (prefers-reduced-motion:reduce){.fim *,.fim{animation:none!important}}
+
+/* mão do oponente fechada: do mesmo tamanho da minha, de cabeça para baixo no canto de cima à esquerda (como se ele a segurasse) */
+@media (orientation:landscape) and (min-width:600px){
+  .mesa>.foehand:not(.aberta){--step:min(calc(var(--hc) * .4),calc((34vw - var(--hc)) / max(1,var(--n) - 1)));
+    position:absolute;left:calc(var(--uh) * .12);top:0;height:calc(var(--hc) * .5);width:calc(var(--hc) + (var(--n) - 1) * var(--step));display:block;overflow:visible;padding:0;z-index:7}
+  .mesa>.foehand:not(.aberta) i{position:absolute;left:calc(var(--i) * var(--step));top:calc(var(--hc) * -.66);width:var(--hc);height:calc(var(--hc) * 1.4);margin:0;
+    background:none!important;border:0;border-radius:calc(var(--hc) * .06);box-shadow:none;transform-origin:50% -30%;transform:rotate(calc((var(--i) - (var(--n) - 1) / 2) * -4deg));transition:transform .18s,top .18s}
+  .mesa>.foehand:not(.aberta) i::before{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--bk) center/cover;rotate:180deg;border:1px solid #d3a85caa;box-shadow:0 -4px 12px #000c}
+  .mesa>.foehand:not(.aberta):hover i{top:calc(var(--hc) * -.6)}
+  .mesa>.hud:not(.mine){padding-top:calc(var(--hc) * .8)}
+}
+
+/* ícones de região e elemento nos filtros */
+.chip .ico-regiao,.chip .ico-elemento{width:1.55em;height:1.55em;flex:none;margin:-3px 5px -3px -4px;vertical-align:middle;filter:drop-shadow(0 1px 2px #000a)}
+.chip{display:inline-flex;align-items:center}
+.chip small{margin-left:5px}
+
+/* ícones cheios (tela inicial, mesa e tocador) */
+.ico.ico-f,.nav .ico.ico-f,.topo .ico.ico-f,.icobtn .ico.ico-f,.ctl .rpt .ico.ico-f{fill:currentColor;stroke:none}
+.nav .ico.ico-f{color:var(--gold);filter:drop-shadow(0 1px 0 #000) drop-shadow(0 0 3px #d3a85c55)}
+.nav.on .ico.ico-f{color:#ffe3a0;filter:drop-shadow(0 1px 0 #000) drop-shadow(0 0 8px #ffcf7a)}
+.topo .ico.ico-f,.icobtn .ico.ico-f{color:var(--gold)}
+.ctl button .ico{width:22px;height:22px;margin:auto}
+.ctl .play .ico{width:26px;height:26px;color:#2a0a10}
+.ctl .pista .ico,.ctl .rpt .ico{color:var(--ouro2)}
+.ctl .rpt.on .ico{color:#7fd0ff}
+.ctl button.play .ico.ico-f{width:28px;height:28px;min-width:28px}
+.ctl button.pista .ico.ico-f,.ctl button.rpt .ico.ico-f{width:22px;height:22px;min-width:22px}
+.tocador input[type=range]{accent-color:#d3a85c}
+
+/* ---- decks como no LoR: capas em molduras ornamentadas, brasões das regiões e painel "Gerenciar deck" ---- */
+.decks-lor{display:flex;gap:16px;align-items:flex-start;min-height:0;height:100%}
+.decks-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:12px;min-height:0;max-height:100%}
+.decks-barra{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-bottom:10px;background:var(--divisor) left bottom/min(320px,60%) 12px no-repeat}
+.decks-barra .chips{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+.decks-barra button .ico{width:18px;height:18px;display:inline-block;vertical-align:-4px;margin-right:4px}
+.dtiles{grid-template-columns:repeat(auto-fill,minmax(clamp(110px,13vw,150px),1fr));gap:18px 16px;overflow:auto;min-height:0;padding:6px 4px 12px}
+.dtile{display:flex;flex-direction:column;align-items:center;gap:8px;background:none;border:0;padding:0;cursor:pointer;color:inherit;min-width:0}
+.dtile>b{font:400 clamp(13px,1.5vw,16px) var(--display);color:#f1e3cc;text-align:center;text-shadow:0 1px 3px #000;line-height:1.2;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-bottom:6px;background:var(--divisor) center bottom/80% 8px no-repeat}
+.dt-moldura{position:relative;display:block;width:100%;aspect-ratio:3/4;border-radius:10px 10px 6px 6px;padding:5px;
+  background:linear-gradient(160deg,#fff1c4,#d9a94e 30%,#7a5220 60%,#e9c47a 85%,#8a5a22);box-shadow:0 0 0 1px #1a0408,0 8px 18px #000c;transition:transform .15s,box-shadow .15s}
+.dt-moldura::before{content:"";position:absolute;inset:5px;border-radius:7px 7px 3px 3px;box-shadow:inset 0 0 0 1px #2a0508,inset 0 -40px 30px -10px #0a0206e6,inset 0 0 20px #000a;z-index:2;pointer-events:none}
+.dt-moldura::after{content:"";position:absolute;inset:-2px;z-index:3;pointer-events:none;border-radius:12px 12px 8px 8px;
+  background:var(--o-tl) left top/30% auto no-repeat,var(--o-tr) right top/30% auto no-repeat;opacity:.95}
+.dt-moldura .capa{display:block;width:100%;height:100%;border:0!important;border-radius:7px 7px 3px 3px;background-size:cover;background-position:50% 22%;box-shadow:none!important}
+.dt-regioes{position:absolute;left:50%;bottom:-12px;translate:-50% 0;z-index:4;display:flex;gap:4px}
+.dt-regioes svg{width:clamp(30px,3.6vw,40px);height:clamp(30px,3.6vw,40px);filter:drop-shadow(0 2px 3px #000)}
+.dt-selo{position:absolute;top:9px;right:9px;z-index:4;font:600 10px var(--body);letter-spacing:.08em;text-transform:uppercase;color:#2a0a10;background:linear-gradient(#f0d08a,#b98a3e);border-radius:3px;padding:1px 6px;box-shadow:0 1px 3px #000a}
+.dtile:hover .dt-moldura,.dtile:focus-visible .dt-moldura{transform:translateY(-3px);box-shadow:0 0 0 1px #1a0408,0 0 18px #d3a85c88,0 10px 20px #000c}
+.dtile.on .dt-moldura{box-shadow:0 0 0 2px #ffe3a0,0 0 22px #ffcf7a,0 10px 20px #000c}
+.dtiles .dtile{padding-bottom:10px}
+.dtile.mini{width:90px;flex:none}.dtile.mini>b{font-size:12px}.dtile.mini .dt-regioes svg{width:24px;height:24px}
+
+/* painel lateral */
+.gerenciar{flex:0 0 min(330px,38vw);display:flex;flex-direction:column;gap:12px;padding:16px 18px 18px;max-height:100%;overflow:auto;
+  background-color:var(--couro);background-image:var(--o-tl),var(--o-tr),var(--o-bl),var(--o-br),radial-gradient(120% 80% at 50% 0%,rgba(160,28,44,.38),transparent 62%),linear-gradient(180deg,#3d0f1bf2,#1a050cf5);
+  background-repeat:no-repeat;background-position:left 3px top 3px,right 3px top 3px,left 3px bottom 3px,right 3px bottom 3px,0 0,0 0;background-size:28px 28px,28px 28px,28px 28px,28px 28px,auto,auto;
+  border:1px solid #a87a3c;border-radius:6px;box-shadow:inset 0 0 0 3px #12040899,inset 0 0 0 4px #d3a85c38,0 8px 24px #000b;animation:g-entra .25s ease-out}
+@keyframes g-entra{from{opacity:0;transform:translateX(24px)}}
+.gerenciar h3{margin:0;text-align:center;font:400 clamp(16px,2vw,21px) var(--display);text-transform:uppercase;letter-spacing:.1em;color:var(--ouro2);padding-bottom:10px;background:var(--divisor) center bottom/min(240px,80%) 12px no-repeat}
+.g-meio{display:grid;grid-template-columns:52px 1fr 52px;align-items:start;gap:6px}
+.g-lado{display:flex;flex-direction:column;align-items:center;gap:3px;padding-top:12px}
+.g-lado small{font:400 10px var(--body);color:#e8d6b8cc;text-align:center;margin-bottom:8px}
+.g-ico{width:42px;height:42px;min-width:0;min-height:0;padding:0;display:grid;place-items:center;border-radius:6px;rotate:45deg;
+  background:linear-gradient(135deg,#4a1420,#1a050c);border:1px solid #d3a85c;box-shadow:0 0 0 1px #1a0408,0 3px 8px #000a}
+.g-ico .ico{rotate:-45deg;width:20px;height:20px;color:var(--ouro2)}
+.g-ico:hover{border-color:#ffe3a0;box-shadow:0 0 0 1px #1a0408,0 0 10px #d3a85c88}
+.g-ico.perigo{background:linear-gradient(135deg,#a3122a,#4a0710)}
+.g-nao{padding:2px 10px;font-size:12px}
+.g-capa{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.g-capa .dtile{width:min(150px,100%)}
+.g-capa .muted{font-size:12px;margin-top:6px}
+.g-editar{width:100%}
+.gerenciar .row{gap:8px}.gerenciar .row button{font-size:13px}
+
+/* curva de mana em colunas de vidro azul (como no LoR) */
+.curva{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;padding:2px 2px 0}
+.c-col{display:flex;flex-direction:column;align-items:center;gap:3px}
+.c-custo{font:700 11px var(--body);color:#e8d6b8aa}
+.c-tubo{position:relative;width:100%;height:64px;border-radius:4px;background:linear-gradient(#0a0206,#1a0810);border:1px solid #6b4a2a;box-shadow:inset 0 2px 6px #000;overflow:hidden}
+.c-tubo i{position:absolute;left:2px;right:2px;bottom:2px;height:calc((100% - 4px) * var(--h));min-height:0;border-radius:3px;background:linear-gradient(180deg,#e6f4ff,#7fc4ff 30%,#2f6fd0);box-shadow:0 0 8px #5aa8ff99;transition:height .3s}
+.c-col small{font:600 11px var(--body);color:#cfe6ff}
+
+/* "Meus decks" e "Decks prontos" em grade de cartões com moldura */
+.dgrade{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:16px;max-height:62vh;overflow:auto;padding:8px 4px 4px}
+.dcard{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 12px 12px;border:1px solid #6b4a2a;border-radius:6px;background:linear-gradient(180deg,#2a0a12,#14040a);box-shadow:inset 0 0 0 3px #12040899,inset 0 0 0 4px #d3a85c22}
+.dcard .dtile{width:min(140px,70%)}
+.dcard .muted{font-size:12px;text-align:center}
+.dcard .curva{width:100%}.dcard .c-tubo{height:38px}
+.dcard .row{width:100%;gap:8px;justify-content:center}
+.dcard .g-ico{width:34px;height:34px;margin:4px 6px}
+.perigo{background:linear-gradient(#a3122a,#5a0814)!important;color:#fff!important}
+
+/* compartilhar / importar */
+.codigo-deck{display:flex;gap:14px;align-items:center;width:100%}
+.codigo-deck textarea,#importcode{flex:1;min-width:0;width:100%;resize:none;font:600 14px/1.4 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.04em;color:var(--ouro2);background:#0e0407;border:1px solid #a87a3c;border-radius:4px;padding:10px;word-break:break-all}
+@media (max-height:500px){.gerenciar{padding:10px 12px;gap:8px}.c-tubo{height:40px}.g-capa .dtile{width:min(110px,100%)}.dtiles{gap:14px 12px}}
+@media (max-width:700px) and (orientation:portrait){.decks-lor{flex-direction:column}.gerenciar{flex:none;width:100%}}
+.dtile,.dtile:hover,.dtile.on{background:none!important;box-shadow:none!important;border:0!important}
+.box.moldurada.wide>h2{text-align:center}
+@media (max-height:500px){
+  .dtiles{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}
+  .dtiles .dtile{max-width:118px;justify-self:center;width:100%}
+  .dtile>b{font-size:12px}
+  .dt-regioes svg{width:26px;height:26px}
+  .gerenciar{flex-basis:min(290px,42vw)}
+  .g-capa .dtile{width:min(92px,100%)}
+  .g-ico{width:34px;height:34px}.g-ico .ico{width:17px;height:17px}
+  .dcard{padding:10px}.dcard .dtile{width:min(92px,60%)}
+  .dgrade{max-height:58vh;grid-template-columns:repeat(auto-fill,minmax(min(100%,180px),1fr))}
+}

@@ -83,6 +83,31 @@
     .filter(id => !CARDS[id].created)
     .sort((a, b) => CARDS[a].cost - CARDS[b].cost || CARDS[a].name.localeCompare(CARDS[b].name, 'pt'));
 
+  /* Código de compartilhamento: "AI1" + (quantidade + 2 letras de cada carta) + "." + nome (base64url).
+     As 2 letras vêm de um hash do id da carta; o teste garante que não há colisão entre as cartas da montagem. */
+  const cardHash = id => { let h = 2166136261; for (const ch of id) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } return (h % 1296).toString(36).padStart(2, '0'); };
+  const b64 = s => (typeof btoa === 'function' ? btoa(unescape(encodeURIComponent(s))) : Buffer.from(s, 'utf8').toString('base64')).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  const unb64 = s => { s = s.replace(/-/g, '+').replace(/_/g, '/'); return typeof atob === 'function' ? decodeURIComponent(escape(atob(s))) : Buffer.from(s, 'base64').toString('utf8'); };
+  function deckCode(cards, name) {
+    const body = Object.keys(cards).filter(id => cards[id] > 0).sort().map(id => cards[id] + cardHash(id)).join('');
+    return 'AI1' + body.toUpperCase() + (name ? '.' + b64(String(name).slice(0, 40)) : '');
+  }
+  function fromCode(code) {
+    const m = /^AI1([0-9A-Z]+)(?:\.([A-Za-z0-9_-]+))?$/.exec(String(code || '').trim().replace(/\s+/g, ''));
+    if (!m || m[1].length % 3) return null;
+    const byHash = {};
+    for (const id of deckable()) byHash[cardHash(id)] = id;
+    const cards = {};
+    for (let i = 0; i < m[1].length; i += 3) {
+      const n = +m[1][i], id = byHash[m[1].slice(i + 1, i + 3).toLowerCase()];
+      if (!id || !(n >= 1 && n <= 9)) return null;
+      cards[id] = n;
+    }
+    let name = '';
+    try { name = m[2] ? unb64(m[2]) : ''; } catch (e) { name = ''; }
+    return { cards, name };
+  }
+
   function checkDeck(deck) {
     let total = 0, champions = 0;
     const errors = [];
@@ -1308,7 +1333,7 @@
 
   const Engine = {
     viewFor,
-    RULES, CARDS, MUNITIONS, DEFAULT_DECK, PRESETS, REGIONS, LEVEL, regionsOf, forcedBlocks, hasToken, deckable, checkDeck, createGame, apply, whoActs, context, idleActions, canDoAnything,
+    RULES, CARDS, MUNITIONS, DEFAULT_DECK, PRESETS, REGIONS, LEVEL, regionsOf, deckCode, fromCode, cardHash, forcedBlocks, hasToken, deckable, checkDeck, createGame, apply, whoActs, context, idleActions, canDoAnything,
     canPlay, canAttack, canBlock, lockCost, power, health, maxHealth, costOf, findUnit, isUnitCard,
     _internal: { makeUnit, makeCard, run, autoAdvance, giveBarrier }
   };

@@ -560,6 +560,17 @@ for (let g = 0; g < 2000; g++) {
   } catch (e) { console.log('partida', g, e.message); process.exitCode = 1; break; }
 }
 
+test('código de deck: ida e volta e sem colisões entre as cartas', () => {
+  const ids = E.deckable(), seen = new Set(ids.map(E.cardHash));
+  assert.strictEqual(seen.size, ids.length);
+  for (const pr of E.PRESETS) {
+    const back = E.fromCode(E.deckCode(pr.cards, pr.name + ' ✦ ação'));
+    assert.deepStrictEqual(back.cards, Object.fromEntries(Object.entries(pr.cards).filter(([, n]) => n > 0)));
+    assert.strictEqual(back.name, pr.name + ' ✦ ação');
+  }
+  assert.strictEqual(E.fromCode('lixo'), null);
+});
+
 test('bots de todas as dificuldades terminam partidas com jogadas legais', () => {
   const Bot = require('./src/bot.js');
   for (const lv of Object.keys(Bot.LEVELS)) {
