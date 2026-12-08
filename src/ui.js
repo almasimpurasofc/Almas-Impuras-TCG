@@ -685,8 +685,8 @@
 
   /* notas de atualização (a mais nova primeiro); o ponto dourado some depois de lidas */
   const NOTAS = [
-    ['Alpha 0.1.2.1', [
-      ['Correções', ['O jogo não fica mais preso em "Fazendo login..." nos aplicativos.', 'Se o login demorar, o jogo segue depois de alguns segundos e avisa que o progresso fica salvo só no aparelho.']]
+    ['Alpha 0.1.3', [
+      ['Correção de bug emergencial', ['Nos aplicativos (Android e Windows), o jogo ficava preso para sempre na tela "Fazendo login..." logo depois da abertura e não chegava à tela inicial. Agora o login termina normalmente.', 'Proteção extra: se o login demorar, o jogo segue depois de alguns segundos e avisa que o progresso fica salvo só no aparelho.']]
     ]],
     ['Alpha 0.1.2', [
       ['Login', ['Ao abrir o jogo, a tela "Fazendo login..." confere sua conta e sincroniza o progresso.', 'Sem conta conectada: tela para entrar, criar conta ou entrar como convidado (convidado salva só neste aparelho).', 'Avisos quando o login falha ou não há internet.']],
