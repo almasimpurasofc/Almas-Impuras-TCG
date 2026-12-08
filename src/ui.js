@@ -1341,13 +1341,21 @@
 
   const logView = () => overlay(`<h2>Registro da partida</h2><div>${state.log.slice().reverse().map(l => `<div><span class="muted">R${l.round}</span> ${esc(l.text)}</div>`).join('')}</div>${btn('closelog', 'Fechar', 'class="main"')}`, 'solid', 'wide');
 
+  /* título e clima do fim: quem joga sozinho na tela vê "Você venceu!" (luz) ou "Você perdeu!" (trevas) */
+  function endTitle() {
+    const w = state.winner, me = solo();
+    if (w === 'draw') return { text: 'Empate!', mood: 'empate' };
+    if (me !== null) return w === me ? { text: 'Você venceu!', mood: 'vitoria' } : { text: 'Você perdeu!', mood: 'derrota' };
+    return { text: 'Vitória de ' + state.players[w].name + '!', mood: 'vitoria' };
+  }
   function gameOver() {
-    const title = state.winner === 'draw' ? 'Empate' : `Vitória de ${esc(state.players[state.winner].name)}`;
-    return overlay(`${logo()}<h2>${title}</h2>
-      <p>${state.players.map(p => `${esc(p.name)}: Alma ${p.alma}`).join(' · ')}</p>
-      <div class="news">${state.log.slice(-8).map(l => `<div>${esc(l.text)}</div>`).join('')}</div>
+    const { text, mood } = endTitle(), w = state.winner;
+    const almas = state.players.map((p, i) => `<div class="fim-alma ${w === i ? 'venc' : w === 'draw' ? '' : 'perd'}"><i class="orbe-mini ${i === ui.viewer ? 'luz' : 'trevas'}"></i><span>${esc(p.name)}</span><b>${Math.max(0, p.alma)}</b></div>`).join('<span class="fim-vs">×</span>');
+    const body = `<div class="fim-info"><div class="fim-almas">${almas}</div>
+      <details class="fim-log"><summary>Últimos acontecimentos</summary><div class="news">${state.log.slice(-8).map(l => `<div>${esc(l.text)}</div>`).join('')}</div></details>
       ${ui.net && ui.net.me === 1 ? '<p class="muted">Só quem criou a sala pode começar outra partida.</p>' : ''}
-      <div class="row center">${ui.net && ui.net.me === 1 ? '' : btn('start', 'Jogar de novo', 'class="main"')}${btn('home', 'Início')}</div>`, 'solid');
+      <div class="row center">${ui.net && ui.net.me === 1 ? '' : btn('start', 'Jogar de novo', 'class="main"')}${btn('home', 'Início')}</div></div>`;
+    return window.Fx.endHTML(mood, esc(text), body, false);
   }
 
   /* ---------- combate golpe a golpe ---------- */
@@ -1503,13 +1511,13 @@
     if (ui.overBusy) return;
     ui.overBusy = true;
     const w = state.winner, key = state.logCount, me = solo();
-    const text = w === 'draw' ? 'Empate!' : me !== null ? (w === me ? 'Você venceu!' : 'Você perdeu...') : 'Vitória de ' + state.players[w].name + '!';
+    const { text, mood } = endTitle();
     const loser = w === 'draw' ? 1 - ui.viewer : 1 - w;
     let ended = false;
     const finish = () => { if (ended) return; ended = true; ui.overBusy = false; ui.overDone = key; render(); };
     /* se a animação falhar ou travar, o resultado aparece do mesmo jeito */
     setTimeout(finish, 7000);
-    try { window.Fx.victory(app, text, loser, ui.viewer).then(finish, finish); } catch (e) { finish(); }
+    try { window.Fx.victory(app, text, loser, ui.viewer, mood).then(finish, finish); } catch (e) { finish(); }
   }
 
   let renders = 0;

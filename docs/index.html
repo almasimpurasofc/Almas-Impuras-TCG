@@ -1552,6 +1552,82 @@ button.okbtn,button.okbtn.main{background:radial-gradient(circle at 40% 30%,#6ea
 .unit.can{box-shadow:0 0 0 1px #1a0408,0 3px 8px #000c,0 0 12px #f0d08a66;border-color:#f0d08a}
 .unit.can::after{filter:drop-shadow(0 0 2px #ffe3a0) brightness(1.15)}
 .unit.el-champ.can{box-shadow:0 0 0 1px #1a0408,0 0 0 2.5px #8a5a22,0 3px 10px #000c,0 0 14px #f0d08a99}
+
+/* ---- fim de partida (vitória com luz, derrota com trevas) ---- */
+.fx-fim{position:fixed;inset:0;z-index:80}
+.fim{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;overflow:hidden;isolation:isolate}
+.fim>div:not(.fim-centro){position:absolute;pointer-events:none}
+.fim-fundo{inset:0}
+.fim-part{inset:0}
+.fim-part i{position:absolute;left:var(--x);width:var(--s);height:var(--s);border-radius:50%;animation:fim-sobe var(--t) linear var(--d) infinite;opacity:0}
+@keyframes fim-sobe{0%{transform:translateY(0) scale(.6);opacity:0}15%{opacity:1}100%{transform:translateY(-110vh) scale(1.1);opacity:0}}
+.fim-centro{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:18px;max-width:min(92vw,760px);max-height:100%;overflow:auto;padding:16px max(16px,env(safe-area-inset-right))}
+
+/* a placa ornamentada */
+.placa{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:clamp(18px,4vh,34px) clamp(36px,8vw,84px);border:2px solid #d3a85c;border-radius:6px;
+  background-color:#2a0a12;background-image:var(--o-tl),var(--o-tr),var(--o-bl),var(--o-br),radial-gradient(120% 100% at 50% 0%,#7a0c1866,transparent 65%),linear-gradient(180deg,#3d0f1bf5,#14040af5);
+  background-repeat:no-repeat;background-position:left 4px top 4px,right 4px top 4px,left 4px bottom 4px,right 4px bottom 4px,0 0,0 0;background-size:38px 38px,38px 38px,38px 38px,38px 38px,auto,auto;
+  box-shadow:inset 0 0 0 4px #12040899,inset 0 0 0 5px #d3a85c55,inset 0 0 40px #000a,0 10px 40px #000c}
+.placa .orn{position:absolute;left:50%;width:min(320px,70%);height:22px;translate:-50% 0;background:var(--divisor) center/contain no-repeat;filter:drop-shadow(0 0 4px #000)}
+.placa .o-cima{top:-12px}.placa .o-baixo{bottom:-12px;rotate:180deg}
+.placa .gema{position:absolute;top:50%;width:16px;height:16px;rotate:45deg;translate:0 -50%;border:2px solid #f0d08a;background:radial-gradient(circle at 35% 35%,#fff9,transparent 50%),#b0182c;box-shadow:0 0 0 2px #1a0408,0 0 10px #b0182c}
+.placa .g-esq{left:-10px}.placa .g-dir{right:-10px}
+.placa .titulo{font:400 clamp(34px,7.4vw,84px)/1.05 var(--display);letter-spacing:.04em;text-align:center;-webkit-background-clip:text;background-clip:text;color:transparent}
+.placa small{font:400 clamp(12px,1.8vw,17px) var(--body);letter-spacing:.06em;color:#e8d6b8cc;text-align:center}
+
+/* derrota: as trevas fecham a tela */
+.fim.derrota .fim-fundo{background:radial-gradient(circle at 50% 50%,#2e0c40,#0c0314 55%,#030106 85%)}
+.fim.derrota .fim-veu{inset:-15%;background:radial-gradient(circle at 50% 50%,transparent 0 20%,#0a0212aa 32%,#000000f0 52%)}
+.fim.derrota .fim-nevoa{inset:-20%;background:radial-gradient(ellipse 30% 22% at 12% 20%,#000c,transparent),radial-gradient(ellipse 26% 30% at 88% 24%,#08020ecc,transparent),radial-gradient(ellipse 34% 24% at 20% 86%,#000d,transparent),radial-gradient(ellipse 30% 26% at 84% 80%,#0a0212d9,transparent),radial-gradient(ellipse 22% 18% at 50% 8%,#5a1a8a40,transparent),radial-gradient(ellipse 26% 16% at 50% 94%,#5a1a8a40,transparent);opacity:1;animation:fim-deriva 14s ease-in-out infinite alternate}
+.fim.derrota .fim-raios{inset:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 90' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='%23b0182c' stroke-linecap='round' opacity='.45'%3E%3Cpath d='M0 30 30 34 46 26 70 38M46 26 52 12M300 60 266 56 250 64 224 52M250 64 244 80M120 90 128 74 146 70M180 0 174 14 158 18' stroke-width='.8'/%3E%3C/g%3E%3C/svg%3E") center/100% 100% no-repeat;opacity:.55;mix-blend-mode:screen}
+.fim.derrota .fim-part i{background:#2a0a3a;box-shadow:0 0 10px 3px #5a1a8a88;filter:blur(1px)}
+.fim.derrota .placa{border-color:#7a5a8a;background-image:var(--o-tl),var(--o-tr),var(--o-bl),var(--o-br),radial-gradient(120% 100% at 50% 0%,#3a0f5e66,transparent 65%),linear-gradient(180deg,#1e0a24f5,#08020cf5);box-shadow:inset 0 0 0 4px #08020c99,inset 0 0 0 5px #7a5a8a55,inset 0 0 50px #000,0 0 60px #3a0f5e99,0 10px 40px #000}
+.fim.derrota .placa .gema{background:radial-gradient(circle at 35% 35%,#fff6,transparent 50%),#3a0f5e;box-shadow:0 0 0 2px #08020c,0 0 12px #8a4cff;border-color:#b9a0c8}
+.fim.derrota .placa .titulo{background-image:linear-gradient(180deg,#efe2f6,#a98ac0 45%,#4a1a5e 80%);filter:drop-shadow(0 0 12px #6a2aa0) drop-shadow(0 3px 0 #000)}
+.fim.derrota .placa .orn{filter:grayscale(.7) brightness(.8) drop-shadow(0 0 4px #000)}
+@keyframes fim-deriva{from{transform:translate(-4%,2%) scale(1)}to{transform:translate(4%,-3%) scale(1.08)}}
+
+/* vitória: a luz se abre */
+.fim.vitoria .fim-fundo,.fim.empate .fim-fundo{background:radial-gradient(circle at 50% 45%,#5a3510,#1e0a06 72%)}
+.fim.vitoria .fim-veu,.fim.empate .fim-veu{inset:-30%;background:radial-gradient(circle at 50% 50%,#fffbe8 0,#ffe7a8cc 9%,#f0c46a55 24%,transparent 52%)}
+.fim.vitoria .fim-raios,.fim.empate .fim-raios{inset:-60%;background:repeating-conic-gradient(from 0deg,#ffe9b040 0 6deg,transparent 6deg 18deg);-webkit-mask:radial-gradient(circle,#000 0,#0008 30%,transparent 62%);mask:radial-gradient(circle,#000 0,#0008 30%,transparent 62%);animation:fim-gira 40s linear infinite}
+.fim.vitoria .fim-nevoa,.fim.empate .fim-nevoa{inset:-20%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200' preserveAspectRatio='none'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.01' numOctaves='3' seed='3'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .86 0 0 0 0 .55 0 0 0 1.4 -.7'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url%28%2523f%29'/%3E%3C/svg%3E") 0 0/100% 100%;opacity:.35;mix-blend-mode:screen;animation:fim-deriva 16s ease-in-out infinite alternate}
+.fim.vitoria .fim-part i,.fim.empate .fim-part i{background:#fff3c8;box-shadow:0 0 10px 3px #ffd36a}
+.fim.vitoria .placa{border-color:#f0d08a;box-shadow:inset 0 0 0 4px #12040899,inset 0 0 0 5px #f0d08a77,inset 0 0 40px #000a,0 0 60px #ffd36a77,0 10px 40px #000c}
+.fim.vitoria .placa .titulo,.fim.empate .placa .titulo{background-image:linear-gradient(180deg,#fffbea,#f6d98e 45%,#b8802c 85%);filter:drop-shadow(0 0 14px #ffcf6a) drop-shadow(0 3px 0 #2a0a00)}
+.fim.vitoria .placa .gema{background:radial-gradient(circle at 35% 35%,#fffc,transparent 50%),#f0b43a;box-shadow:0 0 0 2px #1a0408,0 0 14px #ffd36a}
+@keyframes fim-gira{to{rotate:1turn}}
+
+/* a animação de entrada (Fx.victory); a tela parada já começa no estado final */
+.fim.anim .fim-fundo{animation:fim-in 1.4s ease-in .4s both}
+.fim.anim .fim-nevoa{animation:fim-in 2s ease-out .2s both,fim-deriva 14s ease-in-out 2.2s infinite alternate}
+.fim.anim .fim-part{animation:fim-in 1s ease-out 1.6s both}
+.fim.anim .placa{animation:fim-placa 1.1s cubic-bezier(.2,.8,.2,1) 1.6s both}
+.fim.derrota.anim .fim-veu{animation:fim-trevas 2.4s cubic-bezier(.5,0,.3,1) both}
+.fim.derrota.anim .fim-raios{animation:fim-in .2s 2.5s both}
+.fim.derrota.anim .placa{animation:fim-placa-d 1.3s cubic-bezier(.3,.7,.3,1) 1.7s both}
+.fim.vitoria.anim .fim-veu,.fim.empate.anim .fim-veu{animation:fim-luz 2.2s cubic-bezier(.2,.7,.3,1) both}
+.fim.vitoria.anim .fim-raios,.fim.empate.anim .fim-raios{animation:fim-in 1.4s ease-out .9s both,fim-gira 40s linear infinite}
+@keyframes fim-in{from{opacity:0}}
+@keyframes fim-trevas{0%{transform:scale(5);opacity:0}25%{opacity:1}100%{transform:scale(1)}}
+@keyframes fim-luz{0%{transform:scale(0);opacity:1;filter:brightness(2)}45%{transform:scale(2.2);opacity:1}100%{transform:scale(1)}}
+@keyframes fim-placa{0%{opacity:0;transform:scale(.6);filter:brightness(3)}60%{opacity:1;transform:scale(1.06);filter:brightness(1.4)}100%{transform:scale(1);filter:none}}
+@keyframes fim-placa-d{0%{opacity:0;transform:translateY(-40px) scale(1.1)}55%{opacity:1;transform:translateY(4px)}70%{transform:translateY(-2px) rotate(-.6deg)}85%{transform:translateY(1px) rotate(.3deg)}100%{transform:none}}
+
+/* resumo embaixo da placa */
+.fim-info{display:flex;flex-direction:column;align-items:center;gap:12px;animation:fim-in .6s ease-out both}
+.fim-almas{display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:center}
+.fim-alma{display:flex;align-items:center;gap:8px;padding:6px 14px;border:1px solid #a87a3c;border-radius:4px;background:#1a050cd9;font:400 15px var(--body);color:#f1e3cc}
+.fim-alma b{font:700 18px var(--display);color:var(--ouro2)}
+.fim-alma.perd{opacity:.7}.fim-alma.perd b{color:#c98aa0}
+.fim-vs{font:400 20px var(--display);color:#f0d08a;text-shadow:0 0 4px #000,0 1px 2px #000}
+.orbe-mini{width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fffbe8,#f0d08a 60%,#a47a2a);box-shadow:0 0 8px #ffe3a0}
+.orbe-mini.trevas{background:radial-gradient(circle at 35% 35%,#8a5ab0,#2a0a3a 60%,#0a020e);box-shadow:0 0 8px #8a4cff}
+.fim-log{width:min(560px,88vw);color:#e8d6b8}
+.fim-log{text-align:center}.fim-log summary{display:inline-block;padding:4px 14px;border:1px solid #6b4a2a;border-radius:99px;background:#14040ae0;cursor:pointer;text-align:center;font:400 13px var(--body);letter-spacing:.06em;color:#d3a85ccc}
+.fim-log .news{margin-top:8px;max-height:24vh;overflow:auto;background:#14040ad9;border:1px solid #6b4a2a;border-radius:4px;padding:8px 12px;font-size:13px}
+@media (max-height:500px){.fim-centro{gap:10px}.placa{padding:14px 40px}.fim-log .news{max-height:20vh}}
+@media (prefers-reduced-motion:reduce){.fim *,.fim{animation:none!important}}
 </style>
 </head>
 <body>
@@ -4570,7 +4646,7 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
   }
 
   /* fim da partida: a Alma de quem perdeu se parte e o resultado aparece */
-  async function victory(app, text, loser, viewer, dark) {
+  async function victory(app, text, loser, viewer, mood) {
     const hud = app.querySelectorAll('.hud')[loser === viewer ? 1 : 0], orb = hud && hud.querySelector('.orb');
     if (orb) {
       const r = orb.getBoundingClientRect(), c = center(r), light = !!hud.querySelector('.alma.luz');
@@ -4590,12 +4666,22 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
       shake(app);
       await pause(900);
     }
-    play('rise');
-    const el = make('fx-victory', '<b></b>');
-    el.firstChild.textContent = text;
-    put(el, null, 3200);
-    el.animate([{ opacity: 0, transform: 'scale(.5)' }, { opacity: 1, transform: 'scale(1.08)', offset: .25 }, { opacity: 1, transform: 'scale(1)', offset: .8 }, { opacity: 0, transform: 'scale(1.1)' }], { duration: 2600, easing: 'ease-out', fill: 'both' });
-    await pause(2600);
+    /* a cena final: trevas tomando a tela (derrota) ou luz se abrindo (vitória), com a placa ornamentada */
+    const scene = make('fx-fim', endHTML(mood || 'vitoria', text, '', true));
+    scene.querySelector('.titulo').textContent = text;
+    put(scene, null, 6500);
+    play(mood === 'derrota' ? 'death' : 'rise');
+    if (mood === 'derrota') setTimeout(() => play('quake'), 1500); else setTimeout(() => play('barrier'), 1500);
+    await pause(3900);
+    scene.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 500, delay: 250, fill: 'forwards' });
+  }
+
+  /* tela de fim de partida (também usada parada, depois da animação) */
+  function endHTML(mood, title, body, anim) {
+    const bits = Array.from({ length: 28 }, () => '<i style="--x:' + rnd(0, 100).toFixed(1) + '%;--d:' + rnd(0, 4).toFixed(2) + 's;--t:' + rnd(3.5, 7).toFixed(2) + 's;--s:' + rnd(3, 9).toFixed(1) + 'px"></i>').join('');
+    const sub = mood === 'derrota' ? 'As trevas tomaram a sua Alma.' : mood === 'empate' ? 'Nenhuma Alma prevaleceu.' : 'A luz prevalece sobre as trevas.';
+    return '<div class="fim ' + mood + (anim ? ' anim' : '') + '"><div class="fim-fundo"></div><div class="fim-veu"></div><div class="fim-raios"></div><div class="fim-nevoa"></div><div class="fim-part">' + bits + '</div>'
+      + '<div class="fim-centro"><div class="placa"><span class="orn o-cima"></span><span class="gema g-esq"></span><span class="gema g-dir"></span><b class="titulo"></b><small>' + sub + '</small><span class="orn o-baixo"></span></div>' + (body || '') + '</div></div>';
   }
 
   const GEM = '<svg viewBox="0 0 100 100" aria-hidden="true">';
@@ -4864,7 +4950,7 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
   /* alguns navegadores deixam tocar sem toque (site já visitado, atalho na tela inicial) */
   startMusic();
 
-  root.Fx = { sound: (n, d) => play(n, d), setVolume, volume, dealIn, dealOut, chains, corner, clock, seek, pauseMusic, toggleRepeat, tokenIcon, playlist: () => LIST.map(x => x.name), trackIndex: () => gi, pickTrack, onTrack: fn => { onTrack = fn; }, update, reset, table, strike, effect, showLevel, victory, cast, howl, arrow, fuse, calm, pull, shuffle: shuffleScene, toggle, music, error: () => play('error'), muted: () => muted, musicOff: () => noMusic, hasMusic: () => !!MUSIC };
+  root.Fx = { sound: (n, d) => play(n, d), setVolume, volume, dealIn, dealOut, chains, corner, clock, seek, pauseMusic, toggleRepeat, tokenIcon, playlist: () => LIST.map(x => x.name), trackIndex: () => gi, pickTrack, onTrack: fn => { onTrack = fn; }, update, reset, table, strike, effect, showLevel, victory, endHTML: (mood, title, body, anim) => endHTML(mood, title, body, anim).replace('<b class="titulo"></b>', '<b class="titulo">' + title + '</b>'), cast, howl, arrow, fuse, calm, pull, shuffle: shuffleScene, toggle, music, error: () => play('error'), muted: () => muted, musicOff: () => noMusic, hasMusic: () => !!MUSIC };
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
 <script>
@@ -6650,13 +6736,21 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
 
   const logView = () => overlay(`<h2>Registro da partida</h2><div>${state.log.slice().reverse().map(l => `<div><span class="muted">R${l.round}</span> ${esc(l.text)}</div>`).join('')}</div>${btn('closelog', 'Fechar', 'class="main"')}`, 'solid', 'wide');
 
+  /* título e clima do fim: quem joga sozinho na tela vê "Você venceu!" (luz) ou "Você perdeu!" (trevas) */
+  function endTitle() {
+    const w = state.winner, me = solo();
+    if (w === 'draw') return { text: 'Empate!', mood: 'empate' };
+    if (me !== null) return w === me ? { text: 'Você venceu!', mood: 'vitoria' } : { text: 'Você perdeu!', mood: 'derrota' };
+    return { text: 'Vitória de ' + state.players[w].name + '!', mood: 'vitoria' };
+  }
   function gameOver() {
-    const title = state.winner === 'draw' ? 'Empate' : `Vitória de ${esc(state.players[state.winner].name)}`;
-    return overlay(`${logo()}<h2>${title}</h2>
-      <p>${state.players.map(p => `${esc(p.name)}: Alma ${p.alma}`).join(' · ')}</p>
-      <div class="news">${state.log.slice(-8).map(l => `<div>${esc(l.text)}</div>`).join('')}</div>
+    const { text, mood } = endTitle(), w = state.winner;
+    const almas = state.players.map((p, i) => `<div class="fim-alma ${w === i ? 'venc' : w === 'draw' ? '' : 'perd'}"><i class="orbe-mini ${i === ui.viewer ? 'luz' : 'trevas'}"></i><span>${esc(p.name)}</span><b>${Math.max(0, p.alma)}</b></div>`).join('<span class="fim-vs">×</span>');
+    const body = `<div class="fim-info"><div class="fim-almas">${almas}</div>
+      <details class="fim-log"><summary>Últimos acontecimentos</summary><div class="news">${state.log.slice(-8).map(l => `<div>${esc(l.text)}</div>`).join('')}</div></details>
       ${ui.net && ui.net.me === 1 ? '<p class="muted">Só quem criou a sala pode começar outra partida.</p>' : ''}
-      <div class="row center">${ui.net && ui.net.me === 1 ? '' : btn('start', 'Jogar de novo', 'class="main"')}${btn('home', 'Início')}</div>`, 'solid');
+      <div class="row center">${ui.net && ui.net.me === 1 ? '' : btn('start', 'Jogar de novo', 'class="main"')}${btn('home', 'Início')}</div></div>`;
+    return window.Fx.endHTML(mood, esc(text), body, false);
   }
 
   /* ---------- combate golpe a golpe ---------- */
@@ -6812,13 +6906,13 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
     if (ui.overBusy) return;
     ui.overBusy = true;
     const w = state.winner, key = state.logCount, me = solo();
-    const text = w === 'draw' ? 'Empate!' : me !== null ? (w === me ? 'Você venceu!' : 'Você perdeu...') : 'Vitória de ' + state.players[w].name + '!';
+    const { text, mood } = endTitle();
     const loser = w === 'draw' ? 1 - ui.viewer : 1 - w;
     let ended = false;
     const finish = () => { if (ended) return; ended = true; ui.overBusy = false; ui.overDone = key; render(); };
     /* se a animação falhar ou travar, o resultado aparece do mesmo jeito */
     setTimeout(finish, 7000);
-    try { window.Fx.victory(app, text, loser, ui.viewer).then(finish, finish); } catch (e) { finish(); }
+    try { window.Fx.victory(app, text, loser, ui.viewer, mood).then(finish, finish); } catch (e) { finish(); }
   }
 
   let renders = 0;

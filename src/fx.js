@@ -1191,7 +1191,7 @@
   }
 
   /* fim da partida: a Alma de quem perdeu se parte e o resultado aparece */
-  async function victory(app, text, loser, viewer, dark) {
+  async function victory(app, text, loser, viewer, mood) {
     const hud = app.querySelectorAll('.hud')[loser === viewer ? 1 : 0], orb = hud && hud.querySelector('.orb');
     if (orb) {
       const r = orb.getBoundingClientRect(), c = center(r), light = !!hud.querySelector('.alma.luz');
@@ -1211,12 +1211,22 @@
       shake(app);
       await pause(900);
     }
-    play('rise');
-    const el = make('fx-victory', '<b></b>');
-    el.firstChild.textContent = text;
-    put(el, null, 3200);
-    el.animate([{ opacity: 0, transform: 'scale(.5)' }, { opacity: 1, transform: 'scale(1.08)', offset: .25 }, { opacity: 1, transform: 'scale(1)', offset: .8 }, { opacity: 0, transform: 'scale(1.1)' }], { duration: 2600, easing: 'ease-out', fill: 'both' });
-    await pause(2600);
+    /* a cena final: trevas tomando a tela (derrota) ou luz se abrindo (vitória), com a placa ornamentada */
+    const scene = make('fx-fim', endHTML(mood || 'vitoria', text, '', true));
+    scene.querySelector('.titulo').textContent = text;
+    put(scene, null, 6500);
+    play(mood === 'derrota' ? 'death' : 'rise');
+    if (mood === 'derrota') setTimeout(() => play('quake'), 1500); else setTimeout(() => play('barrier'), 1500);
+    await pause(3900);
+    scene.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 500, delay: 250, fill: 'forwards' });
+  }
+
+  /* tela de fim de partida (também usada parada, depois da animação) */
+  function endHTML(mood, title, body, anim) {
+    const bits = Array.from({ length: 28 }, () => '<i style="--x:' + rnd(0, 100).toFixed(1) + '%;--d:' + rnd(0, 4).toFixed(2) + 's;--t:' + rnd(3.5, 7).toFixed(2) + 's;--s:' + rnd(3, 9).toFixed(1) + 'px"></i>').join('');
+    const sub = mood === 'derrota' ? 'As trevas tomaram a sua Alma.' : mood === 'empate' ? 'Nenhuma Alma prevaleceu.' : 'A luz prevalece sobre as trevas.';
+    return '<div class="fim ' + mood + (anim ? ' anim' : '') + '"><div class="fim-fundo"></div><div class="fim-veu"></div><div class="fim-raios"></div><div class="fim-nevoa"></div><div class="fim-part">' + bits + '</div>'
+      + '<div class="fim-centro"><div class="placa"><span class="orn o-cima"></span><span class="gema g-esq"></span><span class="gema g-dir"></span><b class="titulo"></b><small>' + sub + '</small><span class="orn o-baixo"></span></div>' + (body || '') + '</div></div>';
   }
 
   const GEM = '<svg viewBox="0 0 100 100" aria-hidden="true">';
@@ -1485,5 +1495,5 @@
   /* alguns navegadores deixam tocar sem toque (site já visitado, atalho na tela inicial) */
   startMusic();
 
-  root.Fx = { sound: (n, d) => play(n, d), setVolume, volume, dealIn, dealOut, chains, corner, clock, seek, pauseMusic, toggleRepeat, tokenIcon, playlist: () => LIST.map(x => x.name), trackIndex: () => gi, pickTrack, onTrack: fn => { onTrack = fn; }, update, reset, table, strike, effect, showLevel, victory, cast, howl, arrow, fuse, calm, pull, shuffle: shuffleScene, toggle, music, error: () => play('error'), muted: () => muted, musicOff: () => noMusic, hasMusic: () => !!MUSIC };
+  root.Fx = { sound: (n, d) => play(n, d), setVolume, volume, dealIn, dealOut, chains, corner, clock, seek, pauseMusic, toggleRepeat, tokenIcon, playlist: () => LIST.map(x => x.name), trackIndex: () => gi, pickTrack, onTrack: fn => { onTrack = fn; }, update, reset, table, strike, effect, showLevel, victory, endHTML: (mood, title, body, anim) => endHTML(mood, title, body, anim).replace('<b class="titulo"></b>', '<b class="titulo">' + title + '</b>'), cast, howl, arrow, fuse, calm, pull, shuffle: shuffleScene, toggle, music, error: () => play('error'), muted: () => muted, musicOff: () => noMusic, hasMusic: () => !!MUSIC };
 })(typeof window !== 'undefined' ? window : globalThis);
