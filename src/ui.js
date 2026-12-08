@@ -767,16 +767,20 @@
     const cracks = Math.min(6, Math.ceil((E.RULES.alma - Math.max(0, pl.alma)) / 3.4));
     const orb = `<i class="orb" aria-hidden="true">${CRACKS.replace('data-n="0"', 'data-n="' + cracks + '"')}</i><span><small>Alma</small> <b>${pl.alma}</b></span>`;
     const alma = targetAlma ? btn('almatarget', orb, `class="alma ${side} target" data-who="${mine ? 'me' : 'foe'}"`) : `<span class="alma ${side}">${orb}</span>`;
+    return `<div class="hud ${mine ? 'mine' : ''}">${alma}
+      <div class="hinfo"><span class="who">${esc(pl.name)}</span></div>
+      <span class="deckpile" aria-label="Baralho: ${pl.deck.length} cartas"><span class="back" style="background-image:url(${IMG_BACK})"></span><b>${pl.deck.length}</b></span></div>`;
+  }
+
+  /* mana, reserva e ficha de ataque de cada jogador, junto do botão (como no LoR) */
+  function recursos(p) {
+    const pl = state.players[p], mine = p === ui.viewer;
     const holds = state.attackToken === p, used = holds && state.tokenUsed && !pl.rally;
     const label = used ? 'Ataque usado' : holds ? 'Ficha de ataque' : 'Ataque extra';
     const token = holds || pl.rally ? `<span class="token ${used ? 'used' : ''}" role="img" aria-label="${label}">${window.Fx.tokenIcon(holds ? 'both' : 'axe')}<small>${label}</small></span>` : '';
-    return `<div class="hud ${mine ? 'mine' : ''}">${alma}
-      <div class="hinfo"><span class="who">${esc(pl.name)}</span>
-        <span class="mana">Mana ${pl.mana}/${pl.maxMana}</span>${gems(pl.mana, pl.maxMana, 'azul')}
-        <span class="spell">Reserva ${pl.spellMana}</span>${gems(pl.spellMana, E.RULES.maxSpellMana, 'roxa')}
-        </div>
-      <span class="tokenslot" data-slot="${p}">${token}</span>
-      <span class="deckpile" aria-label="Baralho: ${pl.deck.length} cartas"><span class="back" style="background-image:url(${IMG_BACK})"></span><b>${pl.deck.length}</b></span></div>`;
+    const mana = `<div class="rec-linha" aria-label="Mana ${pl.mana} de ${pl.maxMana}">${gems(pl.mana, pl.maxMana, 'azul')}</div>`;
+    const res = `<div class="rec-linha" aria-label="Reserva ${pl.spellMana}">${gems(pl.spellMana, E.RULES.maxSpellMana, 'roxa')}</div>`;
+    return `<div class="recursos ${mine ? 'meus' : 'deles'}">${mine ? '' : res + mana}<span class="tokenslot" data-slot="${p}">${token}</span>${mine ? mana + res : ''}</div>`;
   }
 
   /* atacantes escolhidos mas ainda não confirmados, na ordem em que vão bater */
@@ -972,7 +976,7 @@
     const unread = ui.net ? window.Chat.unread() : 0;
     return `<div class="mesa ${state.phase === 'mulligan' ? 'mulling' : ''}"><div class="top"><img src="${IMG_ICON}" alt="" width="30" height="30"><h2>Rodada ${state.round} · vez de ${esc(state.players[ui.net ? E.whoActs(state) : me].name)}</h2>${clockBar()}
       ${ui.net ? btn('chat', `${icon('chat')}<span class="badge" ${unread ? '' : 'hidden'}>${unread}</span>`, 'class="icobtn chatbtn" aria-label="Conversa"') : ''}${window.Fx.playlist().length ? btn('musica', icon('note'), 'class="icobtn" aria-label="Músicas"') : ''}${btn('hist', icon('hist'), `class="icobtn ${ui.histOpen ? 'on' : ''}" aria-label="Cartas jogadas" aria-pressed="${!!ui.histOpen}"`)}${btn('settings', icon('gear'), 'class="icobtn" aria-label="Configurações"')}</div>
-      ${ui.histOpen ? histPanel() : ''}${foeFan(foe)}${hud(foe)}${bench(foe)}${arena()}${bench(me)}${hud(me)}${hand()}${actions()}</div>`;
+      ${ui.histOpen ? histPanel() : ''}${foeFan(foe)}${hud(foe)}${bench(foe)}${arena()}${bench(me)}${hud(me)}${hand()}<div class="lado-acao">${recursos(foe)}${actions()}${recursos(me)}</div></div>`;
   }
 
   /* opções: cada assunto na sua aba, cada ajuste na sua linha */
