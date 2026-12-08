@@ -304,6 +304,13 @@ test('decks prontos válidos e limite de duas regiões', () => {
   assert(!E.checkDeck(mix).ok && /regiões/.test(E.checkDeck(mix).errors.join()));
   for (const id of ['timur_up', 'espada', 'escudo', 'lobo', 'espada_escudo']) assert(!E.deckable().includes(id), id);
 });
+test('cartas neutras (poções) entram em deck com duas regiões', () => {
+  const d = Object.assign({}, E.DEFAULT_DECK);
+  const tira = Object.keys(d).find(id => d[id] >= 2 && E.CARDS[id].type !== 'campeao');
+  d[tira] -= 2; d.pocao = 1; d.pocao_mana = 1;
+  assert.deepStrictEqual(E.regionsOf(d), ['Valandur', 'Crimson']);
+  assert(E.checkDeck(d).ok, JSON.stringify(E.checkDeck(d).errors));
+});
 test('valores das cartas de Panko e Fordoho', () => {
   const v = { sold_panko: [1, 2, 1], luxan: [3, 2, 2], frederick: [3, 1, 4], carlos: [4, 3, 3], filipe: [4, 3, 2], victor: [6, 5, 4], timur: [4, 4, 4], timur_up: [4, 5, 5], lobo: [2, 2, 2] };
   for (const [id, [c, p, h]] of Object.entries(v)) { const d = E.CARDS[id]; assert.deepStrictEqual([d.cost, d.power, d.health], [c, p, h], id); }

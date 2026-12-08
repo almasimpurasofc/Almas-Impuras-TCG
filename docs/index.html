@@ -7603,7 +7603,8 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
     const check = E.checkDeck(ui.draft), n = ui.draft[id] || 0;
     if (n >= 3) return 'No máximo 3 cópias de cada carta.';
     if (check.total >= 30) return 'O baralho já tem 30 cartas.';
-    if (check.regions.length >= E.RULES.maxRegions && !check.regions.includes(C[id].region)) return 'No máximo 2 regiões por baralho.';
+    /* cartas neutras (como as poções) não contam como região: entram em qualquer baralho */
+    if (C[id].region !== 'Neutro' && check.regions.length >= E.RULES.maxRegions && !check.regions.includes(C[id].region)) return 'No máximo 2 regiões por baralho.';
     if (C[id].type === 'campeao' && check.champions >= 6) return 'No máximo 6 campeões.';
     return null;
   }
@@ -8338,7 +8339,7 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
     if (tab === 'partida') body = `<h3>Objetivo</h3>${lista(['Cada jogador tem uma <b>Alma</b> com 20 pontos. Quem chegar a 0 perde.', 'Precisar comprar com o baralho vazio também é derrota.'])}
       <h3>Antes de começar</h3>${lista(['Cada um rola um d20: quem tirar mais começa com a ficha de ataque (empate rola de novo).', 'Mão inicial de 4 cartas, com uma troca: marque "Substituir" nas que quiser devolver.'])}
       <h3>Cada rodada</h3>${lista(['+1 de mana (até 9) e 1 carta comprada.', 'A ficha de ataque muda de lado.', 'Até 3 de mana que sobrar vai para a reserva, só para magias.', 'As ações se alternam; a rodada acaba quando os dois passam seguidos.', 'Mão de no máximo 9 cartas: a décima é descartada.'])}
-      <h3>Baralho</h3>${lista(['30 cartas, até 3 cópias de cada e até 6 campeões.', 'No máximo 2 regiões: Fordoho, Valandur, Crimson, Panko, Artemísia e Garia.', 'Cartas criadas por efeito e campeões de nível 2 não entram na montagem.'])}`;
+      <h3>Baralho</h3>${lista(['30 cartas, até 3 cópias de cada e até 6 campeões.', 'No máximo 2 regiões: Fordoho, Valandur, Crimson, Panko, Artemísia e Garia. Cartas neutras (como as poções) não contam como região e entram em qualquer baralho.', 'Cartas criadas por efeito e campeões de nível 2 não entram na montagem.'])}`;
     else if (tab === 'mesa') body = `<div class="simbolos">
       ${sim('<i class="orbe-demo luz"></i>', 'Sua Alma', 'Esfera de luz no lado esquerdo, logo abaixo da linha central. O número é a vida que resta; ela racha conforme cai.')}
       ${sim('<i class="orbe-demo trevas"></i>', 'Alma do oponente', 'Esfera de trevas, logo acima da linha central.')}

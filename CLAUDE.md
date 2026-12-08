@@ -65,7 +65,7 @@ Mesa: `hud` (Alma de luz para quem vê, de trevas para o oponente; baralho no ca
 - Jogadores automáticos só usam Espada e Escudo no Timur; sem ele, guardam na mão.
 - Lobo Atroz sem espaço no ataque é destruído.
 - Amalia: ao invocar, escolhe criatura ou campeão inimigo e o desafia.
-- Baralho com no máximo 2 regiões: Fordoho, Valandur, Crimson, Panko, Artemísia, Garia.
+- Baralho com no máximo 2 regiões: Fordoho, Valandur, Crimson, Panko, Artemísia, Garia. Cartas de região Neutro (poções) não contam e entram em qualquer baralho.
 - Elementos: Ar, Fogo, Terra, Água, Eletricidade, Trevas, Criação, Maldição de Mana (sem elemento, conta como Neutro: não tem filtro próprio); cartas também usam Luz e Neutro.
 
 - Munição à escolha: Ava, Arthon, Criar Munição, Baldric II (Baldric I sorteia).
