@@ -1655,6 +1655,7 @@
     const hl = app.querySelector('.hist ol');
     if (hl) hl.scrollTop = hl.scrollHeight;
     if (ui.intro && ui.intro.stage === 'arena') introFly();
+    if (ui.landing && ui.landing.length) { ui.landing.forEach((uid, i) => window.Fx.pousa(app.querySelector(`.lanes .unit[data-uid="${uid}"]`), i)); ui.landing = null; }
     if (ui.toDeal && ui.toDeal.length && app.querySelector('.mcard')) {
       const hand = state.players[ui.viewer].hand, uids = ui.toDeal;
       ui.toDeal = [];
@@ -2047,6 +2048,7 @@
       ui.handOpen = false; ui.handSel = null;
       const check = E.canPlay(state, me, d.uid);
       if (!check.ok) { ui.error = check.reason; return; }
+      window.Fx.dropAt(x, y);
       if (!check.targets) { handlers.play({ uid: d.uid }); return; }
       const unit = under.closest('.unit[data-uid]'), alma = under.closest('.hud.mine .alma'), foe = under.closest('.hud:not(.mine) .alma');
       const target = unit ? +unit.dataset.uid : alma ? 'alma' : foe ? 'foe_alma' : null;
@@ -2066,6 +2068,7 @@
         if (backToBench) return;
         if (!under.closest('.arena,.bench,.hud')) return;
         ui.attackers = ui.attackers.filter(uid => !grp.includes(uid)).concat(grp);
+        ui.landing = grp.slice();
         return;
       }
       ui.pick = (ui.pick || []).filter(uid => uid !== d.uid);
@@ -2078,6 +2081,7 @@
           return !r || r.left + r.width / 2 < x;
         }).length;
         rest.splice(before, 0, d.uid);
+        if (!ui.attackers.includes(d.uid)) ui.landing = [d.uid];
       }
       ui.attackers = rest;
       return;
@@ -2090,6 +2094,7 @@
       if (!E.canBlock(state, d.uid, state.combat.lanes[i].a)) { ui.error = 'Esta unidade não pode bloquear esse atacante.'; return; }
       if (old !== undefined) delete ui.blocks[old];
       ui.blocks[i] = d.uid;
+      if (old === undefined) ui.landing = [d.uid];
       ui.blocker = null;
     } else if (backToBench && old !== undefined) delete ui.blocks[old];
   }

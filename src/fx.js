@@ -1368,6 +1368,20 @@
     burst({ x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 });
   }
 
+  /* onde a última carta da mão foi solta (para a unidade nova sair dali) */
+  let dropMark = null;
+  const dropAt = (x, y) => { dropMark = { x, y, t: Date.now() }; };
+  /* unidade posta no campo de ataque ou de bloqueio: desce e assenta no "chão", com o som de invocar */
+  function pousa(el, i) {
+    if (!el || calm()) return;
+    setTimeout(() => {
+      if (!el.isConnected) return;
+      el.animate([{ transform: 'translateY(-16px) scale(1.12)', filter: 'drop-shadow(0 20px 12px #000b)' }, { transform: 'translateY(2px) scale(.97)', filter: 'drop-shadow(0 2px 3px #000b)', offset: 0.72 }, { transform: 'none', filter: 'none' }], { duration: 320, easing: 'cubic-bezier(.4,0,.6,1)' });
+      setTimeout(() => { if (!el.isConnected) return; const r = el.getBoundingClientRect(); put(make('fx-ring'), { left: r.left, top: r.top, width: r.width, height: r.height }, 700); }, 230);
+      play('play');
+    }, (i || 0) * 90);
+  }
+
   /* chamada depois de cada redesenho em que a mesa aparece */
   function table(app, state, viewer) {
     const E = root.Engine, key = state.players.map(p => p.name).join('|');
@@ -1391,7 +1405,14 @@
       const was = old.units.get(u.uid);
       if (!was) {
         if (u.id === 'fusao') fused = true;
-        el.animate([{ transform: 'scale(1.7) translateY(-14px)', opacity: 0 }, { transform: 'scale(.92)', opacity: 1, offset: 0.7 }, { transform: 'none' }], { duration: 480, easing: 'ease-in' });
+        /* a carta desliza de onde veio (onde a soltei, ou a mão do oponente) até o seu lugar no banco */
+        const fromPt = u.owner === viewer ? (dropMark && Date.now() - dropMark.t < 2500 ? dropMark : null) : (() => { const fh = app.querySelector('.foehand'); return fh && center(fh.getBoundingClientRect()); })();
+        if (u.owner === viewer) dropMark = null;
+        if (fromPt) {
+          const c = center(r), dx = fromPt.x - c.x, dy = fromPt.y - c.y;
+          el.animate([{ transform: 'translate(' + dx + 'px,' + dy + 'px) scale(1.25) rotate(' + (u.owner === viewer ? -4 : 4) + 'deg)', opacity: 0.85, filter: 'drop-shadow(0 18px 14px #000a)' },
+            { transform: 'translateY(-12px) scale(1.08)', opacity: 1, filter: 'drop-shadow(0 14px 10px #0009)', offset: 0.72 }, { transform: 'none', filter: 'none' }], { duration: 560, easing: 'cubic-bezier(.3,.7,.35,1)' });
+        } else el.animate([{ transform: 'scale(1.7) translateY(-14px)', opacity: 0 }, { transform: 'scale(.92)', opacity: 1, offset: 0.7 }, { transform: 'none' }], { duration: 480, easing: 'ease-in' });
         const dust = make('fx-ring');
         put(dust, r, 900);
         kwsOf(el).forEach((k, i) => {
@@ -1546,5 +1567,5 @@
   /* alguns navegadores deixam tocar sem toque (site já visitado, atalho na tela inicial) */
   startMusic();
 
-  root.Fx = { sound: (n, d) => play(n, d), setVolume, volume, dealIn, dealOut, chains, corner, clock, seek, pauseMusic, toggleRepeat, tokenIcon, playlist: () => LIST.map(x => x.name), trackIndex: () => gi, pickTrack, onTrack: fn => { onTrack = fn; }, update, reset, table, strike, effect, showLevel, victory, endHTML: (mood, title, body, anim) => endHTML(mood, title, body, anim).replace('<b class="titulo"></b>', '<b class="titulo">' + title + '</b>'), cast, howl, arrow, fuse, calm, pull, shuffle: shuffleScene, toggle, music, error: () => play('error'), muted: () => muted, musicOff: () => noMusic, hasMusic: () => !!MUSIC };
+  root.Fx = { dropAt, pousa, sound: (n, d) => play(n, d), setVolume, volume, dealIn, dealOut, chains, corner, clock, seek, pauseMusic, toggleRepeat, tokenIcon, playlist: () => LIST.map(x => x.name), trackIndex: () => gi, pickTrack, onTrack: fn => { onTrack = fn; }, update, reset, table, strike, effect, showLevel, victory, endHTML: (mood, title, body, anim) => endHTML(mood, title, body, anim).replace('<b class="titulo"></b>', '<b class="titulo">' + title + '</b>'), cast, howl, arrow, fuse, calm, pull, shuffle: shuffleScene, toggle, music, error: () => play('error'), muted: () => muted, musicOff: () => noMusic, hasMusic: () => !!MUSIC };
 })(typeof window !== 'undefined' ? window : globalThis);

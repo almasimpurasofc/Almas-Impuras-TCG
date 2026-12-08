@@ -1915,3 +1915,19 @@ button.okbtn::after{content:"";position:absolute;inset:18%;z-index:-1;background
 }
 .fx-token{z-index:60}
 body.ficha-voa-0 [data-slot="0"] .token,body.ficha-voa-1 [data-slot="1"] .token{visibility:hidden}
+
+/* ---- baralho do oponente no alto à direita, de cabeça para baixo (espelho do meu) ---- */
+@media (orientation:landscape) and (min-width:600px){
+  .mesa>.hud:not(.mine){position:static;grid-template-areas:"info" "alma";grid-template-columns:1fr}
+  .mesa>.hud:not(.mine) .hinfo{justify-self:center}
+  .mesa>.hud:not(.mine) .deckpile{position:absolute;grid-area:auto;top:calc(var(--uh) * .12);left:auto;right:calc(max(124px,var(--uh) * 1.7 + 10px) + var(--uh) * .5);z-index:3;margin:0}
+  .mesa>.hud:not(.mine) .deckpile .back{rotate:182deg}
+  .mesa>.hud:not(.mine) .deckpile .s1{rotate:175deg;translate:-3px -2px}
+  .mesa>.hud:not(.mine) .deckpile .s2{rotate:188deg;translate:4px -3px}
+  .mesa>.hud:not(.mine) .deckpile .s3{rotate:170deg;translate:-5px -5px}
+  .mesa>.hud:not(.mine) .deckpile b{bottom:auto;top:-6px}
+  /* números das cartas em batalha mais para o centro da faixa */
+  .mesa .lane>.unit .stat{line-height:calc(var(--lh) * .14)}
+  .mesa .lane>.unit .stat.p{text-align:right;padding-right:14%}
+  .mesa .lane>.unit .stat.h{text-align:left;padding-left:14%}
+}
