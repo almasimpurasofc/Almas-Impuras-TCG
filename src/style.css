@@ -1246,3 +1246,7 @@ input[type=email],input[type=password]{width:100%;font:600 15px var(--body);back
   .foecount{position:absolute;left:50%;top:calc(var(--fc) * 1.1);translate:-50% 0;white-space:nowrap;font:400 max(13px,calc(var(--fc) * .14)) var(--display);color:var(--gold);background:#0b0407dd;border:1px solid var(--gold);border-radius:99px;padding:3px 14px}
 }
 @media (orientation:landscape) and (min-width:600px){.mesa>.foehand.aberta i{transform:translateY(calc(var(--fc) * -.08)) rotate(calc(var(--a) * -1.4))}.mesa>.foehand.aberta{height:calc(var(--fc) * 1.45)}.foecount{top:calc(var(--fc) * 1.38)}}
+/* diálogo: letra por letra, surgindo suave */
+.talk .letra{opacity:0;filter:blur(2px);transition:opacity .22s ease-out,filter .22s ease-out}
+.talk .letra.on{opacity:1;filter:none}
+@media (prefers-reduced-motion:reduce){.talk .letra{transition:none}}

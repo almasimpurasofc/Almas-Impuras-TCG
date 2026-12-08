@@ -73,26 +73,20 @@
     el.style.setProperty('--seta', Math.max(12, Math.min(w - 12, mid - left)) + 'px');
   }
 
-  /* as palavras aparecem uma a uma, como se estivessem sendo ditas */
+  /* as letras aparecem uma a uma, surgindo suavemente; o texto inteiro já ocupa o lugar (o balão não pula) */
   function typeOut(p, words) {
     clearInterval(typing);
-    typed = { p, words };
-    const show = n => {
-      p.textContent = '';
-      const seen = document.createElement('span'), rest = document.createElement('span');
-      seen.textContent = words.slice(0, n).join(' ');
-      rest.textContent = (n && n < words.length ? ' ' : '') + words.slice(n).join(' ');
-      rest.style.visibility = 'hidden';
-      p.append(seen, rest);
-    };
-    typed.show = show;
+    const text = words.join(' ');
+    p.textContent = '';
+    const chars = Array.from(text).map(ch => { const s = document.createElement('span'); s.className = 'letra'; s.textContent = ch; p.appendChild(s); return s; });
+    typed = { p, words, show: () => chars.forEach(s => s.classList.add('on')) };
     let n = 0;
-    show(0);
     typing = setInterval(() => {
-      n++;
-      show(n);
-      if (n >= words.length) { clearInterval(typing); typing = 0; }
-    }, 90);
+      /* espaços passam junto com a letra seguinte */
+      while (n < chars.length && chars[n].textContent === ' ') chars[n++].classList.add('on');
+      if (n < chars.length) chars[n++].classList.add('on');
+      if (n >= chars.length) { clearInterval(typing); typing = 0; }
+    }, 32);
   }
   function finishTyping() {
     clearInterval(typing);
@@ -130,7 +124,7 @@
     const words = text.split(' ');
     typeOut(el.querySelector('p'), words);
     anchor();
-    timer = setTimeout(line, 1700 + text.length * 45 + words.length * 90);
+    timer = setTimeout(line, 1700 + text.length * 32 + text.length * 40);
   }
 
   function next() {

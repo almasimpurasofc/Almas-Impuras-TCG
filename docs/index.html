@@ -1257,6 +1257,10 @@ input[type=email],input[type=password]{width:100%;font:600 15px var(--body);back
   .foecount{position:absolute;left:50%;top:calc(var(--fc) * 1.1);translate:-50% 0;white-space:nowrap;font:400 max(13px,calc(var(--fc) * .14)) var(--display);color:var(--gold);background:#0b0407dd;border:1px solid var(--gold);border-radius:99px;padding:3px 14px}
 }
 @media (orientation:landscape) and (min-width:600px){.mesa>.foehand.aberta i{transform:translateY(calc(var(--fc) * -.08)) rotate(calc(var(--a) * -1.4))}.mesa>.foehand.aberta{height:calc(var(--fc) * 1.45)}.foecount{top:calc(var(--fc) * 1.38)}}
+/* diálogo: letra por letra, surgindo suave */
+.talk .letra{opacity:0;filter:blur(2px);transition:opacity .22s ease-out,filter .22s ease-out}
+.talk .letra.on{opacity:1;filter:none}
+@media (prefers-reduced-motion:reduce){.talk .letra{transition:none}}
 </style>
 </head>
 <body>
@@ -4620,26 +4624,20 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
     el.style.setProperty('--seta', Math.max(12, Math.min(w - 12, mid - left)) + 'px');
   }
 
-  /* as palavras aparecem uma a uma, como se estivessem sendo ditas */
+  /* as letras aparecem uma a uma, surgindo suavemente; o texto inteiro já ocupa o lugar (o balão não pula) */
   function typeOut(p, words) {
     clearInterval(typing);
-    typed = { p, words };
-    const show = n => {
-      p.textContent = '';
-      const seen = document.createElement('span'), rest = document.createElement('span');
-      seen.textContent = words.slice(0, n).join(' ');
-      rest.textContent = (n && n < words.length ? ' ' : '') + words.slice(n).join(' ');
-      rest.style.visibility = 'hidden';
-      p.append(seen, rest);
-    };
-    typed.show = show;
+    const text = words.join(' ');
+    p.textContent = '';
+    const chars = Array.from(text).map(ch => { const s = document.createElement('span'); s.className = 'letra'; s.textContent = ch; p.appendChild(s); return s; });
+    typed = { p, words, show: () => chars.forEach(s => s.classList.add('on')) };
     let n = 0;
-    show(0);
     typing = setInterval(() => {
-      n++;
-      show(n);
-      if (n >= words.length) { clearInterval(typing); typing = 0; }
-    }, 90);
+      /* espaços passam junto com a letra seguinte */
+      while (n < chars.length && chars[n].textContent === ' ') chars[n++].classList.add('on');
+      if (n < chars.length) chars[n++].classList.add('on');
+      if (n >= chars.length) { clearInterval(typing); typing = 0; }
+    }, 32);
   }
   function finishTyping() {
     clearInterval(typing);
@@ -4677,7 +4675,7 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
     const words = text.split(' ');
     typeOut(el.querySelector('p'), words);
     anchor();
-    timer = setTimeout(line, 1700 + text.length * 45 + words.length * 90);
+    timer = setTimeout(line, 1700 + text.length * 32 + text.length * 40);
   }
 
   function next() {
