@@ -1975,3 +1975,17 @@ body.ficha-voa-0 [data-slot="0"] .token,body.ficha-voa-1 [data-slot="1"] .token{
 .ab-botoes small{flex-basis:100%;color:#cdb9a8;font-size:12px}
 @media (prefers-reduced-motion:reduce){.ab-logo,#abertura.carregando .ab-arte,.ab-painel,.ab-status i{animation:none}.ab-logo{opacity:1}}
 @media (max-height:430px){.ab-painel{top:50%}}
+
+/* ---------- DESEMPENHO (Opções › Vídeo): celulares mais fracos ----------
+   Sem desfoque de fundo (o mais caro para a placa de vídeo), sem brilhos que pulsam sem parar e sem partículas.
+   As animações de jogada (compra, combate, magias) continuam. */
+body.leve *,body.leve *::before,body.leve *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+body.leve .overlay,body.leve .ab-painel{background-color:rgba(8,2,5,.9)}
+body.leve #fundo .particulas,body.leve #fundo .brilho,body.leve .fim-part{display:none}
+body.leve #fundo .arte,body.leve #fundo .arte::before{animation:none!important;transform:none!important;transition:none}
+body.leve .orb,body.leve .orbe,body.leve .olho,body.leve .olho::after,body.leve .hcard.on img,body.leve .feitico.retiravel,
+body.leve .lvl.pronto,body.leve .aura,body.leve .aura *,body.leve .aura::before,body.leve .aura::after,
+body.leve [class*="kw-"],body.leve [class*="kw-"]>img,body.leve .hcard.fugaz img,body.leve .raios path,
+body.leve .arena::before,body.leve .arena::after,body.leve .splash span,body.leve .fim-raios,body.leve .fim-nevoa,
+body.leve .tm-aura .lv-back,body.leve .ab-arte{animation:none!important}
+body.leve .fim.anim .fim-nevoa,body.leve .fim.anim .fim-raios{opacity:1}

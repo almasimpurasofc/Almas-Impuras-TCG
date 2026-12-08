@@ -32,7 +32,7 @@
     /* no aplicativo (Android/Windows) o som toca sem precisar de um toque: não há "Toque para entrar" */
     splash: !(window.APP && window.APP.nativo) && !(window.Fx.muted() && window.Fx.musicOff()), presets: null,
     filters: { region: [], element: [], cost: [], type: [] }, showFilters: false, q: '', deckMsg: '', dealt: '',
-    fit: store.get('fit', 'auto'),
+    fit: store.get('fit', 'auto'), leve: store.get('desempenho', 'auto'),
     musicOpen: false, playing: null, played: null, peek: false, peekKey: '', lastViewer: 0, shown: null
   };
 
@@ -465,7 +465,7 @@
   /* a arte acompanha o ponteiro (ou o dedo) de leve, como nos papéis de parede vivos */
   let moveRaf = 0, mx = 0, my = 0;
   document.addEventListener('pointermove', ev => {
-    if (gyro || !document.body.classList.contains('lor')) return;
+    if (gyro || !document.body.classList.contains('lor') || document.body.classList.contains('leve')) return;
     mx = ev.clientX / window.innerWidth - .5; my = ev.clientY / window.innerHeight - .5;
     if (!moveRaf) moveRaf = requestAnimationFrame(() => { moveRaf = 0; fundo.style.setProperty('--mx', mx.toFixed(3)); fundo.style.setProperty('--my', my.toFixed(3)); });
   });
@@ -473,7 +473,7 @@
   /* giroscópio do celular move a arte (iOS pede permissão num toque) */
   let gyro = false;
   function onTilt(ev) {
-    if (ev.gamma == null || !document.body.classList.contains('lor')) return;
+    if (ev.gamma == null || !document.body.classList.contains('lor') || document.body.classList.contains('leve')) return;
     gyro = true;
     const cl = v => Math.max(-.5, Math.min(.5, v));
     mx = cl(ev.gamma / 40); my = cl((ev.beta - 50) / 40);
@@ -1059,6 +1059,8 @@
       body = (window.APP && window.APP.android ? '' : line('Tela cheia', 'O jogo é sempre na horizontal.', btn('fullscreen', document.fullscreenElement ? 'Sair da tela cheia' : 'Entrar em tela cheia', 'class="main"')))
         + line('Proporção da mesa', 'A mesa inteira cabe sem rolar. 16:9 serve à maioria dos celulares; em telas 16:10 sobram faixas nas laterais.',
           `<div class="row" role="group" aria-label="Proporção da tela">${[['auto', 'Automática'], ['16:9', '16:9'], ['16:10', '16:10']].map(([v, l]) => btn('fit', l, `class="chip ${ui.fit === v ? 'on' : ''}" data-v="${v}" aria-pressed="${ui.fit === v}"`)).join('')}</div>`)
+        + line('Desempenho', `Para celulares mais fracos: tira desfoques, brilhos que piscam sem parar e partículas. As cartas e as animações de jogada continuam. ${ui.leve === 'auto' ? (fraco() ? 'Neste aparelho, o automático está ligado.' : 'Neste aparelho, o automático está desligado.') : ''}`,
+          `<div class="row" role="group" aria-label="Modo desempenho">${[['auto', 'Automático'], ['on', 'Ligado'], ['off', 'Desligado']].map(([v, l]) => btn('desempenho', l, `class="chip ${ui.leve === v ? 'on' : ''}" data-v="${v}" aria-pressed="${ui.leve === v}"`)).join('')}</div>`)
         + (ui.screenNote ? `<p class="muted" role="status">${ui.screenNote}</p>` : '');
     } else if (tab === 'audio') {
       const vol = (k, label) => `<div class="vol"><input type="range" min="0" max="100" step="5" id="vol-${k}" value="${Math.round(window.Fx.volume(k) * 100)}" aria-label="${label}"><output id="out-${k}">${Math.round(window.Fx.volume(k) * 100)}%</output></div>`;
@@ -1588,6 +1590,56 @@
   }
 
   let renders = 0;
+  /* Redesenho econômico: compara a tela nova com a atual e troca só o que mudou.
+     As imagens não são decodificadas de novo, animações em curso não reiniciam e o celular trabalha menos.
+     O resultado é o mesmo HTML que antes (montado do zero a cada vez); só o caminho até ele é mais curto. */
+  const tpl = document.createElement('template');
+  const keyOf = n => n.nodeType === 1 ? (n.getAttribute('data-uid') ? n.nodeName + '#' + n.getAttribute('data-uid') : null) : null;
+  function sameAttrs(a, b) {
+    const ba = b.attributes;
+    for (let i = a.attributes.length - 1; i >= 0; i--) { const n = a.attributes[i].name; if (!b.hasAttribute(n)) a.removeAttribute(n); }
+    for (let i = 0; i < ba.length; i++) { const { name, value } = ba[i]; if (a.getAttribute(name) !== value) a.setAttribute(name, value); }
+    if (a.nodeName === 'INPUT' && a !== document.activeElement) {
+      if (a.type === 'checkbox' || a.type === 'radio') a.checked = b.hasAttribute('checked');
+      else if (a.value !== (b.getAttribute('value') || '')) a.value = b.getAttribute('value') || '';
+    }
+    if (a.nodeName === 'TEXTAREA' && a !== document.activeElement && a.value !== b.value) a.value = b.value;
+  }
+  function patch(a, b) {
+    if (a.nodeType !== b.nodeType || a.nodeName !== b.nodeName) return false;
+    if (a.nodeType === 3 || a.nodeType === 8) { if (a.nodeValue !== b.nodeValue) a.nodeValue = b.nodeValue; return true; }
+    sameAttrs(a, b);
+    kids(a, b);
+    return true;
+  }
+  function kids(parent, from) {
+    const keyed = new Map();
+    for (let c = parent.firstChild; c; c = c.nextSibling) { const k = keyOf(c); if (k) keyed.set(k, c); }
+    let cur = parent.firstChild;
+    for (let n = from.firstChild; n;) {
+      const next = n.nextSibling, k = keyOf(n);
+      let use = k ? keyed.get(k) : cur && !keyOf(cur) ? cur : null;
+      if (use && k) keyed.delete(k);
+      if (use && patch(use, n)) { if (use !== cur) parent.insertBefore(use, cur); else cur = cur.nextSibling; }
+      else parent.insertBefore(n, cur);
+      n = next;
+    }
+    while (cur) { const next = cur.nextSibling; parent.removeChild(cur); cur = next; }
+  }
+  /* na primeira vez a tela é montada do zero */
+  function paint(html) {
+    if (!app.firstChild) { app.innerHTML = html; return; }
+    tpl.innerHTML = html;
+    try { kids(app, tpl.content); }
+    catch (e) { app.innerHTML = html; }
+    /* conferência usada nos testes automáticos: a tela tem de sair igual à montada do zero */
+    if (window.__confereTela) {
+      tpl.innerHTML = html;
+      const a = [...tpl.content.childNodes], b = [...app.childNodes];
+      if (a.length !== b.length || a.some((n, i) => !n.isEqualNode(b[i]))) window.__confereTela(tpl.innerHTML, app.innerHTML);
+    }
+  }
+
   function render() {
     renders++;
     /* durante a animação a mesa é dela; ao terminar, redesenha com o estado atual */
@@ -1650,7 +1702,7 @@
     if (ui.screen === 'home' && ui.heroPick) out += heroView();
     if (ui.screen === 'home' && ui.coverFor) out += coverView();
     if (ui.contaOpen) out += contaView();
-    app.innerHTML = out;
+    paint(out);
     document.body.classList.toggle('jogo', !!app.querySelector('.mesa'));
     if (!ui.net) window.Chat.reset();
     const hand1 = app.querySelector('.hand');
@@ -1828,6 +1880,7 @@
     toggleRepeat: () => window.Fx.toggleRepeat(),
     cancelload: () => { clearTimeout(ui.introT); ui.intro = null; store.set('save', null); leaveNet(); ui.screen = 'home'; ui.bot = null; clearTimeout(ui.botT); clearSelection(); },
     fit: d => { ui.fit = d.v; store.set('fit', d.v); applyFit(); },
+    desempenho: d => { ui.leve = d.v; store.set('desempenho', d.v); applyLeve(); },
     fullscreen: () => { if (document.fullscreenElement) { document.exitFullscreen(); ui.settings = false; } else goFull(false); },
     talk: () => window.Talk.toggle(),
     continue: () => {
@@ -2240,6 +2293,13 @@
   });
 
   /* tamanho da área da mesa: a janela inteira ou uma caixa 16:9 / 16:10 centralizada */
+  /* modo Desempenho: tira desfoques, brilhos animados e partículas (celulares mais fracos).
+     Automático liga sozinho em aparelhos com pouca memória ou poucos núcleos. */
+  const fraco = () => (navigator.deviceMemory || 8) <= 3 || (navigator.hardwareConcurrency || 8) <= 4;
+  const leveOn = () => ui.leve === 'on' || (ui.leve === 'auto' && fraco());
+  function applyLeve() { document.body.classList.toggle('leve', leveOn()); }
+  applyLeve();
+
   function applyFit() {
     const W = root_.innerWidth, H = root_.innerHeight, ratio = ui.fit === '16:9' ? 16 / 9 : ui.fit === '16:10' ? 1.6 : 0;
     let bw = W, bh = H;

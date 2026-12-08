@@ -41,7 +41,7 @@
   /* "Baldric Eldrac, o Cavaleiro do Tormento" -> nome grande e o título embaixo */
   const nome = id => { const [n, ...t] = C[id].name.replace(/ \(nível 2\)$/, '').split(', '); return [n, t.join(', ')]; };
 
-  const LOGO_MS = 2600, MIN_MS = 3200, LIMITE_MS = 7000;
+  const LOGO_MS = 2600, MIN_MS = 6500, LIMITE_MS = 9000;
   let tela = null, fim = null;
 
   function montar() {
@@ -87,8 +87,10 @@
     const ctl = root.AbortController ? new AbortController() : null;
     const t = setTimeout(() => ctl && ctl.abort(), LIMITE_MS);
     const url = (root.APP.nativo || location.protocol === 'file:' ? SITE : '') + 'versao.json?t=' + Date.now();
+    /* null = não deu para comparar (site sem o arquivo, servidor fora do ar): segue sem alarde.
+       'offline' = o aparelho está sem internet de verdade. */
     return fetch(url, { cache: 'no-store', signal: ctl && ctl.signal })
-      .then(r => r.ok ? r.json() : null).catch(() => null).finally(() => clearTimeout(t));
+      .then(r => r.ok ? r.json() : null).catch(() => navigator.onLine === false ? 'offline' : null).finally(() => clearTimeout(t));
   }
 
   function abrirLink(url) {
@@ -105,8 +107,8 @@
     return remota().then(v => new Promise(ok => {
       const espera = Math.max(0, MIN_MS - (Date.now() - t0));
       setTimeout(() => {
-        if (!v) { status('Sem conexão: jogando a versão deste aparelho'); setTimeout(ok, 1400); return; }
-        if (v.build === BUILD) { status('Jogo atualizado'); setTimeout(ok, 700); return; }
+        if (v === 'offline') { status('Sem internet: o jogo local e contra o bot funcionam normalmente'); setTimeout(ok, 2200); return; }
+        if (!v || !v.build || v.build === BUILD) { status('Jogo atualizado'); setTimeout(ok, 1200); return; }
         if (!root.APP.nativo) {
           /* no site, versão diferente é página guardada em cache: recarrega uma vez */
           let tentou = false;

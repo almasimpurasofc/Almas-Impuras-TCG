@@ -1986,6 +1986,20 @@ body.ficha-voa-0 [data-slot="0"] .token,body.ficha-voa-1 [data-slot="1"] .token{
 .ab-botoes small{flex-basis:100%;color:#cdb9a8;font-size:12px}
 @media (prefers-reduced-motion:reduce){.ab-logo,#abertura.carregando .ab-arte,.ab-painel,.ab-status i{animation:none}.ab-logo{opacity:1}}
 @media (max-height:430px){.ab-painel{top:50%}}
+
+/* ---------- DESEMPENHO (Opções › Vídeo): celulares mais fracos ----------
+   Sem desfoque de fundo (o mais caro para a placa de vídeo), sem brilhos que pulsam sem parar e sem partículas.
+   As animações de jogada (compra, combate, magias) continuam. */
+body.leve *,body.leve *::before,body.leve *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+body.leve .overlay,body.leve .ab-painel{background-color:rgba(8,2,5,.9)}
+body.leve #fundo .particulas,body.leve #fundo .brilho,body.leve .fim-part{display:none}
+body.leve #fundo .arte,body.leve #fundo .arte::before{animation:none!important;transform:none!important;transition:none}
+body.leve .orb,body.leve .orbe,body.leve .olho,body.leve .olho::after,body.leve .hcard.on img,body.leve .feitico.retiravel,
+body.leve .lvl.pronto,body.leve .aura,body.leve .aura *,body.leve .aura::before,body.leve .aura::after,
+body.leve [class*="kw-"],body.leve [class*="kw-"]>img,body.leve .hcard.fugaz img,body.leve .raios path,
+body.leve .arena::before,body.leve .arena::after,body.leve .splash span,body.leve .fim-raios,body.leve .fim-nevoa,
+body.leve .tm-aura .lv-back,body.leve .ab-arte{animation:none!important}
+body.leve .fim.anim .fim-nevoa,body.leve .fim.anim .fim-raios{opacity:1}
 </style>
 </head>
 <body>
@@ -5969,7 +5983,7 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
   /* "Baldric Eldrac, o Cavaleiro do Tormento" -> nome grande e o título embaixo */
   const nome = id => { const [n, ...t] = C[id].name.replace(/ \(nível 2\)$/, '').split(', '); return [n, t.join(', ')]; };
 
-  const LOGO_MS = 2600, MIN_MS = 3200, LIMITE_MS = 7000;
+  const LOGO_MS = 2600, MIN_MS = 6500, LIMITE_MS = 9000;
   let tela = null, fim = null;
 
   function montar() {
@@ -6015,8 +6029,10 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
     const ctl = root.AbortController ? new AbortController() : null;
     const t = setTimeout(() => ctl && ctl.abort(), LIMITE_MS);
     const url = (root.APP.nativo || location.protocol === 'file:' ? SITE : '') + 'versao.json?t=' + Date.now();
+    /* null = não deu para comparar (site sem o arquivo, servidor fora do ar): segue sem alarde.
+       'offline' = o aparelho está sem internet de verdade. */
     return fetch(url, { cache: 'no-store', signal: ctl && ctl.signal })
-      .then(r => r.ok ? r.json() : null).catch(() => null).finally(() => clearTimeout(t));
+      .then(r => r.ok ? r.json() : null).catch(() => navigator.onLine === false ? 'offline' : null).finally(() => clearTimeout(t));
   }
 
   function abrirLink(url) {
@@ -6033,8 +6049,8 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
     return remota().then(v => new Promise(ok => {
       const espera = Math.max(0, MIN_MS - (Date.now() - t0));
       setTimeout(() => {
-        if (!v) { status('Sem conexão: jogando a versão deste aparelho'); setTimeout(ok, 1400); return; }
-        if (v.build === BUILD) { status('Jogo atualizado'); setTimeout(ok, 700); return; }
+        if (v === 'offline') { status('Sem internet: o jogo local e contra o bot funcionam normalmente'); setTimeout(ok, 2200); return; }
+        if (!v || !v.build || v.build === BUILD) { status('Jogo atualizado'); setTimeout(ok, 1200); return; }
         if (!root.APP.nativo) {
           /* no site, versão diferente é página guardada em cache: recarrega uma vez */
           let tentou = false;
@@ -6122,7 +6138,7 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
     /* no aplicativo (Android/Windows) o som toca sem precisar de um toque: não há "Toque para entrar" */
     splash: !(window.APP && window.APP.nativo) && !(window.Fx.muted() && window.Fx.musicOff()), presets: null,
     filters: { region: [], element: [], cost: [], type: [] }, showFilters: false, q: '', deckMsg: '', dealt: '',
-    fit: store.get('fit', 'auto'),
+    fit: store.get('fit', 'auto'), leve: store.get('desempenho', 'auto'),
     musicOpen: false, playing: null, played: null, peek: false, peekKey: '', lastViewer: 0, shown: null
   };
 
@@ -6555,7 +6571,7 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
   /* a arte acompanha o ponteiro (ou o dedo) de leve, como nos papéis de parede vivos */
   let moveRaf = 0, mx = 0, my = 0;
   document.addEventListener('pointermove', ev => {
-    if (gyro || !document.body.classList.contains('lor')) return;
+    if (gyro || !document.body.classList.contains('lor') || document.body.classList.contains('leve')) return;
     mx = ev.clientX / window.innerWidth - .5; my = ev.clientY / window.innerHeight - .5;
     if (!moveRaf) moveRaf = requestAnimationFrame(() => { moveRaf = 0; fundo.style.setProperty('--mx', mx.toFixed(3)); fundo.style.setProperty('--my', my.toFixed(3)); });
   });
@@ -6563,7 +6579,7 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
   /* giroscópio do celular move a arte (iOS pede permissão num toque) */
   let gyro = false;
   function onTilt(ev) {
-    if (ev.gamma == null || !document.body.classList.contains('lor')) return;
+    if (ev.gamma == null || !document.body.classList.contains('lor') || document.body.classList.contains('leve')) return;
     gyro = true;
     const cl = v => Math.max(-.5, Math.min(.5, v));
     mx = cl(ev.gamma / 40); my = cl((ev.beta - 50) / 40);
@@ -7149,6 +7165,8 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
       body = (window.APP && window.APP.android ? '' : line('Tela cheia', 'O jogo é sempre na horizontal.', btn('fullscreen', document.fullscreenElement ? 'Sair da tela cheia' : 'Entrar em tela cheia', 'class="main"')))
         + line('Proporção da mesa', 'A mesa inteira cabe sem rolar. 16:9 serve à maioria dos celulares; em telas 16:10 sobram faixas nas laterais.',
           `<div class="row" role="group" aria-label="Proporção da tela">${[['auto', 'Automática'], ['16:9', '16:9'], ['16:10', '16:10']].map(([v, l]) => btn('fit', l, `class="chip ${ui.fit === v ? 'on' : ''}" data-v="${v}" aria-pressed="${ui.fit === v}"`)).join('')}</div>`)
+        + line('Desempenho', `Para celulares mais fracos: tira desfoques, brilhos que piscam sem parar e partículas. As cartas e as animações de jogada continuam. ${ui.leve === 'auto' ? (fraco() ? 'Neste aparelho, o automático está ligado.' : 'Neste aparelho, o automático está desligado.') : ''}`,
+          `<div class="row" role="group" aria-label="Modo desempenho">${[['auto', 'Automático'], ['on', 'Ligado'], ['off', 'Desligado']].map(([v, l]) => btn('desempenho', l, `class="chip ${ui.leve === v ? 'on' : ''}" data-v="${v}" aria-pressed="${ui.leve === v}"`)).join('')}</div>`)
         + (ui.screenNote ? `<p class="muted" role="status">${ui.screenNote}</p>` : '');
     } else if (tab === 'audio') {
       const vol = (k, label) => `<div class="vol"><input type="range" min="0" max="100" step="5" id="vol-${k}" value="${Math.round(window.Fx.volume(k) * 100)}" aria-label="${label}"><output id="out-${k}">${Math.round(window.Fx.volume(k) * 100)}%</output></div>`;
@@ -7678,6 +7696,56 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
   }
 
   let renders = 0;
+  /* Redesenho econômico: compara a tela nova com a atual e troca só o que mudou.
+     As imagens não são decodificadas de novo, animações em curso não reiniciam e o celular trabalha menos.
+     O resultado é o mesmo HTML que antes (montado do zero a cada vez); só o caminho até ele é mais curto. */
+  const tpl = document.createElement('template');
+  const keyOf = n => n.nodeType === 1 ? (n.getAttribute('data-uid') ? n.nodeName + '#' + n.getAttribute('data-uid') : null) : null;
+  function sameAttrs(a, b) {
+    const ba = b.attributes;
+    for (let i = a.attributes.length - 1; i >= 0; i--) { const n = a.attributes[i].name; if (!b.hasAttribute(n)) a.removeAttribute(n); }
+    for (let i = 0; i < ba.length; i++) { const { name, value } = ba[i]; if (a.getAttribute(name) !== value) a.setAttribute(name, value); }
+    if (a.nodeName === 'INPUT' && a !== document.activeElement) {
+      if (a.type === 'checkbox' || a.type === 'radio') a.checked = b.hasAttribute('checked');
+      else if (a.value !== (b.getAttribute('value') || '')) a.value = b.getAttribute('value') || '';
+    }
+    if (a.nodeName === 'TEXTAREA' && a !== document.activeElement && a.value !== b.value) a.value = b.value;
+  }
+  function patch(a, b) {
+    if (a.nodeType !== b.nodeType || a.nodeName !== b.nodeName) return false;
+    if (a.nodeType === 3 || a.nodeType === 8) { if (a.nodeValue !== b.nodeValue) a.nodeValue = b.nodeValue; return true; }
+    sameAttrs(a, b);
+    kids(a, b);
+    return true;
+  }
+  function kids(parent, from) {
+    const keyed = new Map();
+    for (let c = parent.firstChild; c; c = c.nextSibling) { const k = keyOf(c); if (k) keyed.set(k, c); }
+    let cur = parent.firstChild;
+    for (let n = from.firstChild; n;) {
+      const next = n.nextSibling, k = keyOf(n);
+      let use = k ? keyed.get(k) : cur && !keyOf(cur) ? cur : null;
+      if (use && k) keyed.delete(k);
+      if (use && patch(use, n)) { if (use !== cur) parent.insertBefore(use, cur); else cur = cur.nextSibling; }
+      else parent.insertBefore(n, cur);
+      n = next;
+    }
+    while (cur) { const next = cur.nextSibling; parent.removeChild(cur); cur = next; }
+  }
+  /* na primeira vez a tela é montada do zero */
+  function paint(html) {
+    if (!app.firstChild) { app.innerHTML = html; return; }
+    tpl.innerHTML = html;
+    try { kids(app, tpl.content); }
+    catch (e) { app.innerHTML = html; }
+    /* conferência usada nos testes automáticos: a tela tem de sair igual à montada do zero */
+    if (window.__confereTela) {
+      tpl.innerHTML = html;
+      const a = [...tpl.content.childNodes], b = [...app.childNodes];
+      if (a.length !== b.length || a.some((n, i) => !n.isEqualNode(b[i]))) window.__confereTela(tpl.innerHTML, app.innerHTML);
+    }
+  }
+
   function render() {
     renders++;
     /* durante a animação a mesa é dela; ao terminar, redesenha com o estado atual */
@@ -7740,7 +7808,7 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
     if (ui.screen === 'home' && ui.heroPick) out += heroView();
     if (ui.screen === 'home' && ui.coverFor) out += coverView();
     if (ui.contaOpen) out += contaView();
-    app.innerHTML = out;
+    paint(out);
     document.body.classList.toggle('jogo', !!app.querySelector('.mesa'));
     if (!ui.net) window.Chat.reset();
     const hand1 = app.querySelector('.hand');
@@ -7918,6 +7986,7 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
     toggleRepeat: () => window.Fx.toggleRepeat(),
     cancelload: () => { clearTimeout(ui.introT); ui.intro = null; store.set('save', null); leaveNet(); ui.screen = 'home'; ui.bot = null; clearTimeout(ui.botT); clearSelection(); },
     fit: d => { ui.fit = d.v; store.set('fit', d.v); applyFit(); },
+    desempenho: d => { ui.leve = d.v; store.set('desempenho', d.v); applyLeve(); },
     fullscreen: () => { if (document.fullscreenElement) { document.exitFullscreen(); ui.settings = false; } else goFull(false); },
     talk: () => window.Talk.toggle(),
     continue: () => {
@@ -8330,6 +8399,13 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
   });
 
   /* tamanho da área da mesa: a janela inteira ou uma caixa 16:9 / 16:10 centralizada */
+  /* modo Desempenho: tira desfoques, brilhos animados e partículas (celulares mais fracos).
+     Automático liga sozinho em aparelhos com pouca memória ou poucos núcleos. */
+  const fraco = () => (navigator.deviceMemory || 8) <= 3 || (navigator.hardwareConcurrency || 8) <= 4;
+  const leveOn = () => ui.leve === 'on' || (ui.leve === 'auto' && fraco());
+  function applyLeve() { document.body.classList.toggle('leve', leveOn()); }
+  applyLeve();
+
   function applyFit() {
     const W = root_.innerWidth, H = root_.innerHeight, ratio = ui.fit === '16:9' ? 16 / 9 : ui.fit === '16:10' ? 1.6 : 0;
     let bw = W, bh = H;
