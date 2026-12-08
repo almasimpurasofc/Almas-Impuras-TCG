@@ -518,9 +518,47 @@
 
   /* d20 de cada lado: giram, param no resultado; empate rola de novo */
   const D20 = '<svg viewBox="0 0 100 112" aria-hidden="true"><path class="face" d="M50 3 96 30V82L50 109 4 82V30Z"/><path d="M50 3 22 70H78ZM4 30 22 70 4 82M96 30 78 70 96 82M22 70 50 109 78 70M4 30 50 3 96 30"/></svg>';
-  function diceScene(rolls, names, winner) {
-    const quiet = calm();
-    const die = i => '<span class="dado-lado"><span class="d20">' + D20 + '<b>?</b></span><span class="dado-nome">' + escape(names[i]) + '</span></span>';
+  /* d20 em 3D: icosaedro de 20 triângulos posicionados com matrix3d; a face 0 fica de frente quando para */
+  const ICO = (() => {
+    const f = (1 + Math.sqrt(5)) / 2, V = [];
+    for (const a of [-1, 1]) for (const b of [-1, 1]) { V.push([0, a, b * f], [a, b * f, 0], [b * f, 0, a]); }
+    const d = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]), F = [];
+    for (let i = 0; i < 12; i++) for (let j = i + 1; j < 12; j++) for (let k = j + 1; k < 12; k++)
+      if ([d(V[i], V[j]), d(V[j], V[k]), d(V[i], V[k])].every(x => Math.abs(x - 2) < 1e-6)) F.push([i, j, k]);
+    const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+    const norm = a => { const l = Math.hypot(...a); return a.map(x => x / l); }, dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+    const cen = t => [0, 1, 2].map(k => (t[0][k] + t[1][k] + t[2][k]) / 3);
+    /* gira tudo para a face 0 olhar para a câmera (+z) com um vértice para cima */
+    const n0 = norm(cen(F[0].map(i => V[i])));
+    const axis = cross(n0, [0, 0, 1]), s = Math.hypot(...axis), c = n0[2];
+    const rot = (v, ax, cs, sn) => { const k = norm(ax), kv = cross(k, v), kd = dot(k, v); return [0, 1, 2].map(i => v[i] * cs + kv[i] * sn + k[i] * kd * (1 - cs)); };
+    let W = s > 1e-9 ? V.map(v => rot(v, axis, c, s)) : V.slice();
+    const top = W[F[0][0]], c0 = cen(F[0].map(i => W[i])), ang = Math.atan2(top[0] - c0[0], -(top[1] - c0[1]));
+    W = W.map(v => rot(v, [0, 0, 1], Math.cos(ang), -Math.sin(ang)));
+    return F.map(tri => {
+      let [A, B, C] = tri.map(i => W[i]);
+      const cc = cen([A, B, C]);
+      if (dot(cross(sub(B, A), sub(C, A)), cc) < 0) [A, B] = [B, A];
+      /* C fica "para cima" na face 0 */
+      if (tri === F[0]) { const pts = [A, B, C].sort((p, q) => p[1] - q[1]); C = pts[0]; [A, B] = pts[1][0] < pts[2][0] ? [pts[1], pts[2]] : [pts[2], pts[1]]; }
+      return { A, B, C, n: norm(cc) };
+    });
+  })();
+  function d20html(light) {
+    const S = 34, Wd = 2 * S, H = Wd * Math.sqrt(3) / 2, L = [-0.4, -0.6, 0.7];
+    const faces = ICO.map((fc, i) => {
+      const sc = v => v.map(x => x * S), A = sc(fc.A), B = sc(fc.B), C = sc(fc.C);
+      const ex = [0, 1, 2].map(k => (B[k] - A[k]) / Wd), mid = [0, 1, 2].map(k => C[k] - (A[k] + B[k]) / 2), ey = mid.map(x => -x / H);
+      const o = [0, 1, 2].map(k => A[k] - H * ey[k]);
+      const m = [ex[0], ex[1], ex[2], 0, ey[0], ey[1], ey[2], 0, fc.n[0], fc.n[1], fc.n[2], 0, o[0], o[1], o[2], 1].map(x => +x.toFixed(4)).join(',');
+      const lit = Math.max(0, fc.n[0] * L[0] + fc.n[1] * L[1] + fc.n[2] * L[2]);
+      return '<i class="fc" style="width:' + Wd + 'px;height:' + H.toFixed(2) + 'px;transform:matrix3d(' + m + ');--l:' + (0.45 + 0.55 * lit).toFixed(2) + '">' + (i === 0 ? '<b>?</b>' : '<em>' + (i + 1) + '</em>') + '</i>';
+    }).join('');
+    return '<span class="ico ' + (light ? 'luz' : 'trevas') + '">' + faces + '</span>';
+  }
+  function diceScene(rolls, names, winner, viewer) {
+    const quiet = calm(), me = viewer === null || viewer === undefined ? 0 : viewer;
+    const die = i => '<span class="dado-lado"><span class="d20 d3">' + d20html(i === me) + '</span><span class="dado-nome">' + escape(names[i]) + '</span></span>';
     scene({
       kind: 'dado', sound: 'begin', time: quiet ? 2600 : rolls.length * 2200 + 900, label: names[winner] + ' começa com a ficha de ataque',
       html: '<span class="lv-title">Quem começa?</span><span class="dados">' + die(0) + die(1) + '</span><span class="lv-who" role="status">Rolando os dados…</span>',
@@ -1280,7 +1318,7 @@
       const fresh = mine.filter(c => !seen.has(c.uid));
       /* compra de verdade (o baralho diminuiu) é mostrada no centro; carta criada vai direto */
       const drawn = old && fresh.length <= 2 && state.players[viewer].deck.length < old.decks[viewer];
-      fresh.forEach((c, i) => {
+      if (state.phase !== 'mulligan') fresh.forEach((c, i) => {
         const el = app.querySelector('.hcard [data-uid="' + c.uid + '"]');
         if (el && deck) drawCard(app, c.uid, c.id, deck, el.getBoundingClientRect(), (old && state.round > old.round && drawn ? 1450 : 0) + i * (drawn ? 1500 : 160), i > 0, drawn);
       });
@@ -1306,8 +1344,8 @@
     if (!card) return;
     play('draw');
     if (calm()) return;
-    const to = card.getBoundingClientRect();
-    card.animate([{ transform: from(rect, to) + ' rotate(-7deg)' }, { transform: 'translateY(-10px) scale(1.05) rotate(1.5deg)', offset: 0.7 }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.25,.8,.35,1)' });
+    const target = card.closest('.carrossel') || card, to = target.getBoundingClientRect();
+    target.animate([{ transform: from(rect, to) + ' rotate(-7deg)' }, { transform: 'translateY(-10px) scale(1.05) rotate(1.5deg)', offset: 0.7 }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.25,.8,.35,1)' });
     card.closest('.overlay').animate([{ backgroundColor: 'transparent' }, {}], { duration: 300 });
   }
 
@@ -1317,7 +1355,7 @@
     const E = root.Engine;
     const next = snapshot(state, E.whoActs(state)), events = diff(last, next, E.CARDS);
     if (state.phase === 'mulligan' && (!last || last.phase !== 'mulligan')) {
-      if (state.dice) diceScene(state.dice, state.players.map(p => p.name), state.attackToken);
+      if (state.dice) diceScene(state.dice, state.players.map(p => p.name), state.attackToken, viewer);
     }
     last = next;
     const done = new Set();

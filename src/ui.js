@@ -1135,8 +1135,8 @@
       if (age >= 3000 && (!ui.net || ui.net.status === 'on')) { it.stage = 'vs'; it.t0 = Date.now(); render(); next = 3200; }
       else { render(); next = 1000; }
     } else if (it.stage === 'vs') {
-      if (age >= 3200) { it.stage = 'arena'; it.t0 = Date.now(); render(); next = 2700; } else next = 3200 - age;
-    } else if (age >= 2700) { ui.intro = null; render(); return; } else next = 2700 - age;
+      if (age >= 3200) { it.stage = 'arena'; it.t0 = Date.now(); render(); next = 4300; } else next = 3200 - age;
+    } else if (age >= 4300) { ui.intro = null; render(); return; } else next = 4300 - age;
     ui.introT = setTimeout(introTick, next);
   }
 
@@ -1254,7 +1254,7 @@
           id = card.id;
           const check = E.canPlay(state, ui.viewer, card.uid);
           extra = check.ok ? `<p>Custo agora: <b>${E.costOf(card)}</b></p>` : `<p class="muted">${esc(check.reason)}</p>`;
-          action = btn('play', `Jogar ${esc(C[card.id].short)}`, `class="main" data-uid="${card.uid}" ${check.ok && myTurn() ? '' : 'disabled'}`);
+          extra += '<p class="muted dica-zoom">Arraste a carta da mão para o campo para jogar.</p>';
         }
       }
     }
@@ -1263,7 +1263,7 @@
       extra = `<p>No baralho: <b>${n}</b> de 3${no && n < 3 ? `. <span class="muted">${esc(no)}</span>` : ''}</p>`;
       action = btn('pick', 'Adicionar', `class="main" data-id="${id}" ${no ? 'disabled' : ''}`) + btn('less', 'Tirar uma', `data-id="${id}" ${n ? '' : 'disabled'}`);
     }
-    return overlay(`${gallery(id)}${extra}<div class="row center">${action}${btn('close', 'Fechar')}</div>`, 'tela');
+    return overlay(`${gallery(id)}${extra}${action ? `<div class="row center">${action}</div>` : ''}<p class="muted fechar-dica">Toque fora da carta para fechar</p>`, 'tela zoomtela');
   }
 
   function rules() {
@@ -1969,6 +1969,11 @@
   for (const type of ['touchend', 'touchcancel']) app.addEventListener(type, () => lift(null), { passive: true });
 
   app.addEventListener('click', ev => {
+    /* carta ampliada: tocar em área vazia fecha */
+    if (ui.zoom && ev.target.closest('.overlay.zoomtela') && !ev.target.closest('button,a,input,.bigcard,.carrossel,.slide')) {
+      if (Date.now() - dropped < 250) return;
+      ui.zoom = null; ui.handOpen = false; render(); return;
+    }
     /* o toque que sobra depois de soltar não conta */
     if (Date.now() - dropped < 250) return;
     if (swallow) { swallow = false; return; }

@@ -898,7 +898,7 @@ input[type=email],input[type=password]{width:100%;font:600 15px var(--body);back
 .cluster{position:absolute;left:50%;translate:-50% 0;display:flex;flex-direction:column;align-items:center;gap:6px;opacity:0;animation:aparece .5s .1s ease-out forwards}
 .cluster.foe{top:12%}.cluster.me{bottom:12%}
 .cluster .champs img{height:clamp(66px,26vh,150px)}
-.cluster.go{animation:aparece .1s forwards,voa .9s 1.5s cubic-bezier(.55,0,.85,.45) forwards}
+.cluster.go{animation:aparece .1s forwards,voa .9s 3s cubic-bezier(.55,0,.85,.45) forwards}
 @keyframes aparece{to{opacity:1}}
 @keyframes voa{from{opacity:1;transform:none}to{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.1)}}
 @media (prefers-reduced-motion:reduce){.faixa,.vsmark,.cluster{animation:none!important;opacity:1}}
@@ -1205,6 +1205,35 @@ input[type=email],input[type=password]{width:100%;font:600 15px var(--body);back
 .overlay.escolha{background:#07020566}
 .overlay.escolha h2{font-size:clamp(20px,5vh,34px);text-shadow:0 2px 8px #000}
 .fx-rodada{z-index:3}
+/* carta ampliada sem relacionadas: mesmo tamanho das que têm */
+.overlay.tela .bigcard,.overlay .bigcard{width:min(calc(var(--bh,100vh) * .6 * .714),320px);max-width:none}
+.fechar-dica,.dica-zoom{margin:2px 0 0;font-size:12px;text-align:center}
+/* dados: fundo transparente e d20 em 3D (luz para quem vê, trevas para o oponente) */
+.dado{background:rgba(6,2,5,.35);backdrop-filter:blur(2px)}
+.d20.d3{width:clamp(110px,26vh,170px);aspect-ratio:1;perspective:700px;display:flex;align-items:center;justify-content:center}
+.ico{position:relative;width:0;height:0;transform-style:preserve-3d;transform:scale(calc(var(--z,1)));--z:1}
+.d20.d3{--z:1}
+@media (max-height:500px){.ico{--z:.75}}
+.ico .fc{position:absolute;left:0;top:0;transform-origin:0 0;clip-path:polygon(0 100%,100% 100%,50% 0);display:flex;align-items:flex-end;justify-content:center;padding-bottom:12%;box-sizing:border-box;backface-visibility:hidden}
+.ico.luz .fc{background:linear-gradient(160deg,#fffaf0,#f1dca0 60%,#c9a55a);filter:brightness(var(--l))}
+.ico.trevas .fc{background:linear-gradient(160deg,#6a4a92,#2a1440 60%,#0c0414);filter:brightness(calc(var(--l) + .25))}
+.ico .fc::after{content:"";position:absolute;inset:0;clip-path:polygon(0 100%,100% 100%,50% 0,50% 4%,3% 98%,97% 98%,50% 4%);background:#d3a85c}
+.ico.trevas .fc::after{background:#a77bff}
+.ico .fc em{font:700 13px var(--body);font-style:normal;opacity:.55}
+.ico.luz .fc em{color:#5a3e12}.ico.trevas .fc em{color:#e6d6ff}
+.ico .fc b{font:700 26px var(--body);position:static;translate:none;text-shadow:none}
+.ico.luz .fc b{color:#3a2408}.ico.trevas .fc b{color:#fff}
+.d20.d3.rolando .ico{animation:tomba .7s linear infinite}
+.d20.d3:not(.rolando) .ico{animation:assenta .45s cubic-bezier(.2,1.4,.4,1)}
+@keyframes tomba{from{transform:scale(var(--z)) rotateX(0) rotateY(0) rotateZ(0)}to{transform:scale(var(--z)) rotateX(360deg) rotateY(720deg) rotateZ(180deg)}}
+@keyframes assenta{from{transform:scale(var(--z)) rotateX(50deg) rotateY(-40deg)}to{transform:scale(var(--z))}}
+.d20.d3.venceu{filter:drop-shadow(0 0 18px var(--gold))}
+.d20.d3 svg{display:none}
+.ico .fc::after{content:none}
+.ico.trevas .fc{background:linear-gradient(160deg,#4a2f6e,#1c0c2e 60%,#07020c);filter:brightness(calc(var(--l) * 1.15 + .1))}
+.ico .fc b{position:relative;z-index:2;font-size:24px}
+.ico.trevas .fc b{color:#f2e6ff;text-shadow:0 0 6px #a77bff}
+.ico .fc b{top:auto;left:auto;right:auto;bottom:auto;translate:none;font-size:22px;line-height:1;margin-bottom:2px}.ico.luz .fc b{color:#3a2408;text-shadow:0 0 4px #fff8}
 </style>
 </head>
 <body>
@@ -3542,9 +3571,47 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
 
   /* d20 de cada lado: giram, param no resultado; empate rola de novo */
   const D20 = '<svg viewBox="0 0 100 112" aria-hidden="true"><path class="face" d="M50 3 96 30V82L50 109 4 82V30Z"/><path d="M50 3 22 70H78ZM4 30 22 70 4 82M96 30 78 70 96 82M22 70 50 109 78 70M4 30 50 3 96 30"/></svg>';
-  function diceScene(rolls, names, winner) {
-    const quiet = calm();
-    const die = i => '<span class="dado-lado"><span class="d20">' + D20 + '<b>?</b></span><span class="dado-nome">' + escape(names[i]) + '</span></span>';
+  /* d20 em 3D: icosaedro de 20 triângulos posicionados com matrix3d; a face 0 fica de frente quando para */
+  const ICO = (() => {
+    const f = (1 + Math.sqrt(5)) / 2, V = [];
+    for (const a of [-1, 1]) for (const b of [-1, 1]) { V.push([0, a, b * f], [a, b * f, 0], [b * f, 0, a]); }
+    const d = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]), F = [];
+    for (let i = 0; i < 12; i++) for (let j = i + 1; j < 12; j++) for (let k = j + 1; k < 12; k++)
+      if ([d(V[i], V[j]), d(V[j], V[k]), d(V[i], V[k])].every(x => Math.abs(x - 2) < 1e-6)) F.push([i, j, k]);
+    const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+    const norm = a => { const l = Math.hypot(...a); return a.map(x => x / l); }, dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+    const cen = t => [0, 1, 2].map(k => (t[0][k] + t[1][k] + t[2][k]) / 3);
+    /* gira tudo para a face 0 olhar para a câmera (+z) com um vértice para cima */
+    const n0 = norm(cen(F[0].map(i => V[i])));
+    const axis = cross(n0, [0, 0, 1]), s = Math.hypot(...axis), c = n0[2];
+    const rot = (v, ax, cs, sn) => { const k = norm(ax), kv = cross(k, v), kd = dot(k, v); return [0, 1, 2].map(i => v[i] * cs + kv[i] * sn + k[i] * kd * (1 - cs)); };
+    let W = s > 1e-9 ? V.map(v => rot(v, axis, c, s)) : V.slice();
+    const top = W[F[0][0]], c0 = cen(F[0].map(i => W[i])), ang = Math.atan2(top[0] - c0[0], -(top[1] - c0[1]));
+    W = W.map(v => rot(v, [0, 0, 1], Math.cos(ang), -Math.sin(ang)));
+    return F.map(tri => {
+      let [A, B, C] = tri.map(i => W[i]);
+      const cc = cen([A, B, C]);
+      if (dot(cross(sub(B, A), sub(C, A)), cc) < 0) [A, B] = [B, A];
+      /* C fica "para cima" na face 0 */
+      if (tri === F[0]) { const pts = [A, B, C].sort((p, q) => p[1] - q[1]); C = pts[0]; [A, B] = pts[1][0] < pts[2][0] ? [pts[1], pts[2]] : [pts[2], pts[1]]; }
+      return { A, B, C, n: norm(cc) };
+    });
+  })();
+  function d20html(light) {
+    const S = 34, Wd = 2 * S, H = Wd * Math.sqrt(3) / 2, L = [-0.4, -0.6, 0.7];
+    const faces = ICO.map((fc, i) => {
+      const sc = v => v.map(x => x * S), A = sc(fc.A), B = sc(fc.B), C = sc(fc.C);
+      const ex = [0, 1, 2].map(k => (B[k] - A[k]) / Wd), mid = [0, 1, 2].map(k => C[k] - (A[k] + B[k]) / 2), ey = mid.map(x => -x / H);
+      const o = [0, 1, 2].map(k => A[k] - H * ey[k]);
+      const m = [ex[0], ex[1], ex[2], 0, ey[0], ey[1], ey[2], 0, fc.n[0], fc.n[1], fc.n[2], 0, o[0], o[1], o[2], 1].map(x => +x.toFixed(4)).join(',');
+      const lit = Math.max(0, fc.n[0] * L[0] + fc.n[1] * L[1] + fc.n[2] * L[2]);
+      return '<i class="fc" style="width:' + Wd + 'px;height:' + H.toFixed(2) + 'px;transform:matrix3d(' + m + ');--l:' + (0.45 + 0.55 * lit).toFixed(2) + '">' + (i === 0 ? '<b>?</b>' : '<em>' + (i + 1) + '</em>') + '</i>';
+    }).join('');
+    return '<span class="ico ' + (light ? 'luz' : 'trevas') + '">' + faces + '</span>';
+  }
+  function diceScene(rolls, names, winner, viewer) {
+    const quiet = calm(), me = viewer === null || viewer === undefined ? 0 : viewer;
+    const die = i => '<span class="dado-lado"><span class="d20 d3">' + d20html(i === me) + '</span><span class="dado-nome">' + escape(names[i]) + '</span></span>';
     scene({
       kind: 'dado', sound: 'begin', time: quiet ? 2600 : rolls.length * 2200 + 900, label: names[winner] + ' começa com a ficha de ataque',
       html: '<span class="lv-title">Quem começa?</span><span class="dados">' + die(0) + die(1) + '</span><span class="lv-who" role="status">Rolando os dados…</span>',
@@ -4304,7 +4371,7 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
       const fresh = mine.filter(c => !seen.has(c.uid));
       /* compra de verdade (o baralho diminuiu) é mostrada no centro; carta criada vai direto */
       const drawn = old && fresh.length <= 2 && state.players[viewer].deck.length < old.decks[viewer];
-      fresh.forEach((c, i) => {
+      if (state.phase !== 'mulligan') fresh.forEach((c, i) => {
         const el = app.querySelector('.hcard [data-uid="' + c.uid + '"]');
         if (el && deck) drawCard(app, c.uid, c.id, deck, el.getBoundingClientRect(), (old && state.round > old.round && drawn ? 1450 : 0) + i * (drawn ? 1500 : 160), i > 0, drawn);
       });
@@ -4330,8 +4397,8 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
     if (!card) return;
     play('draw');
     if (calm()) return;
-    const to = card.getBoundingClientRect();
-    card.animate([{ transform: from(rect, to) + ' rotate(-7deg)' }, { transform: 'translateY(-10px) scale(1.05) rotate(1.5deg)', offset: 0.7 }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.25,.8,.35,1)' });
+    const target = card.closest('.carrossel') || card, to = target.getBoundingClientRect();
+    target.animate([{ transform: from(rect, to) + ' rotate(-7deg)' }, { transform: 'translateY(-10px) scale(1.05) rotate(1.5deg)', offset: 0.7 }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.25,.8,.35,1)' });
     card.closest('.overlay').animate([{ backgroundColor: 'transparent' }, {}], { duration: 300 });
   }
 
@@ -4341,7 +4408,7 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
     const E = root.Engine;
     const next = snapshot(state, E.whoActs(state)), events = diff(last, next, E.CARDS);
     if (state.phase === 'mulligan' && (!last || last.phase !== 'mulligan')) {
-      if (state.dice) diceScene(state.dice, state.players.map(p => p.name), state.attackToken);
+      if (state.dice) diceScene(state.dice, state.players.map(p => p.name), state.attackToken, viewer);
     }
     last = next;
     const done = new Set();
@@ -5974,8 +6041,8 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
       if (age >= 3000 && (!ui.net || ui.net.status === 'on')) { it.stage = 'vs'; it.t0 = Date.now(); render(); next = 3200; }
       else { render(); next = 1000; }
     } else if (it.stage === 'vs') {
-      if (age >= 3200) { it.stage = 'arena'; it.t0 = Date.now(); render(); next = 2700; } else next = 3200 - age;
-    } else if (age >= 2700) { ui.intro = null; render(); return; } else next = 2700 - age;
+      if (age >= 3200) { it.stage = 'arena'; it.t0 = Date.now(); render(); next = 4300; } else next = 3200 - age;
+    } else if (age >= 4300) { ui.intro = null; render(); return; } else next = 4300 - age;
     ui.introT = setTimeout(introTick, next);
   }
 
@@ -6093,7 +6160,7 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
           id = card.id;
           const check = E.canPlay(state, ui.viewer, card.uid);
           extra = check.ok ? `<p>Custo agora: <b>${E.costOf(card)}</b></p>` : `<p class="muted">${esc(check.reason)}</p>`;
-          action = btn('play', `Jogar ${esc(C[card.id].short)}`, `class="main" data-uid="${card.uid}" ${check.ok && myTurn() ? '' : 'disabled'}`);
+          extra += '<p class="muted dica-zoom">Arraste a carta da mão para o campo para jogar.</p>';
         }
       }
     }
@@ -6102,7 +6169,7 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
       extra = `<p>No baralho: <b>${n}</b> de 3${no && n < 3 ? `. <span class="muted">${esc(no)}</span>` : ''}</p>`;
       action = btn('pick', 'Adicionar', `class="main" data-id="${id}" ${no ? 'disabled' : ''}`) + btn('less', 'Tirar uma', `data-id="${id}" ${n ? '' : 'disabled'}`);
     }
-    return overlay(`${gallery(id)}${extra}<div class="row center">${action}${btn('close', 'Fechar')}</div>`, 'tela');
+    return overlay(`${gallery(id)}${extra}${action ? `<div class="row center">${action}</div>` : ''}<p class="muted fechar-dica">Toque fora da carta para fechar</p>`, 'tela zoomtela');
   }
 
   function rules() {
@@ -6808,6 +6875,11 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
   for (const type of ['touchend', 'touchcancel']) app.addEventListener(type, () => lift(null), { passive: true });
 
   app.addEventListener('click', ev => {
+    /* carta ampliada: tocar em área vazia fecha */
+    if (ui.zoom && ev.target.closest('.overlay.zoomtela') && !ev.target.closest('button,a,input,.bigcard,.carrossel,.slide')) {
+      if (Date.now() - dropped < 250) return;
+      ui.zoom = null; ui.handOpen = false; render(); return;
+    }
     /* o toque que sobra depois de soltar não conta */
     if (Date.now() - dropped < 250) return;
     if (swallow) { swallow = false; return; }
