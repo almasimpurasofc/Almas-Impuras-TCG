@@ -2206,7 +2206,7 @@ body.leve .desafio-in .selo,body.leve .amigo.st-procura .ponto{animation:none}
 .login-box.verificando{align-items:center;padding:28px 30px 26px}
 .login-roda{width:54px;height:54px;border-radius:50%;border:3px solid #d3a85c30;border-top-color:var(--ouro2);border-right-color:var(--ouro);animation:login-gira 1s linear infinite;margin:6px 0}
 @keyframes login-gira{to{transform:rotate(360deg)}}
-@media (max-height:460px){.login-box{gap:5px;padding:12px 20px}.login-box:not(.verificando) .marca{display:none}.login-box input{padding-block:6px}.login-box .aviso-convidado{padding:5px 8px}.login-box .marca{width:150px}.login-box h2{font-size:20px}}
+@media (max-height:600px){.login-box{gap:5px;padding:12px 20px}.login-box:not(.verificando) .marca{display:none}.login-box input{padding-block:6px}.login-box .aviso-convidado{padding:5px 8px}.login-box .marca{width:150px}.login-box h2{font-size:20px}}
 @media (prefers-reduced-motion:reduce){.login-roda{animation:none}}
 #notificacoes{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:9000;display:flex;flex-direction:column;gap:8px;width:min(520px,92vw);pointer-events:none}
 .notificacao{pointer-events:auto;display:flex;gap:10px;align-items:center;padding:10px 14px;border-radius:8px;background:linear-gradient(180deg,#2e101be8,#170409f0);
@@ -2232,19 +2232,22 @@ body.leve .desafio-in .selo,body.leve .amigo.st-procura .ponto{animation:none}
 .login-box .convidado{border-top:0;padding-top:16px;background:var(--divisor) center top/min(200px,60%) 12px no-repeat}
 .login-box .aviso-convidado{background:rgba(10,2,5,.45);border-color:#d3a85c55}
 .login-box.verificando h2{background:none}
-@media (max-height:460px){
-  .login-box:not(.verificando){display:grid;grid-template-columns:1fr 1fr;column-gap:22px;row-gap:6px;width:min(760px,94vw);align-content:center;margin:10px 0}
+@media (max-height:600px){
+  .login-box:not(.verificando){display:grid;grid-template-columns:1fr 1fr;column-gap:22px;row-gap:6px;width:min(760px,94vw);align-content:center;margin:auto}
   .login-box:not(.verificando)>*{grid-column:1}
   .login-box:not(.verificando)>h2+p.muted,.login-box .ou{display:none}
   .login-box:not(.verificando) .convidado{grid-column:2;grid-row:1 / span 9;align-self:center;margin:0;padding:0 0 0 18px;background:none;border-left:1px solid #d3a85c55}
   .login-box input,.login-box button{min-height:34px}
 }
+/* a caixa cresce com o conteúdo e a tela rola, em vez do conteúdo vazar da moldura */
+.login-tela{align-items:flex-start;justify-content:flex-start}
+.login-box{max-height:none;flex:none;margin:auto}
 </style>
 </head>
 <body>
 <div id="app"></div>
 <script>
-const BUILD='1bf5cb77';
+const BUILD='20e3b3f2';
 const VERSAO={"numero": "0.1.3", "fase": "Alpha", "nome": "Alpha 0.1.3"};
 </script>
 <script>
@@ -7396,7 +7399,7 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
   /* notas de atualização (a mais nova primeiro); o ponto dourado some depois de lidas */
   const NOTAS = [
     ['Alpha 0.1.3', [
-      ['Correção de bug emergencial', ['Nos aplicativos (Android e Windows), o jogo ficava preso para sempre na tela "Fazendo login..." logo depois da abertura e não chegava à tela inicial. Agora o login termina normalmente.', 'Proteção extra: se o login demorar, o jogo segue depois de alguns segundos e avisa que o progresso fica salvo só no aparelho.']]
+      ['Correção de bug emergencial', ['Nos aplicativos (Android e Windows), o jogo ficava preso para sempre na tela "Fazendo login..." logo depois da abertura e não chegava à tela inicial. Agora o login termina normalmente.', 'Proteção extra: se o login demorar, o jogo segue depois de alguns segundos e avisa que o progresso fica salvo só no aparelho.', 'A tela de login não sai mais da moldura em celulares: em telas baixas ela se divide em duas colunas.']]
     ]],
     ['Alpha 0.1.2', [
       ['Login', ['Ao abrir o jogo, a tela "Fazendo login..." confere sua conta e sincroniza o progresso.', 'Sem conta conectada: tela para entrar, criar conta ou entrar como convidado (convidado salva só neste aparelho).', 'Avisos quando o login falha ou não há internet.']],
