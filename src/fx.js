@@ -718,6 +718,44 @@
     return items.length * 180 + 640;
   }
 
+  /* carta criada do nada: brilho e partículas no lugar dela na mão */
+  function conjure(app, uid, id, target, wait) {
+    const real = target.closest('.hcard') || target;
+    const hr = real.getBoundingClientRect(), w = hr.width || 100, h = w * 7 / 5;
+    /* aparece acima da mão, inteira na tela, e desce para o lugar dela */
+    const to = { left: Math.min(hr.left, root.innerWidth - w - 8), top: Math.min(hr.top, root.innerHeight - h - 24), width: w, height: h };
+    const down = (hr.top - to.top) + 'px';
+    flying.add(uid);
+    real.style.visibility = 'hidden';
+    const el = make('fx-conjura', '<img alt="" src="' + IMG_FULL[id] + '">');
+    put(el, to, wait + 1200);
+    el.animate([{ opacity: 0, transform: 'translateY(-30px) scale(.4) rotate(-8deg)', filter: 'brightness(4) blur(6px)' }, { opacity: 1, transform: 'translateY(-46px) scale(1.15)', filter: 'brightness(2.2) blur(1px)', offset: 0.45 }, { opacity: 1, transform: 'none', filter: 'none', offset: 0.75 }, { opacity: 0.6, transform: 'translateY(' + down + ')', filter: 'none' }], { duration: 1100, delay: wait, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'both' });
+    const c = center(to);
+    setTimeout(() => { play('rise'); for (let i = 0; i < 10; i++) { const s = make('fx-faisca'); s.style.cssText = 'left:' + c.x + 'px;top:' + (c.y - 40) + 'px'; put(s, null, 800); const a = i / 10 * Math.PI * 2; s.animate([{ transform: 'translate(-50%,-50%) scale(1)', opacity: 1 }, { transform: 'translate(calc(-50% + ' + Math.cos(a) * 60 + 'px),calc(-50% + ' + Math.sin(a) * 60 + 'px)) scale(.2)', opacity: 0 }], { duration: 700, easing: 'ease-out' }); } }, wait + 200);
+    setTimeout(() => { flying.delete(uid); const r = app.querySelector('.hcard [data-uid="' + uid + '"]'); if (r) r.parentNode.style.visibility = ''; real.style.visibility = ''; }, wait + 950);
+  }
+
+  /* cartas vão para o baralho de quem as recebeu e embaralham lá */
+  function intoDeck(app, list, viewer) {
+    if (showing || waiting.length) { setTimeout(() => intoDeck(app, list, viewer), 250); return; }
+    const w = Math.min(root.innerHeight * 0.34 * 5 / 7, 170), h = w * 7 / 5, gap = 14;
+    const total = list.length * w + (list.length - 1) * gap;
+    list.forEach((x, i) => {
+      const hud = app.querySelectorAll('.hud')[viewer === null || x.p === viewer ? 1 : 0], d = hud && (hud.querySelector('.deckpile .back') || hud.querySelector('.deckpile'));
+      if (!d) return;
+      const deck = d.getBoundingClientRect();
+      const box = { left: (root.innerWidth - total) / 2 + i * (w + gap), top: (root.innerHeight - h) / 2, width: w, height: h };
+      const el = make('fx-draw', '<div class="fx-flip"><img alt="" src="' + IMG_BACK + '"><img alt="" class="face" src="' + IMG_FULL[x.id] + '"></div>');
+      put(el, box, 2700);
+      const opt = { duration: 2500, delay: i * 120, easing: 'ease-in-out', fill: 'both' };
+      el.animate([{ transform: 'scale(.3)', opacity: 0 }, { transform: 'scale(1.05)', opacity: 1, offset: 0.12 }, { transform: 'none', offset: 0.2 }, { transform: 'none', offset: 0.55 }, { transform: from(deck, box) + ' rotate(12deg)', opacity: 1, offset: 0.85 }, { transform: from(deck, box), opacity: 0 }], opt);
+      el.firstChild.animate([{ transform: 'rotateY(180deg)' }, { transform: 'rotateY(180deg)', offset: 0.6 }, { transform: 'rotateY(0)', offset: 0.75 }, { transform: 'rotateY(0)' }], opt);
+      if (i === 0) { play('rise'); setTimeout(() => play('draw'), 1500); }
+      /* o baralho tremido, como embaralhando */
+      setTimeout(() => d.closest('.deckpile').animate([0, -5, 5, -4, 4, -2, 0].map((x, k) => ({ transform: 'translateX(' + x + 'px) rotate(' + (k % 2 ? 4 : -4) * (x ? 1 : 0) + 'deg)' })), { duration: 500 }), 2200 + i * 120);
+    });
+  }
+
   function spellFlash(id, who) {
     const el = make('fx-spell', '<img alt="" src="' + IMG_FULL[id] + '"><span></span>');
     el.lastChild.textContent = who;
@@ -1318,8 +1356,11 @@
       const fresh = mine.filter(c => !seen.has(c.uid));
       /* compra de verdade (o baralho diminuiu) é mostrada no centro; carta criada vai direto */
       const drawn = old && fresh.length <= 2 && state.players[viewer].deck.length < old.decks[viewer];
+      /* quantas vieram do baralho; o resto foi criado do nada */
+      const fromDeck = old ? Math.max(0, old.decks[viewer] - state.players[viewer].deck.length) : fresh.length;
       if (state.phase !== 'mulligan') fresh.forEach((c, i) => {
         const el = app.querySelector('.hcard [data-uid="' + c.uid + '"]');
+        if (el && old && i >= fromDeck) { conjure(app, c.uid, c.id, el, (i - fromDeck) * 260); return; }
         if (el && deck) drawCard(app, c.uid, c.id, deck, el.getBoundingClientRect(), (old && state.round > old.round && drawn ? 1450 : 0) + i * (drawn ? 1500 : 160), i > 0, drawn);
       });
       const foe = 1 - viewer, deckFoe = deckAt(foe);
@@ -1328,13 +1369,19 @@
         el.animate([{ transform: 'none', opacity: 1 }, { transform: 'translate(90px,10px) rotate(14deg) scale(1.3)', opacity: 1, offset: 0.6 }, { transform: 'translate(120px,0) rotate(20deg) scale(.6)', opacity: 0 }], { duration: 750, fill: 'both' });
       }
     }
+    /* cartas criadas dentro do baralho (Timur, Baldric, Amalia): aparecem, voam para o baralho e embaralham */
+    const seenDeck = old ? old.toDeckN || 0 : (state.toDeckN || 0);
+    if (!quiet && state.toDeck) {
+      const novos = state.toDeck.filter(x => x.n > seenDeck);
+      if (novos.length) intoDeck(app, novos, viewer);
+    }
     for (const uid of flying) { const el = app.querySelector('.hcard [data-uid="' + uid + '"]'); if (el) el.parentNode.style.visibility = 'hidden'; }
     hands[viewer] = new Set(mine.map(c => c.uid));
 
     mem = {
       key, round: state.round, log: state.logCount, viewer, actor: E.whoActs(state), combat: !!state.combat, units, hands,
       token: state.attackToken, rally: state.players.map(p => !!p.rally), decks: state.players.map(p => p.deck.length),
-      alma: state.players.map(p => p.alma), grave: state.players.map(p => p.graveyard.length), count: state.players.map(p => p.hand.length)
+      alma: state.players.map(p => p.alma), toDeckN: state.toDeckN || 0, grave: state.players.map(p => p.graveyard.length), count: state.players.map(p => p.hand.length)
     };
   }
 

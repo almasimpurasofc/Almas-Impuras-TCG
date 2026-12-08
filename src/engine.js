@@ -341,6 +341,10 @@
   function insertInDeck(s, p, id) {
     const pl = s.players[p];
     pl.deck.splice(Math.floor(rand(s) * (pl.deck.length + 1)), 0, makeCard(s, id));
+    /* público: a tela mostra a carta indo para o baralho */
+    if (!s.toDeck) s.toDeck = [];
+    s.toDeck.push({ p, id, n: (s.toDeckN = (s.toDeckN || 0) + 1) });
+    if (s.toDeck.length > 10) s.toDeck.shift();
   }
 
   /* Com o campeão em campo, as cópias na mão viram a magia dele; sem ele, voltam a ser o campeão. */

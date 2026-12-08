@@ -1223,3 +1223,6 @@ input[type=email],input[type=password]{width:100%;font:600 15px var(--body);back
 .ico .fc b{position:relative;z-index:2;font-size:24px}
 .ico.trevas .fc b{color:#f2e6ff;text-shadow:0 0 6px #a77bff}
 .ico .fc b{top:auto;left:auto;right:auto;bottom:auto;translate:none;font-size:22px;line-height:1;margin-bottom:2px}.ico.luz .fc b{color:#3a2408;text-shadow:0 0 4px #fff8}
+.fx-conjura{position:absolute;filter:drop-shadow(0 0 14px #ffe7a8)}
+.fx-conjura img{width:100%;height:100%;border-radius:7px;display:block}
+.fx-faisca{position:absolute;width:8px;height:8px;border-radius:50%;background:#fff3c4;box-shadow:0 0 10px 3px #ffd56b}
