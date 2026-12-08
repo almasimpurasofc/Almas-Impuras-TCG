@@ -4154,12 +4154,18 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
      e hooks.through no choque do que sobra na Alma (Atropelar). hidden: quem está "no ar". */
   /* Amalia: entra no campo de ataque e puxa o alvo com correntes; os dois ficam parados no centro até o golpe */
   const held = new Map();
+  /* posição do duelo: cada um no meio da arena, do seu lado da linha central (Amalia embaixo, se for sua; o alvo em cima) */
+  const duelGoal = (arena, r) => {
+    const q = arena.getBoundingClientRect(), mid = center(q), below = r.top + r.height / 2 > mid.y;
+    return { x: mid.x, y: mid.y + (below ? 1 : -1) * (r.height * 0.5 + Math.max(8, q.height * 0.05)) };
+  };
   async function chains(app, f, hidden) {
     await settled();
     const a = app.querySelector('.unit[data-uid="' + f.src + '"]'), b = app.querySelector('.unit[data-uid="' + f.tgt + '"]'), arena = app.querySelector('.arena');
     if (!a || !b || !arena) return;
     const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect(), mid = center(arena.getBoundingClientRect());
-    const goalA = { x: mid.x - ra.width * 0.55, y: mid.y }, goalB = { x: mid.x + rb.width * 0.55, y: mid.y };
+    const goalA = duelGoal(arena, ra), goalB = duelGoal(arena, rb);
+    if ((goalA.y > mid.y) === (goalB.y > mid.y)) goalB.y = 2 * mid.y - goalA.y;
     const ghost = (el, r) => { const g = make('fx-lunge'); g.appendChild(el.cloneNode(true)); put(g, { left: r.left, top: r.top, width: r.width, height: r.height }, 9000); el.style.visibility = 'hidden'; return g; };
     hidden.add(f.src); hidden.add(f.tgt);
     const ga = ghost(a, ra), gb = ghost(b, rb);
@@ -4226,8 +4232,9 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
       }
       const kept = held.get(h.src);
       if (kept) { kept.ghost.remove(); held.delete(h.src); }
-      const ghost = make('fx-lunge');
-      ghost.appendChild(el.cloneNode(true));
+      const ghost = make('fx-lunge'), copy = el.cloneNode(true);
+      copy.style.visibility = '';
+      ghost.appendChild(copy);
       put(ghost, r, 2500);
       hidden.add(h.src);
       el.style.visibility = 'hidden';
@@ -4245,19 +4252,22 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
       let at = straight || { x: (b.x - a.x) * k, y: (b.y - a.y) * k }, point = { x: a.x + (b.x - a.x) * (k < 0.5 ? 0.5 : 1), y: a.y + (b.y - a.y) * (k < 0.5 ? 0.5 : 1) };
       /* duelo por efeito (Amalia): os dois vão ao centro do campo de ataque, lado a lado, e se golpeiam */
       if (straight) point = { x: a.x + straight.x + (Math.abs(straight.x) > 0 ? Math.sign(straight.x) * r.width / 2 : 0), y: a.y + straight.y + (Math.abs(straight.y) > 0 ? Math.sign(straight.y) * r.height / 2 : 0) };
+      let bump = null;
       const pair = h.effect && hits.findIndex(o => o.src === h.tgt && o.tgt === h.src && o.effect);
       const arena = app.querySelector('.arena');
       if (pair >= 0 && pair !== false && arena) {
-        const q = arena.getBoundingClientRect(), mid = center(q), side = hits.indexOf(h) < pair ? -1 : 1;
-        const goal = { x: mid.x + side * r.width * 0.55, y: mid.y };
+        const mid = center(arena.getBoundingClientRect()), goal = duelGoal(arena, r);
         at = { x: goal.x - a.x, y: goal.y - a.y };
         point = mid;
+        const dy = mid.y - goal.y;
+        bump = { x: at.x, y: at.y + dy - Math.sign(dy) * r.height * 0.5 };
       }
-      movers.push({ kept: !!kept, kws, leads, rect: { left: r.left, top: r.top, width: r.width, height: r.height }, h, ghost, a, at, point });
+      movers.push({ bump, kept: !!kept, kws, leads, rect: { left: r.left, top: r.top, width: r.width, height: r.height }, h, ghost, a, at, point });
     }
     const move = (m, frames, duration, easing) => m.ghost.animate(frames, { duration, easing, fill: 'forwards' });
     const to = (p, scale) => 'translate(' + p.x + 'px,' + p.y + 'px) scale(' + scale + ')';
-    for (const m of movers) if (m.kept) move(m, [{ transform: to(m.at, 1.12) }, { transform: to({ x: m.at.x * 1.05, y: m.at.y }, 1.2), offset: 0.5 }, { transform: to(m.at, 1.12) }], 330, 'ease-out');
+    for (const m of movers) if (m.bump) move(m, [{ transform: to(m.at, 1.12) }, { transform: to({ x: m.at.x, y: m.at.y - (m.bump.y - m.at.y) * 0.25 }, 1.12), offset: 0.45 }, { transform: to(m.bump, 1.16) }], 330, 'cubic-bezier(.5,0,.9,.5)');
+    else if (m.kept) move(m, [{ transform: to(m.at, 1.12) }, { transform: to({ x: m.at.x * 1.05, y: m.at.y }, 1.2), offset: 0.5 }, { transform: to(m.at, 1.12) }], 330, 'ease-out');
     else move(m, [{ transform: 'none' }, { transform: to({ x: -m.at.x * 0.14, y: -m.at.y * 0.14 }, 1.1), offset: 0.45 }, { transform: to(m.at, 1.12) }], 330, 'cubic-bezier(.5,0,.9,.5)');
     play('attack');
     await pause(320);
@@ -4289,7 +4299,7 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
       hooks.through();
       await pause(140);
     }
-    for (const m of movers) move(m, [{ transform: to(m.far || m.at, 1.12) }, { transform: 'none' }], 220, 'ease-out');
+    for (const m of movers) move(m, [{ transform: to(m.far || m.bump || m.at, 1.12) }, { transform: 'none' }], 220, 'ease-out');
     await pause(230);
     for (const m of movers) {
       m.ghost.remove();
