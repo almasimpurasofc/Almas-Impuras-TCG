@@ -953,7 +953,7 @@
   /* a mão do oponente: só a ponta das costas das cartas aparecendo no alto da mesa, dá para contar */
   const foeFan = p => {
     const n = state.players[p].hand.length;
-    return `<button type="button" data-act="foefan" class="foehand ${ui.foeOpen ? 'aberta' : ''}" aria-label="${esc(state.players[p].name)} tem ${n} ${n === 1 ? 'carta' : 'cartas'} na mão. Toque para ${ui.foeOpen ? 'recolher' : 'ampliar'}">${Array.from({ length: n }, (_, i) => `<i style="--a:${((i - (n - 1) / 2) * 4).toFixed(1)}deg;background-image:url(${IMG_BACK})"></i>`).join('')}</button>`;
+    return `<button type="button" data-act="foefan" class="foehand ${ui.foeOpen ? 'aberta' : ''}" aria-label="${esc(state.players[p].name)} tem ${n} ${n === 1 ? 'carta' : 'cartas'} na mão. Toque para ${ui.foeOpen ? 'recolher' : 'ampliar'}">${Array.from({ length: n }, (_, i) => `<i style="--i:${i};--a:${((i - (n - 1) / 2) * 4).toFixed(1)}deg;background-image:url(${IMG_BACK})"></i>`).join('')}${ui.foeOpen ? `<b class="foecount">${n} ${n === 1 ? 'carta' : 'cartas'}</b>` : ''}</button>`;
   };
 
   /* cartas jogadas, da mais antiga (alto) à mais nova (embaixo), separadas por rodada */
@@ -1798,7 +1798,7 @@
       } else { mark('.arena'); mark('.bench.mine'); }
     } else if (drag.kind === 'deckadd') mark('.lista');
     else if (drag.kind === 'deckdel') mark('.catalogo-box');
-    else if (drag.kind === 'retract') mark('.hand');
+    else if (drag.kind === 'retract') { mark('.hand'); mark('.bench.mine'); }
     else if (drag.kind === 'attack') mark('.arena');
     else state.combat.lanes.forEach((lane, i) => {
       if (E.canBlock(state, drag.uid, lane.a) && !E.forcedBlocks(state)[i]) app.querySelectorAll('.lane')[i]?.classList.add('drop');
@@ -1846,7 +1846,7 @@
     if (!under || !hand) return;
     const me = ui.viewer, mine = app.querySelectorAll('.bench')[1];
     ui.error = '';
-    if (d.kind === 'retract') { if (y > hand.getBoundingClientRect().top - 20) handlers.retract(); return; }
+    if (d.kind === 'retract') { const lim = mine ? mine.getBoundingClientRect().top : window.innerHeight * 0.7; if (y > lim - 10 || under.closest('.hand')) handlers.retract(); return; }
     if (d.kind === 'card') {
       if (y > hand.getBoundingClientRect().top - 30 && under.closest('.hand')) return;
       ui.handOpen = false; ui.handSel = null;
@@ -1976,6 +1976,7 @@
     /* o toque que sobra depois de soltar não conta */
     if (Date.now() - dropped < 250) return;
     if (swallow) { swallow = false; return; }
+    if (ui.foeOpen && !ev.target.closest('.foehand')) { ui.foeOpen = false; if (!ev.target.closest('[data-act]')) { render(); return; } }
     if (ui.handOpen && !ev.target.closest('.hand') && !ev.target.closest('.overlay')) {
       ui.handOpen = false; ui.handSel = null;
       if (!ev.target.closest('[data-act]')) { render(); return; }

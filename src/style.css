@@ -1231,3 +1231,18 @@ input[type=email],input[type=password]{width:100%;font:600 15px var(--body);back
 .vol output{min-width:3.2em;text-align:right;font-variant-numeric:tabular-nums;color:var(--gold)}
 .mesa .kws{bottom:calc(var(--uh) * .22)}
 .mesa .lane>.unit .kws{bottom:calc(var(--lh) * .24)}
+/* magia: área de toque maior para arrastar de volta */
+.feitico.retiravel::before{content:"";position:absolute;inset:-14px;border-radius:50%}
+.bench.mine.drop{border-color:var(--mana);background:#3a6aff18}
+/* mão do oponente aberta: leque grande no alto, centralizado (espelho da minha mão) */
+@media (orientation:landscape) and (min-width:600px){
+  .mesa>.foehand.aberta{--fc:clamp(60px,calc(var(--uh) * 1.05),190px);--fs:min(calc(var(--fc) * .62),calc((70vw - var(--fc)) / 8));
+    position:absolute;left:50%;top:0;translate:-50% 0;width:auto;height:calc(var(--fc) * 1.15);z-index:12;
+    display:flex;justify-content:center;align-items:flex-start;overflow:visible;padding:0 20px}
+  .mesa>.foehand.aberta i{width:var(--fc);height:calc(var(--fc) * 1.4);margin-left:calc(var(--fs) - var(--fc));transform-origin:50% -30%;transform:translateY(calc(var(--fc) * -.35)) rotate(calc(var(--a) * -1.4));
+    border-radius:calc(var(--fc) * .06);box-shadow:0 8px 18px #000c;transition:transform .2s}
+  .mesa>.foehand.aberta i:first-child{margin-left:0}
+  .mesa>.foehand.aberta::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(#0008,transparent 45%)}
+  .foecount{position:absolute;left:50%;top:calc(var(--fc) * 1.1);translate:-50% 0;white-space:nowrap;font:400 max(13px,calc(var(--fc) * .14)) var(--display);color:var(--gold);background:#0b0407dd;border:1px solid var(--gold);border-radius:99px;padding:3px 14px}
+}
+@media (orientation:landscape) and (min-width:600px){.mesa>.foehand.aberta i{transform:translateY(calc(var(--fc) * -.08)) rotate(calc(var(--a) * -1.4))}.mesa>.foehand.aberta{height:calc(var(--fc) * 1.45)}.foecount{top:calc(var(--fc) * 1.38)}}
