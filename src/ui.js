@@ -686,15 +686,15 @@
 
   /* ícone de cada palavra-chave (desenhos próprios, em traço) */
   const KEYWORDS = {
-    ataque_rapido: ['Ataque Rápido', 'M2 7h7M2 12h5M2 17h7M10 12h11M16 6l6 6-6 6'],
-    ataque_duplo: ['Ataque Duplo', 'M5 3l9 18M11 3l9 18'],
-    atropelar: ['Atropelar', 'M4 5l7 7-7 7M12 5l7 7-7 7'],
-    oculto: ['Oculto', 'M3 12c3-6 15-6 18 0-3 6-15 6-18 0zM4 20L20 4'],
-    barreira: ['Barreira', 'M12 3l8 4.5v9L12 21l-8-4.5v-9z'],
-    furia: ['Fúria', 'M12 3c1 5 7 6 6 12-1 4-4 6-6 6s-6-2-6-6c0-3 2-4 3-6 0 2 1 3 2 3-1-3 0-6 1-9z'],
-    roubo_de_vida: ['Roubo de Vida', 'M12 3c4 6 6 8 6 12a6 6 0 01-12 0c0-4 2-6 6-12z'],
-    elusivo: ['Elusivo', 'M3 8h11a3 3 0 10-3-3M3 13h15a3 3 0 11-3 3M3 18h7'],
-    temporal: ['Temporal', 'M12 4a8 8 0 100 16 8 8 0 000-16zM12 8v4l3 2']
+    ataque_rapido: ['Ataque Rápido', '<path d="M16.4 1.5 8.2 13h5l-2 9.5 9-12h-5.2l2.6-9z"/><path d="M2 8.5h4.2M1 12.5h4M2.4 16.5h3.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>'],
+    ataque_duplo: ['Ataque Duplo', '<path d="M2.5 2.5l4 .6 9.2 9.2-3.4 3.4-9.2-9.2zM21.5 2.5l-4 .6-9.2 9.2 3.4 3.4 9.2-9.2z"/><path d="M12.6 17.8l5.2-5.2 1.5 1.5-5.2 5.2zM11.4 17.8 6.2 12.6l-1.5 1.5 5.2 5.2z"/><path d="M16.7 18.6l1.9-1.9 2.6 2.6-1.9 1.9zM7.3 18.6l-1.9-1.9-2.6 2.6 1.9 1.9z"/>'],
+    atropelar: ['Atropelar', '<path d="M1.5 3.2c.3 4.2 2.6 6.8 6.2 7L9 9h6l1.3 1.2c3.6-.2 5.9-2.8 6.2-7-1.7 2.1-3.8 3.1-6.3 3.1H7.8C5.3 6.3 3.2 5.3 1.5 3.2z"/><path d="M7.6 9.6h8.8l-.9 6.6-1.7 4.6h-3.6l-1.7-4.6z"/><circle cx="10.1" cy="12.6" r="1" fill="#1a0509"/><circle cx="13.9" cy="12.6" r="1" fill="#1a0509"/><path d="M10.6 18.2h.9M12.5 18.2h.9" stroke="#1a0509" stroke-width="1.3" stroke-linecap="round"/>'],
+    oculto: ['Oculto', '<path d="M12 1.8C7 1.8 3.6 6.6 3.6 12.2V22h4.2v-5.8c0-2.5 1.9-4.6 4.2-4.6s4.2 2.1 4.2 4.6V22h4.2v-9.8C20.4 6.6 17 1.8 12 1.8z"/><path d="M8.6 16.4c1.9-2.1 4.9-2.1 6.8 0-1.9 2.1-4.9 2.1-6.8 0z"/><circle cx="12" cy="16.4" r="1.1" fill="#1a0509"/>'],
+    barreira: ['Barreira', '<path d="M12 1.8 20.6 5v6.5c0 5.2-3.6 9-8.6 10.9-5-1.9-8.6-5.7-8.6-10.9V5z"/><path d="M12 4.4v15.6c3.7-1.7 6.1-4.8 6.1-8.6V6.8z" fill="#ffffff" fill-opacity=".45"/><path d="M12 8.5l1.2 2.4 2.6.3-1.9 1.8.5 2.6L12 14.3l-2.4 1.3.5-2.6-1.9-1.8 2.6-.3z" fill="#1a0509"/>'],
+    furia: ['Fúria', '<path d="M12 1.5c.8 3.6 4.2 5.2 5.6 8.4 1.6 3.8-.2 8.6-4.2 10.6.9-1.8.8-3.9-.6-5.4-.2 1.6-1.1 2.6-2.2 3-.1-2.4-1.5-3.4-2.6-4.8-1.1 2-1.6 4.2-.4 6.8-3.2-1.9-4-6.7-1.6-10.3.4 1.4 1.2 2.2 2.2 2.4C7.6 8 10 5.2 12 1.5z"/><path d="M8.2 9.4l2.4 1.5M15.8 9.4l-2.4 1.5" stroke="#1a0509" stroke-width="1.3" stroke-linecap="round"/>'],
+    roubo_de_vida: ['Roubo de Vida', '<path d="M12 21.5 3.8 13.6C1.4 11.2 1.6 7.1 4.4 5.4 6.8 4 9.7 4.7 12 7.3c2.3-2.6 5.2-3.3 7.6-1.9 2.8 1.7 3 5.8.6 8.2z"/><path d="M8.4 8.8h2.9l-1.4 4.6zM12.7 8.8h2.9l-1.5 4.6z" fill="#1a0509"/><path d="M12 15.5c.8 1.2 1.3 2 1.3 2.6a1.3 1.3 0 01-2.6 0c0-.6.5-1.4 1.3-2.6z" fill="#1a0509"/>'],
+    elusivo: ['Elusivo', '<path d="M21 2.5c-6.6.2-12.2 4.4-14.3 10.6l-.9 2.7 2.5-1c.3 1 1.2 1.6 2.4 1.5l-1.1 1.3c4.7-.4 8.6-3.7 10-8.3l-2.5.6 2.1-2.5C20.4 6 20.9 4.4 21 2.5z"/><path d="M2.5 21.5 15 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M15 9 9.8 14.2" stroke="#1a0509" stroke-width="1" stroke-linecap="round"/>'],
+    temporal: ['Temporal', '<path d="M4.5 1.8h15v2.4h-15zM4.5 19.8h15v2.4h-15z"/><path d="M6.8 4.2h10.4c0 4.2-3 6-4.3 7.8 1.3 1.8 4.3 3.6 4.3 7.8H6.8c0-4.2 3-6 4.3-7.8-1.3-1.8-4.3-3.6-4.3-7.8z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M8.7 6.3h6.6c-.6 1.7-2.1 2.8-3.3 4.1-1.2-1.3-2.7-2.4-3.3-4.1zM8.5 18.6c.5-1.9 2.1-3.1 3.5-4 1.4.9 3 2.1 3.5 4z"/>']
   };
   function keywordsOf(u) {
     const all = (C[u.id].keywords || []).concat(u.extra || [], ...(u.equip || []).map(id => C[id].grants || []));
@@ -704,9 +704,7 @@
     if (u.fury) list.push('furia');
     return list;
   }
-  const keywordIcon = (k, u) => `<span class="kw ${k}" title="${KEYWORDS[k][0]}"><svg viewBox="0 0 24 24"><path d="${KEYWORDS[k][1]}"/></svg>${k === 'barreira' ? `<b>${u.barrier}</b>` : ''}</span>`;
-  /* camadas que ficam sobre a arte enquanto a palavra-chave vale */
-  const AURAS = ['barreira', 'oculto', 'furia', 'temporal'];
+  const keywordIcon = (k, u) => `<span class="kw ${k}" title="${KEYWORDS[k][0]}"><svg viewBox="0 0 24 24" aria-hidden="true">${KEYWORDS[k][1]}</svg>${k === 'barreira' ? `<b>${u.barrier}</b>` : ''}</span>`;
 
   /* quanto falta para o campeão subir de nível (seta como no LoR) */
   const levelProg = u => u.id === 'baldric' ? [u.seen || 0, 3] : u.id === 'amalia' ? [u.kills || 0, 2]
@@ -733,7 +731,7 @@
     const fresh = !(ui.knownUnits || (ui.knownUnits = new Set())).has(u.uid + (opts.lane ? 'L' : ''));
     ui.knownUnits.add(u.uid + (opts.lane ? 'L' : ''));
     return `<div class="unit ${fresh ? 'novo' : ''} ${elClass(u.id)} ${opts.cls || ''} ${u.stun ? 'paralisado' : ''} ${kws.map(k => 'kw-' + k).join(' ')}" data-kws="${kws.join(' ')}" data-act="unit" data-uid="${u.uid}" tabindex="0" role="button" aria-label="${esc(d.short)}, ataque ${p}, vida ${h}${kws.map(k => ', ' + KEYWORDS[k][0]).join('')}">
-      <img src="${IMG_ART[u.id]}" alt="">${kws.filter(k => AURAS.includes(k)).map(k => `<span class="aura a-${k}" aria-hidden="true"></span>`).join('')}${u.stun ? BOLTS : ''}<div class="kws">${kws.map(k => keywordIcon(k, u)).join('')}</div><div class="tag">${tags.join('')}</div>
+      <img src="${IMG_ART[u.id]}" alt="">${kws.map(k => `<span class="aura a-${k}" aria-hidden="true"><i></i></span>`).join('')}${u.stun ? BOLTS : ''}<div class="kws">${kws.map(k => keywordIcon(k, u)).join('')}</div><div class="tag">${tags.join('')}</div>
       ${lvlBadge(u)}<div class="stat p ${pc}">${p}</div><div class="stat h ${hc}">${Math.max(0, h)}</div></div>`;
   }
 

@@ -1476,6 +1476,60 @@ button.okbtn,button.okbtn.main{background:radial-gradient(circle at 40% 30%,#6ea
 .overlay .box.moldurada{max-height:94vh;max-height:94dvh;overflow:auto}
 @media (max-height:520px){.heroes{grid-template-columns:repeat(auto-fill,minmax(min(100%,112px),1fr));gap:6px}.heroi-op span{font-size:10px}.overlay .box.moldurada{padding:14px 18px}}
 .linhas{padding-left:6px}
+
+/* ---- palavras-chave: ícones em losango e o efeito de cada uma sobre a carta (como no LoR) ---- */
+.kw{width:20px;height:20px;border:0;border-radius:0;background:none;filter:drop-shadow(0 1px 2px #000)}
+.kw::before{content:"";position:absolute;inset:9%;rotate:45deg;border:1.5px solid #d3a85c;border-radius:2px;
+  background:radial-gradient(circle at 50% 40%,color-mix(in srgb,currentColor 38%,#2a0710),#14040a 78%);box-shadow:0 0 0 1px #000c,0 0 7px color-mix(in srgb,currentColor 55%,transparent)}
+.kw svg{position:relative;width:70%;height:70%;fill:currentColor;stroke:none;filter:drop-shadow(0 0 2px color-mix(in srgb,currentColor 70%,transparent))}
+.kw b{z-index:1;right:-5px;bottom:-3px;background:linear-gradient(#f0d08a,#b98a3e);color:#2a0710;border:1px solid #2a0710;font-weight:800}
+.mesa .kw{width:calc(var(--uh) * .21);height:calc(var(--uh) * .21)}
+.mesa .kw svg{width:70%;height:70%}
+.simbolo .kw svg{width:62%;height:62%}
+.kws{gap:0}
+
+.aura{border-radius:inherit}
+.aura>i{position:absolute;inset:0;pointer-events:none}
+/* Barreira: bolha de escudo hexagonal que cintila */
+.a-barreira{border:2px solid #c8eeff;box-shadow:inset 0 0 14px 3px #38b6ff,0 0 10px #38b6ffaa;
+  background:linear-gradient(115deg,transparent 38%,#ffffffa6 50%,transparent 62%) 0 0/300% 100%,radial-gradient(ellipse at 50% 42%,transparent 34%,#2f9dff4d 64%,#45bbffbf 100%);animation:a-barreira 2.4s linear infinite}
+.a-barreira>i{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='27.7' viewBox='0 0 16 27.7'%3E%3Cpath d='M8 0 16 4.6v9.2L8 18.5 0 13.8V4.6zM8 18.5v9.2' fill='none' stroke='%23d8f2ff' stroke-width='.8'/%3E%3C/svg%3E") 0 0/16px 27.7px;opacity:.28;-webkit-mask:radial-gradient(ellipse at 50% 45%,transparent 38%,#000 80%);mask:radial-gradient(ellipse at 50% 45%,transparent 38%,#000 80%)}
+/* Oculto: névoa roxa passando pela carta */
+.unit.kw-oculto>img{filter:saturate(.75) hue-rotate(-10deg)}
+.a-oculto{box-shadow:inset 0 0 14px 3px #3a0f5e99,inset 0 0 0 1px #c7a6ff55;background:linear-gradient(#2a0a4a33,#2a0a4a66)}
+.a-oculto>i{inset:-30%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.035' numOctaves='3' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .25 0 0 0 0 .7 0 0 0 1.4 -.55'/%3E%3C/filter%3E%3Crect width='100' height='100' filter='url%28%2523f%29'/%3E%3C/svg%3E") 0 0/100% 100%;opacity:.55;animation:a-nevoa 9s linear infinite alternate}
+@keyframes a-nevoa{from{transform:translate(-8%,4%) rotate(0)}to{transform:translate(8%,-6%) rotate(8deg)}}
+/* Fúria: chamas sobem pela base e as bordas ardem */
+.a-furia{background:linear-gradient(0deg,#ff2a0066,transparent 50%);box-shadow:inset 0 0 12px 2px #ff4a12,0 0 10px #ff4a1299;animation:a-furia .7s ease-in-out infinite alternate}
+.a-furia>i{top:auto;bottom:18%;height:34%;filter:blur(.6px);-webkit-mask:linear-gradient(0deg,transparent,#000 45%);mask:linear-gradient(0deg,transparent,#000 45%);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 40' preserveAspectRatio='none'%3E%3Cpath d='M0 40V28C3 22 5 30 7 22S11 8 13 18s3 4 5-4 4-10 6 2 2 10 5 2 4-14 6-4 1 12 4 6 4-12 6-2 2 8 4 2 3-8 5 0 2 8 3 6V40z' fill='%23ff5a14'/%3E%3Cpath d='M0 40V33c3-4 5 2 7-3s4-8 6-2 3 3 5-2 4-5 6 1 2 6 5 1 4-7 6-1 1 6 4 3 4-6 6 0 2 4 4 1 3-3 5 1 2 4 3 3V40z' fill='%23ffd24a'/%3E%3C/svg%3E") 0 100%/120px 100% repeat-x;opacity:.6;mix-blend-mode:screen;animation:a-chama 1.6s linear infinite}
+@keyframes a-chama{to{background-position:-120px 100%}}
+/* Temporal: círculo de relógio rúnico girando sobre a arte */
+.a-temporal{box-shadow:inset 0 0 12px #3fbf5a88}
+.a-temporal::after{content:none}
+.a-temporal>i{inset:auto 8% auto 8%;top:10%;aspect-ratio:1;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg fill='none' stroke='%239ff0a8' stroke-linecap='round'%3E%3Ccircle cx='50' cy='50' r='47' stroke-width='1.2' stroke-dasharray='1.5 3.5'/%3E%3Ccircle cx='50' cy='50' r='38' stroke-width='.8'/%3E%3Cg stroke-width='2'%3E%3Cpath d='M90.0 50.0L96.0 50.0'/%3E%3Cpath d='M84.6 70.0L89.8 73.0'/%3E%3Cpath d='M70.0 84.6L73.0 89.8'/%3E%3Cpath d='M50.0 90.0L50.0 96.0'/%3E%3Cpath d='M30.0 84.6L27.0 89.8'/%3E%3Cpath d='M15.4 70.0L10.2 73.0'/%3E%3Cpath d='M10.0 50.0L4.0 50.0'/%3E%3Cpath d='M15.4 30.0L10.2 27.0'/%3E%3Cpath d='M30.0 15.4L27.0 10.2'/%3E%3Cpath d='M50.0 10.0L50.0 4.0'/%3E%3Cpath d='M70.0 15.4L73.0 10.2'/%3E%3Cpath d='M84.6 30.0L89.8 27.0'/%3E%3C/g%3E%3Cpath d='M50 50V22M50 50l14 8' stroke-width='2.4'/%3E%3C/g%3E%3Ccircle cx='50' cy='50' r='3' fill='%239ff0a8'/%3E%3C/svg%3E") center/contain no-repeat;opacity:.75;filter:drop-shadow(0 0 4px #5fe07a);animation:a-gira 14s linear infinite}
+/* Ataque Rápido: riscos de velocidade e borda elétrica */
+.a-ataque_rapido{box-shadow:inset 0 0 0 1px #ffe36e88,inset 0 0 10px #ffd23a66}
+.a-ataque_rapido>i{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 60' preserveAspectRatio='none'%3E%3Cg stroke='%23ffe36e' stroke-linecap='round'%3E%3Cpath d='M2 6h14M10 17h22M4 29h12M14 41h20M6 53h10' stroke-width='1.4'/%3E%3C/g%3E%3C/svg%3E") 0 0/40px 60px;opacity:.55;mix-blend-mode:screen;animation:a-vento .5s linear infinite;-webkit-mask:linear-gradient(90deg,#000,transparent 40%,transparent 60%,#000);mask:linear-gradient(90deg,#000,transparent 40%,transparent 60%,#000)}
+@keyframes a-vento{to{background-position:-40px 0}}
+/* Ataque Duplo: dois cortes cruzados que reluzem */
+.a-ataque_duplo{box-shadow:inset 0 0 10px #ff7a3c55}
+.a-ataque_duplo>i{bottom:18%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 140' preserveAspectRatio='none'%3E%3Cg stroke-linecap='round'%3E%3Cpath d='M18 22 82 118M82 22 18 118' stroke='%23ff8a4c' stroke-width='9' opacity='.45'/%3E%3Cpath d='M18 22 82 118M82 22 18 118' stroke='%23fff3e0' stroke-width='3'/%3E%3C/g%3E%3C/svg%3E") center/100% 100%;filter:drop-shadow(0 0 3px #ff7a3c);animation:a-cortes 2.6s ease-in-out infinite}
+@keyframes a-cortes{0%,55%,100%{opacity:.45}65%{opacity:1}78%{opacity:.6}}
+/* Atropelar: o chão racha sob a carta */
+.a-atropelar{background:radial-gradient(ellipse at 50% 82%,#ff7a1f88,transparent 50%)}
+.a-atropelar>i{top:auto;bottom:18%;height:26%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 34'%3E%3Cg fill='none' stroke='%23ffd08a' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M50 34 46 24 37 20 28 22 18 15 8 17M46 24 51 15 48 6M37 20 34 11M50 34 56 25 66 23 73 27 83 20 94 22M66 23 70 14M56 25 61 17'/%3E%3C/g%3E%3C/svg%3E") center bottom/100% 100% no-repeat;filter:drop-shadow(0 0 3px #ff7a1f);animation:a-tremor 1.8s ease-in-out infinite}
+@keyframes a-tremor{0%,70%,100%{opacity:.7;transform:none}75%{opacity:1;transform:translateY(-1px) scale(1.03)}85%{transform:translateY(1px)}}
+/* Roubo de Vida: veias vermelhas que pulsam como coração */
+.unit.kw-roubo_de_vida{animation:none}
+.a-roubo_de_vida{box-shadow:inset 0 0 14px 2px #b0102a;animation:a-pulso 1.3s ease-in-out infinite}
+.a-roubo_de_vida>i{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 140' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='%23ff2a48' stroke-linecap='round'%3E%3Cpath d='M0 20Q12 26 10 40T18 62M0 90q10-4 14 6t10 18M100 30q-12 6-10 18t-10 20M100 104q-10 0-14 10t-10 12M30 0q2 10 12 14M72 0q-4 10-14 12' stroke-width='1.6'/%3E%3Cpath d='M10 40q6 0 8 6M90 48q-6 2-6 8M14 96q-6 4-6 10' stroke-width='1'/%3E%3C/g%3E%3C/svg%3E") 0 0/100% 100%;opacity:.75;filter:drop-shadow(0 0 2px #ff2a48)}
+@keyframes a-pulso{0%,40%,100%{box-shadow:inset 0 0 12px 1px #b0102a}12%,28%{box-shadow:inset 0 0 18px 4px #ff2a48,0 0 8px #ff2a4899}}
+/* Elusivo: imagem fantasma e uma pena que flutua */
+.a-elusivo{box-shadow:inset 0 0 12px #5fe6c477;background:linear-gradient(180deg,#9ff0d81a,#9ff0d84d)}
+.a-elusivo>i{inset:auto 10% 40% auto;width:26%;aspect-ratio:1;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M21 2.5c-6.6.2-12.2 4.4-14.3 10.6l-.9 2.7 2.5-1c.3 1 1.2 1.6 2.4 1.5l-1.1 1.3c4.7-.4 8.6-3.7 10-8.3l-2.5.6 2.1-2.5C20.4 6 20.9 4.4 21 2.5zM2.5 21.5 15 9' fill='%23c8fff0' stroke='%23c8fff0' stroke-width='.8'/%3E%3C/svg%3E") center/contain no-repeat;opacity:.8;filter:drop-shadow(0 0 4px #5fe6c4);animation:a-pena 3.2s ease-in-out infinite}
+@keyframes a-pena{0%,100%{transform:translate(0,0) rotate(-8deg)}50%{transform:translate(-30%,-40%) rotate(10deg)}}
+@media (prefers-reduced-motion:reduce){.aura>i,.a-roubo_de_vida{animation:none}}
+.mesa .kw b{font-size:max(8px,calc(var(--uh) * .085));line-height:1.15;padding:0 2px;right:-7px;bottom:-4px;border-radius:4px}
 </style>
 </head>
 <body>
@@ -5919,15 +5973,15 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
 
   /* ícone de cada palavra-chave (desenhos próprios, em traço) */
   const KEYWORDS = {
-    ataque_rapido: ['Ataque Rápido', 'M2 7h7M2 12h5M2 17h7M10 12h11M16 6l6 6-6 6'],
-    ataque_duplo: ['Ataque Duplo', 'M5 3l9 18M11 3l9 18'],
-    atropelar: ['Atropelar', 'M4 5l7 7-7 7M12 5l7 7-7 7'],
-    oculto: ['Oculto', 'M3 12c3-6 15-6 18 0-3 6-15 6-18 0zM4 20L20 4'],
-    barreira: ['Barreira', 'M12 3l8 4.5v9L12 21l-8-4.5v-9z'],
-    furia: ['Fúria', 'M12 3c1 5 7 6 6 12-1 4-4 6-6 6s-6-2-6-6c0-3 2-4 3-6 0 2 1 3 2 3-1-3 0-6 1-9z'],
-    roubo_de_vida: ['Roubo de Vida', 'M12 3c4 6 6 8 6 12a6 6 0 01-12 0c0-4 2-6 6-12z'],
-    elusivo: ['Elusivo', 'M3 8h11a3 3 0 10-3-3M3 13h15a3 3 0 11-3 3M3 18h7'],
-    temporal: ['Temporal', 'M12 4a8 8 0 100 16 8 8 0 000-16zM12 8v4l3 2']
+    ataque_rapido: ['Ataque Rápido', '<path d="M16.4 1.5 8.2 13h5l-2 9.5 9-12h-5.2l2.6-9z"/><path d="M2 8.5h4.2M1 12.5h4M2.4 16.5h3.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>'],
+    ataque_duplo: ['Ataque Duplo', '<path d="M2.5 2.5l4 .6 9.2 9.2-3.4 3.4-9.2-9.2zM21.5 2.5l-4 .6-9.2 9.2 3.4 3.4 9.2-9.2z"/><path d="M12.6 17.8l5.2-5.2 1.5 1.5-5.2 5.2zM11.4 17.8 6.2 12.6l-1.5 1.5 5.2 5.2z"/><path d="M16.7 18.6l1.9-1.9 2.6 2.6-1.9 1.9zM7.3 18.6l-1.9-1.9-2.6 2.6 1.9 1.9z"/>'],
+    atropelar: ['Atropelar', '<path d="M1.5 3.2c.3 4.2 2.6 6.8 6.2 7L9 9h6l1.3 1.2c3.6-.2 5.9-2.8 6.2-7-1.7 2.1-3.8 3.1-6.3 3.1H7.8C5.3 6.3 3.2 5.3 1.5 3.2z"/><path d="M7.6 9.6h8.8l-.9 6.6-1.7 4.6h-3.6l-1.7-4.6z"/><circle cx="10.1" cy="12.6" r="1" fill="#1a0509"/><circle cx="13.9" cy="12.6" r="1" fill="#1a0509"/><path d="M10.6 18.2h.9M12.5 18.2h.9" stroke="#1a0509" stroke-width="1.3" stroke-linecap="round"/>'],
+    oculto: ['Oculto', '<path d="M12 1.8C7 1.8 3.6 6.6 3.6 12.2V22h4.2v-5.8c0-2.5 1.9-4.6 4.2-4.6s4.2 2.1 4.2 4.6V22h4.2v-9.8C20.4 6.6 17 1.8 12 1.8z"/><path d="M8.6 16.4c1.9-2.1 4.9-2.1 6.8 0-1.9 2.1-4.9 2.1-6.8 0z"/><circle cx="12" cy="16.4" r="1.1" fill="#1a0509"/>'],
+    barreira: ['Barreira', '<path d="M12 1.8 20.6 5v6.5c0 5.2-3.6 9-8.6 10.9-5-1.9-8.6-5.7-8.6-10.9V5z"/><path d="M12 4.4v15.6c3.7-1.7 6.1-4.8 6.1-8.6V6.8z" fill="#ffffff" fill-opacity=".45"/><path d="M12 8.5l1.2 2.4 2.6.3-1.9 1.8.5 2.6L12 14.3l-2.4 1.3.5-2.6-1.9-1.8 2.6-.3z" fill="#1a0509"/>'],
+    furia: ['Fúria', '<path d="M12 1.5c.8 3.6 4.2 5.2 5.6 8.4 1.6 3.8-.2 8.6-4.2 10.6.9-1.8.8-3.9-.6-5.4-.2 1.6-1.1 2.6-2.2 3-.1-2.4-1.5-3.4-2.6-4.8-1.1 2-1.6 4.2-.4 6.8-3.2-1.9-4-6.7-1.6-10.3.4 1.4 1.2 2.2 2.2 2.4C7.6 8 10 5.2 12 1.5z"/><path d="M8.2 9.4l2.4 1.5M15.8 9.4l-2.4 1.5" stroke="#1a0509" stroke-width="1.3" stroke-linecap="round"/>'],
+    roubo_de_vida: ['Roubo de Vida', '<path d="M12 21.5 3.8 13.6C1.4 11.2 1.6 7.1 4.4 5.4 6.8 4 9.7 4.7 12 7.3c2.3-2.6 5.2-3.3 7.6-1.9 2.8 1.7 3 5.8.6 8.2z"/><path d="M8.4 8.8h2.9l-1.4 4.6zM12.7 8.8h2.9l-1.5 4.6z" fill="#1a0509"/><path d="M12 15.5c.8 1.2 1.3 2 1.3 2.6a1.3 1.3 0 01-2.6 0c0-.6.5-1.4 1.3-2.6z" fill="#1a0509"/>'],
+    elusivo: ['Elusivo', '<path d="M21 2.5c-6.6.2-12.2 4.4-14.3 10.6l-.9 2.7 2.5-1c.3 1 1.2 1.6 2.4 1.5l-1.1 1.3c4.7-.4 8.6-3.7 10-8.3l-2.5.6 2.1-2.5C20.4 6 20.9 4.4 21 2.5z"/><path d="M2.5 21.5 15 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M15 9 9.8 14.2" stroke="#1a0509" stroke-width="1" stroke-linecap="round"/>'],
+    temporal: ['Temporal', '<path d="M4.5 1.8h15v2.4h-15zM4.5 19.8h15v2.4h-15z"/><path d="M6.8 4.2h10.4c0 4.2-3 6-4.3 7.8 1.3 1.8 4.3 3.6 4.3 7.8H6.8c0-4.2 3-6 4.3-7.8-1.3-1.8-4.3-3.6-4.3-7.8z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M8.7 6.3h6.6c-.6 1.7-2.1 2.8-3.3 4.1-1.2-1.3-2.7-2.4-3.3-4.1zM8.5 18.6c.5-1.9 2.1-3.1 3.5-4 1.4.9 3 2.1 3.5 4z"/>']
   };
   function keywordsOf(u) {
     const all = (C[u.id].keywords || []).concat(u.extra || [], ...(u.equip || []).map(id => C[id].grants || []));
@@ -5937,9 +5991,7 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
     if (u.fury) list.push('furia');
     return list;
   }
-  const keywordIcon = (k, u) => `<span class="kw ${k}" title="${KEYWORDS[k][0]}"><svg viewBox="0 0 24 24"><path d="${KEYWORDS[k][1]}"/></svg>${k === 'barreira' ? `<b>${u.barrier}</b>` : ''}</span>`;
-  /* camadas que ficam sobre a arte enquanto a palavra-chave vale */
-  const AURAS = ['barreira', 'oculto', 'furia', 'temporal'];
+  const keywordIcon = (k, u) => `<span class="kw ${k}" title="${KEYWORDS[k][0]}"><svg viewBox="0 0 24 24" aria-hidden="true">${KEYWORDS[k][1]}</svg>${k === 'barreira' ? `<b>${u.barrier}</b>` : ''}</span>`;
 
   /* quanto falta para o campeão subir de nível (seta como no LoR) */
   const levelProg = u => u.id === 'baldric' ? [u.seen || 0, 3] : u.id === 'amalia' ? [u.kills || 0, 2]
@@ -5966,7 +6018,7 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
     const fresh = !(ui.knownUnits || (ui.knownUnits = new Set())).has(u.uid + (opts.lane ? 'L' : ''));
     ui.knownUnits.add(u.uid + (opts.lane ? 'L' : ''));
     return `<div class="unit ${fresh ? 'novo' : ''} ${elClass(u.id)} ${opts.cls || ''} ${u.stun ? 'paralisado' : ''} ${kws.map(k => 'kw-' + k).join(' ')}" data-kws="${kws.join(' ')}" data-act="unit" data-uid="${u.uid}" tabindex="0" role="button" aria-label="${esc(d.short)}, ataque ${p}, vida ${h}${kws.map(k => ', ' + KEYWORDS[k][0]).join('')}">
-      <img src="${IMG_ART[u.id]}" alt="">${kws.filter(k => AURAS.includes(k)).map(k => `<span class="aura a-${k}" aria-hidden="true"></span>`).join('')}${u.stun ? BOLTS : ''}<div class="kws">${kws.map(k => keywordIcon(k, u)).join('')}</div><div class="tag">${tags.join('')}</div>
+      <img src="${IMG_ART[u.id]}" alt="">${kws.map(k => `<span class="aura a-${k}" aria-hidden="true"><i></i></span>`).join('')}${u.stun ? BOLTS : ''}<div class="kws">${kws.map(k => keywordIcon(k, u)).join('')}</div><div class="tag">${tags.join('')}</div>
       ${lvlBadge(u)}<div class="stat p ${pc}">${p}</div><div class="stat h ${hc}">${Math.max(0, h)}</div></div>`;
   }
 
