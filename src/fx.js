@@ -78,10 +78,15 @@
   }
 
   /* arquivo de assets/sfx */
-  function file(t, name, vol) {
+  /* sorteia uma das versões e muda levemente o tom, para não repetir igual */
+  function vary(t, names, vol) {
+    file(t, names[Math.floor(Math.random() * names.length)], vol || 0.85, 0.93 + Math.random() * 0.14);
+  }
+  function file(t, name, vol, rate) {
     if (!files[name]) return;
     const src = ctx.createBufferSource(), g = ctx.createGain();
     src.buffer = files[name];
+    if (rate) src.playbackRate.value = rate;
     g.gain.value = vol || 0.8;
     src.connect(g); g.connect(master());
     src.start(ctx.currentTime + t);
@@ -123,22 +128,22 @@
   const SOUND = {
     begin: t => file(t, 'rolldie'),
     shuffle: t => file(t, 'shuffle'),
-    play: t => file(t, 'playcard'),
-    spell: t => file(t, 'playcard'),
-    draw: t => file(t, 'draw'),
-    attack: t => file(t, 'tap'),
+    play: t => vary(t, ['n_play', 'n_play2']),
+    spell: t => file(t, 'n_spell', 0.85),
+    draw: t => vary(t, ['n_draw1', 'n_draw2', 'n_draw3']),
+    attack: t => vary(t, ['n_attack1', 'n_attack2', 'n_attack3']),
     round: t => file(t, 'untap'),
     pass: t => file(t, 'passturn'),
     turn: t => file(t, 'suavez'),
     prompt: t => file(t, 'cuckoo'),
     error: t => file(t, 'error'),
     fusion: t => { hiss(t, 1.6, 200, { to: 5000, vol: 0.1 }); chord(t + 1.5, [523, 659, 784, 1047], 0.09, 0.9, { vol: 0.13 }); tone(t + 1.5, 120, 0.7, { to: 40, vol: 0.35 }); },
-    hit: t => { tone(t, 160, 0.16, { to: 60, type: 'square', vol: 0.1 }); hiss(t, 0.1, 1200, { vol: 0.18 }); },
+    hit: t => vary(t, ['n_hit1', 'n_hit2', 'n_hit3']),
     barrier: t => chord(t, [1900, 2550], 0.02, 0.2, { type: 'triangle', vol: 0.09 }),
     death: t => { tone(t, 300, 0.55, { to: 55, type: 'sawtooth', vol: 0.09 }); hiss(t, 0.4, 700, { to: 120, type: 'lowpass', vol: 0.2 }); },
     soul: t => { tone(t, 90, 0.45, { to: 40, vol: 0.4 }); tone(t, 620, 0.25, { to: 310, type: 'triangle', vol: 0.08 }); },
     heal: t => chord(t, [660, 880], 0.09, 0.25, { vol: 0.08 }),
-    slash: t => { hiss(t, 0.2, 3600, { to: 700, vol: 0.22 }); tone(t, 1100, 0.14, { to: 220, type: 'sawtooth', vol: 0.06 }); },
+    slash: t => vary(t, ['n_slash1', 'n_slash2']),
     thunder: t => { hiss(t, 1, 700, { to: 70, type: 'lowpass', vol: 0.32 }); tone(t, 80, 0.9, { to: 32, vol: 0.32 }); },
     zap: t => { hiss(t, 0.16, 5200, { to: 1400, vol: 0.16 }); tone(t, 1900, 0.11, { to: 260, type: 'sawtooth', vol: 0.05 }); },
     quake: t => { tone(t, 110, 0.5, { to: 40, type: 'triangle', vol: 0.3 }); hiss(t, 0.35, 500, { to: 120, type: 'lowpass', vol: 0.25 }); },
@@ -1461,5 +1466,5 @@
   /* alguns navegadores deixam tocar sem toque (site já visitado, atalho na tela inicial) */
   startMusic();
 
-  root.Fx = { setVolume, volume, dealIn, dealOut, chains, corner, clock, seek, pauseMusic, toggleRepeat, tokenIcon, playlist: () => LIST.map(x => x.name), trackIndex: () => gi, pickTrack, onTrack: fn => { onTrack = fn; }, update, reset, table, strike, effect, showLevel, victory, cast, howl, arrow, fuse, calm, pull, shuffle: shuffleScene, toggle, music, error: () => play('error'), muted: () => muted, musicOff: () => noMusic, hasMusic: () => !!MUSIC };
+  root.Fx = { sound: (n, d) => play(n, d), setVolume, volume, dealIn, dealOut, chains, corner, clock, seek, pauseMusic, toggleRepeat, tokenIcon, playlist: () => LIST.map(x => x.name), trackIndex: () => gi, pickTrack, onTrack: fn => { onTrack = fn; }, update, reset, table, strike, effect, showLevel, victory, cast, howl, arrow, fuse, calm, pull, shuffle: shuffleScene, toggle, music, error: () => play('error'), muted: () => muted, musicOff: () => noMusic, hasMusic: () => !!MUSIC };
 })(typeof window !== 'undefined' ? window : globalThis);
