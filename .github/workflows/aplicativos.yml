@@ -1,0 +1,112 @@
+# Monta o aplicativo Android (.apk) e o de Windows (.exe) a partir do jogo publicado em docs/.
+# Em toda atualização do main, os arquivos vão para a página "Releases" do GitHub, na versão de docs/versao.json.
+# Em outros branches, ficam só como artefatos da execução (para teste).
+name: Aplicativos (Android e Windows)
+
+on:
+  push:
+    paths: ['docs/**', 'app/**', '.github/workflows/aplicativos.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: aplicativos-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  versao:
+    runs-on: ubuntu-latest
+    outputs:
+      numero: ${{ steps.v.outputs.numero }}
+      nome: ${{ steps.v.outputs.nome }}
+      fase: ${{ steps.v.outputs.fase }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: docs/versao.json, sparse-checkout-cone-mode: false }
+      - id: v
+        run: |
+          echo "numero=$(jq -r .numero docs/versao.json)" >> "$GITHUB_OUTPUT"
+          echo "nome=$(jq -r .nome docs/versao.json)" >> "$GITHUB_OUTPUT"
+          echo "fase=$(jq -r .fase docs/versao.json | tr 'A-Z' 'a-z')" >> "$GITHUB_OUTPUT"
+
+  android:
+    needs: versao
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: Copiar o jogo para o projeto Android
+        working-directory: app/android
+        run: npm ci && npx cap sync android
+      - name: Montar o APK
+        working-directory: app/android/android
+        env:
+          ANDROID_KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -n "$ANDROID_KEYSTORE_B64" ]; then
+            echo "$ANDROID_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+            export ANDROID_KEYSTORE_FILE="$RUNNER_TEMP/release.keystore"
+          else
+            unset ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD
+          fi
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon \
+            -PversionCode=${{ github.run_number }} \
+            -PversionName="${{ needs.versao.outputs.numero }}-${{ needs.versao.outputs.fase }}"
+          cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/Almas-Impuras.apk"
+      - uses: actions/upload-artifact@v4
+        with: { name: android, path: Almas-Impuras.apk, if-no-files-found: error }
+
+  windows:
+    needs: versao
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: Montar o instalador e a versão portátil
+        working-directory: app/windows
+        shell: bash
+        run: |
+          npm ci
+          npm version "${{ needs.versao.outputs.numero }}-${{ needs.versao.outputs.fase }}" --no-git-tag-version --allow-same-version
+          npx electron-builder --win nsis portable --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          if-no-files-found: error
+          path: |
+            app/windows/dist/Almas-Impuras-Setup.exe
+            app/windows/dist/Almas-Impuras-Portatil.exe
+
+  publicar:
+    if: github.ref == 'refs/heads/main'
+    needs: [versao, android, windows]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: saida, merge-multiple: true }
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ needs.versao.outputs.numero }}-${{ needs.versao.outputs.fase }}
+          name: Almas Impuras ${{ needs.versao.outputs.nome }}
+          make_latest: true
+          body: |
+            **${{ needs.versao.outputs.nome }}** (atualizado a cada mudança no jogo)
+
+            - **Android:** baixe `Almas-Impuras.apk` no celular e abra. Na primeira vez, permita "instalar apps desconhecidos".
+            - **Windows:** `Almas-Impuras-Setup.exe` instala com atalho na área de trabalho; `Almas-Impuras-Portatil.exe` roda sem instalar. Se aparecer "O Windows protegeu o computador", toque em *Mais informações* e *Executar assim mesmo*.
+
+            Para jogar online, os dois jogadores precisam da mesma versão (o jogo avisa ao abrir).
+          files: |
+            saida/Almas-Impuras.apk
+            saida/Almas-Impuras-Setup.exe
+            saida/Almas-Impuras-Portatil.exe

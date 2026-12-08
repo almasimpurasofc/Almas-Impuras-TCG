@@ -1465,3 +1465,47 @@ button.okbtn,button.okbtn.main{background:radial-gradient(circle at 40% 30%,#6ea
 .overlay .box.moldurada{max-height:94vh;max-height:94dvh;overflow:auto}
 @media (max-height:520px){.heroes{grid-template-columns:repeat(auto-fill,minmax(min(100%,112px),1fr));gap:6px}.heroi-op span{font-size:10px}.overlay .box.moldurada{padding:14px 18px}}
 .linhas{padding-left:6px}
+
+/* ---------- ABERTURA: logotipo em fundo preto e "Verificando atualizações" (src/abertura.js) ---------- */
+#abertura{position:fixed;inset:0;z-index:9999;background:#000;color:#f4ece0;overflow:hidden;font-family:var(--body);transition:opacity .7s}
+#abertura.saindo{opacity:0;pointer-events:none}
+.ab-logo{position:absolute;inset:0;display:grid;place-items:center;animation:ab-logo 2.6s ease-in-out both}
+.ab-logo img{width:min(52vw,62vh,520px);filter:drop-shadow(0 0 28px #c8283a55)}
+@keyframes ab-logo{0%{opacity:0;transform:scale(.94)}25%,75%{opacity:1;transform:none}100%{opacity:0;transform:scale(1.02)}}
+#abertura.carregando .ab-logo{display:none}
+.ab-carga,.ab-rodape{opacity:0;transition:opacity .8s}
+#abertura.carregando .ab-carga,#abertura.carregando .ab-rodape{opacity:1}
+.ab-carga{position:absolute;inset:0}
+.ab-arte{position:absolute;inset:-3%;background:#000 var(--img) center 30%/cover no-repeat}
+#abertura.carregando .ab-arte{animation:ab-zoom 14s ease-out both}
+@keyframes ab-zoom{from{transform:scale(1.08)}to{transform:scale(1)}}
+.ab-veu{position:absolute;inset:0;background:linear-gradient(0deg,#000 0,#000c 14%,#0000 48%),radial-gradient(130% 90% at 50% 40%,#0000 55%,#000a)}
+/* painel da carta: vidro escuro, legível sobre qualquer arte */
+.ab-painel{position:absolute;left:50%;top:56%;translate:-50% -50%;width:min(600px,56vw);margin:0;padding:clamp(12px,2.6vh,22px) clamp(18px,2.6vw,30px) clamp(14px,3vh,24px) clamp(44px,5vw,58px);
+  background:linear-gradient(180deg,#140609d9,#0b0306e6);border:1px solid #d3a85c55;border-radius:4px;box-shadow:0 10px 40px #000c,inset 0 0 0 1px #00000080,inset 0 1px 0 #ffe0a01f;
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);animation:ab-painel .9s .2s cubic-bezier(.2,.8,.2,1) both}
+.ab-painel::before{content:"";position:absolute;inset:4px;border:1px solid #d3a85c22;pointer-events:none}
+@keyframes ab-painel{from{opacity:0;translate:-50% calc(-50% + 14px)}}
+.ab-regiao{position:absolute;left:0;top:clamp(14px,3vh,24px);translate:-50% 0;width:clamp(44px,5.4vw,60px);aspect-ratio:1/1.12;display:grid;place-items:center;
+  clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:linear-gradient(160deg,#f0cf8a,#8a5a1e 55%,#3a2208)}
+.ab-regiao::before{content:"";position:absolute;inset:3px;clip-path:inherit;background:radial-gradient(circle at 50% 35%,#3b1018,#12050a)}
+.ab-regiao svg{position:relative;width:55%;fill:#e8b866;filter:drop-shadow(0 0 4px #ff9a3c88)}
+.ab-mana{position:absolute;right:-14px;top:-16px;width:clamp(34px,4vw,44px);display:grid;place-items:center}
+.ab-mana svg{width:100%;fill:#1f4fae;stroke:#cfe0ff;stroke-width:2.5;filter:drop-shadow(0 0 8px #78adffaa)}
+.ab-mana b{position:absolute;font:400 clamp(17px,2.2vw,22px)/1 var(--display);color:#fff;text-shadow:0 1px 2px #000}
+.ab-painel figcaption small{display:block;font:600 clamp(10px,1.2vw,12px)/1.2 var(--body);letter-spacing:.14em;text-transform:uppercase;color:#cdb9a8}
+.ab-painel figcaption strong{display:block;margin-top:2px;font:400 clamp(22px,3.3vw,38px)/1.1 var(--display);letter-spacing:.04em;color:#e9a85a;text-shadow:0 2px 6px #000}
+.ab-painel figcaption em{display:block;font:400 clamp(12px,1.4vw,15px)/1.3 var(--display);color:#cdb9a8;letter-spacing:.03em}
+.ab-painel blockquote{margin:clamp(6px,1.4vh,12px) 0 0;font:italic 400 clamp(13px,1.45vw,16px)/1.55 var(--body);color:#f4ece0;text-shadow:0 1px 3px #000}
+.ab-painel blockquote::before{content:"“"}.ab-painel blockquote::after{content:"”"}
+.ab-rodape{position:absolute;left:0;right:0;bottom:clamp(8px,2.4vh,20px);display:flex;flex-direction:column;align-items:center;gap:4px;padding:0 16px;text-align:center}
+.ab-status{margin:0;font:400 clamp(17px,2.4vw,28px)/1.2 var(--display);letter-spacing:.1em;text-transform:uppercase;color:#d9b77e;text-shadow:0 2px 8px #000}
+.ab-status i{font-style:normal;animation:ab-ponto 1.4s infinite both}
+.ab-status i:nth-child(2){animation-delay:.2s}.ab-status i:nth-child(3){animation-delay:.4s}
+@keyframes ab-ponto{0%,20%{opacity:0}40%,100%{opacity:1}}
+.ab-versao{margin:0;font:400 clamp(10px,1.1vw,12px)/1.3 var(--body);letter-spacing:.05em;color:#b5a596;text-shadow:0 1px 2px #000}
+.ab-botoes{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 10px;max-width:640px}
+.ab-botoes:empty{display:none}
+.ab-botoes small{flex-basis:100%;color:#cdb9a8;font-size:12px}
+@media (prefers-reduced-motion:reduce){.ab-logo,#abertura.carregando .ab-arte,.ab-painel,.ab-status i{animation:none}.ab-logo{opacity:1}}
+@media (max-height:430px){.ab-painel{top:50%}}

@@ -29,7 +29,8 @@
     tab: invited ? 'jogar' : 'inicio', mode: invited ? 'online' : null, deckSel: null, covers: store.get('covers', {}), coverFor: false,
     hero: store.get('hero', 'random'), heroRoll: Math.floor(Math.random() * 6), heroPick: false, contaOpen: false, ctEmail: '', ctPass: '',
     net: null, roomName: '', roomPass: '', rooms: null, roomsBusy: false, passes: {}, joinCode: invited, notice: '', copied: false,
-    splash: !(window.Fx.muted() && window.Fx.musicOff()), presets: null,
+    /* no aplicativo (Android/Windows) o som toca sem precisar de um toque: não há "Toque para entrar" */
+    splash: !(window.APP && window.APP.nativo) && !(window.Fx.muted() && window.Fx.musicOff()), presets: null,
     filters: { region: [], element: [], cost: [], type: [] }, showFilters: false, q: '', deckMsg: '', dealt: '',
     fit: store.get('fit', 'auto'),
     musicOpen: false, playing: null, played: null, peek: false, peekKey: '', lastViewer: 0, shown: null
@@ -340,7 +341,8 @@
     render();
   }
 
-  const inviteLink = () => location.origin + location.pathname + '?sala=' + ui.net.code;
+  /* no aplicativo o endereço é interno: o convite aponta para o site publicado */
+  const inviteLink = () => (window.APP && window.APP.nativo ? 'https://almasimpurasofc.github.io/Almas-Impuras-TCG/' : location.origin + location.pathname) + '?sala=' + ui.net.code;
 
   const deckInfo = d => ({ deckName: deckName(d), regions: E.regionsOf(d).join(' e ') });
   /* diz ao outro aparelho como estou na sala de espera */
@@ -573,8 +575,8 @@
         ${K.error() ? `<p role="alert" class="banner">${esc(K.error())}</p>` : ''}${btn('contaout', 'Sair da conta')}`;
     } else {
       inner = `${K.error() ? `<p role="alert" class="banner">${esc(K.error())}</p>` : ''}
-        ${btn('contagoogle', 'Entrar com Google', `class="main" ${K.working() ? 'disabled' : ''}`)}
-        <p class="muted">ou com e-mail</p>
+        ${window.APP && window.APP.nativo ? '<p class="muted">No aplicativo, entre com e-mail (o Google não permite login dentro de aplicativos sem configuração própria). A mesma conta funciona no site.</p>' : `${btn('contagoogle', 'Entrar com Google', `class="main" ${K.working() ? 'disabled' : ''}`)}
+        <p class="muted">ou com e-mail</p>`}
         <input type="email" id="ctemail" placeholder="E-mail" aria-label="E-mail" autocomplete="email" value="${esc(ui.ctEmail)}">
         <input type="password" id="ctpass" placeholder="Senha (mínimo 6)" aria-label="Senha" autocomplete="current-password" value="${esc(ui.ctPass)}">
         <div class="row">${btn('contaemail', 'Entrar', `class="grow" ${K.working() ? 'disabled' : ''}`)}${btn('contanova', 'Criar conta', `class="grow" ${K.working() ? 'disabled' : ''}`)}${btn('contareset', 'Esqueci a senha')}</div>
@@ -1000,9 +1002,10 @@
     if (tab === 'geral') {
       body = line('Diálogos entre personagens', 'Balões de fala sobre as cartas durante a partida.', sw('talk', !window.Talk.off()))
         + line('Regras', 'Como o jogo funciona e como interpreta as cartas.', btn('rules', 'Abrir'))
-        + (playing && ui.net ? '' : line('Esconder a mão ao passar o aparelho', 'Só vale no modo local entre dois jogadores.', `<label class="check"><input type="checkbox" id="hide" ${ui.hide ? 'checked' : ''}> <span class="muted">Ativado</span></label>`));
+        + (playing && ui.net ? '' : line('Esconder a mão ao passar o aparelho', 'Só vale no modo local entre dois jogadores.', `<label class="check"><input type="checkbox" id="hide" ${ui.hide ? 'checked' : ''}> <span class="muted">Ativado</span></label>`))
+        + line('Versão do jogo', `${esc(VERSAO.nome)} (${BUILD})${window.APP && window.APP.nativo ? ' · ' + window.APP.plataforma : ''}`, playing ? '' : btn('atualizar', 'Procurar atualizações'));
     } else if (tab === 'video') {
-      body = line('Tela cheia', 'O jogo é sempre na horizontal.', btn('fullscreen', document.fullscreenElement ? 'Sair da tela cheia' : 'Entrar em tela cheia', 'class="main"'))
+      body = (window.APP && window.APP.android ? '' : line('Tela cheia', 'O jogo é sempre na horizontal.', btn('fullscreen', document.fullscreenElement ? 'Sair da tela cheia' : 'Entrar em tela cheia', 'class="main"')))
         + line('Proporção da mesa', 'A mesa inteira cabe sem rolar. 16:9 serve à maioria dos celulares; em telas 16:10 sobram faixas nas laterais.',
           `<div class="row" role="group" aria-label="Proporção da tela">${[['auto', 'Automática'], ['16:9', '16:9'], ['16:10', '16:10']].map(([v, l]) => btn('fit', l, `class="chip ${ui.fit === v ? 'on' : ''}" data-v="${v}" aria-pressed="${ui.fit === v}"`)).join('')}</div>`)
         + (ui.screenNote ? `<p class="muted" role="status">${ui.screenNote}</p>` : '');
@@ -1782,6 +1785,7 @@
     zoomid: d => { ui.zoom = { id: d.id }; },
     close: () => { ui.zoom = null; },
     rules: () => { ui.rules = true; ui.settings = false; },
+    atualizar: () => { ui.settings = false; window.Abertura.verificar(); },
     closerules: () => { ui.rules = false; },
     log: () => { ui.logOpen = true; ui.settings = false; },
     closelog: () => { ui.logOpen = false; },
@@ -2155,6 +2159,27 @@
     }
   });
   window.Conta.subscribe(() => { if (ui.screen === 'home' && !ui.playing) render(); });
+
+  /* Voltar (botão do Android ou Esc no computador): fecha o que estiver aberto, um passo de cada vez.
+     Devolve false quando não há nada a fechar na tela inicial (o aplicativo então vai para segundo plano). */
+  const OPEN = [['zoom', null], ['foeOpen', false], ['handOpen', false], ['leaveAsk', null], ['delAsk', null], ['settings', false], ['contaOpen', false],
+    ['musicOpen', false], ['histOpen', false], ['logOpen', false], ['rules', false], ['heroPick', false], ['coverFor', false], ['libOpen', null], ['showFilters', false], ['quit', false]];
+  function back() {
+    if (ui.playing || ui.intro) return true;
+    const open = OPEN.find(([k]) => ui[k]);
+    if (open) ui[open[0]] = open[1];
+    else if (ui.splash && ui.screen !== 'game') return false;
+    else if (ui.screen === 'game') { if (!state || state.prompt || ui.targeting) return true; ui.quit = true; }
+    else if (ui.screen === 'deck') handlers.canceldeck();
+    else if (ui.screen === 'rooms') ui.screen = 'home';
+    else if (ui.screen === 'room') ui.leaveAsk = 'jogar';
+    else if (ui.tab !== 'inicio') { ui.tab = 'inicio'; ui.mode = null; }
+    else return false;
+    render();
+    return true;
+  }
+  window.UIBack = back;
+  document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && !document.getElementById('abertura')) back(); });
 
   function boot(data) {
     if (data && data.state && data.state.v === 6) { state = data.state; ui.introKey = state.seed; ui.seen = data.seen; ui.bot = data.bot && window.Bot.LEVELS[data.bot.level] ? { level: data.bot.level } : null; ui.screen = 'game'; ui.viewer = ui.bot ? 0 : E.whoActs(state) || 0; ui.covered = ui.hide && !ui.bot && state.phase !== 'over'; }

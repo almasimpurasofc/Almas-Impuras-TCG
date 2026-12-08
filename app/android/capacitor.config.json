@@ -1,0 +1,15 @@
+{
+  "appId": "com.almasimpuras.tcg",
+  "appName": "Almas Impuras",
+  "webDir": "../../docs",
+  "backgroundColor": "#000000",
+  "android": {
+    "backgroundColor": "#000000",
+    "allowMixedContent": false,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false
+  },
+  "server": {
+    "androidScheme": "https"
+  }
+}

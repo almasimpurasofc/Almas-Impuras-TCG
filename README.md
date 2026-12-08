@@ -9,6 +9,13 @@ TCG jogado no navegador: no mesmo aparelho ou online, entre dois aparelhos, por 
 
 Quem cria a sala guarda a partida: se a página dele fechar, ele volta por **Voltar à sala**.
 
+## Aplicativos (Android e Windows)
+A cada atualização do `main`, o GitHub monta o jogo como aplicativo e publica em **Releases**:
+- `Almas-Impuras.apk` (Android): baixe no celular e instale (permita "apps desconhecidos").
+- `Almas-Impuras-Setup.exe` (Windows, instalador) e `Almas-Impuras-Portatil.exe` (sem instalar).
+
+O app avisa ao abrir quando há versão nova. A versão (hoje **Alpha 0.1.0**) fica no `build.py`.
+
 ## Publicação
 GitHub: Settings > Pages > *Deploy from a branch* > `main` / `/docs`.
 

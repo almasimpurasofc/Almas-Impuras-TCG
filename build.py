@@ -6,11 +6,14 @@ os.chdir(os.path.dirname(os.path.abspath(__file__)))
 r=lambda p:open(p,encoding='utf-8').read()
 js=lambda t:'<script>\n'+t+'</script>\n'
 # quem tem versão diferente de regras ou cartas não pode jogar junto
+# versão do jogo (subir a cada atualização publicada; a primeira é a Alpha 0.1.0)
+VERSAO='0.1.0'; FASE='Alpha'
+NOME_VERSAO='%s %s'%(FASE,VERSAO)
 version=hashlib.sha1((r('src/engine.js')+r('assets/cards.js')+r('src/net.js')).encode()).hexdigest()[:8]
 head=('<title>Almas Impuras</title>\n'
  '<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">\n'
  '<meta name="theme-color" content="#0c0508"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Almas Impuras">\n'
- '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=Montserrat:wght@400;600;700&display=swap">\n'
+ '<link rel="stylesheet" href="fontes/fontes.css">\n'
  '<style>\n'+r('src/style.css')+'</style>\n')
 sfx={os.path.splitext(os.path.basename(f))[0]:base64.b64encode(open(f,'rb').read()).decode() for f in sorted(glob.glob('assets/sfx/*.mp3'))}
 faixas=[('abertura-flecha-de-ebano','Abertura: Flecha de Ébano'),('adrien-x-timur','Adrien x Timur (guerra)'),('batalha-lavoisier','Batalha contra Lavoisier'),
@@ -18,9 +21,10 @@ faixas=[('abertura-flecha-de-ebano','Abertura: Flecha de Ébano'),('adrien-x-tim
  ('tema-rudiguer','Tema de Rudiguer'),('tema-strivenhart','Tema de Strivenhart'),('you-wanted-this','You Wanted This')]
 music={'menu':'audio/menu.mp3','game':[{'name':n,'src':'audio/%s.mp3'%f} for f,n in faixas]}
 sound=lambda m:js('const SFX_DATA=%s;\nconst MUSIC=%s;\n'%(json.dumps(sfx),json.dumps(m)))
-body=lambda net,m=None:('<div id="app"></div>\n'+js("const BUILD='%s';\n"%version)+js(r('assets/cards.js'))+js(r('src/engine.js'))+js(r('src/bot.js'))+net+sound(m)+js(r('src/fx.js'))+js(r('src/dialogos.js'))+js(r('src/conta.js'))+js(r('src/chat.js'))+js(r('src/ui.js')))
-local='<meta name="claude:viewport-fit-sides" content="cover">\n'+head+body('')
-net='<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>\n'+js(r('src/net.js'))
+body=lambda net,m=None:('<div id="app"></div>\n'+js("const BUILD='%s';\nconst VERSAO=%s;\n"%(version,json.dumps({'numero':VERSAO,'fase':FASE,'nome':NOME_VERSAO})))+js(r('assets/cards.js'))+js(r('src/engine.js'))+js(r('src/bot.js'))+net+sound(m)+js(r('src/fx.js'))+js(r('src/dialogos.js'))+js(r('src/conta.js'))+js(r('src/chat.js'))+js(r('src/abertura.js'))+js(r('src/ui.js')))
+# a prévia do chat não tem a pasta fontes/: usa o Google Fonts
+local='<meta name="claude:viewport-fit-sides" content="cover">\n'+head.replace('fontes/fontes.css','https://fonts.googleapis.com/css2?family=Marcellus&family=Montserrat:wght@400;600;700&display=swap')+body('')
+net='<script src="peerjs.min.js"></script>\n'+js(r('src/net.js'))
 site=('<!doctype html>\n<html lang="pt-BR">\n<head>\n<meta charset="utf-8">\n'
  '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n'
  '<style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>\n'+head+'</head>\n<body>\n'+body(net,music)+'</body>\n</html>\n')
@@ -46,4 +50,7 @@ def app_icon(size):
     return im.resize((size,size),Image.LANCZOS)
 for n,s in [('icon-192.png',192),('icon-512.png',512),('apple-touch-icon.png',180)]: app_icon(s).save('docs/'+n,optimize=True)
 open('docs/manifest.webmanifest','w').write(json.dumps({'name':'Almas Impuras TCG','short_name':'Almas Impuras','start_url':'./','display':'fullscreen','orientation':'any','background_color':'#0c0508','theme_color':'#0c0508','icons':[{'src':'icon-192.png','sizes':'192x192','type':'image/png'},{'src':'icon-512.png','sizes':'512x512','type':'image/png','purpose':'any maskable'}]}))
-print('versão',version,'-',len(site)//1024,'KB')
+# o aplicativo (Android/Windows) compara com este arquivo para saber se há atualização
+REL='https://github.com/almasimpurasofc/Almas-Impuras-TCG/releases/latest/download/'
+open('docs/versao.json','w').write(json.dumps({'numero':VERSAO,'fase':FASE,'nome':NOME_VERSAO,'build':version,'apk':REL+'Almas-Impuras.apk','exe':REL+'Almas-Impuras-Setup.exe'},ensure_ascii=False))
+print(NOME_VERSAO,'versão',version,'-',len(site)//1024,'KB')

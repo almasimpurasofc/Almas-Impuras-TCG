@@ -1,0 +1,38 @@
+{
+  "name": "almas-impuras",
+  "productName": "Almas Impuras",
+  "version": "0.1.0-alpha",
+  "description": "Almas Impuras TCG",
+  "author": "Almas Impuras",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis portable --publish never"
+  },
+  "devDependencies": {
+    "electron": "^45.0.0",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "com.almasimpuras.tcg",
+    "productName": "Almas Impuras",
+    "copyright": "Almas Impuras",
+    "directories": { "output": "dist", "buildResources": "build" },
+    "files": ["main.js", "preload.js", "package.json"],
+    "extraResources": [{ "from": "../../docs", "to": "jogo", "filter": ["**/*", "!**/.nojekyll"] }],
+    "win": { "icon": "build/icon.ico", "target": ["nsis", "portable"] },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Almas Impuras",
+      "artifactName": "Almas-Impuras-Setup.${ext}",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "language": "1046"
+    },
+    "portable": { "artifactName": "Almas-Impuras-Portatil.${ext}" }
+  }
+}
