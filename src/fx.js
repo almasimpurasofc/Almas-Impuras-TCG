@@ -607,10 +607,10 @@
   }
   function diceScene(rolls, names, winner, viewer) {
     const quiet = calm(), me = viewer === null || viewer === undefined ? 0 : viewer;
-    const die = i => '<span class="dado-lado"><span class="d20 d3">' + d20html(i === me) + '</span><span class="dado-nome">' + escape(names[i]) + '</span></span>';
+    const die = i => '<span class="dado-lado ' + (i === me ? 'meu' : 'dele') + '"><span class="sombra"></span><span class="d20 d3">' + d20html(i === me) + '</span><span class="dado-nome">' + escape(names[i]) + '</span></span>';
     scene({
       kind: 'dado', sound: 'begin', time: quiet ? 2600 : rolls.length * 2200 + 900, label: names[winner] + ' começa com a ficha de ataque',
-      html: '<span class="lv-title">Quem começa?</span><span class="dados">' + die(0) + die(1) + '</span><span class="lv-who" role="status">Rolando os dados…</span>',
+      html: '<span class="lv-title">Quem começa?</span><span class="dados mesa-rpg">' + die(0) + die(1) + '</span><span class="lv-who" role="status">Rolando os dados…</span>',
       start(el) {
         const dice = el.querySelectorAll('.d20'), text = el.querySelector('.lv-who');
         const roll = n => {
@@ -627,9 +627,11 @@
           if (quiet) { rolls.length - 1 > n ? roll(n + 1) : settle(); return; }
           if (n) play('begin');
           text.textContent = 'Rolando os dados…';
-          dice.forEach(d => { d.classList.remove('venceu'); d.classList.add('rolando'); });
+          /* os dados são jogados de cada lado da mesa, quicam rolando e param */
+          dice.forEach(d => { d.classList.remove('venceu'); d.classList.remove('rolando'); d.parentNode.classList.remove('jogado'); void d.offsetWidth; d.classList.add('rolando'); d.parentNode.classList.add('jogado'); });
           spin = setInterval(() => dice.forEach(d => { d.querySelector('b').textContent = 1 + Math.floor(Math.random() * 20); }), 80);
-          setTimeout(settle, 1300);
+          setTimeout(() => play('hit'), 450); setTimeout(() => play('hit'), 800);
+          setTimeout(settle, 1500);
         };
         setTimeout(() => roll(0), 0);
       }

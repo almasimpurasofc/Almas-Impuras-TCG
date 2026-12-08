@@ -1154,11 +1154,13 @@
   const modeLabel = () => ui.bot ? 'Contra o computador' : ui.net ? 'Partida online' : 'Partida local';
   const sideOf = (p, cls) => {
     const pl = state.players[p], me = p === (solo() === null ? 0 : solo());
-    const face = me ? `<img src="arte/${heroNow()[0]}-p.jpg" alt="">` : '';
     const art = ui.intro && ui.intro.art && ui.intro.art[p];
-    return `<div class="lado ${cls}" ${art ? `style="--arte:url(arte/${art}.jpg)"` : ''}><div class="faixa"><span class="retrato">${face}</span><h3>${esc(pl.name)}</h3>
+    /* retrato: o herói escolhido (meu) ou o campeão do deck dele (oponente) */
+    const pic = me ? heroNow()[0] : art;
+    const face = pic ? `<img src="arte/${pic}-p.jpg" alt="">` : '';
+    return `<div class="lado ${cls}" ${art ? `style="--arte:url(arte/${art}.jpg)"` : ''}><div class="faixa moldurado"><span class="retrato">${face}</span><h3>${esc(pl.name)}</h3>
       <div class="champs">${champsOf(p).map(id => `<img src="${IMG_FULL[id]}" alt="${esc(C[id].short)}">`).join('')}</div>
-      <div class="regs">${regionsFor(p).map(r => `<span>${esc(r)}</span>`).join('')}</div></div></div>`;
+      <div class="regs">${regionsFor(p).map(r => `<span>${window.Icones.regiao(r)}${esc(r)}</span>`).join('')}</div></div></div>`;
   };
   /* arte de fundo do VS: um campeão do deck de cada jogador, sorteado quando há mais de um */
   function vsArt(p) {
