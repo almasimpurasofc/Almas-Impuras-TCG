@@ -594,6 +594,10 @@
   }
   const shake = el => el.animate([0, -6, 5, -4, 3, 0].map(x => ({ transform: 'translateX(' + x + 'px)' })), { duration: 380 });
 
+  /* início de rodada: texto grande no meio, some em 1,5 s */
+  function bigBanner(text) {
+    const el = make('fx-rodada'); el.textContent = text; put(el, null, 1550);
+  }
   function banner(text) {
     if (!layer || !layer.querySelector('.fx-banner')) { const el = make('fx-banner'); el.textContent = text; put(el, null, 1300); }
   }
@@ -1264,8 +1268,7 @@
           const el = app.querySelector('.unit[data-uid="' + lane.a + '"]');
           if (el) el.animate([{ transform: 'none' }, { transform: 'translateY(' + (-10 * dir) + 'px)', offset: 0.3 }, { transform: 'translateY(' + (18 * dir) + 'px) scale(1.08)', offset: 0.65 }, { transform: 'none' }], { duration: 560 });
         }
-      } else if (state.round > old.round) banner('Rodada ' + state.round);
-      else if (old.viewer === viewer && old.actor !== viewer && E.whoActs(state) === viewer) banner('Sua vez');
+      } else if (state.round > old.round) bigBanner('Rodada ' + state.round);
     }
 
     /* compras: a minha carta vem até a mão; a do oponente só mostra o verso */
@@ -1279,7 +1282,7 @@
       const drawn = old && fresh.length <= 2 && state.players[viewer].deck.length < old.decks[viewer];
       fresh.forEach((c, i) => {
         const el = app.querySelector('.hcard [data-uid="' + c.uid + '"]');
-        if (el && deck) drawCard(app, c.uid, c.id, deck, el.getBoundingClientRect(), i * (drawn ? 1500 : 160), i > 0, drawn);
+        if (el && deck) drawCard(app, c.uid, c.id, deck, el.getBoundingClientRect(), (old && state.round > old.round && drawn ? 1450 : 0) + i * (drawn ? 1500 : 160), i > 0, drawn);
       });
       const foe = 1 - viewer, deckFoe = deckAt(foe);
       if (old && old.viewer === viewer && deckFoe && state.players[foe].hand.length > old.count[foe]) {

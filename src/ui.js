@@ -841,11 +841,41 @@
       const retr = state.added && next.id && next.owner === ui.viewer && !next.shown && myTurn() && !state.prompt ? '<small>Arraste para a mão para retirar</small>' : '';
       out += `<div class="centro" aria-live="polite"><div class="feiticos">${chips}</div><div class="stackcap">${cap}${retr}</div></div>`;
     }
-    out += `<div class="ticker" aria-live="polite">${state.log.slice(-3).map(l => `<div>${esc(l.text)}</div>`).join('')}</div>`;
     return `<section class="arena">${out}</section>`;
   }
 
+  /* botão principal redondo, como no LoR: colorido quando dá para tocar, apagado quando não;
+     o texto diz o que está acontecendo. Os outros botões ficam pequenos embaixo. */
   function actions() {
+    const html = actions0();
+    if (!html || typeof document === 'undefined') return html;
+    const tpl = document.createElement('template');
+    tpl.innerHTML = html;
+    const box = tpl.content.firstElementChild;
+    if (!box) return html;
+    const btns = [...box.querySelectorAll('button')];
+    let main = btns.find(b => b.classList.contains('main') && !b.disabled) || btns.find(b => b.dataset.act === 'skipreplay');
+    const hintEl = box.querySelector('.hint'), dez = box.querySelector('.dez');
+    const ask = myTurn() && (asking() || ui.targeting);
+    let label = '';
+    if (!main) {
+      if (ui.playing) label = state.combat ? 'Combate' : 'Efeito';
+      else if (state.phase === 'over') return '';
+      else if (!myTurn()) label = ui.bot ? 'Turno do bot' : 'Turno do oponente';
+      else if (ask) label = 'Selecionar alvo';
+      else label = 'Aguarde';
+    }
+    const disabledMain = !main && btns.find(b => b.classList.contains('main'));
+    if (disabledMain) { label = disabledMain.textContent; }
+    const others = btns.filter(b => b !== main && b !== disabledMain).map(b => { b.classList.remove('main'); b.classList.add('sec'); return b.outerHTML; }).join('');
+    if (main) { main.classList.add('orbe', 'ativo'); main.classList.remove('main'); }
+    const orb = main ? main.outerHTML : `<span class="orbe apagado" role="status">${esc(label)}</span>`;
+    const err = ui.error ? `<p class="aviso-acao">${esc(ui.error)}</p>` : '';
+    const tip = !err && hintEl && (ask || E.context(state) === 'block' && ui.blocker || ui.net && !myTurn()) ? `<p class="dica-acao">${hintEl.innerHTML}</p>` : '';
+    return `<div class="actions orbecol">${tip}${err}${orb}${others ? `<div class="secs">${others}</div>` : ''}${dez ? dez.outerHTML : ''}</div>`;
+  }
+
+  function actions0() {
     if (ui.playing) return `<div class="actions row center"><div class="hint">${state.combat ? 'Combate' : 'Efeito'} em andamento…</div>${btn('skipreplay', 'Pular animação')}</div>`;
     const me = ui.viewer, ctx = E.context(state);
     let hint = '', buttons = '';
@@ -1137,7 +1167,7 @@
     ? `<div class="choices">${q.options.map(([c, label]) => btn('answer', `${img(c, 'mini')}<span>${label}</span>`, `class="choice" data-c="${c}"`)).join('')}</div>`
     : `<div class="row center">${q.cards.map(id => img(id, 'mini')).join('')}</div>${reaction ? `<p>${q.text}</p>` : ''}
       <div class="row center">${q.options.map(([c, label], n) => btn('answer', label, `${n === 0 || !reaction ? 'class="main"' : ''} data-c="${c}"`)).join('')}</div>`}
-      ${btn('peek', 'Ver o campo', 'class="peek"')}`, q.pickCards ? 'clear tela' : 'tela', q.pickCards ? 'cartas' : '');
+      ${q.pickCards ? '' : btn('peek', 'Ver o campo', 'class="peek"')}`, q.pickCards ? 'clear tela escolha' : 'tela', q.pickCards ? 'cartas' : '');
   }
 
   /* Cartas citadas na descrição de cada carta: [carta, legenda]. */

@@ -1181,6 +1181,30 @@ input[type=email],input[type=password]{width:100%;font:600 15px var(--body);back
 .fx-deal .fx-flip img{border-radius:9px}
 .fx-drawglow{position:absolute;border-radius:16px;box-shadow:0 0 40px 14px #ffe7a8aa,0 0 90px 30px #d3a85c66;pointer-events:none}
 .mcard.saindo .img-btn{visibility:hidden}
+
+/* ---- botão de ação redondo (estilo LoR) ---- */
+.mesa>.actions.orbecol{display:flex;flex-direction:column;align-items:center;gap:8px;border:0;background:none;padding:0;box-shadow:none}
+.orbe{--o:clamp(76px,calc(var(--uh,64px) * 1.25),150px);width:var(--o);height:var(--o);border-radius:50%;display:flex;align-items:center;justify-content:center;text-align:center;
+  padding:8px;font:400 max(12px,calc(var(--o) * .14))/1.1 var(--display);text-transform:uppercase;letter-spacing:.04em;flex:none;
+  border:4px solid #8a6a3a;box-shadow:0 0 0 3px #1a0c10,0 0 0 6px #5c4626,0 6px 18px #000c}
+.mesa>.actions button.orbe,.orbe.ativo{width:var(--o);padding:8px;background:radial-gradient(circle at 40% 30%,#7fb2ff,#2459d6 60%,#13317e);color:#fff;
+  box-shadow:0 0 0 3px #1a0c10,0 0 0 6px #b48a44,0 0 22px #3a7bff99,inset 0 0 16px #ffffff55;animation:orbe 2.2s ease-in-out infinite}
+.orbe.ativo:hover{filter:brightness(1.12)}
+@keyframes orbe{50%{box-shadow:0 0 0 3px #1a0c10,0 0 0 6px #d3a85c,0 0 34px #5a9bffcc,inset 0 0 16px #ffffff66}}
+.orbe.apagado{background:radial-gradient(circle at 40% 30%,#4a4448,#211c20 70%);color:#d8cdbd;cursor:default}
+.mesa>.actions .secs{display:flex;flex-direction:column;gap:6px;width:100%;align-items:center}
+.mesa>.actions .secs button{width:auto;min-width:min(100%,140px);padding:6px 12px;font-size:max(11px,calc(var(--uh,64px) * .13))}
+.dica-acao,.aviso-acao{margin:0;font-size:max(11px,calc(var(--uh,64px) * .13));text-align:center;max-width:100%;background:#0b0407cc;border:1px solid #d3a85c55;border-radius:8px;padding:4px 8px}
+.aviso-acao{color:var(--bad);border-color:var(--bad)}
+@media (prefers-reduced-motion:reduce){.orbe.ativo{animation:none}}
+/* rodada: grande no meio */
+.fx-rodada{position:absolute;left:0;right:0;top:50%;translate:0 -50%;text-align:center;font:700 clamp(40px,12vh,110px) var(--display);color:#f0c968;letter-spacing:.06em;text-transform:uppercase;
+  text-shadow:0 0 18px #ffcf6b88,0 4px 10px #000,0 0 2px #6a4a18;animation:fx-rodada 1.5s ease both;pointer-events:none}
+@keyframes fx-rodada{0%{opacity:0;transform:scale(1.3)}15%{opacity:1;transform:scale(1)}75%{opacity:1}100%{opacity:0;transform:scale(.96)}}
+/* escolha de carta criada: só as cartas e a frase, sem botões */
+.overlay.escolha{background:#07020566}
+.overlay.escolha h2{font-size:clamp(20px,5vh,34px);text-shadow:0 2px 8px #000}
+.fx-rodada{z-index:3}
 </style>
 </head>
 <body>
@@ -3594,6 +3618,10 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
   }
   const shake = el => el.animate([0, -6, 5, -4, 3, 0].map(x => ({ transform: 'translateX(' + x + 'px)' })), { duration: 380 });
 
+  /* início de rodada: texto grande no meio, some em 1,5 s */
+  function bigBanner(text) {
+    const el = make('fx-rodada'); el.textContent = text; put(el, null, 1550);
+  }
   function banner(text) {
     if (!layer || !layer.querySelector('.fx-banner')) { const el = make('fx-banner'); el.textContent = text; put(el, null, 1300); }
   }
@@ -4264,8 +4292,7 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
           const el = app.querySelector('.unit[data-uid="' + lane.a + '"]');
           if (el) el.animate([{ transform: 'none' }, { transform: 'translateY(' + (-10 * dir) + 'px)', offset: 0.3 }, { transform: 'translateY(' + (18 * dir) + 'px) scale(1.08)', offset: 0.65 }, { transform: 'none' }], { duration: 560 });
         }
-      } else if (state.round > old.round) banner('Rodada ' + state.round);
-      else if (old.viewer === viewer && old.actor !== viewer && E.whoActs(state) === viewer) banner('Sua vez');
+      } else if (state.round > old.round) bigBanner('Rodada ' + state.round);
     }
 
     /* compras: a minha carta vem até a mão; a do oponente só mostra o verso */
@@ -4279,7 +4306,7 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
       const drawn = old && fresh.length <= 2 && state.players[viewer].deck.length < old.decks[viewer];
       fresh.forEach((c, i) => {
         const el = app.querySelector('.hcard [data-uid="' + c.uid + '"]');
-        if (el && deck) drawCard(app, c.uid, c.id, deck, el.getBoundingClientRect(), i * (drawn ? 1500 : 160), i > 0, drawn);
+        if (el && deck) drawCard(app, c.uid, c.id, deck, el.getBoundingClientRect(), (old && state.round > old.round && drawn ? 1450 : 0) + i * (drawn ? 1500 : 160), i > 0, drawn);
       });
       const foe = 1 - viewer, deckFoe = deckAt(foe);
       if (old && old.viewer === viewer && deckFoe && state.players[foe].hand.length > old.count[foe]) {
@@ -5653,11 +5680,41 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
       const retr = state.added && next.id && next.owner === ui.viewer && !next.shown && myTurn() && !state.prompt ? '<small>Arraste para a mão para retirar</small>' : '';
       out += `<div class="centro" aria-live="polite"><div class="feiticos">${chips}</div><div class="stackcap">${cap}${retr}</div></div>`;
     }
-    out += `<div class="ticker" aria-live="polite">${state.log.slice(-3).map(l => `<div>${esc(l.text)}</div>`).join('')}</div>`;
     return `<section class="arena">${out}</section>`;
   }
 
+  /* botão principal redondo, como no LoR: colorido quando dá para tocar, apagado quando não;
+     o texto diz o que está acontecendo. Os outros botões ficam pequenos embaixo. */
   function actions() {
+    const html = actions0();
+    if (!html || typeof document === 'undefined') return html;
+    const tpl = document.createElement('template');
+    tpl.innerHTML = html;
+    const box = tpl.content.firstElementChild;
+    if (!box) return html;
+    const btns = [...box.querySelectorAll('button')];
+    let main = btns.find(b => b.classList.contains('main') && !b.disabled) || btns.find(b => b.dataset.act === 'skipreplay');
+    const hintEl = box.querySelector('.hint'), dez = box.querySelector('.dez');
+    const ask = myTurn() && (asking() || ui.targeting);
+    let label = '';
+    if (!main) {
+      if (ui.playing) label = state.combat ? 'Combate' : 'Efeito';
+      else if (state.phase === 'over') return '';
+      else if (!myTurn()) label = ui.bot ? 'Turno do bot' : 'Turno do oponente';
+      else if (ask) label = 'Selecionar alvo';
+      else label = 'Aguarde';
+    }
+    const disabledMain = !main && btns.find(b => b.classList.contains('main'));
+    if (disabledMain) { label = disabledMain.textContent; }
+    const others = btns.filter(b => b !== main && b !== disabledMain).map(b => { b.classList.remove('main'); b.classList.add('sec'); return b.outerHTML; }).join('');
+    if (main) { main.classList.add('orbe', 'ativo'); main.classList.remove('main'); }
+    const orb = main ? main.outerHTML : `<span class="orbe apagado" role="status">${esc(label)}</span>`;
+    const err = ui.error ? `<p class="aviso-acao">${esc(ui.error)}</p>` : '';
+    const tip = !err && hintEl && (ask || E.context(state) === 'block' && ui.blocker || ui.net && !myTurn()) ? `<p class="dica-acao">${hintEl.innerHTML}</p>` : '';
+    return `<div class="actions orbecol">${tip}${err}${orb}${others ? `<div class="secs">${others}</div>` : ''}${dez ? dez.outerHTML : ''}</div>`;
+  }
+
+  function actions0() {
     if (ui.playing) return `<div class="actions row center"><div class="hint">${state.combat ? 'Combate' : 'Efeito'} em andamento…</div>${btn('skipreplay', 'Pular animação')}</div>`;
     const me = ui.viewer, ctx = E.context(state);
     let hint = '', buttons = '';
@@ -5949,7 +6006,7 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
     ? `<div class="choices">${q.options.map(([c, label]) => btn('answer', `${img(c, 'mini')}<span>${label}</span>`, `class="choice" data-c="${c}"`)).join('')}</div>`
     : `<div class="row center">${q.cards.map(id => img(id, 'mini')).join('')}</div>${reaction ? `<p>${q.text}</p>` : ''}
       <div class="row center">${q.options.map(([c, label], n) => btn('answer', label, `${n === 0 || !reaction ? 'class="main"' : ''} data-c="${c}"`)).join('')}</div>`}
-      ${btn('peek', 'Ver o campo', 'class="peek"')}`, q.pickCards ? 'clear tela' : 'tela', q.pickCards ? 'cartas' : '');
+      ${q.pickCards ? '' : btn('peek', 'Ver o campo', 'class="peek"')}`, q.pickCards ? 'clear tela escolha' : 'tela', q.pickCards ? 'cartas' : '');
   }
 
   /* Cartas citadas na descrição de cada carta: [carta, legenda]. */
