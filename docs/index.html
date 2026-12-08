@@ -1166,6 +1166,16 @@ input[type=email],input[type=password]{width:100%;font:600 15px var(--body);back
   .mesa>.hand.aberta .hcard:not(.escolhida):hover,.mesa>.hand.aberta .hcard.erguida:not(.escolhida){bottom:calc(var(--hc2) * .1);transform:rotate(0) scale(1.3);z-index:13}
   .mesa>.hand:not(.aberta) .hcard:hover,.mesa>.hand:not(.aberta) .hcard.erguida{bottom:calc(var(--hc) * .15)}
 }
+/* carrossel: largura fixa para abrir já centralizado */
+.carrossel{--cwid:min(92vw,calc(var(--cw) * 3.2));width:var(--cwid);padding-left:calc(var(--cwid) / 2 - var(--step) / 2);padding-right:calc(var(--cwid) / 2 - var(--step) / 2)}
+/* seta de nível inteira, dentro da carta */
+.lvl{top:3px;left:3px}
+.lane .lvl{top:3px;left:3px}
+/* ícone da magia: 30% menor e no centro exato da linha; legenda embaixo sem empurrar */
+.centro{translate:-50% -50%}
+.feitico{width:calc(var(--uh,64px) * .434);height:calc(var(--uh,64px) * .434);min-width:30px;min-height:30px;border-width:2px}
+.centro .stackcap{position:absolute;top:100%;left:50%;translate:-50% 4px;white-space:nowrap}
+.carrossel{margin-left:calc((100% - var(--cwid)) / 2);margin-right:calc((100% - var(--cwid)) / 2)}
 </style>
 </head>
 <body>
@@ -6421,7 +6431,6 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
       const c = state.players[ui.viewer].hand.find(x => x.uid === +d.uid);
       ui.targeting = null;
       if (!ui.handOpen) { ui.handOpen = true; ui.handSel = null; return; }
-      if (ui.handSel !== c.uid) { ui.handSel = c.uid; return; }
       ui.zoom = { id: c.id, uid: c.uid, from: 'hand' };
     },
     play: d => {

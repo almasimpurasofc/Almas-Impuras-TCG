@@ -1678,7 +1678,6 @@
       const c = state.players[ui.viewer].hand.find(x => x.uid === +d.uid);
       ui.targeting = null;
       if (!ui.handOpen) { ui.handOpen = true; ui.handSel = null; return; }
-      if (ui.handSel !== c.uid) { ui.handSel = c.uid; return; }
       ui.zoom = { id: c.id, uid: c.uid, from: 'hand' };
     },
     play: d => {
