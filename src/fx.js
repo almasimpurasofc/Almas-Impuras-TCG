@@ -180,16 +180,26 @@
     const mine = musicToast;
     setTimeout(() => { if (musicToast === mine) { mine.remove(); musicToast = null; } }, 3200);
   }
+  /* tocador: repetir a faixa, pausar e escolher o ponto */
+  let repeatOne = false, userPause = false;
+  const clock = () => ({ t: player && isFinite(player.currentTime) ? player.currentTime : 0, d: player && isFinite(player.duration) ? player.duration : 0, paused: !player || player.paused, repeat: repeatOne });
+  function seek(frac) { if (player && isFinite(player.duration)) player.currentTime = Math.max(0, Math.min(1, frac)) * player.duration; }
+  function pauseMusic() {
+    if (!player) { userPause = false; startMusic(); return; }
+    if (player.paused) { userPause = false; startMusic(); } else { userPause = true; player.pause(); }
+  }
+  function toggleRepeat() { repeatOne = !repeatOne; if (player) player.loop = repeatOne || track !== 'game' || !LIST.length; return repeatOne; }
   function pickTrack(i) {
     if (!LIST.length) return;
     gi = (i % LIST.length + LIST.length) % LIST.length;
+    userPause = false;
     if (player && track === 'game') { player.dataset.track = ''; startMusic(); }
     announce();
   }
   function startMusic() {
-    if (!MUSIC || noMusic || document.hidden) return;
+    if (!MUSIC || noMusic || document.hidden || userPause) return;
     if (!player) { player = new Audio(); player.addEventListener('ended', () => { if (track === 'game') pickTrack(gi + 1); }); }
-    player.loop = track !== 'game' || !LIST.length;
+    player.loop = track !== 'game' || !LIST.length || repeatOne;
     if (player.dataset.track !== trackKey()) { player.dataset.track = trackKey(); player.src = trackSrc(); if (track === 'game') announce(); }
     /* chamar de novo com a música já tocando não faz nada */
     const p = player.play();
@@ -234,6 +244,20 @@
 
   const picture = (cls, id) => '<img class="' + cls + '" alt="" src="' + IMG_FULL[id] + '">';
   const escape = t => String(t).replace(/[&<>"]/g, c => '&#' + c.charCodeAt(0) + ';');
+
+  /* Progresso e subida de nível de um campeão fora da mão e do campo (no baralho, no cemitério...):
+     a carta aparece no canto, a barra enche e, ao completar, vira a carta de nível 2. */
+  function corner(id, name, who, from, to, max) {
+    return new Promise(done => {
+      const up = LEVEL[id] && to >= max;
+      scene({
+        kind: 'cornerlv', label: name + (up ? ' subiu de nível' : ' avança'), time: up ? 4200 : 2600, done,
+        html: '<span class="cn-card">' + picture('cn-front', id) + (up ? picture('cn-back', LEVEL[id]) : '') + '</span><span class="cn-info"><b>' + escape(name) + (up ? ' NÍVEL 2' : ' NÍVEL 1') + '</b><i class="cn-bar"><u style="--from:' + (from / max) + ';--to:' + Math.min(1, to / max) + '"></u></i><small>' + escape(who) + ' · ' + Math.min(to, max) + '/' + max + '</small></span>',
+        sounds: up ? [['rise', 1.6]] : [['soul', 0.1]],
+        start: el => { if (up) setTimeout(() => el.classList.add('sobe'), 1700); }
+      });
+    });
+  }
 
   /* Subida de nível: cada herói tem a sua cena. Baldric cai e renasce; Amalia golpeia e ergue a Barreira; Timur chama raios. */
   const rnd = (a, b) => a + Math.random() * (b - a);
@@ -678,6 +702,57 @@
 
   /* Cópias dos atacantes avançam sobre os alvos. hooks.impact redesenha no primeiro choque
      e hooks.through no choque do que sobra na Alma (Atropelar). hidden: quem está "no ar". */
+  /* Amalia: entra no campo de ataque e puxa o alvo com correntes; os dois ficam parados no centro até o golpe */
+  const held = new Map();
+  async function chains(app, f, hidden) {
+    await settled();
+    const a = app.querySelector('.unit[data-uid="' + f.src + '"]'), b = app.querySelector('.unit[data-uid="' + f.tgt + '"]'), arena = app.querySelector('.arena');
+    if (!a || !b || !arena) return;
+    const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect(), mid = center(arena.getBoundingClientRect());
+    const goalA = { x: mid.x - ra.width * 0.55, y: mid.y }, goalB = { x: mid.x + rb.width * 0.55, y: mid.y };
+    const ghost = (el, r) => { const g = make('fx-lunge'); g.appendChild(el.cloneNode(true)); put(g, { left: r.left, top: r.top, width: r.width, height: r.height }, 9000); el.style.visibility = 'hidden'; return g; };
+    hidden.add(f.src); hidden.add(f.tgt);
+    const ga = ghost(a, ra), gb = ghost(b, rb);
+    const ca = center(ra), cb = center(rb);
+    const da = { x: goalA.x - ca.x, y: goalA.y - ca.y }, db = { x: goalB.x - cb.x, y: goalB.y - cb.y };
+    play('quake');
+    ga.animate([{ transform: 'none' }, { transform: 'translate(' + da.x + 'px,' + da.y + 'px) scale(1.12)' }], { duration: 420, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'forwards' });
+    await pause(460);
+    /* a corrente: uma faixa de elos que sai de Amalia, agarra o alvo e o traz */
+    const chain = make('fx-chain');
+    put(chain, null, 2200);
+    const line = (p, q, grow) => {
+      const len = Math.hypot(q.x - p.x, q.y - p.y) * grow, ang = Math.atan2(q.y - p.y, q.x - p.x);
+      chain.style.cssText = 'left:' + p.x + 'px;top:' + p.y + 'px;width:' + len + 'px;transform:translateY(-50%) rotate(' + ang + 'rad)';
+    };
+    const t0 = performance.now();
+    play('slash');
+    await new Promise(done => {
+      const step = now => {
+        const k = Math.min(1, (now - t0) / 260);
+        line(goalA, cb, k);
+        if (k < 1) requestAnimationFrame(step); else done();
+      };
+      requestAnimationFrame(step);
+    });
+    play('barrier');
+    const t1 = performance.now(), D = 520;
+    gb.animate([{ transform: 'none' }, { transform: 'translate(' + db.x + 'px,' + db.y + 'px) scale(1.12)' }], { duration: D, easing: 'cubic-bezier(.5,0,.8,.6)', fill: 'forwards' });
+    await new Promise(done => {
+      const step = now => {
+        const k = Math.min(1, (now - t1) / D), e = k * k;
+        line(goalA, { x: cb.x + db.x * e, y: cb.y + db.y * e }, 1);
+        if (k < 1) requestAnimationFrame(step); else done();
+      };
+      requestAnimationFrame(step);
+    });
+    burst(mid);
+    chain.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, fill: 'forwards' });
+    await pause(240);
+    held.set(f.src, { ghost: ga, to: da }); held.set(f.tgt, { ghost: gb, to: db });
+    setTimeout(() => { for (const id of [f.src, f.tgt]) { const h = held.get(id); if (h) { h.ghost.remove(); held.delete(id); } } }, 4000);
+  }
+
   async function strike(app, hits, viewer, hidden, hooks) {
     await settled();
     const unit = uid => app.querySelector('.unit[data-uid="' + uid + '"]');
@@ -699,6 +774,8 @@
           if (Math.abs(straight.y) > 0 && (straight.y > 0) === (a.y > mid)) straight = { x: 0, y: 0 };
         }
       }
+      const kept = held.get(h.src);
+      if (kept) { kept.ghost.remove(); held.delete(h.src); }
       const ghost = make('fx-lunge');
       ghost.appendChild(el.cloneNode(true));
       put(ghost, r, 2500);
@@ -726,11 +803,12 @@
         at = { x: goal.x - a.x, y: goal.y - a.y };
         point = mid;
       }
-      movers.push({ kws, leads, rect: { left: r.left, top: r.top, width: r.width, height: r.height }, h, ghost, a, at, point });
+      movers.push({ kept: !!kept, kws, leads, rect: { left: r.left, top: r.top, width: r.width, height: r.height }, h, ghost, a, at, point });
     }
     const move = (m, frames, duration, easing) => m.ghost.animate(frames, { duration, easing, fill: 'forwards' });
     const to = (p, scale) => 'translate(' + p.x + 'px,' + p.y + 'px) scale(' + scale + ')';
-    for (const m of movers) move(m, [{ transform: 'none' }, { transform: to({ x: -m.at.x * 0.14, y: -m.at.y * 0.14 }, 1.1), offset: 0.45 }, { transform: to(m.at, 1.12) }], 330, 'cubic-bezier(.5,0,.9,.5)');
+    for (const m of movers) if (m.kept) move(m, [{ transform: to(m.at, 1.12) }, { transform: to({ x: m.at.x * 1.05, y: m.at.y }, 1.2), offset: 0.5 }, { transform: to(m.at, 1.12) }], 330, 'ease-out');
+    else move(m, [{ transform: 'none' }, { transform: to({ x: -m.at.x * 0.14, y: -m.at.y * 0.14 }, 1.1), offset: 0.45 }, { transform: to(m.at, 1.12) }], 330, 'cubic-bezier(.5,0,.9,.5)');
     play('attack');
     await pause(320);
     if (movers.length) play(movers.every(m => m.h.tgt === 'alma') ? 'soul' : 'hit');
@@ -1229,5 +1307,5 @@
   /* alguns navegadores deixam tocar sem toque (site já visitado, atalho na tela inicial) */
   startMusic();
 
-  root.Fx = { tokenIcon, playlist: () => LIST.map(x => x.name), trackIndex: () => gi, pickTrack, onTrack: fn => { onTrack = fn; }, update, reset, table, strike, effect, showLevel, victory, cast, howl, arrow, fuse, calm, pull, shuffle: shuffleScene, toggle, music, error: () => play('error'), muted: () => muted, musicOff: () => noMusic, hasMusic: () => !!MUSIC };
+  root.Fx = { chains, corner, clock, seek, pauseMusic, toggleRepeat, tokenIcon, playlist: () => LIST.map(x => x.name), trackIndex: () => gi, pickTrack, onTrack: fn => { onTrack = fn; }, update, reset, table, strike, effect, showLevel, victory, cast, howl, arrow, fuse, calm, pull, shuffle: shuffleScene, toggle, music, error: () => play('error'), muted: () => muted, musicOff: () => noMusic, hasMusic: () => !!MUSIC };
 })(typeof window !== 'undefined' ? window : globalThis);

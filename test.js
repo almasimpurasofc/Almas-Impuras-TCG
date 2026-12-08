@@ -574,4 +574,15 @@ test('bots de todas as dificuldades terminam partidas com jogadas legais', () =>
     assert(s.phase === 'over', lv + ' não terminou');
   }
 });
+test('histórico guarda as cartas jogadas com a rodada', () => {
+  const s = E.createGame({ names: ['A', 'B'], decks: [E.PRESETS[0].cards, E.PRESETS[1].cards], autoPass: true, swap: true, seed: 3 });
+  const Bot = require('./src/bot.js');
+  assert(s.seed === 3 && Array.isArray(s.hist), 'estado sem seed/hist');
+  let n = 0;
+  while (s.phase !== 'over' && n++ < 400 && s.hist.length < 3) {
+    const p = E.whoActs(s), a = Bot.chooseSync(s, p, 'mediano'); a.player = p;
+    assert(E.apply(s, a).ok);
+  }
+  assert(s.hist.length >= 3 && s.hist.every(h => h.id && h.round >= 1 && (h.p === 0 || h.p === 1)), 'histórico vazio');
+});
 console.log(passed + ' testes ok; ' + finished + ' partidas aleatórias terminadas');

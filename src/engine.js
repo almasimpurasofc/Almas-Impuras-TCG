@@ -132,6 +132,13 @@
   const allUnits = s => s.players[0].board.concat(s.players[1].board);
   const findUnit = (s, uid) => allUnits(s).find(u => u.uid === uid) || null;
 
+  /* histórico das cartas jogadas (para a lista lateral da mesa) */
+  function noteHist(s, p, id) {
+    if (!s.hist) s.hist = [];
+    s.hist.push({ round: s.round, p, id });
+    if (s.hist.length > 80) s.hist.shift();
+  }
+
   function log(s, text) {
     s.log.push({ n: s.logCount++, round: s.round, text });
     if (s.log.length > 250) s.log.shift();
@@ -203,9 +210,9 @@
   function createGame(opts) {
     const seed = (opts.seed === undefined ? Math.floor(Math.random() * 4294967296) : opts.seed) >>> 0;
     const s = {
-      v: 6, seq: 0, autoPass: opts.autoPass === 'wait' ? 'wait' : !!opts.autoPass, swap: !!opts.swap, rng: seed, uid: 1, round: 0, attackToken: 0, tokenUsed: false, priority: 0, passes: 0,
+      v: 6, seq: 0, seed, autoPass: opts.autoPass === 'wait' ? 'wait' : !!opts.autoPass, swap: !!opts.swap, rng: seed, uid: 1, round: 0, attackToken: 0, tokenUsed: false, priority: 0, passes: 0,
       added: false, chainStarter: null, phase: 'mulligan', winner: null, stack: [], combat: null,
-      queue: [], prompt: null, log: [], logCount: 0, players: []
+      queue: [], prompt: null, log: [], logCount: 0, hist: [], players: []
     };
     for (let p = 0; p < 2; p++) {
       const deckDef = opts.decks[p];
@@ -660,6 +667,7 @@
 
     spell: (s, op) => {
       const before = snap(s), { id, owner, target } = op.item;
+      noteHist(s, owner, id);
       OPS.spellBody(s, op);
       record(s, { type: 'cast', id, owner, tgts: Array.isArray(target) ? target.slice() : typeof target === 'number' ? [target] : [], soul: target === 'alma' || target === 'foe_alma' ? target : null, before, after: snap(s) });
     },
@@ -1071,6 +1079,7 @@
       if (pr.kind === 'stun') { t.stun = true; log(s, def(src).short + ' paralisa ' + def(t).short + '.'); }
       if (pr.kind === 'taunt') { t.taunt = src.uid; log(s, def(t).short + ' fica obrigado(a) a bloquear ' + def(src).short + '.'); }
       if (pr.kind === 'amalia') {
+        record(s, { type: 'chain', src: src.uid, tgt: t.uid, before: snap(s) });
         const prev = src.barrier;
         giveBarrier(src, 2);
         log(s, def(src).short + ' ataca ' + def(t).short + ' e recebe Barreira 2 até o fim do ataque.');
@@ -1187,12 +1196,14 @@
         pl.board.push(unit);
         s.passes = 0;
         log(s, pl.name + ' invoca ' + d.short + '.');
+        noteHist(s, a.player, card.id);
         s.queue.push({ op: 'summon', uid: unit.uid }, { op: 'priority', to: 1 - a.player });
       } else if (d.type === 'equipamento' && !d.consumable) {
         const unit = findUnit(s, a.target);
         unit.equip.push(card.id);
         s.passes = 0;
         log(s, pl.name + ' equipa ' + def(unit).short + ' com ' + d.short + '.');
+        noteHist(s, a.player, card.id);
         s.queue.push({ op: 'deaths' }, { op: 'priority', to: 1 - a.player });
       } else {
         pl.graveyard.push(card.id);

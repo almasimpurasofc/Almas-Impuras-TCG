@@ -51,6 +51,7 @@
     inicio: 'M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10',
     decks: 'M7 3h11a2 2 0 012 2v13M4 6h11a2 2 0 012 2v12a1 1 0 01-1 1H5a1 1 0 01-1-1z',
     jogar: 'M4 20L17 7M14 4l6 6M20 20L7 7M4 10l6-6M3 21l3-3M21 21l-3-3',
+    hist: 'M7 3h10a2 2 0 012 2v14a2 2 0 01-2 2H7M7 3a2 2 0 00-2 2v2h4M9 9h6M9 13h6M9 17h4M5 7v10a2 2 0 002 2',
     user: 'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c0-4 3.5-7 8-7s8 3 8 7'
   };
   const icon = k => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[k]}"/></svg>`;
@@ -528,8 +529,8 @@
       const list = MODES.map(([k, t, d]) => btn('mode', `<b>${t}</b><small>${d}</small>`, `class="modo ${ui.mode === k ? 'on' : ''}" data-v="${k}" aria-pressed="${ui.mode === k}"`)).join('');
       body = `<div class="duas"><div class="coluna">${saved ? btn('continue', 'Continuar partida salva', 'class="main"') : ''}${list}</div><div class="detalhe">${detalheJogar()}</div></div>`;
     } else {
-      body = `<div class="heroi"><span class="muted">${ui.hero === 'random' ? 'Herói sorteado' : 'Seu herói'}</span><h2>${esc(C[h[0]].name)}</h2>
-        <div class="row">${btn('pickhero', 'Escolher herói')}${btn('rules', 'Regras')}</div></div>`;
+      body = `<div class="heroi"><span class="muted">${ui.hero === 'random' ? 'Campeão sorteado' : 'Seu campeão'}</span><h2>${esc(C[h[0]].name)}</h2>
+        <div class="row">${btn('pickhero', 'Escolher campeão')}${btn('rules', 'Regras')}</div></div>`;
     }
     return `<main class="lor"><img class="logo-canto" src="${IMG_LOGO}" alt="Almas Impuras"><nav class="lateral" aria-label="Menu">${nav}</nav><div class="topo">${topo}</div><section class="painel ${tab}">${body}</section></main>`;
   }
@@ -537,7 +538,7 @@
   /* escolher o herói que fica ao fundo */
   function heroView() {
     const cards = HEROES.map(h => btn('sethero', `<img src="arte/${h[0]}-p.jpg" alt=""><span>${esc(C[h[0]].name)}</span>`, `class="heroi-op ${ui.hero === h[0] ? 'on' : ''}" data-v="${h[0]}"`)).join('');
-    return overlay(`<h2>Escolher herói</h2><p class="muted">Ele aparece na tela inicial sempre que você abrir o jogo.</p>
+    return overlay(`<h2>Escolher campeão</h2><p class="muted">Ele aparece na tela inicial sempre que você abrir o jogo.</p>
       <div class="heroes">${cards}</div>
       <div class="row center">${btn('sethero', 'Sortear a cada visita', `data-v="random" class="${ui.hero === 'random' ? 'main' : ''}"`)}${btn('closehero', 'Fechar')}</div>`, 'tela', 'wide');
   }
@@ -724,7 +725,9 @@
     return Object.assign(out, forced);
   };
 
-  function unitClass(u) {
+  const spellTarget = u => state.stack.some(it => it.id && it.target !== null && it.target !== undefined && [].concat(it.target).includes(u.uid));
+  const unitClass = u => (spellTarget(u) ? 'alvo ' : '') + unitClass0(u);
+  function unitClass0(u) {
     const me = ui.viewer;
     /* olhando o campo durante uma reação: mostra quem corre perigo e quem pode proteger */
     if (state.prompt && ui.peek) return state.prompt.target === u.uid ? 'ameacado' : state.prompt.other === u.uid ? 'protetor' : '';
@@ -812,11 +815,18 @@
       const lanes = coming.map((uid, i) => `<div class="lane">${unitHTML(E.findUnit(state, uid), { cls: 'previa' })}<div class="slot">${i + 1}º golpe</div></div>`).join('');
       out += `<div class="lanes staged" style="--n:5">${lanes}</div>`;
     }
-    out += state.stack.slice().reverse().map((it, i) => {
-      if (!it.id) return `<div class="stackline"><span class="back stackback" aria-hidden="true"></span><div><b>${esc(state.players[it.owner].name)}</b> posicionou uma magia. Ainda não foi confirmada.</div></div>`;
-      const t = E.findUnit(state, Array.isArray(it.target) ? it.target[0] : it.target);
-      return `<div class="stackline">${btn('zoomid', `<img src="${IMG_FULL[it.id]}" alt="">`, `class="img-btn" data-id="${it.id}" aria-label="Ler ${esc(C[it.id].name)}"`)}<div>${i === 0 ? '<b>Próxima a resolver.</b> ' : ''}${esc(state.players[it.owner].name)}: ${esc(C[it.id].short)}${t ? ' em ' + esc(C[t.id].short) + ' de ' + esc(state.players[t.owner].name) : ''}</div></div>`;
-    }).join('');
+    if (state.stack.length) {
+      const next = state.stack[state.stack.length - 1];
+      const chips = state.stack.slice().reverse().map((it, i) => {
+        if (!it.id) return `<span class="chip deles ${i === 0 ? 'prox' : ''}" title="${esc(state.players[it.owner].name)} posicionou uma magia" role="img" aria-label="Magia de ${esc(state.players[it.owner].name)} ainda escondida"><i class="back stackback" aria-hidden="true"></i><b>${i + 1}</b></span>`;
+        const mineTop = i === 0 && it.owner === ui.viewer && !it.shown && state.added && myTurn() && !state.prompt;
+        return btn('zoomid', `<img src="${IMG_ART[it.id] || IMG_FULL[it.id]}" alt="" draggable="false"><b>${i + 1}</b>`, `class="chip ${it.owner === ui.viewer ? 'meu' : 'deles'} ${i === 0 ? 'prox' : ''} ${mineTop ? 'retiravel' : ''}" data-id="${it.id}" aria-label="Ler ${esc(C[it.id].name)}, de ${esc(state.players[it.owner].name)}"`);
+      }).join('');
+      const t0 = next.id ? E.findUnit(state, Array.isArray(next.target) ? next.target[0] : next.target) : null;
+      const cap = next.id ? `${esc(state.players[next.owner].name)}: ${esc(C[next.id].short)}${t0 ? ' em ' + esc(C[t0.id].short) : ''}` : `${esc(state.players[next.owner].name)} posicionou uma magia`;
+      const retr = state.added && next.id && next.owner === ui.viewer && !next.shown && myTurn() && !state.prompt ? '<small>Arraste para a mão para retirar</small>' : '';
+      out += `<div class="centro" aria-live="polite"><div class="chips">${chips}</div><div class="stackcap">${cap}${retr}</div></div>`;
+    }
     out += `<div class="ticker" aria-live="polite">${state.log.slice(-3).map(l => `<div>${esc(l.text)}</div>`).join('')}</div>`;
     return `<section class="arena">${out}</section>`;
   }
@@ -892,7 +902,7 @@
     const cards = state.players[me].hand.map(c => {
       const ok = myTurn() && E.canPlay(state, me, c.uid).ok;
       const cost = E.costOf(c);
-      return `<div class="hcard ${ok ? 'on' : 'off'} ${C[c.id].fleeting ? 'fugaz' : ''}">${btn('hand', img(c.id), `class="img-btn" data-uid="${c.uid}"`)}<span class="cost ${cost < C[c.id].cost ? 'low' : ''}">${cost}</span></div>`;
+      return `<div class="hcard ${ok ? 'on' : 'off'} ${elClass(c.id)} ${C[c.id].fleeting ? 'fugaz' : ''}">${btn('hand', img(c.id), `class="img-btn" data-uid="${c.uid}"`)}<span class="cost ${cost < C[c.id].cost ? 'low' : ''}">${cost}</span></div>`;
     }).join('');
     return `<div class="hand" aria-label="Sua mão">${cards || '<span class="muted">Mão vazia.</span>'}</div>`;
   }
@@ -903,35 +913,78 @@
     return `<button type="button" data-act="foefan" class="foehand ${ui.foeOpen ? 'aberta' : ''}" aria-label="${esc(state.players[p].name)} tem ${n} ${n === 1 ? 'carta' : 'cartas'} na mão. Toque para ${ui.foeOpen ? 'recolher' : 'ampliar'}">${Array.from({ length: n }, (_, i) => `<i style="--a:${((i - (n - 1) / 2) * 4).toFixed(1)}deg;background-image:url(${IMG_BACK})"></i>`).join('')}</button>`;
   };
 
+  /* cartas jogadas, da mais antiga (alto) à mais nova (embaixo), separadas por rodada */
+  function histPanel() {
+    const list = (state.hist || []).slice(-24);
+    let last = -1, items = '';
+    for (const h of list) {
+      if (h.round !== last) { last = h.round; items += `<li class="rod">Rodada ${h.round}</li>`; }
+      items += `<li class="${h.p === ui.viewer ? 'meu' : 'deles'}">${btn('zoomid', img(h.id), `class="img-btn" data-id="${h.id}" aria-label="Ler ${esc(C[h.id].name)}"`)}</li>`;
+    }
+    return `<aside class="hist" aria-label="Cartas jogadas"><ol>${items || '<li class="rod">Nenhuma carta jogada ainda</li>'}</ol>${btn('hist', 'Fechar', 'class="fechar"')}</aside>`;
+  }
+
   function board() {
     const me = ui.viewer, foe = 1 - me;
     const unread = ui.net ? window.Chat.unread() : 0;
-    return `<div class="mesa"><div class="top"><img src="${IMG_ICON}" alt="" width="30" height="30"><h2>Rodada ${state.round} · vez de ${esc(state.players[ui.net ? E.whoActs(state) : me].name)}</h2>${clockBar()}
-      ${ui.net ? btn('chat', `${icon('chat')}<span class="badge" ${unread ? '' : 'hidden'}>${unread}</span>`, 'class="icobtn chatbtn" aria-label="Conversa"') : ''}${window.Fx.playlist().length ? btn('musica', icon('note'), 'class="icobtn" aria-label="Músicas"') : ''}${btn('settings', icon('gear'), 'class="icobtn" aria-label="Configurações"')}</div>
-      ${foeFan(foe)}${hud(foe)}${bench(foe)}${arena()}${bench(me)}${hud(me)}${hand()}${actions()}</div>`;
+    return `<div class="mesa ${state.phase === 'mulligan' ? 'mulling' : ''}"><div class="top"><img src="${IMG_ICON}" alt="" width="30" height="30"><h2>Rodada ${state.round} · vez de ${esc(state.players[ui.net ? E.whoActs(state) : me].name)}</h2>${clockBar()}
+      ${ui.net ? btn('chat', `${icon('chat')}<span class="badge" ${unread ? '' : 'hidden'}>${unread}</span>`, 'class="icobtn chatbtn" aria-label="Conversa"') : ''}${window.Fx.playlist().length ? btn('musica', icon('note'), 'class="icobtn" aria-label="Músicas"') : ''}${btn('hist', icon('hist'), `class="icobtn ${ui.histOpen ? 'on' : ''}" aria-label="Cartas jogadas" aria-pressed="${!!ui.histOpen}"`)}${btn('settings', icon('gear'), 'class="icobtn" aria-label="Configurações"')}</div>
+      ${ui.histOpen ? histPanel() : ''}${foeFan(foe)}${hud(foe)}${bench(foe)}${arena()}${bench(me)}${hud(me)}${hand()}${actions()}</div>`;
   }
 
-  /* som, tela, regras, registro e saída num lugar só */
+  /* opções: cada assunto na sua aba, cada ajuste na sua linha */
+  const SETTABS = [['geral', 'Geral'], ['video', 'Vídeo'], ['audio', 'Áudio'], ['partida', 'Partida']];
   function settingsView() {
-    const playing = ui.screen === 'game' && state;
-    return overlay(`<h2>Configurações</h2><h3>Som e diálogos</h3><div class="row center">${soundToggles()}${window.Fx.playlist().length && playing ? btn('musica', 'Trocar música') : ''}</div>
-      <h3>Tela</h3><div class="row center">${btn('fullscreen', document.fullscreenElement ? 'Sair da tela cheia' : 'Tela cheia', 'class="main"')}${btn('landscape', 'Jogar na horizontal')}</div>
-      <p class="muted">Proporção da mesa na horizontal: a mesa inteira cabe sem rolar. 16:9 é a medida da maioria dos celulares; em telas 16:10 sobram faixas nas laterais, mas as cartas não encolhem.</p>
-      <div class="row center" role="group" aria-label="Proporção da tela">${[['auto', 'Automática'], ['16:9', '16:9'], ['16:10', '16:10']].map(([v, l]) => btn('fit', l, `class="chip ${ui.fit === v ? 'on' : ''}" data-v="${v}" aria-pressed="${ui.fit === v}"`)).join('')}</div>
-      ${ui.screenNote ? `<p class="muted" role="status">${ui.screenNote}</p>` : ''}
-      <h3>Partida</h3><div class="row center">${btn('rules', 'Regras')}${playing && state.phase === 'play' ? btn('log', 'Registro') : ''}${playing ? btn('quit', 'Sair da partida') : ''}</div>
-      ${btn('settings', 'Fechar', 'class="main"')}`);
+    const playing = ui.screen === 'game' && state, tab = SETTABS.some(x => x[0] === ui.setTab) ? ui.setTab : 'geral';
+    const line = (title, desc, control) => `<div class="opt"><div class="optt"><b>${title}</b>${desc ? `<small>${desc}</small>` : ''}</div><div class="optc">${control}</div></div>`;
+    const sw = (act, on, extra) => btn(act, on ? 'Ligado' : 'Desligado', `class="chave ${on ? 'on' : ''}" role="switch" aria-checked="${on}" ${extra || ''}`);
+    let body = '';
+    if (tab === 'geral') {
+      body = line('Diálogos entre personagens', 'Balões de fala sobre as cartas durante a partida.', sw('talk', !window.Talk.off()))
+        + line('Regras', 'Como o jogo funciona e como interpreta as cartas.', btn('rules', 'Abrir'))
+        + (playing && ui.net ? '' : line('Esconder a mão ao passar o aparelho', 'Só vale no modo local entre dois jogadores.', `<label class="check"><input type="checkbox" id="hide" ${ui.hide ? 'checked' : ''}> <span class="muted">Ativado</span></label>`));
+    } else if (tab === 'video') {
+      body = line('Tela cheia', 'O jogo é sempre na horizontal.', btn('fullscreen', document.fullscreenElement ? 'Sair da tela cheia' : 'Entrar em tela cheia', 'class="main"'))
+        + line('Proporção da mesa', 'A mesa inteira cabe sem rolar. 16:9 serve à maioria dos celulares; em telas 16:10 sobram faixas nas laterais.',
+          `<div class="row" role="group" aria-label="Proporção da tela">${[['auto', 'Automática'], ['16:9', '16:9'], ['16:10', '16:10']].map(([v, l]) => btn('fit', l, `class="chip ${ui.fit === v ? 'on' : ''}" data-v="${v}" aria-pressed="${ui.fit === v}"`)).join('')}</div>`)
+        + (ui.screenNote ? `<p class="muted" role="status">${ui.screenNote}</p>` : '');
+    } else if (tab === 'audio') {
+      body = line('Efeitos sonoros', 'Golpes, magias, cartas e avisos.', sw('sound', !window.Fx.muted()))
+        + (window.Fx.hasMusic() ? line('Música', 'Trilha do menu e da partida.', sw('music', !window.Fx.musicOff())) : '')
+        + (window.Fx.playlist().length ? line('Tocador', 'Escolher a faixa, pausar, repetir e ir ao ponto desejado.', btn('musica', 'Abrir tocador')) : '');
+    } else {
+      body = line('Regras', '', btn('rules', 'Ver regras'))
+        + (playing && state.phase === 'play' ? line('Registro da partida', 'Texto de tudo o que aconteceu.', btn('log', 'Abrir')) : '')
+        + (playing ? line('Sair da partida', ui.net ? 'Você pode voltar depois pelo código da sala.' : 'A partida fica salva neste aparelho.', btn('quit', 'Sair', 'class="perigo"')) : '<p class="muted">Nenhuma partida em andamento.</p>');
+    }
+    return overlay(`<div class="opcoes"><h2>Opções</h2><nav class="abas" aria-label="Seções">${SETTABS.map(([k, l]) => btn('settab', l, `class="aba ${tab === k ? 'on' : ''}" data-v="${k}" aria-current="${tab === k}"`)).join('')}</nav>
+      <div class="conteudo">${body}</div><div class="rodape">${btn('settings', 'Concluído', 'class="main"')}</div></div>`, 'tela', 'opc');
   }
 
-  /* o tocador: nome da música, anterior, seguinte e a lista */
+  /* o tocador: barra de tempo, pausa, repetir, anterior/seguinte e a lista */
+  const mmss = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
   function musicView() {
-    const list = window.Fx.playlist(), cur = window.Fx.trackIndex(), off = window.Fx.musicOff();
-    return overlay(`<h2>Músicas da partida</h2>
+    const list = window.Fx.playlist(), cur = window.Fx.trackIndex(), off = window.Fx.musicOff(), c = window.Fx.clock();
+    return overlay(`<div class="tocador"><h2>Músicas</h2>
       <p class="tocando" role="status">${off ? 'Música desligada' : '♪ ' + esc(list[cur])}</p>
-      <div class="row center">${btn('prevtrack', '⏮', 'aria-label="Anterior"')}${btn('music', off ? 'Ligar' : 'Desligar', 'class="main"')}${btn('nexttrack', '⏭', 'aria-label="Próxima"')}</div>
+      <div class="barra"><span id="mt">${mmss(c.t)}</span><input type="range" id="seek" min="0" max="1000" value="${c.d ? Math.round(c.t / c.d * 1000) : 0}" aria-label="Posição da música"><span id="md">${mmss(c.d)}</span></div>
+      <div class="ctl">${btn('toggleRepeat', `<svg class="ico" viewBox="0 0 24 24"><path d="M4 11V9a3 3 0 013-3h11M15 3l3 3-3 3M20 13v2a3 3 0 01-3 3H6M9 21l-3-3 3-3"/></svg>`, `class="rpt ${c.repeat ? 'on' : ''}" aria-pressed="${c.repeat}" aria-label="Repetir esta faixa"`)}${btn('prevtrack', '⏮', 'aria-label="Anterior"')}${btn('pausemusic', c.paused ? '▶' : '⏸', `class="main play" aria-label="${c.paused ? 'Tocar' : 'Pausar'}"`)}${btn('nexttrack', '⏭', 'aria-label="Próxima"')}${btn('music', off ? 'Ligar' : 'Desligar', 'class="onoff"')}</div>
       <ol class="faixas">${list.map((n, i) => `<li>${btn('picktrack', esc(n), `data-i="${i}" class="${i === cur ? 'on' : ''}" aria-current="${i === cur}"`)}</li>`).join('')}</ol>
-      ${btn('musica', 'Fechar')}`, '', 'player');
+      ${btn('musica', 'Fechar', 'class="main"')}</div>`, 'tela', 'player');
   }
+  /* a barra anda sozinha, sem redesenhar a tela */
+  setInterval(() => {
+    if (!ui.musicOpen) return;
+    const seek = document.getElementById('seek');
+    if (!seek || seek === document.activeElement && seek.dataset.drag) return;
+    const c = window.Fx.clock();
+    if (c.d) seek.value = Math.round(c.t / c.d * 1000);
+    const mt = document.getElementById('mt'), md = document.getElementById('md');
+    if (mt) mt.textContent = mmss(c.t);
+    if (md) md.textContent = mmss(c.d);
+    const pl = app.querySelector('.play');
+    if (pl) pl.textContent = c.paused ? '▶' : '⏸';
+  }, 400);
 
   /* tela cheia e giro dependem do navegador: quando não dá, explica o que fazer */
   async function goFull(turn) {
@@ -959,13 +1012,77 @@
   }
 
   function mulligan() {
-    const pl = state.players[ui.viewer];
+    const pl = state.players[ui.viewer], foe = state.players[1 - ui.viewer];
     const key = pl.hand.map(c => c.uid).join(), deal = ui.dealt !== key;
     ui.dealt = key;
-    return overlay(`<h2>Mão inicial de ${esc(pl.name)}</h2>${clockBar()}<p class="muted">Toque nas cartas que quer trocar.</p>
-      <div class="mull ${deal ? 'deal' : ''}">${pl.hand.map((c, i) => btn('mulltoggle', img(c.id), `class="img-btn ${ui.mull.includes(c.uid) ? 'out' : ''}" style="--i:${i}" data-uid="${c.uid}" aria-pressed="${ui.mull.includes(c.uid)}"`)).join('')}</div>
-      <div class="row center">${pl.hand.map((c, i) => btn('zoomid', 'Ler ' + (i + 1), `data-id="${c.id}"`)).join('')}</div>
-      ${btn('mulligan', ui.mull.length ? `Trocar ${ui.mull.length}` : 'Manter a mão', 'class="main"')}`, 'solid');
+    const cards = pl.hand.map((c, i) => {
+      const out = ui.mull.includes(c.uid);
+      return `<div class="mcard ${out ? 'out' : ''} ${deal ? 'deal' : ''}" style="--i:${i}">${btn('zoomid', img(c.id), `class="img-btn" data-id="${c.id}" aria-label="Ler ${esc(C[c.id].name)}"`)}
+        ${btn('mulltoggle', out ? 'Substituir ✓' : 'Substituir', `class="troca ${out ? 'on' : ''}" data-uid="${c.uid}" aria-pressed="${out}"`)}</div>`;
+    }).join('');
+    const backs = Array.from({ length: foe.hand.length }, () => `<i style="background-image:url(${IMG_BACK})"></i>`).join('');
+    return overlay(`<div class="mulltela"><div class="mfoe" aria-label="Mão de ${esc(foe.name)}: ${foe.hand.length} cartas">${backs}</div>
+      <h2>Mão inicial</h2><p class="sub">${esc(pl.name)}: escolha cartas para substituir. Toque na carta para ler.</p>${clockBar()}
+      <div class="mrow">${cards}</div></div>
+      ${btn('mulligan', ui.mull.length ? `Trocar ${ui.mull.length}` : 'OK', 'class="main okbtn"')}`, 'mulligano');
+  }
+
+  /* ---------- carregamento, VS e entrada na arena ---------- */
+
+  const champsOf = p => [...new Set(state.players[p].deck.concat(state.players[p].hand).map(c => c.id))].filter(id => C[id].type === 'campeao' && !LEVEL_UP.has(id));
+  const LEVEL_UP = new Set(['baldric_up', 'timur_up', 'amalia_up']);
+  const regionsFor = p => { const n = {}; for (const c of state.players[p].deck.concat(state.players[p].hand)) n[c.id] = (n[c.id] || 0) + 1; return E.regionsOf(n); };
+  const modeLabel = () => ui.bot ? 'Contra o computador' : ui.net ? 'Partida online' : 'Partida local';
+  const sideOf = (p, cls) => {
+    const pl = state.players[p], me = p === (solo() === null ? 0 : solo());
+    const face = me ? `<img src="arte/${heroNow()[0]}-p.jpg" alt="">` : '';
+    return `<div class="lado ${cls}"><div class="faixa"><span class="retrato">${face}</span><h3>${esc(pl.name)}</h3>
+      <div class="champs">${champsOf(p).map(id => `<img src="${IMG_FULL[id]}" alt="${esc(C[id].short)}">`).join('')}</div>
+      <div class="regs">${regionsFor(p).map(r => `<span>${esc(r)}</span>`).join('')}</div></div></div>`;
+  };
+  function introView() {
+    const it = ui.intro, age = Math.max(0, Math.round((Date.now() - it.t0) / 1000));
+    if (it.stage === 'load') {
+      const waiting = ui.net && ui.net.status !== 'on';
+      return `<div class="intro carrega" style="--arte:url(arte/${heroNow()[0]}.jpg)"><div class="painelc"><h2>${modeLabel()}</h2>
+        <p class="muted">${waiting ? esc(STATUS[ui.net.status] || 'Conectando…') : 'Preparando a mesa…'}</p>
+        <span class="retratog"><img src="arte/${heroNow()[0]}-p.jpg" alt=""></span>
+        <p class="tempo">Carregando partida: <b>${Math.floor(age / 60)}:${String(age % 60).padStart(2, '0')}</b></p>
+        ${btn('cancelload', 'Cancelar', 'class="cancelar"')}</div>
+        <p class="dica">Algumas regiões e campeões funcionam muito bem juntos. Experimente várias combinações para alcançar o potencial máximo!</p></div>`;
+    }
+    const me = solo() === null ? 0 : solo();
+    return `<div class="intro vs">${sideOf(me, 'esq')}${sideOf(1 - me, 'dir')}<div class="vsmark"><b>VS</b></div></div>`;
+  }
+  function arenaIntro() {
+    const me = ui.viewer;
+    const cluster = (p, side) => `<div class="cluster ${side}" data-side="${side}"><div class="champs">${champsOf(p).map(id => `<img src="${IMG_FULL[id]}" alt="">`).join('')}</div><div class="regs">${regionsFor(p).map(r => `<span>${esc(r)}</span>`).join('')}</div></div>`;
+    return `<div class="arenaintro" aria-hidden="true">${cluster(1 - me, 'foe')}${cluster(me, 'me')}</div>`;
+  }
+  /* os campeões voam para o baralho de cada um */
+  function introFly() {
+    app.querySelectorAll('.arenaintro .cluster').forEach(c => {
+      const deck = app.querySelector(c.dataset.side === 'me' ? '.hud.mine .deckpile' : '.hud:not(.mine) .deckpile');
+      if (!deck) return;
+      const a = c.getBoundingClientRect(), b = deck.getBoundingClientRect();
+      c.style.setProperty('--dx', (b.left + b.width / 2 - a.left - a.width / 2) + 'px');
+      c.style.setProperty('--dy', (b.top + b.height / 2 - a.top - a.height / 2) + 'px');
+      c.classList.add('go');
+    });
+  }
+  function introTick() {
+    clearTimeout(ui.introT);
+    const it = ui.intro;
+    if (!it) return;
+    const age = Date.now() - it.t0;
+    let next;
+    if (it.stage === 'load') {
+      if (age >= 3000 && (!ui.net || ui.net.status === 'on')) { it.stage = 'vs'; it.t0 = Date.now(); render(); next = 3200; }
+      else { render(); next = 1000; }
+    } else if (it.stage === 'vs') {
+      if (age >= 3200) { it.stage = 'arena'; it.t0 = Date.now(); render(); next = 2700; } else next = 3200 - age;
+    } else if (age >= 2700) { ui.intro = null; render(); return; } else next = 2700 - age;
+    ui.introT = setTimeout(introTick, next);
   }
 
   /* a pergunta em aberto: título, cartas ilustrativas e opções */
@@ -995,7 +1112,7 @@
     ? `<div class="choices">${q.options.map(([c, label]) => btn('answer', `${img(c, 'mini')}<span>${label}</span>`, `class="choice" data-c="${c}"`)).join('')}</div>`
     : `<div class="row center">${q.cards.map(id => img(id, 'mini')).join('')}</div>${reaction ? `<p>${q.text}</p>` : ''}
       <div class="row center">${q.options.map(([c, label], n) => btn('answer', label, `${n === 0 || !reaction ? 'class="main"' : ''} data-c="${c}"`)).join('')}</div>`}
-      ${btn('peek', 'Ver o campo', 'class="peek"')}`, q.pickCards ? 'clear' : '', q.pickCards ? 'cartas' : '');
+      ${btn('peek', 'Ver o campo', 'class="peek"')}`, q.pickCards ? 'clear tela' : 'tela', q.pickCards ? 'cartas' : '');
   }
 
   /* Cartas citadas na descrição de cada carta: [carta, legenda]. */
@@ -1152,6 +1269,13 @@
           if (ui.playing && window.Talk) { /* a fala do Filipe vem da observação do campo */ }
           continue;
         }
+        if (f.type === 'chain') {
+          show(f.before);
+          await wait(160);
+          if (!live()) break;
+          await window.Fx.chains(app, f, hidden);
+          continue;
+        }
         if (f.type === 'arrow') {
           show(f.before);
           await wait(120);
@@ -1165,6 +1289,10 @@
           await window.Fx.cast(app, f, viewer, hidden);
           show(f.after);
           await wait(200);
+          continue;
+        }
+        if (f.type === 'progress') {
+          await window.Fx.corner(f.id, C[f.id].short, state.players[f.p].name, f.from, f.to, f.max);
           continue;
         }
         if (f.type === 'level') {
@@ -1272,14 +1400,18 @@
     else if (ui.screen === 'room') out = roomScreen();
     else if (ui.screen === 'rooms') out = roomsScreen();
     else {
-      if (ui.covered && state.phase !== 'over') out = cover();
+      /* partida nova: carregamento, VS e entrada na arena antes da troca de cartas */
+      if (state.phase === 'mulligan' && state.round === 0 && ui.introKey !== state.seed) { ui.introKey = state.seed; ui.intro = { stage: 'load', t0: Date.now() }; clearTimeout(ui.introT); ui.introT = setTimeout(introTick, 1000); }
+      if (ui.intro && state.phase === 'over') ui.intro = null;
+      if (ui.intro && ui.intro.stage !== 'arena') out = introView();
+      else if (ui.covered && state.phase !== 'over') out = cover();
       else if (state.phase === 'over') {
         if (ui.overDone === state.logCount || window.Fx.calm()) out = gameOver();
         else { out = board(); ui.overNow = true; }
       }
       else if (state.phase === 'mulligan') {
-        out = solo() === null || !state.players[solo()].mulliganDone ? mulligan()
-          : overlay(`<img class="cardback" src="${IMG_BACK}" alt=""><h2>${esc(state.players[1 - solo()].name)} está escolhendo a mão inicial</h2>${clockBar()}${btn('home', 'Sair')}`, 'solid');
+        out = board() + (ui.intro ? arenaIntro() : solo() === null || !state.players[solo()].mulliganDone ? mulligan()
+          : overlay(`<img class="cardback" src="${IMG_BACK}" alt=""><h2>${esc(state.players[1 - solo()].name)} está escolhendo a mão inicial</h2>${clockBar()}${btn('home', 'Sair')}`, 'tela'));
       }
       else {
         const pr = state.prompt;
@@ -1308,9 +1440,12 @@
     if (!ui.net) window.Chat.reset();
     const hand1 = app.querySelector('.hand');
     if (hand1) hand1.scrollLeft = scroll;
+    const hl = app.querySelector('.hist ol');
+    if (hl) hl.scrollTop = hl.scrollHeight;
+    if (ui.intro && ui.intro.stage === 'arena') introFly();
     const g = app.querySelector('.gallery');
     if (g && ui.zoom.i) g.scrollLeft = ui.zoom.i * g.clientWidth;
-    if (ui.screen === 'game' && state) window.Fx.update(state, solo(), ui.shown);
+    if (ui.screen === 'game' && state && !ui.intro) window.Fx.update(state, solo(), ui.shown);
     else { window.Fx.reset(); window.Talk.reset(); }
     if (ui.screen === 'game' && state) window.Talk.watch(state);
     if (ui.screen === 'game' && state && app.querySelector('.bench')) { window.Fx.table(app, state, ui.viewer); ui.lastViewer = ui.viewer; }
@@ -1425,6 +1560,11 @@
     settings: () => { ui.settings = !ui.settings; ui.screenNote = ''; },
     chat: () => window.Chat.toggle(),
     landscape: () => { goFull(true); },
+    settab: d => { ui.setTab = d.v; },
+    hist: () => { ui.histOpen = !ui.histOpen; },
+    pausemusic: () => window.Fx.pauseMusic(),
+    toggleRepeat: () => window.Fx.toggleRepeat(),
+    cancelload: () => { clearTimeout(ui.introT); ui.intro = null; store.set('save', null); leaveNet(); ui.screen = 'home'; ui.bot = null; clearTimeout(ui.botT); clearSelection(); },
     fit: d => { ui.fit = d.v; store.set('fit', d.v); applyFit(); },
     fullscreen: () => { if (document.fullscreenElement) { document.exitFullscreen(); ui.settings = false; } else goFull(false); },
     talk: () => window.Talk.toggle(),
@@ -1432,9 +1572,9 @@
       const saved = savedGame();
       if (!saved) return;
       state = saved.state; ui.seen = saved.seen || [0, 0]; ui.bot = saved.bot && window.Bot.LEVELS[saved.bot.level] ? { level: saved.bot.level } : null; ui.botTries = {};
-      clearSelection(); ui.screen = 'game'; ui.viewer = ui.bot ? 0 : E.whoActs(state); ui.covered = ui.hide && !ui.bot;
+      clearSelection(); ui.introKey = state.seed; ui.intro = null; ui.screen = 'game'; ui.viewer = ui.bot ? 0 : E.whoActs(state); ui.covered = ui.hide && !ui.bot;
     },
-    home: () => { leaveNet(); ui.screen = 'home'; ui.quit = false; clearSelection(); },
+    home: () => { clearTimeout(ui.introT); ui.intro = null; leaveNet(); ui.screen = 'home'; ui.quit = false; clearSelection(); },
     quit: () => { ui.quit = true; ui.settings = false; },
     stay: () => { ui.quit = false; },
     enter: () => { ui.splash = false; enableTilt(); if (!document.fullscreenElement && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => {}), () => {}); },
@@ -1519,12 +1659,14 @@
 
   /* ---------- arrastar e soltar ---------- */
 
-  let drag = null, dropped = 0;
+  let drag = null, dropped = 0, seekT = 0;
 
   /* o que pode ser arrastado: cartas da mão e unidades suas que atacam ou bloqueiam */
   function grab(target) {
     if (ui.screen !== 'game' || !state || ui.playing || ui.zoom || state.phase !== 'play' || state.prompt || !myTurn()) return null;
     if (target.closest('.overlay,[data-act=info]')) return null;
+    const chip = target.closest('.chip.retiravel');
+    if (chip) return { kind: 'retract', uid: 0, el: chip };
     const card = target.closest('.hand [data-act=hand]');
     if (card) return { kind: 'card', uid: +card.dataset.uid, el: card.parentNode };
     const el = target.closest('.unit[data-uid]');
@@ -1548,7 +1690,8 @@
         for (const t of check.targets) mark(t === 'alma' ? '.hud.mine .alma' : t === 'foe_alma' ? '.hud:not(.mine) .alma' : `.unit[data-uid="${t}"]`, /alma/.test(t) ? 'drop' : 'target');
         mark('.arena');
       } else { mark('.arena'); mark('.bench.mine'); }
-    } else if (drag.kind === 'attack') mark('.arena');
+    } else if (drag.kind === 'retract') mark('.hand');
+    else if (drag.kind === 'attack') mark('.arena');
     else state.combat.lanes.forEach((lane, i) => {
       if (E.canBlock(state, drag.uid, lane.a) && !E.forcedBlocks(state)[i]) app.querySelectorAll('.lane')[i]?.classList.add('drop');
     });
@@ -1593,6 +1736,7 @@
     if (!under || !hand) return;
     const me = ui.viewer, mine = app.querySelectorAll('.bench')[1];
     ui.error = '';
+    if (d.kind === 'retract') { if (y > hand.getBoundingClientRect().top - 20) handlers.retract(); return; }
     if (d.kind === 'card') {
       if (y > hand.getBoundingClientRect().top) return;
       const check = E.canPlay(state, me, d.uid);
@@ -1721,6 +1865,7 @@
   });
   app.addEventListener('input', ev => {
     const t = ev.target;
+    if (t.id === 'seek') { t.dataset.drag = '1'; window.Fx.seek(t.value / 1000); clearTimeout(seekT); seekT = setTimeout(() => { delete t.dataset.drag; }, 600); }
     if (t.id === 'deckname') ui.draftName = t.value;
     if (t.id === 'q') { ui.q = t.value; const box = app.querySelector('#catalogo'); if (box) box.innerHTML = catalogGrid(); }
     if (t.id === 'ctemail') ui.ctEmail = t.value;
@@ -1748,6 +1893,10 @@
   document.addEventListener('fullscreenchange', () => { applyFit(); render(); });
   applyFit();
 
+  /* o jogo é só na horizontal */
+  document.body.insertAdjacentHTML('beforeend', '<div id="girar" role="alert"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="22" y="6" width="20" height="36" rx="4"/><path d="M14 50a22 22 0 0036 0M44 44l6 6 6-6"/></svg><b>Gire o aparelho</b><span>Almas Impuras só funciona na horizontal.</span><button type="button" id="giraragora">Tentar girar</button></div>');
+  document.getElementById('giraragora').addEventListener('click', () => goFull(true));
+
   /* conta: o que sincroniza entre aparelhos */
   window.Conta.bind({
     get: () => ({ lib: ui.lib, covers: ui.covers, hero: ui.hero, name: ui.names[0], decks: ui.decks, botlevel: ui.botLevel }),
@@ -1765,7 +1914,7 @@
   window.Conta.subscribe(() => { if (ui.screen === 'home' && !ui.playing) render(); });
 
   function boot(data) {
-    if (data && data.state && data.state.v === 6) { state = data.state; ui.seen = data.seen; ui.bot = data.bot && window.Bot.LEVELS[data.bot.level] ? { level: data.bot.level } : null; ui.screen = 'game'; ui.viewer = ui.bot ? 0 : E.whoActs(state) || 0; ui.covered = ui.hide && !ui.bot && state.phase !== 'over'; }
+    if (data && data.state && data.state.v === 6) { state = data.state; ui.introKey = state.seed; ui.seen = data.seen; ui.bot = data.bot && window.Bot.LEVELS[data.bot.level] ? { level: data.bot.level } : null; ui.screen = 'game'; ui.viewer = ui.bot ? 0 : E.whoActs(state) || 0; ui.covered = ui.hide && !ui.bot && state.phase !== 'over'; }
     render();
   }
   window.claude?.hot?.snapshot?.(() => ui.screen === 'game' && !ui.net ? { state, seen: ui.seen } : {});
