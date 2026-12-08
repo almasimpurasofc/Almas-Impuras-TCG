@@ -1017,7 +1017,7 @@
   /* a mão do oponente: só a ponta das costas das cartas aparecendo no alto da mesa, dá para contar */
   const foeFan = p => {
     const n = state.players[p].hand.length;
-    return `<button type="button" data-act="foefan" class="foehand ${ui.foeOpen ? 'aberta' : ''}" style="--n:${n};--bk:url(${IMG_BACK})" aria-label="${esc(state.players[p].name)} tem ${n} ${n === 1 ? 'carta' : 'cartas'} na mão. Toque para ${ui.foeOpen ? 'recolher' : 'ampliar'}">${Array.from({ length: n }, (_, i) => `<i style="--i:${i};--a:${((i - (n - 1) / 2) * 4).toFixed(1)}deg;background-image:url(${IMG_BACK})"></i>`).join('')}${ui.foeOpen ? `<b class="foecount">${n} ${n === 1 ? 'carta' : 'cartas'}</b>` : ''}</button>`;
+    return `<button type="button" data-act="foefan" class="foehand ${ui.foeOpen ? 'aberta' : ''}" style="--n:${n};--bk:url(${IMG_BACK})" aria-label="${esc(state.players[p].name)} tem ${n} ${n === 1 ? 'carta' : 'cartas'} na mão. Toque para ${ui.foeOpen ? 'recolher' : 'ampliar'}">${Array.from({ length: n }, (_, i) => `<i style="--i:${i};--a:${((i - (n - 1) / 2) * 4).toFixed(1)}deg;background-image:url(${IMG_BACK})"></i>`).join('')}</button>`;
   };
 
   /* cartas jogadas, da mais antiga (alto) à mais nova (embaixo), separadas por rodada */

@@ -186,16 +186,48 @@
   let gi = Math.floor(Math.random() * LIST.length), onTrack = null, musicToast = null;
   const trackKey = () => track === 'game' && LIST.length ? 'game' + gi : track;
   const trackSrc = () => track === 'game' && LIST.length ? LIST[gi].src : MUSIC[track];
+  /* ondas da música: lê o som de verdade quando dá (mesma origem e áudio liberado); senão, simula */
+  let analyser = null, tapped = false;
+  function tap() {
+    if (tapped || !ctx || !player || ctx.state !== 'running' || /^file:/.test(root.location.protocol)) return analyser;
+    tapped = true;
+    try {
+      const src = ctx.createMediaElementSource(player);
+      analyser = ctx.createAnalyser(); analyser.fftSize = 64; analyser.smoothingTimeConstant = 0.7;
+      src.connect(analyser); analyser.connect(ctx.destination);
+    } catch (e) { analyser = null; }
+    return analyser;
+  }
+  /* aviso da faixa: uma placa desce da borda de cima com o nome e as ondas sonoras */
   function announce() {
     if (onTrack) onTrack();
     if (track !== 'game' || !LIST.length || !document.body) return;
     if (musicToast) musicToast.remove();
+    const N = 28;
     musicToast = document.createElement('div');
     musicToast.className = 'musicatoast';
-    musicToast.textContent = '♪ ' + LIST[gi].name;
+    musicToast.setAttribute('role', 'status');
+    musicToast.innerHTML = '<span class="mt-corrente e"></span><span class="mt-corrente d"></span><span class="mt-rotulo">Tocando agora</span><b></b><span class="mt-ondas">' + '<i></i>'.repeat(N) + '</span>';
+    musicToast.querySelector('b').textContent = LIST[gi].name;
     document.body.appendChild(musicToast);
-    const mine = musicToast;
-    setTimeout(() => { if (musicToast === mine) { mine.remove(); musicToast = null; } }, 3200);
+    const mine = musicToast, bars = [...mine.querySelectorAll('.mt-ondas i')], an = tap(), data = an ? new Uint8Array(an.frequencyBinCount) : null;
+    const t0 = performance.now();
+    const step = now => {
+      if (musicToast !== mine || !mine.isConnected) return;
+      const t = (now - t0) / 1000, quiet = !player || player.paused;
+      if (data) an.getByteFrequencyData(data);
+      bars.forEach((b, i) => {
+        const mid = 1 - Math.abs(i - (N - 1) / 2) / (N / 2);
+        let v = data ? data[Math.min(data.length - 1, Math.floor(Math.abs(i - (N - 1) / 2) * 1.2) + 1)] / 255
+          : 0.25 + 0.45 * mid * (0.6 + 0.4 * Math.sin(t * 7.3 + i * 0.9)) * (0.6 + 0.4 * Math.sin(t * 3.1 - i * 0.45)) + 0.15 * Math.random();
+        if (quiet) v = 0.08;
+        b.style.transform = 'scaleY(' + Math.max(0.12, Math.min(1, v)).toFixed(3) + ')';
+      });
+      requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+    setTimeout(() => { if (musicToast === mine) mine.classList.add('sai'); }, 4200);
+    setTimeout(() => { if (musicToast === mine) { mine.remove(); musicToast = null; } }, 4800);
   }
   /* tocador: repetir a faixa, pausar e escolher o ponto */
   let repeatOne = false, userPause = false;

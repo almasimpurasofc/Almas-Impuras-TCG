@@ -1786,3 +1786,21 @@ button.okbtn,button.okbtn.main{background:radial-gradient(circle at 40% 30%,#6ea
 .unit.can::after{filter:none}
 .unit.can{box-shadow:0 0 0 1px #1a0408,0 3px 8px #000c}
 .unit.el-champ,.unit.camp,.unit.el-champ.can{box-shadow:0 0 0 1px #1a0408,0 0 0 2.5px #8a5a22,0 3px 10px #000c}
+
+/* aviso da música: placa de couro e ouro que desce da borda de cima, presa por correntes, com ondas sonoras */
+.musicatoast{position:fixed;left:50%;top:0;translate:-50% 0;z-index:40;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:3px;
+  min-width:min(300px,86vw);max-width:min(460px,90vw);padding:calc(10px + env(safe-area-inset-top,0px)) 34px 12px;border:1px solid #d3a85c;border-top:0;border-radius:0 0 14px 14px;
+  background-color:#2a0a12;background-image:var(--o-bl),var(--o-br),radial-gradient(120% 90% at 50% 0%,#7a0c1866,transparent 65%),linear-gradient(180deg,#14040af5,#3d0f1bf5);
+  background-repeat:no-repeat;background-position:left 4px bottom 4px,right 4px bottom 4px,0 0,0 0;background-size:26px 26px,26px 26px,auto,auto;
+  box-shadow:inset 0 0 0 3px #12040899,inset 0 0 0 4px #d3a85c44,0 10px 26px #000c;animation:mt-desce .55s cubic-bezier(.2,.9,.3,1.15) both;animation-name:mt-desce;font:inherit}
+.musicatoast.sai{animation:mt-sobe .5s ease-in both}
+@keyframes mt-desce{from{transform:translateY(-110%)}}
+@keyframes mt-sobe{to{transform:translateY(-115%)}}
+.musicatoast::after{content:"";position:absolute;left:50%;bottom:-11px;translate:-50% 0;width:min(220px,70%);height:20px;background:var(--divisor) center/contain no-repeat;filter:drop-shadow(0 2px 2px #000)}
+.mt-rotulo{font:400 10px var(--body);letter-spacing:.18em;text-transform:uppercase;color:#d3a85cbb}
+.musicatoast b{font:400 clamp(14px,2.2vw,19px)/1.2 var(--display);color:var(--ouro2);text-align:center;text-shadow:0 1px 2px #000,0 0 10px #d3a85c55;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mt-ondas{display:flex;align-items:center;justify-content:center;gap:3px;height:22px;margin-top:2px}
+.mt-ondas i{width:3px;height:100%;border-radius:2px;background:linear-gradient(180deg,#fff1c4,#d9a94e 50%,#fff1c4);box-shadow:0 0 4px #d3a85c88;transform:scaleY(.15);transition:transform 80ms linear}
+.mt-corrente{position:absolute;top:0;width:6px;height:calc(10px + env(safe-area-inset-top,0px));background:repeating-linear-gradient(180deg,#d9a94e 0 3px,#5a3a14 3px 5px)}
+.mt-corrente.e{left:16px}.mt-corrente.d{right:16px}
+@media (prefers-reduced-motion:reduce){.musicatoast,.musicatoast.sai{animation:none}}
