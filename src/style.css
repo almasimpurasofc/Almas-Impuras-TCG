@@ -1464,3 +1464,4 @@ button.okbtn,button.okbtn.main{background:radial-gradient(circle at 40% 30%,#6ea
 .overlay .box.moldurada{padding:22px 24px}
 .overlay .box.moldurada{max-height:94vh;max-height:94dvh;overflow:auto}
 @media (max-height:520px){.heroes{grid-template-columns:repeat(auto-fill,minmax(min(100%,112px),1fr));gap:6px}.heroi-op span{font-size:10px}.overlay .box.moldurada{padding:14px 18px}}
+.linhas{padding-left:6px}

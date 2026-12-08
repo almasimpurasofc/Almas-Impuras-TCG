@@ -1475,6 +1475,7 @@ button.okbtn,button.okbtn.main{background:radial-gradient(circle at 40% 30%,#6ea
 .overlay .box.moldurada{padding:22px 24px}
 .overlay .box.moldurada{max-height:94vh;max-height:94dvh;overflow:auto}
 @media (max-height:520px){.heroes{grid-template-columns:repeat(auto-fill,minmax(min(100%,112px),1fr));gap:6px}.heroi-op span{font-size:10px}.overlay .box.moldurada{padding:14px 18px}}
+.linhas{padding-left:6px}
 </style>
 </head>
 <body>
@@ -5853,13 +5854,13 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
     const check = E.checkDeck(ui.draft);
     const ids = Object.keys(ui.draft).filter(id => ui.draft[id] > 0)
       .sort((a, b) => (C[b].type === 'campeao') - (C[a].type === 'campeao') || C[a].cost - C[b].cost || C[a].name.localeCompare(C[b].name, 'pt'));
-    const rows = ids.map(id => btn('less', `<span class="custo"><b>${C[id].cost}</b></span><span class="nm">${esc(C[id].name)}</span><span class="qtd">x${ui.draft[id]}</span><span class="tirar" aria-hidden="true">✕</span>`, `class="linha ${C[id].type === 'campeao' ? 'camp' : ''}" data-id="${id}" style="--art:url(${IMG_ART[id]})" aria-label="Tirar uma ${esc(C[id].name)}"`)).join('');
+    const rows = ids.map(id => btn('zoomdeck', `<span class="custo"><b>${C[id].cost}</b></span><span class="nm">${esc(C[id].name)}</span><span class="qtd">x${ui.draft[id]}</span><span class="tirar" aria-hidden="true">✕</span>`, `class="linha ${C[id].type === 'campeao' ? 'camp' : ''}" data-id="${id}" style="--art:url(${IMG_ART[id]})" aria-label="Ler ${esc(C[id].name)}. Arraste para as cartas para tirar uma cópia"`)).join('');
     const regionChips = E.REGIONS.map(r => btn('filter', r, `class="chip ${ui.filters.region.includes(r) ? 'on' : ''}" data-g="region" data-v="${r}" aria-pressed="${ui.filters.region.includes(r)}"`)).join('');
     const sh = ui.deckMsg ? `<p class="aviso" role="status">${esc(ui.deckMsg)}</p>` : '';
     return `<div class="lordeck">
       <aside class="lista">
         <input type="text" id="deckname" maxlength="24" placeholder="Nome do baralho..." aria-label="Nome do baralho" value="${esc(ui.draftName)}">
-        <div class="linhas">${rows || '<p class="muted vazio">Toque nas cartas à direita para montar o baralho. Toque numa linha daqui para tirar uma cópia.</p>'}</div>
+        <div class="linhas">${rows || '<p class="muted vazio">Arraste as cartas à direita para cá para montar o baralho. Arraste uma linha daqui para as cartas para tirar uma cópia.</p>'}</div>
         ${sh}
         <div class="contadores"><span title="Campeões"><b>${check.champions}</b>/6 campeões</span><span title="Cartas"><b>${check.total}</b>/30 cartas</span><span title="Regiões"><b>${check.regions.length}</b>/2 regiões</span></div>
         <div class="row">${btn('savedeck', 'Concluído', `class="main grow" ${check.ok ? '' : 'disabled'}`)}${btn('canceldeck', 'Cancelar')}</div>
