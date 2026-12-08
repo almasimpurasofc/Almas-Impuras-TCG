@@ -2036,13 +2036,21 @@ body.leve .fim.anim .fim-nevoa,body.leve .fim.anim .fim-raios{opacity:1}
 [data-act=notas]{position:relative}
 .novidade{position:absolute;top:-4px;right:-4px;width:11px;height:11px;border-radius:50%;background:#ffcf6a;box-shadow:0 0 8px #ffcf6a;animation:novidade 1.6s ease-in-out infinite}
 @keyframes novidade{50%{transform:scale(1.35);opacity:.7}}
+
+/* ---- Opções organizadas em seções ---- */
+.opcoes .opt-sec{margin:18px 0 0;padding-bottom:4px;font:400 clamp(12px,1.6vw,14px) var(--display);letter-spacing:.18em;text-transform:uppercase;color:#d3a85c;border-bottom:1px solid #d3a85c66}
+.opcoes .opt-sec:first-child{margin-top:4px}
+.opcoes .opt-sec+.opt{padding-top:10px}
+.opcoes select{font:600 14px var(--body);color:#f3dcae;background:#1a0509;border:1px solid #b8893f;border-radius:6px;padding:8px 10px;min-width:150px}
+.opcoes select:disabled{opacity:.5}
+.opcoes .optc .chip:disabled{opacity:.4;cursor:not-allowed}
 </style>
 </head>
 <body>
 <div id="app"></div>
 <script>
 const BUILD='700b5df9';
-const VERSAO={"numero": "0.1.1", "fase": "Alpha", "nome": "Alpha 0.1.1"};
+const VERSAO={"numero": "0.1.2", "fase": "Alpha", "nome": "Alpha 0.1.2"};
 </script>
 <script>
 const IMG_FULL={"alfred": "cartas/alfred.jpg?df81fd", "amalia": "cartas/amalia.jpg?3ee613", "amalia_up": "cartas/amalia_up.jpg?bd58c3", "amanda": "cartas/amanda.jpg?5abbc3", "arthon": "cartas/arthon.jpg?f760a3", "ava": "cartas/ava.jpg?4f1952", "baldric": "cartas/baldric.jpg?cc5258", "baldric_up": "cartas/baldric_up.jpg?d74220", "bencao": "cartas/bencao.jpg?548dd2", "carlos": "cartas/carlos.jpg?3df887", "comprar_equip": "cartas/comprar_equip.jpg?fdcabf", "corrente": "cartas/corrente.jpg?2da521", "criar_mun": "cartas/criar_mun.jpg?6282c7", "escudo": "cartas/escudo.jpg?d297c0", "escudo_roch": "cartas/escudo_roch.jpg?fc25d2", "espada": "cartas/espada.jpg?d58e53", "espada_escudo": "cartas/espada_escudo.jpg?4a7ab1", "espadas": "cartas/espadas.jpg?284fd1", "faelin": "cartas/faelin.jpg?9a63bf", "filipe": "cartas/filipe.jpg?4cd126", "frederick": "cartas/frederick.jpg?c27908", "fusao": "cartas/fusao.jpg?1fb30e", "gorrion": "cartas/gorrion.jpg?165594", "helena": "cartas/helena.jpg?c3a25b", "isabel": "cartas/isabel.jpg?7f6faf", "lobo": "cartas/lobo.jpg?63dbf2", "luxan": "cartas/luxan.jpg?cc8f1d", "machado": "cartas/machado.jpg?b28ac5", "marko": "cartas/marko.jpg?013c87", "marko_tf": "cartas/marko_tf.jpg?9082b2", "marko_up": "cartas/marko_up.jpg?523bd0", "marko_up_tf": "cartas/marko_up_tf.jpg?7c13fe", "mun_fogo": "cartas/mun_fogo.jpg?d70b8d", "mun_incap": "cartas/mun_incap.jpg?b06c6c", "mun_veneno": "cartas/mun_veneno.jpg?2c129f", "pocao": "cartas/pocao.jpg?27ff81", "pocao_mana": "cartas/pocao_mana.jpg?957d24", "resiliencia": "cartas/resiliencia.jpg?01dc0c", "ritmo": "cartas/ritmo.jpg?96dab0", "sold_crimson": "cartas/sold_crimson.jpg?4c666a", "sold_panko": "cartas/sold_panko.jpg?37947c", "sold_valandur": "cartas/sold_valandur.jpg?188b50", "timur": "cartas/timur.jpg?ba7495", "timur_up": "cartas/timur_up.jpg?c5d7a3", "transfiguracao": "cartas/transfiguracao.jpg?72c79a", "troca": "cartas/troca.jpg?32c61f", "victor": "cartas/victor.jpg?a54dd4"};
@@ -6891,6 +6899,11 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
 
   /* notas de atualização (a mais nova primeiro); o ponto dourado some depois de lidas */
   const NOTAS = [
+    ['Alpha 0.1.2', [
+      ['Opções organizadas', ['As abas Geral, Vídeo, Áudio e Partida agora têm seções.', 'Windows: escolha entre Tela cheia, Tela cheia em janela e Janela, e a resolução da janela.', 'F11 entra e sai da tela cheia; Esc fica só para voltar.']],
+      ['Desempenho', ['As cartas agora são arquivos separados: o jogo abre mais rápido e usa menos memória.']],
+      ['Cartas', ['Transfiguração Divina: arte com o texto corrigido e a velocidade Lenta.']]
+    ]],
     ['Alpha 0.1.1', [
       ['Cartas novas', ['Faelin Arwen (Panko): Elusivo; no início de cada rodada causa 1 de dano a qualquer unidade ou Alma.', 'Machado do Colosso (Panko): equipamento, +1/+0 e Atropelar.', 'Poção de Mana: recupera toda a reserva de mana.', 'Poção de Cura agora entra na montagem de deck.', 'Marko, Avatar de Clock: o primeiro campeão de Garia, com Desafiador e Escudo de Feitiço. O oponente perde 1 runa de mana a cada rodada; sobe de nível depois de ver 3 magias e, no nível 2, destrói para sempre a reserva de mana do oponente.', 'Transfiguração Divina: a magia do Marko. +2/+2, Atropelar, Barreira 2 e imunidade a magias de custo 3 ou menor até o fim da rodada, com arte própria enquanto dura.']],
       ['Palavras-chave e região', ['Desafiador: ao atacar, escolha o inimigo obrigado a bloquear.', 'Escudo de Feitiço: anula a primeira magia ou efeito inimigo que o mirar.', 'Nova região: Garia.']],
@@ -7354,32 +7367,55 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
   }
 
   /* opções: cada assunto na sua aba, cada ajuste na sua linha */
+  /* Vídeo › Tela: no Windows, modo e resolução (o aplicativo guarda e aplica desde a abertura);
+     no navegador, só tela cheia; no Android o app já é sempre tela cheia */
+  const MODOS_TELA = [['cheia', 'Tela cheia'], ['semborda', 'Tela cheia em janela'], ['janela', 'Janela']];
+  function telaOpcoes(playing, line, chips) {
+    const sec = '<h3 class="opt-sec">Tela</h3>';
+    if (window.APP && window.APP.android) return '';
+    const t = ui.telaPC;
+    if (window.almasApp && window.almasApp.tela) {
+      if (!t) return sec + '<p class="muted">Lendo a tela…</p>';
+      /* trocar entre com e sem moldura reabre a janela: só fora da partida */
+      const reabre = v => playing && (v === 'semborda' ? t.moldura : v === 'janela' ? !t.moldura : false);
+      const res = t.resolucoes.map(([w, h]) => [w + 'x' + h, w + ' × ' + h]);
+      return sec + line('Modo de exibição', 'Tela cheia ocupa o monitor inteiro; Tela cheia em janela também, sem bordas, e deixa trocar de programa mais rápido; Janela tem bordas e o tamanho escolhido abaixo.' + (playing ? ' Trocar entre Janela e Tela cheia em janela reabre o jogo: só fora da partida.' : ''),
+          chips('telamodo', 'Modo de exibição', MODOS_TELA, t.modo, reabre))
+        + line('Resolução', t.modo === 'janela' ? 'Tamanho da janela do jogo.' : `Vale no modo Janela. Agora o jogo usa a do monitor (${t.monitor.width} × ${t.monitor.height}).`,
+          `<select id="resolucao" aria-label="Resolução" ${t.modo === 'janela' ? '' : 'disabled'}>${res.some(r => r[0] === t.largura + 'x' + t.altura) ? '' : `<option selected>${t.largura} × ${t.altura}</option>`}${res.map(([v, l]) => `<option value="${v}" ${v === t.largura + 'x' + t.altura ? 'selected' : ''}>${l}</option>`).join('')}</select>`);
+    }
+    return sec + line('Tela cheia', 'O jogo é sempre na horizontal. Atalho: F11.', btn('fullscreen', document.fullscreenElement ? 'Sair da tela cheia' : 'Entrar em tela cheia', 'class="main"'));
+  }
+
   const SETTABS = [['geral', 'Geral'], ['video', 'Vídeo'], ['audio', 'Áudio'], ['partida', 'Partida']];
   function settingsView() {
     const playing = ui.screen === 'game' && state, tab = SETTABS.some(x => x[0] === ui.setTab) ? ui.setTab : 'geral';
     const line = (title, desc, control) => `<div class="opt"><div class="optt"><b>${title}</b>${desc ? `<small>${desc}</small>` : ''}</div><div class="optc">${control}</div></div>`;
+    const sec = t => `<h3 class="opt-sec">${t}</h3>`;
+    const chips = (act, label, list, cur, off) => `<div class="row" role="group" aria-label="${label}">${list.map(([v, l]) => btn(act, l, `class="chip ${cur === v ? 'on' : ''}" data-v="${v}" aria-pressed="${cur === v}" ${off && off(v) ? 'disabled' : ''}`)).join('')}</div>`;
+    const pc = !window.APP || !window.APP.android ? matchMedia('(pointer:fine)').matches || (window.APP && window.APP.windows) : false;
     const sw = (act, on, extra) => btn(act, on ? 'Ligado' : 'Desligado', `class="chave ${on ? 'on' : ''}" role="switch" aria-checked="${on}" ${extra || ''}`);
     let body = '';
     if (tab === 'geral') {
-      body = line('Diálogos entre personagens', 'Balões de fala sobre as cartas durante a partida.', sw('talk', !window.Talk.off()))
-        + line('Regras', 'Como o jogo funciona e como interpreta as cartas.', btn('rules', 'Abrir'))
+      body = sec('Jogo') + line('Diálogos entre personagens', 'Balões de fala sobre as cartas durante a partida.', sw('talk', !window.Talk.off()))
         + (playing && ui.net ? '' : line('Esconder a mão ao passar o aparelho', 'Só vale no modo local entre dois jogadores.', `<label class="check"><input type="checkbox" id="hide" ${ui.hide ? 'checked' : ''}> <span class="muted">Ativado</span></label>`))
-        + line('Versão do jogo', `${esc(VERSAO.nome)} (${BUILD})${window.APP && window.APP.nativo ? ' · ' + window.APP.plataforma : ''}`, playing ? '' : btn('atualizar', 'Procurar atualizações'));
+        + line('Regras', 'Como o jogo funciona e como interpreta as cartas.', btn('rules', 'Abrir'))
+        + (pc ? sec('Atalhos do teclado') + line('F11', 'Entra e sai da tela cheia.', '') + line('Esc', 'Volta: fecha o que estiver aberto ou sai da tela atual.', '') : '')
+        + sec('Sobre') + line('Versão do jogo', `${esc(VERSAO.nome)} (${BUILD})${window.APP && window.APP.nativo ? ' · ' + window.APP.plataforma : ''}`, playing ? '' : btn('atualizar', 'Procurar atualizações'));
     } else if (tab === 'video') {
-      body = (window.APP && window.APP.android ? '' : line('Tela cheia', 'O jogo é sempre na horizontal.', btn('fullscreen', document.fullscreenElement ? 'Sair da tela cheia' : 'Entrar em tela cheia', 'class="main"')))
-        + line('Proporção da mesa', 'A mesa inteira cabe sem rolar. 16:9 serve à maioria dos celulares; em telas 16:10 sobram faixas nas laterais.',
+      body = telaOpcoes(playing, line, chips)
+        + sec('Mesa') + line('Proporção da mesa', 'A mesa inteira cabe sem rolar. 16:9 serve à maioria dos celulares; em telas 16:10 sobram faixas nas laterais.',
           `<div class="row" role="group" aria-label="Proporção da tela">${[['auto', 'Automática'], ['16:9', '16:9'], ['16:10', '16:10']].map(([v, l]) => btn('fit', l, `class="chip ${ui.fit === v ? 'on' : ''}" data-v="${v}" aria-pressed="${ui.fit === v}"`)).join('')}</div>`)
-        + line('Desempenho', `Para celulares mais fracos: tira desfoques, brilhos que piscam sem parar e partículas. As cartas e as animações de jogada continuam. ${ui.leve === 'auto' ? (fraco() ? 'Neste aparelho, o automático está ligado.' : 'Neste aparelho, o automático está desligado.') : ''}`,
+        + sec('Desempenho') + line('Modo desempenho', `Para celulares mais fracos: tira desfoques, brilhos que piscam sem parar e partículas. As cartas e as animações de jogada continuam. ${ui.leve === 'auto' ? (fraco() ? 'Neste aparelho, o automático está ligado.' : 'Neste aparelho, o automático está desligado.') : ''}`,
           `<div class="row" role="group" aria-label="Modo desempenho">${[['auto', 'Automático'], ['on', 'Ligado'], ['off', 'Desligado']].map(([v, l]) => btn('desempenho', l, `class="chip ${ui.leve === v ? 'on' : ''}" data-v="${v}" aria-pressed="${ui.leve === v}"`)).join('')}</div>`)
         + (ui.screenNote ? `<p class="muted" role="status">${ui.screenNote}</p>` : '');
     } else if (tab === 'audio') {
       const vol = (k, label) => `<div class="vol"><input type="range" min="0" max="100" step="5" id="vol-${k}" value="${Math.round(window.Fx.volume(k) * 100)}" aria-label="${label}"><output id="out-${k}">${Math.round(window.Fx.volume(k) * 100)}%</output></div>`;
-      body = line('Efeitos sonoros', 'Golpes, magias, cartas e avisos.', vol('sfx', 'Volume dos efeitos'))
+      body = sec('Volume') + line('Efeitos sonoros', 'Golpes, magias, cartas e avisos.', vol('sfx', 'Volume dos efeitos'))
         + (window.Fx.hasMusic() ? line('Música', 'Trilha do menu e da partida.', vol('music', 'Volume da música')) : '')
-        + (window.Fx.playlist().length ? line('Tocador', 'Escolher a faixa, pausar, repetir e ir ao ponto desejado.', btn('musica', 'Abrir tocador')) : '');
+        + (window.Fx.playlist().length ? sec('Música') + line('Tocador', 'Escolher a faixa, pausar, repetir e ir ao ponto desejado.', btn('musica', 'Abrir tocador')) : '');
     } else {
-      body = line('Regras', '', btn('rules', 'Ver regras'))
-        + (playing && state.phase === 'play' ? line('Registro da partida', 'Texto de tudo o que aconteceu.', btn('log', 'Abrir')) : '')
+      body = (playing && state.phase === 'play' ? line('Registro da partida', 'Texto de tudo o que aconteceu.', btn('log', 'Abrir')) : '')
         + (playing ? line('Sair da partida', ui.net ? 'Você pode voltar depois pelo código da sala.' : 'A partida fica salva neste aparelho.', btn('quit', 'Sair', 'class="perigo"')) : '<p class="muted">Nenhuma partida em andamento.</p>');
     }
     return overlay(`<div class="opcoes"><h2>Opções</h2><nav class="abas" aria-label="Seções">${SETTABS.map(([k, l]) => btn('settab', l, `class="aba ${tab === k ? 'on' : ''}" data-v="${k}" aria-current="${tab === k}"`)).join('')}</nav>
@@ -8204,6 +8240,7 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
     cancelload: () => { clearTimeout(ui.introT); ui.intro = null; store.set('save', null); leaveNet(); ui.screen = 'home'; ui.bot = null; clearTimeout(ui.botT); clearSelection(); },
     fit: d => { ui.fit = d.v; store.set('fit', d.v); applyFit(); },
     desempenho: d => { ui.leve = d.v; store.set('desempenho', d.v); applyLeve(); },
+    telamodo: d => { window.almasApp.definirTela({ modo: d.v }).then(t => { ui.telaPC = t; render(); }); },
     fullscreen: () => { if (document.fullscreenElement) { document.exitFullscreen(); ui.settings = false; } else goFull(false); },
     talk: () => window.Talk.toggle(),
     continue: () => {
@@ -8614,6 +8651,10 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
     if (t.id === 'roompass') ui.roomPass = t.value;
     if (t.dataset && t.dataset.pass) ui.passes[t.dataset.pass] = t.value;
     if (t.id === 'hide') { ui.hide = t.checked; store.set('hide', ui.hide); }
+    if (t.id === 'resolucao' && /^\d+x\d+$/.test(t.value) && window.almasApp && ui.telaPC && t.value !== ui.telaPC.largura + 'x' + ui.telaPC.altura) {
+      const [largura, altura] = t.value.split('x').map(Number);
+      window.almasApp.definirTela({ largura, altura }).then(x => { ui.telaPC = x; render(); });
+    }
   });
 
   /* tamanho da área da mesa: a janela inteira ou uma caixa 16:9 / 16:10 centralizada */
@@ -8676,6 +8717,20 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
     return true;
   }
   window.UIBack = back;
+  /* Windows: o aplicativo informa o modo de tela e avisa quando muda (F11) */
+  if (window.almasApp && window.almasApp.tela) {
+    window.almasApp.tela().then(t => { ui.telaPC = t; if (ui.settings) render(); });
+    window.almasApp.aoMudarTela(t => { ui.telaPC = t; if (ui.settings) render(); });
+  }
+  /* navegador no PC: F11 alterna a tela cheia do jogo; o Esc fica preso ao jogo (só volta) enquanto ela estiver ligada */
+  const prendeEsc = () => { if (document.fullscreenElement && navigator.keyboard && navigator.keyboard.lock) navigator.keyboard.lock(['Escape', 'F11']).catch(() => {}); };
+  document.addEventListener('fullscreenchange', () => { prendeEsc(); if (ui.settings) render(); });
+  document.addEventListener('keydown', ev => {
+    if (ev.key !== 'F11' || window.almasApp) return;
+    ev.preventDefault();
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().then(prendeEsc).catch(() => {});
+  });
   /* as cartas são arquivos (docs/cartas/): carrega todas aos poucos, em segundo plano, para nenhuma aparecer em branco na primeira vez */
   (function preload() {
     const urls = Object.values(IMG_ART).concat(Object.values(IMG_FULL)).filter(u => !/^data:/.test(u));
