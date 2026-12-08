@@ -1924,6 +1924,8 @@ button.okbtn::after{content:"";position:absolute;inset:18%;z-index:-1;background
   .mesa>.hud.mine{grid-template-areas:"alma" "info"}
   .mesa>.hud.mine .hinfo{justify-self:center;align-self:end;padding-bottom:calc(var(--uh) * .1)}
 }
+.fx-token{z-index:60}
+body.ficha-voa-0 [data-slot="0"] .token,body.ficha-voa-1 [data-slot="1"] .token{visibility:hidden}
 </style>
 </head>
 <body>
@@ -4505,16 +4507,24 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
     + '<circle cx="32" cy="32" r="24.5" fill="url(#tk-e)"/><circle cx="32" cy="32" r="24.5" fill="none" stroke="#f0d08a" stroke-opacity=".45"/>'
     + '<g fill="url(#tk-g)" stroke="#2a0508" stroke-width=".35" transform="translate(14 14) scale(1.5)">' + (kind === 'axe' ? TK_SW1 : TK_SW1 + TK_SW2) + '</g></svg>';
   const SWORD = tokenIcon('both');
-  function flyToken(a, b, wait, rally) {
-    const el = make('fx-token', rally ? tokenIcon('axe') : SWORD), mid = { x: root.innerWidth / 2, y: root.innerHeight / 2 };
-    const at = p => 'translate(' + p.x + 'px,' + p.y + 'px)';
-    put(el, null, 1600 + wait);
+  /* a ficha vira de lado como uma moeda: sobe girando, passa por cima do botão e cai no outro lado */
+  function flyToken(a, b, wait, rally, target, tries) {
+    /* espera as cenas do centro (magias, subida de nível) acabarem para a moeda não passar por baixo delas */
+    if ((showing || waiting.length) && (tries || 0) < 60) { if (target !== undefined && target !== null) document.body.classList.add('ficha-voa-' + target); setTimeout(() => flyToken(a, b, Math.min(wait, 150), rally, target, (tries || 0) + 1), 200); return; }
+    const el = make('fx-token', rally ? tokenIcon('axe') : SWORD);
+    const at = (p, k) => 'translate(' + p.x + 'px,' + p.y + 'px)';
+    const mid = { x: (a.x + b.x) / 2 + 26, y: (a.y + b.y) / 2 }, T = 1250;
+    put(el, null, T + wait + 100);
+    /* a ficha de verdade só aparece no destino quando a moeda pousa */
+    /* (a tela pode ser redesenhada no meio do voo: a regra fica no body) */
+    if (target !== undefined && target !== null) { document.body.classList.add('ficha-voa-' + target); setTimeout(() => document.body.classList.remove('ficha-voa-' + target), wait + T - 40); }
     el.animate([
-      /* gira como uma moeda jogada: sobe, vira várias vezes no ar e cai do outro lado */
-      { transform: at(a) + ' perspective(500px) scale(.6) rotateX(0)', opacity: 0 }, { opacity: 1, offset: 0.06 },
-      { transform: at(mid) + ' perspective(500px) scale(2.4) rotateX(900deg)', offset: 0.42 }, { transform: at(mid) + ' perspective(500px) scale(2.3) rotateX(1080deg)', offset: 0.58 },
-      { transform: at(b) + ' perspective(500px) scale(.9) rotateX(1800deg)', opacity: 1, offset: 0.92 }, { transform: at(b) + ' perspective(500px) scale(1.3) rotateX(1800deg)', opacity: 0 }
-    ], { duration: 1700, delay: wait, easing: 'cubic-bezier(.45,.05,.4,1)', fill: 'both' });
+      { transform: at(a) + ' perspective(400px) rotateX(0) scale(1)', opacity: 0 },
+      { transform: at(a) + ' perspective(400px) rotateX(90deg) scale(1.15)', opacity: 1, offset: 0.08 },
+      { transform: at(mid) + ' perspective(400px) rotateX(900deg) scale(1.9)', offset: 0.5 },
+      { transform: at(b) + ' perspective(400px) rotateX(1710deg) scale(1.1)', offset: 0.88 },
+      { transform: at(b) + ' perspective(400px) rotateX(1800deg) scale(1)', opacity: 1 }
+    ], { duration: T, delay: wait, easing: 'cubic-bezier(.35,.1,.35,1)', fill: 'both' });
     setTimeout(() => play('turn'), wait);
   }
 
@@ -5276,8 +5286,8 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
       });
       const slot = p => { const el = app.querySelector('[data-slot="' + p + '"]'); return el && center(el.getBoundingClientRect()); };
       /* se há carta comprada sendo mostrada no centro, a ficha espera a vez dela */
-      const wait = state.players[viewer].deck.length < old.decks[viewer] ? 1750 : 500;
-      if (state.attackToken !== old.token && slot(old.token) && slot(state.attackToken)) flyToken(slot(old.token), slot(state.attackToken), wait);
+      const wait = state.players[viewer].deck.length < old.decks[viewer] ? 1750 : 250;
+      if (state.attackToken !== old.token && slot(old.token) && slot(state.attackToken)) flyToken(slot(old.token), slot(state.attackToken), wait, false, state.attackToken);
       state.players.forEach((p, i) => { if (p.rally && !old.rally[i] && slot(i)) flyToken({ x: root.innerWidth / 2, y: root.innerHeight / 2 }, slot(i), 500, true); });
       if (state.combat && !old.combat) {
         banner('Ataque!');

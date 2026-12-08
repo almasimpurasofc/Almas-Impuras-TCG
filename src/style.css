@@ -1913,3 +1913,5 @@ button.okbtn::after{content:"";position:absolute;inset:18%;z-index:-1;background
   .mesa>.hud.mine{grid-template-areas:"alma" "info"}
   .mesa>.hud.mine .hinfo{justify-self:center;align-self:end;padding-bottom:calc(var(--uh) * .1)}
 }
+.fx-token{z-index:60}
+body.ficha-voa-0 [data-slot="0"] .token,body.ficha-voa-1 [data-slot="1"] .token{visibility:hidden}
