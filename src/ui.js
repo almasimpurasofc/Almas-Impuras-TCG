@@ -31,6 +31,7 @@
     net: null, roomName: '', roomPass: '', rooms: null, roomsBusy: false, passes: {}, joinCode: invited, notice: '', copied: false,
     /* no aplicativo (Android/Windows) o som toca sem precisar de um toque: não há "Toque para entrar" */
     splash: !(window.APP && window.APP.nativo) && !(window.Fx.muted() && window.Fx.musicOff()), presets: null,
+    login: window.Conta.configured() ? 'verificando' : null, loginDesde: 0,
     filters: { region: [], element: [], cost: [], type: [] }, showFilters: false, q: '', deckMsg: '', dealt: '',
     fit: store.get('fit', 'auto'), leve: store.get('desempenho', 'auto'),
     musicOpen: false, playing: null, played: null, peek: false, peekKey: '', lastViewer: 0, shown: null
@@ -685,8 +686,9 @@
   /* notas de atualização (a mais nova primeiro); o ponto dourado some depois de lidas */
   const NOTAS = [
     ['Alpha 0.1.2', [
+      ['Login', ['Ao abrir o jogo, a tela "Fazendo login..." confere sua conta e sincroniza o progresso.', 'Sem conta conectada: tela para entrar, criar conta ou entrar como convidado (convidado salva só neste aparelho).', 'Avisos quando o login falha ou não há internet.']],
       ['Bots', ['Novos níveis: Comum, Incomum, Sagrado, Lendário, Divino e Profano, cada um com uma descrição da sua força.', 'Bots mais fortes: leem as palavras-chave e o efeito de cada carta antes de jogar, comparam mais grupos de ataque e jeitos de bloquear e simulam mais futuros possíveis.']],
-      ['Perfil', ['Seu perfil no canto superior esquerdo da tela inicial (no lugar do logotipo).', 'Foto de perfil com qualquer arte do jogo, separada do campeão da tela inicial (que agora se escolhe no perfil).', 'Carta favorita e deck favorito.', 'Histórico das partidas: contra quem, vitória ou derrota, campeões e replay das 12 mais recentes.', 'Maestria dos campeões: Comum, Incomum, Sagrado, Lendário, Divino e Profano. Sobe devagar: vitória dá 100 pontos, derrota só 10 (contra o bot e online); Profano pede 120.000 pontos.', 'Amigos e oponentes da sala veem seu perfil; o histórico pode ser ocultado.']],
+      ['Perfil', ['Seu perfil no canto superior esquerdo da tela inicial (no lugar do logotipo).', 'Foto de perfil com qualquer arte do jogo, separada do campeão da tela inicial (que agora se escolhe no perfil).', 'Carta favorita e deck favorito.', 'Histórico das partidas: contra quem, vitória ou derrota, campeões e replay das 12 mais recentes.', 'Maestria dos campeões: Comum, Incomum, Sagrado, Lendário, Divino e Profano. Vitória dá 100 pontos, derrota só 10 (contra o bot e online): Incomum pede 10 vitórias, Sagrado 40, Lendário 100, Divino 250 e Profano 500.', 'Amigos e oponentes da sala veem seu perfil; o histórico pode ser ocultado.']],
       ['Amigos', ['Novo ícone de amigos no alto da tela inicial: cada jogador tem um código de amigo de 6 letras.', 'Adicione pelo código; o amigo aceita ou recusa o pedido.', 'Veja quem está Online, Offline ou Em partida.', 'Desafiar: o amigo vê quem o desafia e escolhe Aceitar ou Recusar; aceitando, os dois vão para uma sala fechada.', 'Adicionar pelo e-mail: cadastre o seu em Amigos e seus amigos o encontram digitando o mesmo e-mail.']],
       ['Assistir', ['Partidas em andamento aparecem em Procurar salas com o botão Assistir.', 'Assista o seu amigo: com ele Em partida online, toque em Assistir na lista de amigos.', 'Quem cria a sala escolhe se permite espectadores e vê quantos estão assistindo.']],
       ['Opções organizadas', ['As abas Geral, Vídeo, Áudio e Partida agora têm seções.', 'Windows: escolha entre Tela cheia, Tela cheia em janela e Janela, e a resolução da janela.', 'F11 entra e sai da tela cheia; Esc fica só para voltar.']],
@@ -723,6 +725,64 @@
     const ids = Object.keys(cards).filter(id => IMG_ART[id]).sort((a, b) => C[a].cost - C[b].cost);
     return overlay(`<h2>Capa do deck</h2><p class="muted">A carta escolhida aparece no deck.</p>
       <div class="deckgrid">${ids.map(id => btn('coverset', img(id), `class="img-btn ${coverOf(sel, cards) === id ? 'on' : ''}" data-id="${id}"`)).join('')}</div>${btn('closecover', 'Fechar')}`, 'tela', 'wide moldurada');
+  }
+
+  /* ---------- entrada: "Fazendo login..." e a tela de conta ou convidado ----------
+     Depois da abertura (e do "Toque para entrar" no site) o jogo confere a conta (Conta.ready).
+     Conectado: segue com boas-vindas. Sem conta: tela de entrar / criar conta / convidado.
+     Sem internet ou erro: segue e avisa que o progresso fica só neste aparelho. */
+  function notificar(msg, tipo) {
+    let box = document.getElementById('notificacoes');
+    if (!box) { box = document.createElement('div'); box.id = 'notificacoes'; box.setAttribute('role', 'status'); document.body.appendChild(box); }
+    const n = document.createElement('div');
+    n.className = 'notificacao ' + (tipo || '');
+    n.innerHTML = `<i aria-hidden="true">${tipo === 'erro' ? '!' : tipo === 'ok' ? '✓' : 'i'}</i><span>${esc(msg)}</span>`;
+    n.addEventListener('click', () => n.remove());
+    box.appendChild(n);
+    setTimeout(() => { n.classList.add('sai'); setTimeout(() => n.remove(), 500); }, tipo === 'erro' ? 7000 : 4500);
+  }
+  const bemVindo = () => notificar('Bem-vindo, ' + window.Conta.label() + '! Seu progresso está sincronizado.', 'ok');
+  function loginFim(r) {
+    if (ui.splash || !ui.loginDesde) { setTimeout(() => loginFim(r), 250); return; }
+    const falta = 1600 - (Date.now() - ui.loginDesde);
+    if (falta > 0) { setTimeout(() => loginFim(r), falta); return; }
+    if (ui.login !== 'verificando') return;
+    const K = window.Conta;
+    if (K.user()) {
+      ui.login = null; bemVindo();
+      if (r.error || K.error()) notificar(r.error || K.error(), 'erro');
+    } else if (r.offline || r.timeout) {
+      ui.login = null;
+      notificar((r.offline ? 'Sem conexão com o serviço de contas' : 'O login demorou demais') + ': você está jogando sem conta, e o progresso fica salvo só neste aparelho. Entre pela Conta quando a internet voltar.', 'erro');
+    } else ui.login = 'tela';
+    render();
+  }
+  function fazerLogin() {
+    if (!ui.login) return;
+    window.Abertura.pronta().then(() => window.Conta.ready(10000)).then(loginFim, () => loginFim({ offline: true }));
+  }
+  function loginScreen() {
+    const K = window.Conta, w = K.working() ? 'disabled' : '';
+    if (ui.login === 'verificando') {
+      return `<main class="login-tela"><div class="login-box moldurada verificando">${logo()}
+        <div class="login-roda" aria-hidden="true"></div><h2>Fazendo login...</h2>
+        <p class="muted">Conferindo sua conta e sincronizando o progresso.</p></div></main>`;
+    }
+    const nativo = window.APP && window.APP.nativo;
+    return `<main class="login-tela"><div class="login-box moldurada">${logo()}
+      <h2>${ui.loginCriar ? 'Criar conta' : 'Entrar'}</h2>
+      <p class="muted">${ui.loginCriar ? 'Com uma conta, decks, capas, herói e nome seguem você em qualquer aparelho.' : 'Nenhuma conta conectada neste aparelho.'}</p>
+      ${K.error() ? `<p role="alert" class="banner">${esc(K.error())}</p>` : ''}
+      ${nativo ? '' : `${btn('contagoogle', 'Entrar com Google', `class="google" ${w}`)}<p class="muted ou">ou com e-mail</p>`}
+      <input type="email" id="ctemail" placeholder="E-mail" aria-label="E-mail" autocomplete="email" value="${esc(ui.ctEmail)}">
+      <input type="password" id="ctpass" placeholder="Senha (mínimo 6)" aria-label="Senha" autocomplete="${ui.loginCriar ? 'new-password' : 'current-password'}" value="${esc(ui.ctPass)}">
+      ${ui.loginCriar
+        ? `${btn('contanova', K.working() ? 'Criando…' : 'Criar conta', `class="main" ${w}`)}<p class="troca">Já tem conta? ${btn('logincriar', 'Entrar')}</p>`
+        : `${btn('contaemail', K.working() ? 'Entrando…' : 'Entrar', `class="main" ${w}`)}<p class="troca">${btn('contareset', 'Esqueci a senha')} · Não tem conta? ${btn('logincriar', 'Criar conta')}</p>`}
+      ${nativo ? '<p class="muted pequeno">No aplicativo, entre com e-mail. A mesma conta funciona no site.</p>' : ''}
+      <div class="convidado">${btn('convidado', 'Entrar como convidado')}
+        <p class="aviso-convidado">Como convidado, nada é salvo na nuvem: decks, perfil, histórico e maestria ficam apenas neste aparelho e se perdem se ele for trocado ou limpo.</p></div>
+    </div></main>`;
   }
 
   function contaView() {
@@ -1807,6 +1867,10 @@
     document.body.classList.toggle('lor', lor);
     if (lor) paintFundo();
     if (ui.splash && ui.screen !== 'game') { app.innerHTML = splash(); window.Fx.music('menu'); return; }
+    if (ui.login && ui.screen !== 'game') {
+      if (!ui.loginDesde && !document.getElementById('abertura')) ui.loginDesde = Date.now();
+      paint(loginScreen() + (ui.settings ? settingsView() : '')); return;
+    }
     if (ui.screen === 'home') out = home();
     else if (ui.screen === 'deck') out = deckScreen();
     else if (ui.screen === 'room') out = roomScreen();
@@ -1998,6 +2062,8 @@
     sethero: d => { ui.hero = d.v; store.set('hero', d.v); ui.heroPick = false; },
     conta: () => { ui.contaOpen = !ui.contaOpen; ui.settings = false; },
     contagoogle: () => window.Conta.google(),
+    logincriar: () => { ui.loginCriar = !ui.loginCriar; },
+    convidado: () => { ui.login = null; notificar('Você entrou como convidado. O progresso fica salvo só neste aparelho; crie uma conta quando quiser pelo ícone de conta.'); },
     contaemail: () => window.Conta.email(ui.ctEmail.trim(), ui.ctPass, false),
     contanova: () => window.Conta.email(ui.ctEmail.trim(), ui.ctPass, true),
     contareset: () => window.Conta.reset(ui.ctEmail.trim()),
@@ -2426,6 +2492,7 @@
   });
   app.addEventListener('keydown', ev => {
     if (ev.key === 'Enter' && ev.target.id === 'code') { handlers.join(); render(); return; }
+    if (ev.key === 'Enter' && ui.login === 'tela' && (ev.target.id === 'ctemail' || ev.target.id === 'ctpass')) { (ui.loginCriar ? handlers.contanova : handlers.contaemail)(); render(); return; }
     if (ev.key === 'Enter' && ev.target.id === 'codamigo') { handlers.addamigo(); render(); return; }
     if (ev.key === 'Enter' && ev.target.id === 'emailamigo') { handlers.salvaemail(); render(); return; }
     if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.matches('div[data-act]')) { ev.preventDefault(); ev.target.click(); }
@@ -2500,12 +2567,17 @@
       if (d.botlevel && (window.Bot.LEVELS[d.botlevel] || window.Bot.ALIAS[d.botlevel])) { ui.botLevel = window.Bot.levelKey(d.botlevel); store.set('botlevel', ui.botLevel); }
     }
   });
-  window.Conta.subscribe(() => { if (ui.screen === 'home' && !ui.playing) render(); });
+  window.Conta.subscribe(() => {
+    if (ui.login === 'tela' && window.Conta.user()) { ui.login = null; ui.ctPass = ''; bemVindo(); render(); return; }
+    if (ui.screen === 'home' && !ui.playing) render();
+  });
+  fazerLogin();
 
   /* ---------- perfil: foto, carta e deck favoritos, histórico com replay e maestria ----------
      Tudo fica neste aparelho (store 'perfil', 'historico', 'maestria'). O perfil público (perfilPublico)
      vai aos amigos que pedem e ao oponente na sala de espera. */
-  const MAESTRIA = [['Comum', 0], ['Incomum', 3000], ['Sagrado', 10000], ['Lendário', 25000], ['Divino', 60000], ['Profano', 120000]];
+  /* em vitórias (100 pontos cada): Incomum 10, Sagrado 40, Lendário 100, Divino 250, Profano 500 */
+  const MAESTRIA = [['Comum', 0], ['Incomum', 1000], ['Sagrado', 4000], ['Lendário', 10000], ['Divino', 25000], ['Profano', 50000]];
   const PONTOS = { vitoria: 100, empate: 30, derrota: 10 };
   const nivelDe = pts => { let i = 0; while (i + 1 < MAESTRIA.length && pts >= MAESTRIA[i + 1][1]) i++; return i; };
   const CAMPEOES = () => E.deckable().filter(id => C[id].type === 'campeao');

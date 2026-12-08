@@ -15,6 +15,8 @@
   const V = '10.12.2', SDK = ['app', 'auth', 'firestore'].map(n => `https://www.gstatic.com/firebasejs/${V}/firebase-${n}-compat.js`);
   let auth = null, db = null, user = null, loading = null, bridge = null, timer = 0, error = '', working = false, synced = '';
   const subs = [];
+  /* primeira resposta do Firebase (entrou ou não, e os dados já puxados): a tela "Fazendo login..." espera por ela */
+  let primeira = null, avisar = null;
   const emit = () => subs.forEach(f => { try { f(); } catch (e) { /* tela cuida */ } });
   const load = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error('Sem conexão com o serviço de contas.')); document.head.appendChild(s); });
   const MSG = {
@@ -34,9 +36,14 @@
       const fb = window.firebase;
       if (!fb.apps.length) fb.initializeApp(FIREBASE);
       auth = fb.auth(); db = fb.firestore();
-      auth.onAuthStateChanged(async u => { user = u; error = ''; if (u) { try { await pull(); } catch (e) { error = 'Entrou, mas não consegui sincronizar: ' + (e.message || e); } } emit(); });
+      auth.onAuthStateChanged(async u => {
+        user = u; error = '';
+        if (u) { try { await pull(); } catch (e) { error = 'Entrou, mas não consegui sincronizar: ' + (e.message || e); } }
+        if (avisar) { const f = avisar; avisar = null; f({ user, error }); }
+        emit();
+      });
       return true;
-    })().catch(e => { error = e.message; loading = null; emit(); return false; });
+    })().catch(e => { error = e.message; loading = null; if (avisar) { const f = avisar; avisar = null; f({ user: null, error, offline: true }); } emit(); return false; });
     return loading;
   }
   const ref = () => db.collection('users').doc(user.uid);
@@ -54,12 +61,19 @@
   }
   const run = async f => { await init(); if (!auth) return; working = true; error = ''; emit(); try { await f(); working = false; emit(); } catch (e) { fail(e); } };
 
+  /* resolve com {user, error, offline?}; depois de ms sem resposta, {timeout: true} */
+  function ready(ms) {
+    if (!FIREBASE) return Promise.resolve({ user: null, error: '', off: true });
+    if (!primeira) primeira = new Promise(ok => { avisar = ok; init(); });
+    return Promise.race([primeira, new Promise(ok => setTimeout(() => ok({ user, error: error || 'O serviço de contas demorou para responder.', timeout: true }), ms || 10000))]);
+  }
+
   window.Conta = {
-    configured: () => !!FIREBASE,
+    configured: () => !!FIREBASE, ready,
     user: () => user, error: () => error, working: () => working, synced: () => synced,
     label: () => user ? (user.displayName || user.email || 'Conta') : '',
     subscribe: f => subs.push(f),
-    bind: b => { bridge = b; if (FIREBASE) init(); },
+    bind: b => { bridge = b; if (FIREBASE) ready(); },
     touch: () => { if (!user) return; clearTimeout(timer); timer = setTimeout(() => push().catch(() => { /* tenta no próximo ajuste */ }), 1500); },
     google: () => run(() => { const fb = window.firebase; return auth.signInWithPopup(new fb.auth.GoogleAuthProvider()); }),
     email: (mail, pass, create) => run(() => create ? auth.createUserWithEmailAndPassword(mail, pass) : auth.signInWithEmailAndPassword(mail, pass)),

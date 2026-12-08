@@ -2187,6 +2187,58 @@ body.leve .desafio-in .selo,body.leve .amigo.st-procura .ponto{animation:none}
 .lor.perfil-main{position:fixed;inset:0;display:flex;padding:clamp(14px,4vh,40px) clamp(14px,5vw,70px);background:rgba(6,1,3,.55);box-sizing:border-box}
 .perfil-main .perfil-tela{width:100%;max-width:1500px;margin:0 auto}
 .perfil-main .pfechar{top:-14px;right:-14px}
+
+/* ---------- entrada: "Fazendo login..." e conta / convidado ---------- */
+.login-tela{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:12px;overflow:auto;
+  background:radial-gradient(120% 80% at 50% 40%,rgba(34,11,19,.82),rgba(20,7,12,.96))}
+.login-box{position:relative;width:min(440px,94vw);max-height:96vh;overflow:auto;display:flex;flex-direction:column;align-items:stretch;gap:9px;
+  padding:22px 26px 20px;text-align:center;background:linear-gradient(180deg,var(--couro),var(--couro2));border:1px solid var(--ferro);border-radius:10px;box-shadow:0 18px 60px #000a,inset 0 0 0 3px #0006}
+.login-box .marca{width:min(62%,230px);margin:0 auto 2px;align-self:center}.login-box .marca .logo{width:100%}
+.login-box h2{font:400 24px var(--display);color:var(--ouro2);margin:2px 0 0;letter-spacing:.04em}
+.login-box p{margin:0}
+.login-box input{width:100%;box-sizing:border-box}
+.login-box .ou{font-size:12px}
+.login-box .troca{font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 6px;justify-content:center;align-items:center}
+.login-box .troca button{background:none;border:0;box-shadow:none;padding:2px 4px;min-height:0;color:var(--ouro2);text-decoration:underline;font-size:13px}
+.login-box .pequeno{font-size:12px}
+.login-box .convidado{margin-top:6px;padding-top:12px;border-top:1px solid #d3a85c40;display:flex;flex-direction:column;gap:7px}
+.login-box .aviso-convidado{font-size:12px;line-height:1.4;color:#e8c98f;background:#d3a85c14;border:1px solid #d3a85c3a;border-radius:6px;padding:7px 9px}
+.login-box.verificando{align-items:center;padding:28px 30px 26px}
+.login-roda{width:54px;height:54px;border-radius:50%;border:3px solid #d3a85c30;border-top-color:var(--ouro2);border-right-color:var(--ouro);animation:login-gira 1s linear infinite;margin:6px 0}
+@keyframes login-gira{to{transform:rotate(360deg)}}
+@media (max-height:460px){.login-box{gap:5px;padding:12px 20px}.login-box:not(.verificando) .marca{display:none}.login-box input{padding-block:6px}.login-box .aviso-convidado{padding:5px 8px}.login-box .marca{width:150px}.login-box h2{font-size:20px}}
+@media (prefers-reduced-motion:reduce){.login-roda{animation:none}}
+#notificacoes{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:9000;display:flex;flex-direction:column;gap:8px;width:min(520px,92vw);pointer-events:none}
+.notificacao{pointer-events:auto;display:flex;gap:10px;align-items:center;padding:10px 14px;border-radius:8px;background:linear-gradient(180deg,#2e101be8,#170409f0);
+  border:1px solid var(--ouro);color:var(--ink);font-size:14px;line-height:1.35;box-shadow:0 10px 30px #0009;animation:notif-entra .35s ease-out;cursor:pointer}
+.notificacao i{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font:700 14px var(--body);font-style:normal;background:var(--ouro);color:#1a0509}
+.notificacao.ok i{background:var(--good)}
+.notificacao.erro{border-color:var(--bad)}.notificacao.erro i{background:var(--bad)}
+.notificacao.sai{opacity:0;transform:translateY(-10px);transition:.45s}
+@keyframes notif-entra{from{opacity:0;transform:translateY(-14px)}}
+/* tela de conta: transparente, com filigrana e bordado dourados */
+.login-tela{background:radial-gradient(90% 80% at 50% 50%,rgba(20,7,12,.35),rgba(20,7,12,.72))}
+.login-box{background-color:transparent;
+  background-image:var(--o-tl),var(--o-tr),var(--o-bl),var(--o-br),radial-gradient(110% 70% at 50% 0%,rgba(211,168,92,.10),transparent 60%),linear-gradient(180deg,rgba(42,10,18,.42),rgba(23,4,9,.55));
+  background-repeat:no-repeat;background-position:left 6px top 6px,right 6px top 6px,left 6px bottom 6px,right 6px bottom 6px,0 0,0 0;
+  background-size:44px 44px,44px 44px,44px 44px,44px 44px,auto,auto;
+  border:1px solid var(--ouro);border-radius:4px;outline:1px solid #d3a85c66;outline-offset:5px;
+  box-shadow:inset 0 0 0 4px rgba(20,4,9,.35),inset 0 0 0 5px #d3a85c55,inset 0 0 40px rgba(211,168,92,.08),0 0 0 6px rgba(20,4,9,.25),0 20px 60px #0008;
+  backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);overflow:visible;margin:18px 0}
+.login-box::before,.login-box::after{content:"";position:absolute;left:50%;width:min(260px,64%);height:16px;translate:-50% 0;background:var(--divisor) center/contain no-repeat;pointer-events:none;filter:drop-shadow(0 1px 2px #000)}
+.login-box::before{top:-9px}.login-box::after{bottom:-9px;rotate:180deg}
+.login-box h2{text-transform:uppercase;letter-spacing:.1em;text-shadow:0 1px 0 #000,0 0 12px rgba(211,168,92,.35);padding-bottom:10px;background:var(--divisor) center bottom/min(220px,70%) 12px no-repeat}
+.login-box input{background:rgba(10,2,5,.55);border-color:#a87a3c99}
+.login-box .convidado{border-top:0;padding-top:16px;background:var(--divisor) center top/min(200px,60%) 12px no-repeat}
+.login-box .aviso-convidado{background:rgba(10,2,5,.45);border-color:#d3a85c55}
+.login-box.verificando h2{background:none}
+@media (max-height:460px){
+  .login-box:not(.verificando){display:grid;grid-template-columns:1fr 1fr;column-gap:22px;row-gap:6px;width:min(760px,94vw);align-content:center;margin:10px 0}
+  .login-box:not(.verificando)>*{grid-column:1}
+  .login-box:not(.verificando)>h2+p.muted,.login-box .ou{display:none}
+  .login-box:not(.verificando) .convidado{grid-column:2;grid-row:1 / span 9;align-self:center;margin:0;padding:0 0 0 18px;background:none;border-left:1px solid #d3a85c55}
+  .login-box input,.login-box button{min-height:34px}
+}
 </style>
 </head>
 <body>
@@ -6295,6 +6347,8 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
   const V = '10.12.2', SDK = ['app', 'auth', 'firestore'].map(n => `https://www.gstatic.com/firebasejs/${V}/firebase-${n}-compat.js`);
   let auth = null, db = null, user = null, loading = null, bridge = null, timer = 0, error = '', working = false, synced = '';
   const subs = [];
+  /* primeira resposta do Firebase (entrou ou não, e os dados já puxados): a tela "Fazendo login..." espera por ela */
+  let primeira = null, avisar = null;
   const emit = () => subs.forEach(f => { try { f(); } catch (e) { /* tela cuida */ } });
   const load = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error('Sem conexão com o serviço de contas.')); document.head.appendChild(s); });
   const MSG = {
@@ -6314,9 +6368,14 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
       const fb = window.firebase;
       if (!fb.apps.length) fb.initializeApp(FIREBASE);
       auth = fb.auth(); db = fb.firestore();
-      auth.onAuthStateChanged(async u => { user = u; error = ''; if (u) { try { await pull(); } catch (e) { error = 'Entrou, mas não consegui sincronizar: ' + (e.message || e); } } emit(); });
+      auth.onAuthStateChanged(async u => {
+        user = u; error = '';
+        if (u) { try { await pull(); } catch (e) { error = 'Entrou, mas não consegui sincronizar: ' + (e.message || e); } }
+        if (avisar) { const f = avisar; avisar = null; f({ user, error }); }
+        emit();
+      });
       return true;
-    })().catch(e => { error = e.message; loading = null; emit(); return false; });
+    })().catch(e => { error = e.message; loading = null; if (avisar) { const f = avisar; avisar = null; f({ user: null, error, offline: true }); } emit(); return false; });
     return loading;
   }
   const ref = () => db.collection('users').doc(user.uid);
@@ -6334,12 +6393,19 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
   }
   const run = async f => { await init(); if (!auth) return; working = true; error = ''; emit(); try { await f(); working = false; emit(); } catch (e) { fail(e); } };
 
+  /* resolve com {user, error, offline?}; depois de ms sem resposta, {timeout: true} */
+  function ready(ms) {
+    if (!FIREBASE) return Promise.resolve({ user: null, error: '', off: true });
+    if (!primeira) primeira = new Promise(ok => { avisar = ok; init(); });
+    return Promise.race([primeira, new Promise(ok => setTimeout(() => ok({ user, error: error || 'O serviço de contas demorou para responder.', timeout: true }), ms || 10000))]);
+  }
+
   window.Conta = {
-    configured: () => !!FIREBASE,
+    configured: () => !!FIREBASE, ready,
     user: () => user, error: () => error, working: () => working, synced: () => synced,
     label: () => user ? (user.displayName || user.email || 'Conta') : '',
     subscribe: f => subs.push(f),
-    bind: b => { bridge = b; if (FIREBASE) init(); },
+    bind: b => { bridge = b; if (FIREBASE) ready(); },
     touch: () => { if (!user) return; clearTimeout(timer); timer = setTimeout(() => push().catch(() => { /* tenta no próximo ajuste */ }), 1500); },
     google: () => run(() => { const fb = window.firebase; return auth.signInWithPopup(new fb.auth.GoogleAuthProvider()); }),
     email: (mail, pass, create) => run(() => create ? auth.createUserWithEmailAndPassword(mail, pass) : auth.signInWithEmailAndPassword(mail, pass)),
@@ -6637,7 +6703,8 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
 
   /* a prévia do chat (dist/) não tem as artes nem rede: sem abertura */
   if (typeof MUSIC !== 'undefined' && MUSIC) iniciar();
-  root.Abertura = { verificar, regionIcon };
+  /* a tela do jogo espera a abertura acabar para mostrar "Fazendo login..." */
+  root.Abertura = { verificar, regionIcon, pronta: () => fim || Promise.resolve() };
 })(window);
 </script>
 <script>
@@ -6674,6 +6741,7 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
     net: null, roomName: '', roomPass: '', rooms: null, roomsBusy: false, passes: {}, joinCode: invited, notice: '', copied: false,
     /* no aplicativo (Android/Windows) o som toca sem precisar de um toque: não há "Toque para entrar" */
     splash: !(window.APP && window.APP.nativo) && !(window.Fx.muted() && window.Fx.musicOff()), presets: null,
+    login: window.Conta.configured() ? 'verificando' : null, loginDesde: 0,
     filters: { region: [], element: [], cost: [], type: [] }, showFilters: false, q: '', deckMsg: '', dealt: '',
     fit: store.get('fit', 'auto'), leve: store.get('desempenho', 'auto'),
     musicOpen: false, playing: null, played: null, peek: false, peekKey: '', lastViewer: 0, shown: null
@@ -7328,8 +7396,9 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
   /* notas de atualização (a mais nova primeiro); o ponto dourado some depois de lidas */
   const NOTAS = [
     ['Alpha 0.1.2', [
+      ['Login', ['Ao abrir o jogo, a tela "Fazendo login..." confere sua conta e sincroniza o progresso.', 'Sem conta conectada: tela para entrar, criar conta ou entrar como convidado (convidado salva só neste aparelho).', 'Avisos quando o login falha ou não há internet.']],
       ['Bots', ['Novos níveis: Comum, Incomum, Sagrado, Lendário, Divino e Profano, cada um com uma descrição da sua força.', 'Bots mais fortes: leem as palavras-chave e o efeito de cada carta antes de jogar, comparam mais grupos de ataque e jeitos de bloquear e simulam mais futuros possíveis.']],
-      ['Perfil', ['Seu perfil no canto superior esquerdo da tela inicial (no lugar do logotipo).', 'Foto de perfil com qualquer arte do jogo, separada do campeão da tela inicial (que agora se escolhe no perfil).', 'Carta favorita e deck favorito.', 'Histórico das partidas: contra quem, vitória ou derrota, campeões e replay das 12 mais recentes.', 'Maestria dos campeões: Comum, Incomum, Sagrado, Lendário, Divino e Profano. Sobe devagar: vitória dá 100 pontos, derrota só 10 (contra o bot e online); Profano pede 120.000 pontos.', 'Amigos e oponentes da sala veem seu perfil; o histórico pode ser ocultado.']],
+      ['Perfil', ['Seu perfil no canto superior esquerdo da tela inicial (no lugar do logotipo).', 'Foto de perfil com qualquer arte do jogo, separada do campeão da tela inicial (que agora se escolhe no perfil).', 'Carta favorita e deck favorito.', 'Histórico das partidas: contra quem, vitória ou derrota, campeões e replay das 12 mais recentes.', 'Maestria dos campeões: Comum, Incomum, Sagrado, Lendário, Divino e Profano. Vitória dá 100 pontos, derrota só 10 (contra o bot e online): Incomum pede 10 vitórias, Sagrado 40, Lendário 100, Divino 250 e Profano 500.', 'Amigos e oponentes da sala veem seu perfil; o histórico pode ser ocultado.']],
       ['Amigos', ['Novo ícone de amigos no alto da tela inicial: cada jogador tem um código de amigo de 6 letras.', 'Adicione pelo código; o amigo aceita ou recusa o pedido.', 'Veja quem está Online, Offline ou Em partida.', 'Desafiar: o amigo vê quem o desafia e escolhe Aceitar ou Recusar; aceitando, os dois vão para uma sala fechada.', 'Adicionar pelo e-mail: cadastre o seu em Amigos e seus amigos o encontram digitando o mesmo e-mail.']],
       ['Assistir', ['Partidas em andamento aparecem em Procurar salas com o botão Assistir.', 'Assista o seu amigo: com ele Em partida online, toque em Assistir na lista de amigos.', 'Quem cria a sala escolhe se permite espectadores e vê quantos estão assistindo.']],
       ['Opções organizadas', ['As abas Geral, Vídeo, Áudio e Partida agora têm seções.', 'Windows: escolha entre Tela cheia, Tela cheia em janela e Janela, e a resolução da janela.', 'F11 entra e sai da tela cheia; Esc fica só para voltar.']],
@@ -7366,6 +7435,64 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
     const ids = Object.keys(cards).filter(id => IMG_ART[id]).sort((a, b) => C[a].cost - C[b].cost);
     return overlay(`<h2>Capa do deck</h2><p class="muted">A carta escolhida aparece no deck.</p>
       <div class="deckgrid">${ids.map(id => btn('coverset', img(id), `class="img-btn ${coverOf(sel, cards) === id ? 'on' : ''}" data-id="${id}"`)).join('')}</div>${btn('closecover', 'Fechar')}`, 'tela', 'wide moldurada');
+  }
+
+  /* ---------- entrada: "Fazendo login..." e a tela de conta ou convidado ----------
+     Depois da abertura (e do "Toque para entrar" no site) o jogo confere a conta (Conta.ready).
+     Conectado: segue com boas-vindas. Sem conta: tela de entrar / criar conta / convidado.
+     Sem internet ou erro: segue e avisa que o progresso fica só neste aparelho. */
+  function notificar(msg, tipo) {
+    let box = document.getElementById('notificacoes');
+    if (!box) { box = document.createElement('div'); box.id = 'notificacoes'; box.setAttribute('role', 'status'); document.body.appendChild(box); }
+    const n = document.createElement('div');
+    n.className = 'notificacao ' + (tipo || '');
+    n.innerHTML = `<i aria-hidden="true">${tipo === 'erro' ? '!' : tipo === 'ok' ? '✓' : 'i'}</i><span>${esc(msg)}</span>`;
+    n.addEventListener('click', () => n.remove());
+    box.appendChild(n);
+    setTimeout(() => { n.classList.add('sai'); setTimeout(() => n.remove(), 500); }, tipo === 'erro' ? 7000 : 4500);
+  }
+  const bemVindo = () => notificar('Bem-vindo, ' + window.Conta.label() + '! Seu progresso está sincronizado.', 'ok');
+  function loginFim(r) {
+    if (ui.splash || !ui.loginDesde) { setTimeout(() => loginFim(r), 250); return; }
+    const falta = 1600 - (Date.now() - ui.loginDesde);
+    if (falta > 0) { setTimeout(() => loginFim(r), falta); return; }
+    if (ui.login !== 'verificando') return;
+    const K = window.Conta;
+    if (K.user()) {
+      ui.login = null; bemVindo();
+      if (r.error || K.error()) notificar(r.error || K.error(), 'erro');
+    } else if (r.offline || r.timeout) {
+      ui.login = null;
+      notificar((r.offline ? 'Sem conexão com o serviço de contas' : 'O login demorou demais') + ': você está jogando sem conta, e o progresso fica salvo só neste aparelho. Entre pela Conta quando a internet voltar.', 'erro');
+    } else ui.login = 'tela';
+    render();
+  }
+  function fazerLogin() {
+    if (!ui.login) return;
+    window.Abertura.pronta().then(() => window.Conta.ready(10000)).then(loginFim, () => loginFim({ offline: true }));
+  }
+  function loginScreen() {
+    const K = window.Conta, w = K.working() ? 'disabled' : '';
+    if (ui.login === 'verificando') {
+      return `<main class="login-tela"><div class="login-box moldurada verificando">${logo()}
+        <div class="login-roda" aria-hidden="true"></div><h2>Fazendo login...</h2>
+        <p class="muted">Conferindo sua conta e sincronizando o progresso.</p></div></main>`;
+    }
+    const nativo = window.APP && window.APP.nativo;
+    return `<main class="login-tela"><div class="login-box moldurada">${logo()}
+      <h2>${ui.loginCriar ? 'Criar conta' : 'Entrar'}</h2>
+      <p class="muted">${ui.loginCriar ? 'Com uma conta, decks, capas, herói e nome seguem você em qualquer aparelho.' : 'Nenhuma conta conectada neste aparelho.'}</p>
+      ${K.error() ? `<p role="alert" class="banner">${esc(K.error())}</p>` : ''}
+      ${nativo ? '' : `${btn('contagoogle', 'Entrar com Google', `class="google" ${w}`)}<p class="muted ou">ou com e-mail</p>`}
+      <input type="email" id="ctemail" placeholder="E-mail" aria-label="E-mail" autocomplete="email" value="${esc(ui.ctEmail)}">
+      <input type="password" id="ctpass" placeholder="Senha (mínimo 6)" aria-label="Senha" autocomplete="${ui.loginCriar ? 'new-password' : 'current-password'}" value="${esc(ui.ctPass)}">
+      ${ui.loginCriar
+        ? `${btn('contanova', K.working() ? 'Criando…' : 'Criar conta', `class="main" ${w}`)}<p class="troca">Já tem conta? ${btn('logincriar', 'Entrar')}</p>`
+        : `${btn('contaemail', K.working() ? 'Entrando…' : 'Entrar', `class="main" ${w}`)}<p class="troca">${btn('contareset', 'Esqueci a senha')} · Não tem conta? ${btn('logincriar', 'Criar conta')}</p>`}
+      ${nativo ? '<p class="muted pequeno">No aplicativo, entre com e-mail. A mesma conta funciona no site.</p>' : ''}
+      <div class="convidado">${btn('convidado', 'Entrar como convidado')}
+        <p class="aviso-convidado">Como convidado, nada é salvo na nuvem: decks, perfil, histórico e maestria ficam apenas neste aparelho e se perdem se ele for trocado ou limpo.</p></div>
+    </div></main>`;
   }
 
   function contaView() {
@@ -8450,6 +8577,10 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
     document.body.classList.toggle('lor', lor);
     if (lor) paintFundo();
     if (ui.splash && ui.screen !== 'game') { app.innerHTML = splash(); window.Fx.music('menu'); return; }
+    if (ui.login && ui.screen !== 'game') {
+      if (!ui.loginDesde && !document.getElementById('abertura')) ui.loginDesde = Date.now();
+      paint(loginScreen() + (ui.settings ? settingsView() : '')); return;
+    }
     if (ui.screen === 'home') out = home();
     else if (ui.screen === 'deck') out = deckScreen();
     else if (ui.screen === 'room') out = roomScreen();
@@ -8641,6 +8772,8 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
     sethero: d => { ui.hero = d.v; store.set('hero', d.v); ui.heroPick = false; },
     conta: () => { ui.contaOpen = !ui.contaOpen; ui.settings = false; },
     contagoogle: () => window.Conta.google(),
+    logincriar: () => { ui.loginCriar = !ui.loginCriar; },
+    convidado: () => { ui.login = null; notificar('Você entrou como convidado. O progresso fica salvo só neste aparelho; crie uma conta quando quiser pelo ícone de conta.'); },
     contaemail: () => window.Conta.email(ui.ctEmail.trim(), ui.ctPass, false),
     contanova: () => window.Conta.email(ui.ctEmail.trim(), ui.ctPass, true),
     contareset: () => window.Conta.reset(ui.ctEmail.trim()),
@@ -9069,6 +9202,7 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
   });
   app.addEventListener('keydown', ev => {
     if (ev.key === 'Enter' && ev.target.id === 'code') { handlers.join(); render(); return; }
+    if (ev.key === 'Enter' && ui.login === 'tela' && (ev.target.id === 'ctemail' || ev.target.id === 'ctpass')) { (ui.loginCriar ? handlers.contanova : handlers.contaemail)(); render(); return; }
     if (ev.key === 'Enter' && ev.target.id === 'codamigo') { handlers.addamigo(); render(); return; }
     if (ev.key === 'Enter' && ev.target.id === 'emailamigo') { handlers.salvaemail(); render(); return; }
     if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.matches('div[data-act]')) { ev.preventDefault(); ev.target.click(); }
@@ -9143,12 +9277,17 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
       if (d.botlevel && (window.Bot.LEVELS[d.botlevel] || window.Bot.ALIAS[d.botlevel])) { ui.botLevel = window.Bot.levelKey(d.botlevel); store.set('botlevel', ui.botLevel); }
     }
   });
-  window.Conta.subscribe(() => { if (ui.screen === 'home' && !ui.playing) render(); });
+  window.Conta.subscribe(() => {
+    if (ui.login === 'tela' && window.Conta.user()) { ui.login = null; ui.ctPass = ''; bemVindo(); render(); return; }
+    if (ui.screen === 'home' && !ui.playing) render();
+  });
+  fazerLogin();
 
   /* ---------- perfil: foto, carta e deck favoritos, histórico com replay e maestria ----------
      Tudo fica neste aparelho (store 'perfil', 'historico', 'maestria'). O perfil público (perfilPublico)
      vai aos amigos que pedem e ao oponente na sala de espera. */
-  const MAESTRIA = [['Comum', 0], ['Incomum', 3000], ['Sagrado', 10000], ['Lendário', 25000], ['Divino', 60000], ['Profano', 120000]];
+  /* em vitórias (100 pontos cada): Incomum 10, Sagrado 40, Lendário 100, Divino 250, Profano 500 */
+  const MAESTRIA = [['Comum', 0], ['Incomum', 1000], ['Sagrado', 4000], ['Lendário', 10000], ['Divino', 25000], ['Profano', 50000]];
   const PONTOS = { vitoria: 100, empate: 30, derrota: 10 };
   const nivelDe = pts => { let i = 0; while (i + 1 < MAESTRIA.length && pts >= MAESTRIA[i + 1][1]) i++; return i; };
   const CAMPEOES = () => E.deckable().filter(id => C[id].type === 'campeao');
