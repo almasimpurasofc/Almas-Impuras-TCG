@@ -725,7 +725,9 @@
     return Object.assign(out, forced);
   };
 
-  const spellTarget = u => state.stack.some(it => it.id && it.target !== null && it.target !== undefined && [].concat(it.target).includes(u.uid));
+  /* magia ainda não confirmada do outro jogador: só o verso, sem alvo (também no mesmo aparelho) */
+  const seenSpell = it => it.id && !(it.owner !== ui.viewer && !it.shown && state.added);
+  const spellTarget = u => state.stack.some(it => seenSpell(it) && it.target !== null && it.target !== undefined && [].concat(it.target).includes(u.uid));
   const unitClass = u => (spellTarget(u) ? 'alvo ' : '') + unitClass0(u);
   function unitClass0(u) {
     const me = ui.viewer;
@@ -818,12 +820,12 @@
     if (state.stack.length) {
       const next = state.stack[state.stack.length - 1];
       const chips = state.stack.slice().reverse().map((it, i) => {
-        if (!it.id) return `<span class="feitico deles ${i === 0 ? 'prox' : ''}" title="${esc(state.players[it.owner].name)} posicionou uma magia" role="img" aria-label="Magia de ${esc(state.players[it.owner].name)} ainda escondida"><i class="back stackback" aria-hidden="true"></i><b>${i + 1}</b></span>`;
+        if (!seenSpell(it)) return `<span class="feitico deles ${i === 0 ? 'prox' : ''}" title="${esc(state.players[it.owner].name)} posicionou uma magia" role="img" aria-label="Magia de ${esc(state.players[it.owner].name)} ainda escondida"><i class="back stackback" aria-hidden="true"></i><b>${i + 1}</b></span>`;
         const mineTop = i === 0 && it.owner === ui.viewer && !it.shown && state.added && myTurn() && !state.prompt;
         return btn('zoomid', `<img src="${IMG_ART[it.id] || IMG_FULL[it.id]}" alt="" draggable="false"><b>${i + 1}</b>`, `class="feitico ${it.owner === ui.viewer ? 'meu' : 'deles'} ${i === 0 ? 'prox' : ''} ${mineTop ? 'retiravel' : ''}" data-id="${it.id}" aria-label="Ler ${esc(C[it.id].name)}, de ${esc(state.players[it.owner].name)}"`);
       }).join('');
-      const t0 = next.id ? E.findUnit(state, Array.isArray(next.target) ? next.target[0] : next.target) : null;
-      const cap = next.id ? `${esc(state.players[next.owner].name)}: ${esc(C[next.id].short)}${t0 ? ' em ' + esc(C[t0.id].short) : ''}` : `${esc(state.players[next.owner].name)} posicionou uma magia`;
+      const t0 = seenSpell(next) ? E.findUnit(state, Array.isArray(next.target) ? next.target[0] : next.target) : null;
+      const cap = seenSpell(next) ? `${esc(state.players[next.owner].name)}: ${esc(C[next.id].short)}${t0 ? ' em ' + esc(C[t0.id].short) : ''}` : `${esc(state.players[next.owner].name)} posicionou uma magia`;
       const retr = state.added && next.id && next.owner === ui.viewer && !next.shown && myTurn() && !state.prompt ? '<small>Arraste para a mão para retirar</small>' : '';
       out += `<div class="centro" aria-live="polite"><div class="feiticos">${chips}</div><div class="stackcap">${cap}${retr}</div></div>`;
     }
@@ -919,7 +921,7 @@
     let last = -1, items = '';
     for (const h of list) {
       if (h.round !== last) { last = h.round; items += `<li class="rod">Rodada ${h.round}</li>`; }
-      items += `<li class="${h.p === ui.viewer ? 'meu' : 'deles'}">${btn('zoomid', img(h.id), `class="img-btn" data-id="${h.id}" aria-label="Ler ${esc(C[h.id].name)}"`)}</li>`;
+      items += `<li class="${h.p === ui.viewer ? 'meu' : 'deles'}">${btn('zoomid', `<img src="${IMG_ART[h.id] || IMG_FULL[h.id]}" alt="" draggable="false">`, `class="img-btn" data-id="${h.id}" aria-label="Ler ${esc(C[h.id].name)}"`)}</li>`;
     }
     return `<aside class="hist" aria-label="Cartas jogadas"><ol>${items || '<li class="rod">Nenhuma carta jogada ainda</li>'}</ol>${btn('hist', 'Fechar', 'class="fechar"')}</aside>`;
   }

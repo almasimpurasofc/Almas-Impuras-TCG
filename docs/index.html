@@ -747,46 +747,77 @@ input[type=email],input[type=password]{width:100%;font:600 15px var(--body);back
 .heroi .row button,.coluna .modo{font-size:clamp(14px,1.7vw,17px);padding:12px 18px}
 .contanome{font-size:15px}
 
-/* ---- a mesa na horizontal: cartas maiores ---- */
+/* ---- a mesa na horizontal (celular, tablet e PC): tudo medido pela tela ----
+   --uh: altura da carta no banco (19% da altura, limitada pela largura)
+   --hc: largura da carta na mão; a mão mostra ~60% da carta e sobe ao tocar
+   arena: container; nas faixas de combate cada carta tem meia arena de altura e fica deitada */
 @media (orientation:landscape) and (min-width:600px){
-  .mesa{--uh:clamp(62px,calc((var(--bh) - 56px) / 4.3),170px);
-    grid-template-columns:clamp(112px,14vw,176px) minmax(0,1fr) clamp(124px,17vw,196px);
-    grid-template-rows:auto minmax(0,1fr) auto auto;overflow:hidden}
-  .mesa>.hand{align-self:end;overflow:visible;padding:0 0 0;margin-bottom:calc(var(--uh) * -.46);justify-content:center;min-height:calc(var(--uh) * .9);position:relative;z-index:6;scroll-snap-type:none}
-  .mesa .hcard{flex:0 0 calc(var(--uh) * 1.1);margin-left:calc(var(--uh) * -.32);transition:transform .15s,margin .15s;transform-origin:50% 100%}
+  body.jogo #app{max-width:none;width:100%;padding-block:4px}
+  .mesa{--uh:clamp(56px,min(calc(var(--bh) * .19),calc((var(--bw) - 60px) / 7.4)),220px);
+    --hc:clamp(70px,min(calc(var(--bh) * .22),calc(var(--uh) * 1.25)),250px);
+    height:calc(var(--bh) - 8px);overflow:hidden;
+    grid-template-columns:calc(var(--uh) * 1.5 + 8px) minmax(0,1fr) calc(var(--uh) * 1.6 + 10px);
+    grid-template-rows:calc(var(--uh) * 1.14 + 8px) minmax(0,1fr) calc(var(--uh) + 8px) calc(var(--hc) * .82)}
+  /* bancos */
+  .mesa .bench{padding:3px;gap:calc(var(--uh) * .08);grid-template-columns:repeat(var(--n,5),calc(var(--uh) * .78))}
+  .mesa .unit,.mesa .bench .slot{height:var(--uh);max-height:none;width:100%;aspect-ratio:auto}
+  .mesa>.bench:not(.mine){padding-top:calc(var(--uh) * .14)}
+  .mesa>.bench.mine{align-self:center}
+  /* mão do inimigo: costas aparecendo no alto, por cima do banco */
+  .mesa>.foehand{height:calc(var(--uh) * .2)}
+  .mesa>.foehand.aberta{height:calc(var(--uh) * .85)}
+  .mesa>.foehand i{width:calc(var(--uh) * .6);height:calc(var(--uh) * .84);margin-left:calc(var(--uh) * -.22)}
+  .mesa>.foehand i:first-child{margin-left:0}
+  /* minha mão: leque embaixo, metade escondida; sobe ao passar o dedo/mouse */
+  .mesa>.hand{align-self:start;overflow:visible;padding:0;margin:0;justify-content:center;position:relative;z-index:6;scroll-snap-type:none;min-height:0}
+  .mesa .hcard{flex:0 0 var(--hc);width:var(--hc);margin-left:calc(var(--hc) * -.26);transition:transform .15s;transform-origin:50% 100%}
   .mesa .hcard:first-child{margin-left:0}
-  .mesa .hcard.on:hover,.mesa .hcard.erguida,.mesa .hcard:focus-within{transform:translateY(calc(var(--uh) * -.5)) scale(1.04);z-index:5}
-  .mesa .hcard.off:hover{transform:translateY(calc(var(--uh) * -.25));z-index:5}
-  .mesa .hcard img{border-radius:8px}
-  .mesa .cost{width:calc(var(--uh) * .34);height:calc(var(--uh) * .34);font-size:calc(var(--uh) * .2);line-height:calc(var(--uh) * .34)}
-  /* mão do inimigo, maior, aparecendo no alto */
-  .mesa>.foehand{height:calc(var(--uh) * .32)}
-  .mesa>.foehand.aberta{height:calc(var(--uh) * .9)}
-  .mesa>.foehand i{width:calc(var(--uh) * .62);height:calc(var(--uh) * .86)}
-  .mesa>.bench:not(.mine){padding-top:calc(var(--uh) * .3)}
-  /* baralho e Alma */
-  .mesa .deckpile{width:calc(var(--uh) * .62);height:calc(var(--uh) * .86)}
-  .mesa .orb{width:calc(var(--uh) * .6);height:calc(var(--uh) * .6)}
-  .mesa .alma{font-size:calc(var(--uh) * .26)}
-  .mesa .token svg{width:calc(var(--uh) * .5);height:calc(var(--uh) * .5)}
-  /* unidades: retrato fora da batalha, paisagem em batalha */
-  .mesa .bench,.mesa .lanes.staged{grid-template-columns:repeat(var(--n,5),calc(var(--uh) * .8))}
-  .mesa .lanes:not(.staged){grid-template-columns:repeat(var(--n,5),calc(var(--uh) * 1.34));gap:6px}
-  .mesa .lanes:not(.staged) .unit,.mesa .lanes:not(.staged) .slot{height:calc(var(--uh) * .74);max-height:none}
+  .mesa .hcard img{width:100%;border-radius:calc(var(--hc) * .06)}
+  .mesa .hcard.on:hover,.mesa .hcard.erguida,.mesa .hcard:focus-within{transform:translateY(calc(var(--hc) * -.62)) scale(1.06);z-index:5}
+  .mesa .hcard.off:hover{transform:translateY(calc(var(--hc) * -.4));z-index:5}
+  .mesa .cost{width:calc(var(--hc) * .3);height:calc(var(--hc) * .3);font-size:calc(var(--hc) * .17);line-height:calc(var(--hc) * .3)}
+  /* painel de cada jogador */
+  .mesa>.hud{padding:calc(var(--uh) * .06) 4px;gap:calc(var(--uh) * .05) calc(var(--uh) * .08)}
+  .mesa .deckpile{width:calc(var(--uh) * .52);height:calc(var(--uh) * .73);margin:0}
+  .mesa .deckpile b{font-size:max(10px,calc(var(--uh) * .14));line-height:1.3}
+  .mesa .orb{width:calc(var(--uh) * .52);height:calc(var(--uh) * .52)}
+  .mesa .hud .alma{font-size:max(12px,calc(var(--uh) * .22));min-width:0}
+  .mesa .alma small{display:none}
+  .mesa .hinfo{font-size:max(10px,calc(var(--uh) * .15))}
+  .mesa .hinfo .mana,.mesa .hinfo .spell{display:none}
+  .mesa .gems{display:flex;width:100%;justify-content:center;gap:3px;flex-wrap:nowrap}
+  .mesa .gems i{width:max(7px,calc(var(--uh) * .09));height:max(7px,calc(var(--uh) * .09));flex:none}
+  .mesa .gems .gn{display:inline-block;font:700 max(10px,calc(var(--uh) * .13)) var(--body);margin-right:3px;color:var(--ink)}
+  .mesa .token svg{width:calc(var(--uh) * .5);height:calc(var(--uh) * .5);padding:calc(var(--uh) * .06)}
+  /* coluna da direita */
+  .mesa>.top .icobtn{padding:calc(var(--uh) * .07)}
+  .mesa>.top .ico{width:max(20px,calc(var(--uh) * .26));height:max(20px,calc(var(--uh) * .26))}
+  .mesa>.top h2{font-size:max(12px,calc(var(--uh) * .15))}
+  .mesa>.actions{font-size:max(12px,calc(var(--uh) * .15))}
+  .mesa>.actions button{font-size:max(12px,calc(var(--uh) * .16));padding:calc(var(--uh) * .1) 8px}
+  /* arena: metade de cima para o lado do oponente, de baixo para o meu */
+  .mesa>.arena{container-type:size;padding:3px;display:flex;flex-direction:column;justify-content:center;overflow:visible}
+  .mesa .lanes{--lh:calc(50cqh - 6px);--lw:min(calc(var(--lh) * 1.5),calc((100cqw - 40px) / 5));
+    grid-template-columns:repeat(var(--n,5),var(--lw));gap:4px 8px;justify-content:center;align-content:center;height:100%}
+  .mesa .lane{gap:6px;justify-content:center}
+  .mesa .lane>.unit,.mesa .lane>.slot{height:var(--lh);max-height:none;width:100%;aspect-ratio:auto}
+  .mesa .lane>.unit>img{object-fit:cover;object-position:50% 25%}
   .mesa .lanes:not(.staged) .unit{animation:expande .35s ease-out}
-  .mesa .lanes:not(.staged) .unit>img{object-position:50% 28%}
-  .mesa .lanes:not(.staged) .nm{bottom:calc(var(--uh) * .2)}
-  @keyframes expande{from{clip-path:inset(0 22% 0 22%);transform:scaleX(.7)}to{clip-path:inset(0);transform:none}}
+  .mesa .lanes.staged .unit{animation:expande .3s ease-out}
+  @keyframes expande{from{clip-path:inset(0 18% 0 18%)}to{clip-path:inset(0)}}
+  .mesa .lane .slot{font-size:max(10px,calc(var(--lh) * .14))}
+  .mesa .arena .ticker{position:absolute;left:0;right:0;top:50%;translate:0 -50%;pointer-events:none}
+  /* tamanhos internos da carta acompanham a carta */
   .mesa .stat{height:calc(var(--uh) * .2);line-height:calc(var(--uh) * .2);font-size:calc(var(--uh) * .15)}
-  .mesa .unit .nm{bottom:calc(var(--uh) * .2);font-size:max(8px,calc(var(--uh) * .12))}
+  .mesa .unit .nm{bottom:calc(var(--uh) * .2);font-size:max(8px,calc(var(--uh) * .12));line-height:1.3}
   .mesa .kw{width:calc(var(--uh) * .18);height:calc(var(--uh) * .18)}
   .mesa .kw svg{width:calc(var(--uh) * .11);height:calc(var(--uh) * .11)}
   .mesa .kws{bottom:calc(var(--uh) * .32)}
+  .mesa .info{width:max(16px,calc(var(--uh) * .2));height:max(16px,calc(var(--uh) * .2));font-size:max(10px,calc(var(--uh) * .12))}
 }
-@media (orientation:landscape) and (min-width:600px) and (max-height:520px){
-  .mesa .stat{height:calc(var(--uh) * .2);line-height:calc(var(--uh) * .2);font-size:calc(var(--uh) * .15)}
-  .mesa .orb{width:calc(var(--uh) * .5);height:calc(var(--uh) * .5)}
-  .mesa .deckpile{width:calc(var(--uh) * .56);height:calc(var(--uh) * .78)}
+/* mouse: a mão aparece um pouco mais */
+@media (orientation:landscape) and (min-width:600px) and (pointer:fine){
+  .mesa{grid-template-rows:calc(var(--uh) * 1.14 + 8px) minmax(0,1fr) calc(var(--uh) + 8px) calc(var(--hc) * .9)}
 }
 
 /* ---- contorno e brilho nas cartas que dá para jogar ---- */
@@ -819,12 +850,12 @@ input[type=email],input[type=password]{width:100%;font:600 15px var(--body);back
 .mulltela{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;width:100%;padding:0 clamp(70px,12vw,170px) 0 clamp(70px,14vw,180px)}
 .mulltela h2{font-size:clamp(26px,5.4vw,56px);letter-spacing:.04em;text-transform:uppercase;text-shadow:0 3px 10px #000}
 .mulltela .sub{margin:0;text-shadow:0 1px 6px #000;font-weight:600;text-transform:uppercase;letter-spacing:.05em;font-size:clamp(11px,1.6vw,16px)}
-.mfoe{display:flex;justify-content:center;gap:1.6vw;height:clamp(40px,12vh,80px);overflow:hidden;margin-bottom:2px;margin-top:-6px}
-.mfoe i{width:clamp(70px,13vw,130px);height:clamp(98px,18vw,182px);background-size:cover;border-radius:8px;box-shadow:0 4px 12px #000a}
+.mfoe{display:flex;justify-content:center;gap:1vw;margin:6px 0 2px}
+.mfoe i{width:calc(var(--bh,100vh) * .1);aspect-ratio:5/7;background-size:cover;background-position:center;border-radius:5px;box-shadow:0 4px 12px #000a;border:1px solid #d3a85c88}
 .mrow{display:flex;justify-content:center;gap:clamp(8px,1.6vw,22px);width:100%}
 .mcard{display:flex;flex-direction:column;align-items:center;gap:6px;flex:0 1 auto}
 .mcard .img-btn{display:block;line-height:0}
-.mcard img{width:min(19vw,calc((var(--bh) - 190px) * .714));border-radius:9px;box-shadow:0 8px 20px #000c}
+.mcard img{width:min(19vw,calc((var(--bh) * .86 - 200px) * .714));border-radius:9px;box-shadow:0 8px 20px #000c}
 .mcard.out img{filter:grayscale(1) brightness(.45)}
 .mcard .troca{width:100%;font:600 clamp(11px,1.5vw,15px) var(--display);text-transform:uppercase;letter-spacing:.06em;padding:8px 6px;background:linear-gradient(#4a4a50,#2b2b30);border:1px solid #777;border-radius:4px;color:#eee}
 .mcard .troca.on{background:linear-gradient(#e0b84a,#a8782a);color:#241006;border-color:var(--gold)}
@@ -943,6 +974,34 @@ input[type=email],input[type=password]{width:100%;font:600 15px var(--body);back
 
 .catcard .img-btn,.linha{touch-action:pan-y;-webkit-user-drag:none;user-select:none}.catcard img{-webkit-user-drag:none}
 .lista.drop,.catalogo-box.drop{outline:2px dashed var(--gold);outline-offset:-3px}
+@media (orientation:landscape) and (min-width:600px){
+  .mesa .hud .alma b{font-size:max(15px,calc(var(--uh) * .26))}
+  .mesa .hinfo .who{font-size:max(12px,calc(var(--uh) * .17));font-family:var(--display)}
+  .mesa .cost{left:-4px;right:auto;top:-6px}
+  .mesa>.actions p,.mesa>.actions .muted{font-size:max(11px,calc(var(--uh) * .13))}
+}
+/* troca inicial em telas baixas (celular deitado) */
+.okbtn{width:clamp(64px,min(11vw,22vh),130px);height:clamp(64px,min(11vw,22vh),130px);font-size:clamp(18px,4.4vh,32px)}
+.mulltela{padding-right:calc(clamp(64px,min(11vw,22vh),130px) + 40px);padding-left:calc(clamp(64px,min(11vw,22vh),130px) + 40px)}
+@media (max-height:520px){
+  .mulltela h2{font-size:clamp(22px,8vh,40px)}
+  .mulltela .sub{font-size:11px}
+  .mfoe i{width:calc(var(--bh,100vh) * .085)}
+  .mcard img{width:min(19vw,calc((var(--bh) - 175px) * .714))}
+  .mcard .troca{padding:6px 4px}
+}
+.hist{width:clamp(80px,11vw,128px)}
+.hist li .img-btn{display:block;width:100%;padding:0;border:0;background:none;position:relative}
+.hist li img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;object-position:50% 22%;border-radius:6px}
+.hist li.meu .img-btn::after,.hist li.deles .img-btn::after{content:"";position:absolute;top:8px;bottom:8px;width:4px;border-radius:2px}
+.hist li.meu .img-btn::after{left:-5px;background:var(--mana);box-shadow:0 0 8px var(--mana)}
+.hist li.deles .img-btn::after{left:-5px;background:var(--bad);box-shadow:0 0 8px var(--bad)}
+/* tela inicial: logo e ícones acompanham a altura da tela */
+.logo-canto{height:clamp(96px,27vh,200px)}
+.painel{padding-top:clamp(104px,30vh,220px)}
+.topo .icobtn{padding:clamp(8px,1.6vh,14px) clamp(10px,2vh,18px)}
+.topo .ico,.topo .icobtn .ico{width:clamp(22px,4.2vh,34px);height:clamp(22px,4.2vh,34px)}
+.topo .icobtn{font-size:clamp(13px,2.4vh,18px)}
 </style>
 </head>
 <body>
@@ -5245,7 +5304,9 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
     return Object.assign(out, forced);
   };
 
-  const spellTarget = u => state.stack.some(it => it.id && it.target !== null && it.target !== undefined && [].concat(it.target).includes(u.uid));
+  /* magia ainda não confirmada do outro jogador: só o verso, sem alvo (também no mesmo aparelho) */
+  const seenSpell = it => it.id && !(it.owner !== ui.viewer && !it.shown && state.added);
+  const spellTarget = u => state.stack.some(it => seenSpell(it) && it.target !== null && it.target !== undefined && [].concat(it.target).includes(u.uid));
   const unitClass = u => (spellTarget(u) ? 'alvo ' : '') + unitClass0(u);
   function unitClass0(u) {
     const me = ui.viewer;
@@ -5338,12 +5399,12 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
     if (state.stack.length) {
       const next = state.stack[state.stack.length - 1];
       const chips = state.stack.slice().reverse().map((it, i) => {
-        if (!it.id) return `<span class="feitico deles ${i === 0 ? 'prox' : ''}" title="${esc(state.players[it.owner].name)} posicionou uma magia" role="img" aria-label="Magia de ${esc(state.players[it.owner].name)} ainda escondida"><i class="back stackback" aria-hidden="true"></i><b>${i + 1}</b></span>`;
+        if (!seenSpell(it)) return `<span class="feitico deles ${i === 0 ? 'prox' : ''}" title="${esc(state.players[it.owner].name)} posicionou uma magia" role="img" aria-label="Magia de ${esc(state.players[it.owner].name)} ainda escondida"><i class="back stackback" aria-hidden="true"></i><b>${i + 1}</b></span>`;
         const mineTop = i === 0 && it.owner === ui.viewer && !it.shown && state.added && myTurn() && !state.prompt;
         return btn('zoomid', `<img src="${IMG_ART[it.id] || IMG_FULL[it.id]}" alt="" draggable="false"><b>${i + 1}</b>`, `class="feitico ${it.owner === ui.viewer ? 'meu' : 'deles'} ${i === 0 ? 'prox' : ''} ${mineTop ? 'retiravel' : ''}" data-id="${it.id}" aria-label="Ler ${esc(C[it.id].name)}, de ${esc(state.players[it.owner].name)}"`);
       }).join('');
-      const t0 = next.id ? E.findUnit(state, Array.isArray(next.target) ? next.target[0] : next.target) : null;
-      const cap = next.id ? `${esc(state.players[next.owner].name)}: ${esc(C[next.id].short)}${t0 ? ' em ' + esc(C[t0.id].short) : ''}` : `${esc(state.players[next.owner].name)} posicionou uma magia`;
+      const t0 = seenSpell(next) ? E.findUnit(state, Array.isArray(next.target) ? next.target[0] : next.target) : null;
+      const cap = seenSpell(next) ? `${esc(state.players[next.owner].name)}: ${esc(C[next.id].short)}${t0 ? ' em ' + esc(C[t0.id].short) : ''}` : `${esc(state.players[next.owner].name)} posicionou uma magia`;
       const retr = state.added && next.id && next.owner === ui.viewer && !next.shown && myTurn() && !state.prompt ? '<small>Arraste para a mão para retirar</small>' : '';
       out += `<div class="centro" aria-live="polite"><div class="feiticos">${chips}</div><div class="stackcap">${cap}${retr}</div></div>`;
     }
@@ -5439,7 +5500,7 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
     let last = -1, items = '';
     for (const h of list) {
       if (h.round !== last) { last = h.round; items += `<li class="rod">Rodada ${h.round}</li>`; }
-      items += `<li class="${h.p === ui.viewer ? 'meu' : 'deles'}">${btn('zoomid', img(h.id), `class="img-btn" data-id="${h.id}" aria-label="Ler ${esc(C[h.id].name)}"`)}</li>`;
+      items += `<li class="${h.p === ui.viewer ? 'meu' : 'deles'}">${btn('zoomid', `<img src="${IMG_ART[h.id] || IMG_FULL[h.id]}" alt="" draggable="false">`, `class="img-btn" data-id="${h.id}" aria-label="Ler ${esc(C[h.id].name)}"`)}</li>`;
     }
     return `<aside class="hist" aria-label="Cartas jogadas"><ol>${items || '<li class="rod">Nenhuma carta jogada ainda</li>'}</ol>${btn('hist', 'Fechar', 'class="fechar"')}</aside>`;
   }
