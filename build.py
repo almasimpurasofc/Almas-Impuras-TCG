@@ -9,7 +9,8 @@ js=lambda t:'<script>\n'+t+'</script>\n'
 # versão do jogo (subir a cada atualização publicada; a primeira é a Alpha 0.1.0)
 VERSAO='0.1.2.1'; FASE='Alpha'
 NOME_VERSAO='%s %s'%(FASE,VERSAO)
-version=hashlib.sha1((r('src/engine.js')+r('assets/cards.js')+r('src/net.js')).encode()).hexdigest()[:8]
+# a versão entra no código: cada nova VERSAO publicada faz os aplicativos instalados oferecerem a atualização
+version=hashlib.sha1((r('src/engine.js')+r('assets/cards.js')+r('src/net.js')+VERSAO+FASE).encode()).hexdigest()[:8]
 head=('<title>Almas Impuras</title>\n'
  '<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">\n'
  '<meta name="theme-color" content="#0c0508"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Almas Impuras">\n'
