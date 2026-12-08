@@ -83,7 +83,7 @@
     const src = ctx.createBufferSource(), g = ctx.createGain();
     src.buffer = files[name];
     g.gain.value = vol || 0.8;
-    src.connect(g); g.connect(ctx.destination);
+    src.connect(g); g.connect(master());
     src.start(ctx.currentTime + t);
   }
 
@@ -93,7 +93,7 @@
     g.gain.setValueAtTime(0.0001, at);
     g.gain.exponentialRampToValueAtTime(vol, at + 0.012);
     g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
-    g.connect(ctx.destination);
+    g.connect(master());
     return g;
   }
   /* nota que vai de f até to */
@@ -147,7 +147,7 @@
     /* eletricidade que estala: zumbido grave e fagulhas curtas */
     crackle: t => { tone(t, 60, 1.3, { type: 'sawtooth', vol: 0.05 }); for (let i = 0; i < 14; i++) hiss(t + i * 0.085 + Math.random() * 0.05, 0.05 + Math.random() * 0.05, 3000 + Math.random() * 3500, { to: 900, vol: 0.1 }); },
     /* uivo: sobe, sustenta com vibrato e desce */
-    howl: t => { const at = ctx.currentTime + t, o = ctx.createOscillator(), lfo = ctx.createOscillator(), lg = ctx.createGain(), g = ctx.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(260, at); o.frequency.exponentialRampToValueAtTime(560, at + 0.55); o.frequency.setValueAtTime(560, at + 1.0); o.frequency.exponentialRampToValueAtTime(330, at + 1.7); lfo.frequency.value = 6; lg.gain.value = 12; lfo.connect(lg); lg.connect(o.frequency); g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(0.16, at + 0.3); g.gain.setValueAtTime(0.16, at + 1.1); g.gain.exponentialRampToValueAtTime(0.0001, at + 1.8); o.connect(g); g.connect(ctx.destination); o.start(at); lfo.start(at); o.stop(at + 1.85); lfo.stop(at + 1.85); hiss(t, 1.6, 900, { to: 600, vol: 0.03 }); },
+    howl: t => { const at = ctx.currentTime + t, o = ctx.createOscillator(), lfo = ctx.createOscillator(), lg = ctx.createGain(), g = ctx.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(260, at); o.frequency.exponentialRampToValueAtTime(560, at + 0.55); o.frequency.setValueAtTime(560, at + 1.0); o.frequency.exponentialRampToValueAtTime(330, at + 1.7); lfo.frequency.value = 6; lg.gain.value = 12; lfo.connect(lg); lg.connect(o.frequency); g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(0.16, at + 0.3); g.gain.setValueAtTime(0.16, at + 1.1); g.gain.exponentialRampToValueAtTime(0.0001, at + 1.8); o.connect(g); g.connect(master()); o.start(at); lfo.start(at); o.stop(at + 1.85); lfo.stop(at + 1.85); hiss(t, 1.6, 900, { to: 600, vol: 0.03 }); },
     /* flecha: assobio rápido e batida seca */
     arrow: t => { hiss(t, 0.3, 2400, { to: 6000, vol: 0.09 }); tone(t + 0.36, 220, 0.09, { to: 90, type: 'square', vol: 0.1 }); },
     rise: t => chord(t, [330, 440, 554, 740, 988], 0.1, 0.7, { type: 'triangle', vol: 0.11 }),
@@ -156,6 +156,18 @@
     lose: t => chord(t, [392, 330, 262, 196], 0.2, 0.6, { type: 'triangle', vol: 0.12 })
   };
 
+  /* volumes 0..1 escolhidos nas Opções */
+  let volSfx = +(localStorage.getItem('almas:volsfx') ?? 0.8), volMusic = +(localStorage.getItem('almas:volmusic') ?? 0.7), mg = null;
+  if (!isFinite(volSfx)) volSfx = 0.8;
+  if (!isFinite(volMusic)) volMusic = 0.7;
+  function master() { if (!mg) { mg = ctx.createGain(); mg.gain.value = volSfx; mg.connect(ctx.destination); } return mg; }
+  function setVolume(kind, v) {
+    v = Math.max(0, Math.min(1, v));
+    try { localStorage.setItem('almas:vol' + kind, String(v)); } catch (e) { /* sem armazenamento */ }
+    if (kind === 'sfx') { volSfx = v; if (mg) mg.gain.value = v; muted = v === 0; store('almas:muted', muted); }
+    else { volMusic = v; if (player) player.volume = v; noMusic = v === 0; store('almas:nomusic', noMusic); if (v > 0) startMusic(); else if (player) player.pause(); }
+  }
+  const volume = kind => kind === 'sfx' ? (muted ? 0 : volSfx) : (noMusic ? 0 : volMusic);
   function play(name, delay) {
     if (muted || !ctx || ctx.state !== 'running') return;
     if (SOUND[name]) SOUND[name](delay || 0);
@@ -198,7 +210,7 @@
   }
   function startMusic() {
     if (!MUSIC || noMusic || document.hidden || userPause) return;
-    if (!player) { player = new Audio(); player.addEventListener('ended', () => { if (track === 'game') pickTrack(gi + 1); }); }
+    if (!player) { player = new Audio(); player.volume = volMusic; player.addEventListener('ended', () => { if (track === 'game') pickTrack(gi + 1); }); }
     player.loop = track !== 'game' || !LIST.length || repeatOne;
     if (player.dataset.track !== trackKey()) { player.dataset.track = trackKey(); player.src = trackSrc(); if (track === 'game') announce(); }
     /* chamar de novo com a música já tocando não faz nada */
@@ -1449,5 +1461,5 @@
   /* alguns navegadores deixam tocar sem toque (site já visitado, atalho na tela inicial) */
   startMusic();
 
-  root.Fx = { dealIn, dealOut, chains, corner, clock, seek, pauseMusic, toggleRepeat, tokenIcon, playlist: () => LIST.map(x => x.name), trackIndex: () => gi, pickTrack, onTrack: fn => { onTrack = fn; }, update, reset, table, strike, effect, showLevel, victory, cast, howl, arrow, fuse, calm, pull, shuffle: shuffleScene, toggle, music, error: () => play('error'), muted: () => muted, musicOff: () => noMusic, hasMusic: () => !!MUSIC };
+  root.Fx = { setVolume, volume, dealIn, dealOut, chains, corner, clock, seek, pauseMusic, toggleRepeat, tokenIcon, playlist: () => LIST.map(x => x.name), trackIndex: () => gi, pickTrack, onTrack: fn => { onTrack = fn; }, update, reset, table, strike, effect, showLevel, victory, cast, howl, arrow, fuse, calm, pull, shuffle: shuffleScene, toggle, music, error: () => play('error'), muted: () => muted, musicOff: () => noMusic, hasMusic: () => !!MUSIC };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -1226,3 +1226,8 @@ input[type=email],input[type=password]{width:100%;font:600 15px var(--body);back
 .fx-conjura{position:absolute;filter:drop-shadow(0 0 14px #ffe7a8)}
 .fx-conjura img{width:100%;height:100%;border-radius:7px;display:block}
 .fx-faisca{position:absolute;width:8px;height:8px;border-radius:50%;background:#fff3c4;box-shadow:0 0 10px 3px #ffd56b}
+.vol{display:flex;align-items:center;gap:10px;min-width:min(260px,40vw)}
+.vol input{flex:1;accent-color:var(--gold);height:22px;cursor:pointer}
+.vol output{min-width:3.2em;text-align:right;font-variant-numeric:tabular-nums;color:var(--gold)}
+.mesa .kws{bottom:calc(var(--uh) * .22)}
+.mesa .lane>.unit .kws{bottom:calc(var(--lh) * .24)}

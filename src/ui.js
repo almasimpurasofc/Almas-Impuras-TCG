@@ -723,8 +723,7 @@
     ui.knownUnits.add(u.uid + (opts.lane ? 'L' : ''));
     return `<div class="unit ${fresh ? 'novo' : ''} ${elClass(u.id)} ${opts.cls || ''} ${u.stun ? 'paralisado' : ''} ${kws.map(k => 'kw-' + k).join(' ')}" data-kws="${kws.join(' ')}" data-act="unit" data-uid="${u.uid}" tabindex="0" role="button" aria-label="${esc(d.short)}, ataque ${p}, vida ${h}${kws.map(k => ', ' + KEYWORDS[k][0]).join('')}">
       <img src="${IMG_ART[u.id]}" alt="">${kws.filter(k => AURAS.includes(k)).map(k => `<span class="aura a-${k}" aria-hidden="true"></span>`).join('')}${u.stun ? BOLTS : ''}<div class="kws">${kws.map(k => keywordIcon(k, u)).join('')}</div><div class="tag">${tags.join('')}</div>
-      ${btn('info', 'i', `class="info" data-uid="${u.uid}" aria-label="Ver carta de ${esc(d.short)}"`)}
-      ${lvlBadge(u)}<div class="nm">${esc(d.short)}</div><div class="stat p ${pc}">${p}</div><div class="stat h ${hc}">${Math.max(0, h)}</div></div>`;
+      ${lvlBadge(u)}<div class="stat p ${pc}">${p}</div><div class="stat h ${hc}">${Math.max(0, h)}</div></div>`;
   }
 
   /* escolha pedida por um efeito (Timur, Carlos, Filipe): feita tocando no campo */
@@ -927,9 +926,8 @@
     } else {
       const canAtk = E.canAttack(state, me);
       const extra = E.lockCost(state, ui.attackers);
-      hint = canAtk ? 'Arraste cartas para o campo. Para atacar, arraste ou toque nas suas unidades.' : 'Arraste ou toque numa carta para jogar, ou passe.';
+      hint = canAtk ? 'Arraste cartas para o campo. Para atacar, arraste suas unidades para o campo de combate.' : 'Arraste ou toque numa carta para jogar, ou passe.';
       if (ui.attackers.length) buttons += btn('attack', `Atacar com ${ui.attackers.length}${extra ? ` (paga ${extra} de mana)` : ''}`, `class="main" ${extra > state.players[me].mana ? 'disabled' : ''}`);
-      else if (canAtk) buttons += btn('all', 'Selecionar todos');
       if (stuck() && myTurn()) hint = 'Sem jogadas possíveis: passando a vez…';
       if (state.added) { hint = 'Magia posicionada em segredo. Confirme para o oponente poder responder.'; buttons = btn('ok', 'Confirmar magia', 'class="main"'); }
       else buttons += btn('ok', state.passes ? 'Encerrar rodada' : 'Passar a vez', ui.attackers.length ? '' : 'class="main"');
@@ -994,8 +992,9 @@
           `<div class="row" role="group" aria-label="Proporção da tela">${[['auto', 'Automática'], ['16:9', '16:9'], ['16:10', '16:10']].map(([v, l]) => btn('fit', l, `class="chip ${ui.fit === v ? 'on' : ''}" data-v="${v}" aria-pressed="${ui.fit === v}"`)).join('')}</div>`)
         + (ui.screenNote ? `<p class="muted" role="status">${ui.screenNote}</p>` : '');
     } else if (tab === 'audio') {
-      body = line('Efeitos sonoros', 'Golpes, magias, cartas e avisos.', sw('sound', !window.Fx.muted()))
-        + (window.Fx.hasMusic() ? line('Música', 'Trilha do menu e da partida.', sw('music', !window.Fx.musicOff())) : '')
+      const vol = (k, label) => `<div class="vol"><input type="range" min="0" max="100" step="5" id="vol-${k}" value="${Math.round(window.Fx.volume(k) * 100)}" aria-label="${label}"><output id="out-${k}">${Math.round(window.Fx.volume(k) * 100)}%</output></div>`;
+      body = line('Efeitos sonoros', 'Golpes, magias, cartas e avisos.', vol('sfx', 'Volume dos efeitos'))
+        + (window.Fx.hasMusic() ? line('Música', 'Trilha do menu e da partida.', vol('music', 'Volume da música')) : '')
         + (window.Fx.playlist().length ? line('Tocador', 'Escolher a faixa, pausar, repetir e ir ao ponto desejado.', btn('musica', 'Abrir tocador')) : '');
     } else {
       body = line('Regras', '', btn('rules', 'Ver regras'))
@@ -1586,7 +1585,7 @@
         return;
       }
     }
-    if (u.owner === me && !u.stun && E.canAttack(state, me)) {
+    if (false) {
       const i = ui.attackers.indexOf(uid);
       if (i >= 0) ui.attackers.splice(i, 1); else ui.attackers.push(uid);
       return;
@@ -2011,6 +2010,7 @@
   });
   app.addEventListener('input', ev => {
     const t = ev.target;
+    if (t.id === 'vol-sfx' || t.id === 'vol-music') { const k = t.id.slice(4); window.Fx.setVolume(k, t.value / 100); const o = document.getElementById('out-' + k); if (o) o.textContent = t.value + '%'; return; }
     if (t.id === 'seek') { t.dataset.drag = '1'; window.Fx.seek(t.value / 1000); clearTimeout(seekT); seekT = setTimeout(() => { delete t.dataset.drag; }, 600); }
     if (t.id === 'deckname') ui.draftName = t.value;
     if (t.id === 'q') { ui.q = t.value; const box = app.querySelector('#catalogo'); if (box) box.innerHTML = catalogGrid(); }
