@@ -817,7 +817,7 @@
   }
 
   /* pontos de mana em forma de gemas */
-  const gems = (n, max, cls) => `<span class="gems ${cls}" aria-hidden="true"><b class="gn">${n}</b>${Array.from({ length: max }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span>`;
+  const gems = (n, max, cls) => `<span class="gems ${cls} ${max > 5 ? 'duas' : ''}" aria-hidden="true"><b class="gn">${n}</b>${Array.from({ length: max }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span>`;
 
   /* A Alma de quem vê é de luz; a do oponente, de trevas. O baralho fica no canto. */
   const CRACKS = '<svg class="rachas" data-n="0" viewBox="0 0 100 100">' + ['M52 4 46 22 56 34 48 50', 'M48 50 30 58 22 76', 'M48 50 66 56 74 72 70 90', 'M56 34 78 28 92 38', 'M46 22 28 16 14 26', 'M30 58 18 52 6 58'].map(d => '<path d="' + d + '"/>').join('') + '</svg>';

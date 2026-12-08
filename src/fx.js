@@ -608,7 +608,15 @@
   /* A ficha de ataque: espada e machado cruzados. O machado sozinho é a ficha extra (Luxan). */
   const BLADE = '<g transform="rotate(45 16 16)"><path d="M16 2l3 4v14h-6V6z"/><rect x="9.5" y="20" width="13" height="2.6" rx="1"/><rect x="14.6" y="22.6" width="2.8" height="6" rx="1"/><circle cx="16" cy="30" r="1.6"/></g>';
   const AXE = r => '<g transform="rotate(' + r + ' 16 16)"><rect x="14.8" y="3" width="2.4" height="26" rx="1.2"/><path d="M17.2 5C24 4 28 8 27 14c-3-2-6-2.6-9.8-2.6z"/><path d="M14.8 7.5L10.5 8.5v4l4.3 1z"/></g>';
-  const tokenIcon = kind => '<svg viewBox="0 0 32 32" aria-hidden="true">' + (kind === 'axe' ? AXE(-25) : BLADE + AXE(-45)) + '</svg>';
+  /* ficha de ataque: medalhão de ouro com esmalte carmesim e espadas cruzadas (ataque extra: uma espada) */
+  const TK_SW1 = '<path d="M2.5 2.5l4 .6 9.2 9.2-3.4 3.4-9.2-9.2z"/><path d="M12.6 17.8l5.2-5.2 1.5 1.5-5.2 5.2z"/><path d="M16.7 18.6l1.9-1.9 2.6 2.6-1.9 1.9z"/>';
+  const TK_SW2 = '<path d="M21.5 2.5l-4 .6-9.2 9.2 3.4 3.4 9.2-9.2z"/><path d="M11.4 17.8 6.2 12.6l-1.5 1.5 5.2 5.2z"/><path d="M7.3 18.6l-1.9-1.9-2.6 2.6 1.9 1.9z"/>';
+  const tokenIcon = kind => '<svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="tk-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1c4"/><stop offset=".45" stop-color="#d9a94e"/><stop offset="1" stop-color="#7a5220"/></linearGradient>'
+    + '<radialGradient id="tk-e" cx=".4" cy=".32" r=".8"><stop offset="0" stop-color="' + (kind === 'axe' ? '#3a6ad0' : '#b0182c') + '"/><stop offset="1" stop-color="' + (kind === 'axe' ? '#0e1a40' : '#3a0610') + '"/></radialGradient></defs>'
+    + '<circle cx="32" cy="32" r="29" fill="#14040a" stroke="url(#tk-g)" stroke-width="3"/>'
+    + [0, 45, 90, 135, 180, 225, 270, 315].map(a => '<path d="M32 .8 34.4 3.2 32 5.6 29.6 3.2z" fill="url(#tk-g)" transform="rotate(' + a + ' 32 32)"/>').join('')
+    + '<circle cx="32" cy="32" r="24.5" fill="url(#tk-e)"/><circle cx="32" cy="32" r="24.5" fill="none" stroke="#f0d08a" stroke-opacity=".45"/>'
+    + '<g fill="url(#tk-g)" stroke="#2a0508" stroke-width=".35" transform="translate(14 14) scale(1.5)">' + (kind === 'axe' ? TK_SW1 : TK_SW1 + TK_SW2) + '</g></svg>';
   const SWORD = tokenIcon('both');
   function flyToken(a, b, wait, rally) {
     const el = make('fx-token', rally ? tokenIcon('axe') : SWORD), mid = { x: root.innerWidth / 2, y: root.innerHeight / 2 };

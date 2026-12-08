@@ -38,11 +38,14 @@
   function elemento(nome) {
     const e = ELEMENTOS[nome]; if (!e) return '';
     const k = 'e' + slug(nome);
+    /* a runa da ficha do RPG, quando o elemento tem uma (Neutro não tem) */
+    const R = root.RUNAS || (typeof require === 'function' ? (() => { try { return require('./runas.js'); } catch (x) { return {}; } })() : {}), runa = R[slug(nome)];
     return '<svg class="ico-elemento" viewBox="0 0 64 64" role="img" aria-label="' + nome + '"><defs>' + OURO.replace('@', k)
       + '<radialGradient id="f-' + k + '" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="' + e.cor + '" stop-opacity=".95"/><stop offset=".7" stop-color="' + e.cor + '" stop-opacity=".55"/><stop offset="1" stop-color="#14040a"/></radialGradient></defs>'
       + '<circle cx="32" cy="32" r="29" fill="#14040a" stroke="url(#ouro-' + k + ')" stroke-width="3.2"/><circle cx="32" cy="32" r="25.5" fill="url(#f-' + k + ')"/>'
       + '<circle cx="32" cy="32" r="25.5" fill="none" stroke="#f0d08a" stroke-opacity=".35" stroke-width="1"/>'
-      + '<g fill="' + e.claro + '" stroke="' + e.claro + '" stroke-width="0">' + e.simbolo + '</g></svg>';
+      + (runa ? '<mask id="m-' + k + '"><image href="' + runa + '" x="9" y="9" width="46" height="46"/></mask><rect x="9" y="9" width="46" height="46" fill="' + e.claro + '" mask="url(#m-' + k + ')"/>'
+        : '<g fill="' + e.claro + '" stroke="' + e.claro + '" stroke-width="0">' + e.simbolo + '</g>') + '</svg>';
   }
   const Icones = { regiao, elemento, REGIOES: Object.keys(REGIOES), ELEMENTOS: Object.keys(ELEMENTOS) };
   if (typeof module !== 'undefined' && module.exports) module.exports = Icones;
