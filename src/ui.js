@@ -719,7 +719,9 @@
     if (u.lock) tags.push(`<span>Incap. ${u.lock.n || u.lock.next}</span>`);
     if (opts.order) tags.push(`<span>${opts.order}º</span>`);
     const kws = keywordsOf(u);
-    return `<div class="unit ${elClass(u.id)} ${opts.cls || ''} ${u.stun ? 'paralisado' : ''} ${kws.map(k => 'kw-' + k).join(' ')}" data-kws="${kws.join(' ')}" data-act="unit" data-uid="${u.uid}" tabindex="0" role="button" aria-label="${esc(d.short)}, ataque ${p}, vida ${h}${kws.map(k => ', ' + KEYWORDS[k][0]).join('')}">
+    const fresh = !(ui.knownUnits || (ui.knownUnits = new Set())).has(u.uid + (opts.lane ? 'L' : ''));
+    ui.knownUnits.add(u.uid + (opts.lane ? 'L' : ''));
+    return `<div class="unit ${fresh ? 'novo' : ''} ${elClass(u.id)} ${opts.cls || ''} ${u.stun ? 'paralisado' : ''} ${kws.map(k => 'kw-' + k).join(' ')}" data-kws="${kws.join(' ')}" data-act="unit" data-uid="${u.uid}" tabindex="0" role="button" aria-label="${esc(d.short)}, ataque ${p}, vida ${h}${kws.map(k => ', ' + KEYWORDS[k][0]).join('')}">
       <img src="${IMG_ART[u.id]}" alt="">${kws.filter(k => AURAS.includes(k)).map(k => `<span class="aura a-${k}" aria-hidden="true"></span>`).join('')}${u.stun ? BOLTS : ''}<div class="kws">${kws.map(k => keywordIcon(k, u)).join('')}</div><div class="tag">${tags.join('')}</div>
       ${btn('info', 'i', `class="info" data-uid="${u.uid}" aria-label="Ver carta de ${esc(d.short)}"`)}
       ${lvlBadge(u)}<div class="nm">${esc(d.short)}</div><div class="stat p ${pc}">${p}</div><div class="stat h ${hc}">${Math.max(0, h)}</div></div>`;
@@ -782,6 +784,7 @@
   const stagedNow = () => state.combat || ui.targeting || state.prompt ? [] : ui.attackers.filter(uid => E.findUnit(state, uid));
 
   function bench(p) {
+    if (ui.knownUnits) for (const k of [...ui.knownUnits]) if (/L$/.test(k) && !(state.combat || stagedNow().length || foePreview().attackers.length)) ui.knownUnits.delete(k);
     const inLane = new Set();
     if (state.combat) state.combat.lanes.forEach(l => { inLane.add(l.a); if (l.b) inLane.add(l.b); });
     const mine = state.combat && E.context(state) === 'block' && state.combat.attacker !== ui.viewer && myTurn() ? blocksNow() : ui.blocks;
@@ -806,10 +809,10 @@
         const a = E.findUnit(state, l.a);
         const bUid = l.b || marked[i];
         const b = bUid ? E.findUnit(state, bUid) : null;
-        const top = a ? unitHTML(a, { cls: unitClass(a) + ' atacante' }) : '<div class="slot">saiu</div>';
+        const top = a ? unitHTML(a, { lane: 1, cls: unitClass(a) + ' atacante' }) : '<div class="slot">saiu</div>';
         const open = blocking && ui.blocker && !marked[i] && E.canBlock(state, ui.blocker, l.a);
         let bot;
-        if (b) bot = unitHTML(b, { cls: unitClass(b) + (theirs[i] === b.uid ? ' previa' : '') });
+        if (b) bot = unitHTML(b, { lane: 1, cls: unitClass(b) + (theirs[i] === b.uid ? ' previa' : '') });
         else if (open) bot = btn('lane', 'bloquear aqui', `class="slot open" data-i="${i}"`);
         else bot = `<div class="slot">${l.blocked ? 'bloqueador saiu' : 'sem bloqueio'}</div>`;
         return `<div class="lane">${c.attacker === me ? bot + top : top + bot}</div>`;
@@ -818,12 +821,12 @@
     }
     const staged = stagedNow();
     if (!c && staged.length) {
-      const lanes = staged.map((uid, i) => `<div class="lane"><div class="slot">${i + 1}º golpe</div>${unitHTML(E.findUnit(state, uid), { cls: 'sel' })}</div>`).join('');
+      const lanes = staged.map((uid, i) => `<div class="lane"><div class="slot">${i + 1}º golpe</div>${unitHTML(E.findUnit(state, uid), { lane: 1, cls: 'sel' })}</div>`).join('');
       out += `<div class="lanes staged" style="--n:${staged.length}">${lanes}</div>`;
     }
     const coming = foePreview().attackers;
     if (coming.length) {
-      const lanes = coming.map((uid, i) => `<div class="lane">${unitHTML(E.findUnit(state, uid), { cls: 'previa' })}<div class="slot">${i + 1}º golpe</div></div>`).join('');
+      const lanes = coming.map((uid, i) => `<div class="lane">${unitHTML(E.findUnit(state, uid), { lane: 1, cls: 'previa' })}<div class="slot">${i + 1}º golpe</div></div>`).join('');
       out += `<div class="lanes staged" style="--n:${coming.length}">${lanes}</div>`;
     }
     if (state.stack.length) {
@@ -914,9 +917,9 @@
     const cards = list.map((c, i) => {
       const ok = myTurn() && E.canPlay(state, me, c.uid).ok;
       const cost = E.costOf(c);
-      return `<div class="hcard ${ok ? 'on' : 'off'} ${elClass(c.id)} ${C[c.id].fleeting ? 'fugaz' : ''}" style="--i:${i}">${btn('hand', img(c.id), `class="img-btn" data-uid="${c.uid}"`)}<span class="cost ${cost < C[c.id].cost ? 'low' : ''}">${cost}</span></div>`;
+      return `<div class="hcard ${ok ? 'on' : 'off'} ${ui.handOpen && ui.handSel === c.uid ? 'escolhida' : ''} ${elClass(c.id)} ${C[c.id].fleeting ? 'fugaz' : ''}" style="--i:${i}">${btn('hand', img(c.id), `class="img-btn" data-uid="${c.uid}"`)}<span class="cost ${cost < C[c.id].cost ? 'low' : ''}">${cost}</span></div>`;
     }).join('');
-    return `<div class="hand" style="--n:${list.length}" aria-label="Sua mão">${cards || '<span class="muted">Mão vazia.</span>'}</div>`;
+    return `<div class="hand ${ui.handOpen ? 'aberta' : ''}" style="--n:${list.length}" aria-label="Sua mão">${cards || '<span class="muted">Mão vazia.</span>'}</div>`;
   }
 
   /* a mão do oponente: só a ponta das costas das cartas aparecendo no alto da mesa, dá para contar */
@@ -1164,15 +1167,17 @@
   };
 
   /* A carta e, ao lado dela, as relacionadas: desliza com o dedo ou pelas setas. */
+  /* carta ampliada: as relacionadas ficam atrás dela, à direita (como no LoR); tocar numa a traz para a frente */
   function gallery(id) {
     const related = RELATED[id];
     if (!related) return img(id, 'bigcard');
     const slides = [[id, 'Esta carta']].concat(related);
     const i = Math.min(ui.zoom.i || 0, slides.length - 1);
-    return `<p class="muted swipehint">Deslize para ver as cartas relacionadas</p>
-      <div class="gallery" tabindex="0" aria-label="Carta e relacionadas">${slides.map(([cid, label]) =>
-        `<figure class="slide"><figcaption>${label}${label === 'Esta carta' ? '' : ': <b>' + esc(C[cid].short) + '</b>'}</figcaption>${img(cid, 'bigcard')}</figure>`).join('')}</div>
-      <div class="row center pager">${btn('slide', '‹', 'data-d="-1" aria-label="Carta anterior"')}<span class="count" aria-live="polite">${i + 1} de ${slides.length}</span>${btn('slide', '›', 'data-d="1" aria-label="Próxima carta"')}</div>`;
+    const rest = slides.map((s, j) => j).filter(j => j !== i);
+    const behind = rest.map((j, k) => btn('zpick', img(slides[j][0]), `class="atras" data-i="${j}" style="--k:${k + 1}" aria-label="Ver ${esc(C[slides[j][0]].short)}"`)).join('');
+    const [cid, label] = slides[i];
+    return `<div class="pilha" style="--m:${rest.length}">${behind}<figure class="frente">${img(cid, 'bigcard')}</figure></div>
+      <p class="muted pilhalegenda">${label === 'Esta carta' ? 'Toque nas cartas de trás para ver as relacionadas' : esc(label) + ': <b>' + esc(C[cid].short) + '</b>'}</p>`;
   }
 
   function slideTo(delta) {
@@ -1646,6 +1651,7 @@
       ui.decks[ui.editing] = ui.draft; store.set('decks', ui.decks); ui.screen = ui.net ? 'room' : 'home'; if (ui.net) deckChanged(); },
     zoomdeck: d => { ui.zoom = { id: d.id }; },
     zoomid: d => { ui.zoom = { id: d.id }; },
+    zpick: d => { if (ui.zoom) ui.zoom.i = +d.i; },
     close: () => { ui.zoom = null; },
     rules: () => { ui.rules = true; ui.settings = false; },
     closerules: () => { ui.rules = false; },
@@ -1654,7 +1660,13 @@
     reveal: () => { ui.covered = false; ui.seen[ui.viewer] = state.logCount; },
     mulltoggle: d => { const u = +d.uid; ui.mull = ui.mull.includes(u) ? ui.mull.filter(x => x !== u) : ui.mull.concat(u); },
     mulligan: () => { const swapped = ui.mull.length; send({ type: 'mulligan', uids: ui.mull.slice() }); if (swapped) window.Fx.shuffle(); },
-    hand: d => { const c = state.players[ui.viewer].hand.find(x => x.uid === +d.uid); ui.targeting = null; ui.zoom = { id: c.id, uid: c.uid, from: 'hand' }; },
+    hand: d => {
+      const c = state.players[ui.viewer].hand.find(x => x.uid === +d.uid);
+      ui.targeting = null;
+      if (!ui.handOpen) { ui.handOpen = true; ui.handSel = c.uid; return; }
+      if (ui.handSel !== c.uid) { ui.handSel = c.uid; return; }
+      ui.zoom = { id: c.id, uid: c.uid, from: 'hand' };
+    },
     play: d => {
       const check = E.canPlay(state, ui.viewer, +d.uid);
       if (!check.ok || !myTurn()) return;
@@ -1772,7 +1784,8 @@
     ui.error = '';
     if (d.kind === 'retract') { if (y > hand.getBoundingClientRect().top - 20) handlers.retract(); return; }
     if (d.kind === 'card') {
-      if (y > hand.getBoundingClientRect().top) return;
+      if (y > hand.getBoundingClientRect().top - 30 && under.closest('.hand')) return;
+      ui.handOpen = false; ui.handSel = null;
       const check = E.canPlay(state, me, d.uid);
       if (!check.ok) { ui.error = check.reason; return; }
       if (!check.targets) { handlers.play({ uid: d.uid }); return; }
@@ -1857,6 +1870,7 @@
 
   /* passar o dedo pela mão ergue a carta que está embaixo dele (com o mouse, o CSS resolve) */
   function lift(x, y) {
+    if (!ui.handOpen) x = null;
     const under = x === null ? null : document.elementFromPoint(x, y);
     const card = under && under.closest ? under.closest('.hcard.on') : null;
     app.querySelectorAll('.hcard.erguida').forEach(el => { if (el !== card) el.classList.remove('erguida'); });
@@ -1869,6 +1883,10 @@
     /* o toque que sobra depois de soltar não conta */
     if (Date.now() - dropped < 250) return;
     if (swallow) { swallow = false; return; }
+    if (ui.handOpen && !ev.target.closest('.hand') && !ev.target.closest('.overlay')) {
+      ui.handOpen = false; ui.handSel = null;
+      if (!ev.target.closest('[data-act]')) { render(); return; }
+    }
     const el = ev.target.closest('[data-act]');
     if (!el || el.disabled) return;
     if (ui.playing) {
