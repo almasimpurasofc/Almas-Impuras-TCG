@@ -1477,6 +1477,472 @@ button.okbtn,button.okbtn.main{background:radial-gradient(circle at 40% 30%,#6ea
 @media (max-height:520px){.heroes{grid-template-columns:repeat(auto-fill,minmax(min(100%,112px),1fr));gap:6px}.heroi-op span{font-size:10px}.overlay .box.moldurada{padding:14px 18px}}
 .linhas{padding-left:6px}
 
+/* ---- palavras-chave: ícones em losango e o efeito de cada uma sobre a carta (como no LoR) ---- */
+.kw{width:20px;height:20px;border:0;border-radius:0;background:none;filter:drop-shadow(0 1px 2px #000)}
+.kw::before{content:"";position:absolute;inset:9%;rotate:45deg;border:1.5px solid #d3a85c;border-radius:2px;
+  background:radial-gradient(circle at 50% 40%,color-mix(in srgb,currentColor 38%,#2a0710),#14040a 78%);box-shadow:0 0 0 1px #000c,0 0 7px color-mix(in srgb,currentColor 55%,transparent)}
+.kw svg{position:relative;width:70%;height:70%;fill:currentColor;stroke:none;filter:drop-shadow(0 0 2px color-mix(in srgb,currentColor 70%,transparent))}
+.kw b{z-index:1;right:-5px;bottom:-3px;background:linear-gradient(#f0d08a,#b98a3e);color:#2a0710;border:1px solid #2a0710;font-weight:800}
+.mesa .kw{width:calc(var(--uh) * .21);height:calc(var(--uh) * .21)}
+.mesa .kw svg{width:70%;height:70%}
+.simbolo .kw svg{width:62%;height:62%}
+.kws{gap:0}
+
+.aura{border-radius:inherit}
+.aura>i{position:absolute;inset:0;pointer-events:none}
+/* Barreira: bolha de escudo hexagonal que cintila */
+.a-barreira{border:2px solid #c8eeff;box-shadow:inset 0 0 14px 3px #38b6ff,0 0 10px #38b6ffaa;
+  background:linear-gradient(115deg,transparent 38%,#ffffffa6 50%,transparent 62%) 0 0/300% 100%,radial-gradient(ellipse at 50% 42%,transparent 34%,#2f9dff4d 64%,#45bbffbf 100%);animation:a-barreira 2.4s linear infinite}
+.a-barreira>i{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='27.7' viewBox='0 0 16 27.7'%3E%3Cpath d='M8 0 16 4.6v9.2L8 18.5 0 13.8V4.6zM8 18.5v9.2' fill='none' stroke='%23d8f2ff' stroke-width='.8'/%3E%3C/svg%3E") 0 0/16px 27.7px;opacity:.28;-webkit-mask:radial-gradient(ellipse at 50% 45%,transparent 38%,#000 80%);mask:radial-gradient(ellipse at 50% 45%,transparent 38%,#000 80%)}
+/* Oculto: névoa roxa passando pela carta */
+.unit.kw-oculto>img{filter:saturate(.75) hue-rotate(-10deg)}
+.a-oculto{box-shadow:inset 0 0 14px 3px #3a0f5e99,inset 0 0 0 1px #c7a6ff55;background:linear-gradient(#2a0a4a33,#2a0a4a66)}
+.a-oculto>i{inset:-30%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.035' numOctaves='3' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .25 0 0 0 0 .7 0 0 0 1.4 -.55'/%3E%3C/filter%3E%3Crect width='100' height='100' filter='url%28%2523f%29'/%3E%3C/svg%3E") 0 0/100% 100%;opacity:.55;animation:a-nevoa 9s linear infinite alternate}
+@keyframes a-nevoa{from{transform:translate(-8%,4%) rotate(0)}to{transform:translate(8%,-6%) rotate(8deg)}}
+/* Fúria: chamas sobem pela base e as bordas ardem */
+.a-furia{background:linear-gradient(0deg,#ff2a0066,transparent 50%);box-shadow:inset 0 0 12px 2px #ff4a12,0 0 10px #ff4a1299;animation:a-furia .7s ease-in-out infinite alternate}
+.a-furia>i{top:auto;bottom:18%;height:34%;filter:blur(.6px);-webkit-mask:linear-gradient(0deg,transparent,#000 45%);mask:linear-gradient(0deg,transparent,#000 45%);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 40' preserveAspectRatio='none'%3E%3Cpath d='M0 40V28C3 22 5 30 7 22S11 8 13 18s3 4 5-4 4-10 6 2 2 10 5 2 4-14 6-4 1 12 4 6 4-12 6-2 2 8 4 2 3-8 5 0 2 8 3 6V40z' fill='%23ff5a14'/%3E%3Cpath d='M0 40V33c3-4 5 2 7-3s4-8 6-2 3 3 5-2 4-5 6 1 2 6 5 1 4-7 6-1 1 6 4 3 4-6 6 0 2 4 4 1 3-3 5 1 2 4 3 3V40z' fill='%23ffd24a'/%3E%3C/svg%3E") 0 100%/120px 100% repeat-x;opacity:.6;mix-blend-mode:screen;animation:a-chama 1.6s linear infinite}
+@keyframes a-chama{to{background-position:-120px 100%}}
+/* Temporal: círculo de relógio rúnico girando sobre a arte */
+.a-temporal{box-shadow:inset 0 0 12px #3fbf5a88}
+.a-temporal::after{content:none}
+.a-temporal>i{inset:auto 8% auto 8%;top:10%;aspect-ratio:1;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg fill='none' stroke='%239ff0a8' stroke-linecap='round'%3E%3Ccircle cx='50' cy='50' r='47' stroke-width='1.2' stroke-dasharray='1.5 3.5'/%3E%3Ccircle cx='50' cy='50' r='38' stroke-width='.8'/%3E%3Cg stroke-width='2'%3E%3Cpath d='M90.0 50.0L96.0 50.0'/%3E%3Cpath d='M84.6 70.0L89.8 73.0'/%3E%3Cpath d='M70.0 84.6L73.0 89.8'/%3E%3Cpath d='M50.0 90.0L50.0 96.0'/%3E%3Cpath d='M30.0 84.6L27.0 89.8'/%3E%3Cpath d='M15.4 70.0L10.2 73.0'/%3E%3Cpath d='M10.0 50.0L4.0 50.0'/%3E%3Cpath d='M15.4 30.0L10.2 27.0'/%3E%3Cpath d='M30.0 15.4L27.0 10.2'/%3E%3Cpath d='M50.0 10.0L50.0 4.0'/%3E%3Cpath d='M70.0 15.4L73.0 10.2'/%3E%3Cpath d='M84.6 30.0L89.8 27.0'/%3E%3C/g%3E%3Cpath d='M50 50V22M50 50l14 8' stroke-width='2.4'/%3E%3C/g%3E%3Ccircle cx='50' cy='50' r='3' fill='%239ff0a8'/%3E%3C/svg%3E") center/contain no-repeat;opacity:.75;filter:drop-shadow(0 0 4px #5fe07a);animation:a-gira 14s linear infinite}
+/* Ataque Rápido: riscos de velocidade e borda elétrica */
+.a-ataque_rapido{box-shadow:inset 0 0 0 1px #ffe36e88,inset 0 0 10px #ffd23a66}
+.a-ataque_rapido>i{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 60' preserveAspectRatio='none'%3E%3Cg stroke='%23ffe36e' stroke-linecap='round'%3E%3Cpath d='M2 6h14M10 17h22M4 29h12M14 41h20M6 53h10' stroke-width='1.4'/%3E%3C/g%3E%3C/svg%3E") 0 0/40px 60px;opacity:.55;mix-blend-mode:screen;animation:a-vento .5s linear infinite;-webkit-mask:linear-gradient(90deg,#000,transparent 40%,transparent 60%,#000);mask:linear-gradient(90deg,#000,transparent 40%,transparent 60%,#000)}
+@keyframes a-vento{to{background-position:-40px 0}}
+/* Ataque Duplo: dois cortes cruzados que reluzem */
+.a-ataque_duplo{box-shadow:inset 0 0 10px #ff7a3c55}
+.a-ataque_duplo>i{bottom:18%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 140' preserveAspectRatio='none'%3E%3Cg stroke-linecap='round'%3E%3Cpath d='M18 22 82 118M82 22 18 118' stroke='%23ff8a4c' stroke-width='9' opacity='.45'/%3E%3Cpath d='M18 22 82 118M82 22 18 118' stroke='%23fff3e0' stroke-width='3'/%3E%3C/g%3E%3C/svg%3E") center/100% 100%;filter:drop-shadow(0 0 3px #ff7a3c);animation:a-cortes 2.6s ease-in-out infinite}
+@keyframes a-cortes{0%,55%,100%{opacity:.45}65%{opacity:1}78%{opacity:.6}}
+/* Atropelar: o chão racha sob a carta */
+.a-atropelar{background:radial-gradient(ellipse at 50% 82%,#ff7a1f88,transparent 50%)}
+.a-atropelar>i{top:auto;bottom:18%;height:26%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 34'%3E%3Cg fill='none' stroke='%23ffd08a' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M50 34 46 24 37 20 28 22 18 15 8 17M46 24 51 15 48 6M37 20 34 11M50 34 56 25 66 23 73 27 83 20 94 22M66 23 70 14M56 25 61 17'/%3E%3C/g%3E%3C/svg%3E") center bottom/100% 100% no-repeat;filter:drop-shadow(0 0 3px #ff7a1f);animation:a-tremor 1.8s ease-in-out infinite}
+@keyframes a-tremor{0%,70%,100%{opacity:.7;transform:none}75%{opacity:1;transform:translateY(-1px) scale(1.03)}85%{transform:translateY(1px)}}
+/* Roubo de Vida: veias vermelhas que pulsam como coração */
+.unit.kw-roubo_de_vida{animation:none}
+.a-roubo_de_vida{box-shadow:inset 0 0 14px 2px #b0102a;animation:a-pulso 1.3s ease-in-out infinite}
+.a-roubo_de_vida>i{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 140' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='%23ff2a48' stroke-linecap='round'%3E%3Cpath d='M0 20Q12 26 10 40T18 62M0 90q10-4 14 6t10 18M100 30q-12 6-10 18t-10 20M100 104q-10 0-14 10t-10 12M30 0q2 10 12 14M72 0q-4 10-14 12' stroke-width='1.6'/%3E%3Cpath d='M10 40q6 0 8 6M90 48q-6 2-6 8M14 96q-6 4-6 10' stroke-width='1'/%3E%3C/g%3E%3C/svg%3E") 0 0/100% 100%;opacity:.75;filter:drop-shadow(0 0 2px #ff2a48)}
+@keyframes a-pulso{0%,40%,100%{box-shadow:inset 0 0 12px 1px #b0102a}12%,28%{box-shadow:inset 0 0 18px 4px #ff2a48,0 0 8px #ff2a4899}}
+/* Elusivo: imagem fantasma e uma pena que flutua */
+.a-elusivo{box-shadow:inset 0 0 12px #5fe6c477;background:linear-gradient(180deg,#9ff0d81a,#9ff0d84d)}
+.a-elusivo>i{inset:auto 10% 40% auto;width:26%;aspect-ratio:1;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M21 2.5c-6.6.2-12.2 4.4-14.3 10.6l-.9 2.7 2.5-1c.3 1 1.2 1.6 2.4 1.5l-1.1 1.3c4.7-.4 8.6-3.7 10-8.3l-2.5.6 2.1-2.5C20.4 6 20.9 4.4 21 2.5zM2.5 21.5 15 9' fill='%23c8fff0' stroke='%23c8fff0' stroke-width='.8'/%3E%3C/svg%3E") center/contain no-repeat;opacity:.8;filter:drop-shadow(0 0 4px #5fe6c4);animation:a-pena 3.2s ease-in-out infinite}
+@keyframes a-pena{0%,100%{transform:translate(0,0) rotate(-8deg)}50%{transform:translate(-30%,-40%) rotate(10deg)}}
+@media (prefers-reduced-motion:reduce){.aura>i,.a-roubo_de_vida{animation:none}}
+.mesa .kw b{font-size:max(8px,calc(var(--uh) * .085));line-height:1.15;padding:0 2px;right:-7px;bottom:-4px;border-radius:4px}
+
+/* ---- moldura das unidades em campo (grimório): filigrana dourada nos cantos, faixa de couro nos atributos, joia do elemento no alto ---- */
+.unit{--ouroA:#e9c47a;border:2px solid #b8893f;border-radius:6px;
+  box-shadow:0 0 0 1px #1a0408,0 3px 8px #000c}
+.unit::after{content:"";position:absolute;inset:0;z-index:5;pointer-events:none;border-radius:4px;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23fff1c4'/%3E%3Cstop offset='.45' stop-color='%23d9a94e'/%3E%3Cstop offset='1' stop-color='%237a5220'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg transform=''%3E%3Cg fill='none' stroke='url%28%23g%29' stroke-linecap='round'%3E%3Cpath d='M3 40V12Q3 3 12 3H40' stroke-width='3.4'/%3E%3Cpath d='M8 40V15Q8 8 15 8H40' stroke-width='1.5' opacity='.85'/%3E%3Cpath d='M15 8c0 5 3 7 7 7M8 15c5 0 7 3 7 7' stroke-width='1.8'/%3E%3Cpath d='M24 3c2 3 6 3 8 0M3 24c3 2 3 6 0 8' stroke-width='1.7'/%3E%3C/g%3E%3Cpath d='M11 5.5 14.5 9 11 12.5 7.5 9z' fill='url%28%23g%29' transform='rotate%280%29'/%3E%3Ccircle cx='11' cy='11' r='3.2' fill='url%28%23g%29' stroke='%233a1206' stroke-width='.8'/%3E%3Ccircle cx='11' cy='11' r='1.3' fill='%23b0182c'/%3E%3C/g%3E%3C/svg%3E") left top/34% auto no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23fff1c4'/%3E%3Cstop offset='.45' stop-color='%23d9a94e'/%3E%3Cstop offset='1' stop-color='%237a5220'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg transform='translate%2844 0%29 scale%28-1 1%29'%3E%3Cg fill='none' stroke='url%28%23g%29' stroke-linecap='round'%3E%3Cpath d='M3 40V12Q3 3 12 3H40' stroke-width='3.4'/%3E%3Cpath d='M8 40V15Q8 8 15 8H40' stroke-width='1.5' opacity='.85'/%3E%3Cpath d='M15 8c0 5 3 7 7 7M8 15c5 0 7 3 7 7' stroke-width='1.8'/%3E%3Cpath d='M24 3c2 3 6 3 8 0M3 24c3 2 3 6 0 8' stroke-width='1.7'/%3E%3C/g%3E%3Cpath d='M11 5.5 14.5 9 11 12.5 7.5 9z' fill='url%28%23g%29' transform='rotate%280%29'/%3E%3Ccircle cx='11' cy='11' r='3.2' fill='url%28%23g%29' stroke='%233a1206' stroke-width='.8'/%3E%3Ccircle cx='11' cy='11' r='1.3' fill='%23b0182c'/%3E%3C/g%3E%3C/svg%3E") right top/34% auto no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23fff1c4'/%3E%3Cstop offset='.45' stop-color='%23d9a94e'/%3E%3Cstop offset='1' stop-color='%237a5220'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg transform='translate%280 44%29 scale%281 -1%29'%3E%3Cg fill='none' stroke='url%28%23g%29' stroke-linecap='round'%3E%3Cpath d='M3 40V12Q3 3 12 3H40' stroke-width='3.4'/%3E%3Cpath d='M8 40V15Q8 8 15 8H40' stroke-width='1.5' opacity='.85'/%3E%3Cpath d='M15 8c0 5 3 7 7 7M8 15c5 0 7 3 7 7' stroke-width='1.8'/%3E%3Cpath d='M24 3c2 3 6 3 8 0M3 24c3 2 3 6 0 8' stroke-width='1.7'/%3E%3C/g%3E%3Cpath d='M11 5.5 14.5 9 11 12.5 7.5 9z' fill='url%28%23g%29' transform='rotate%280%29'/%3E%3Ccircle cx='11' cy='11' r='3.2' fill='url%28%23g%29' stroke='%233a1206' stroke-width='.8'/%3E%3Ccircle cx='11' cy='11' r='1.3' fill='%23b0182c'/%3E%3C/g%3E%3C/svg%3E") left bottom/27% auto no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23fff1c4'/%3E%3Cstop offset='.45' stop-color='%23d9a94e'/%3E%3Cstop offset='1' stop-color='%237a5220'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg transform='translate%2844 44%29 scale%28-1 -1%29'%3E%3Cg fill='none' stroke='url%28%23g%29' stroke-linecap='round'%3E%3Cpath d='M3 40V12Q3 3 12 3H40' stroke-width='3.4'/%3E%3Cpath d='M8 40V15Q8 8 15 8H40' stroke-width='1.5' opacity='.85'/%3E%3Cpath d='M15 8c0 5 3 7 7 7M8 15c5 0 7 3 7 7' stroke-width='1.8'/%3E%3Cpath d='M24 3c2 3 6 3 8 0M3 24c3 2 3 6 0 8' stroke-width='1.7'/%3E%3C/g%3E%3Cpath d='M11 5.5 14.5 9 11 12.5 7.5 9z' fill='url%28%23g%29' transform='rotate%280%29'/%3E%3Ccircle cx='11' cy='11' r='3.2' fill='url%28%23g%29' stroke='%233a1206' stroke-width='.8'/%3E%3Ccircle cx='11' cy='11' r='1.3' fill='%23b0182c'/%3E%3C/g%3E%3C/svg%3E") right bottom/27% auto no-repeat;
+  box-shadow:inset 0 0 0 1px #2a0508,inset 0 0 0 2.5px var(--el,#8b858f),inset 0 0 0 3.5px #2a0508cc,inset 0 0 16px #000b}
+/* joia do elemento no alto, presa por um adorno dourado */
+.unit::before{content:"";position:absolute;z-index:6;pointer-events:none;left:50%;top:0;width:16%;aspect-ratio:1;translate:-50% 0;margin-top:3px;width:12%;rotate:45deg;
+  background:radial-gradient(circle at 35% 35%,#fff8,transparent 45%),var(--el,#8b858f);border:1.5px solid var(--ouroA);box-shadow:0 0 0 1px #2a0508,0 0 6px var(--el,#8b858f)}
+.unit>.lvl{z-index:6}
+/* atributos numa faixa de couro com filete dourado e um losango entre os números */
+.unit .stat{z-index:3;background:linear-gradient(180deg,#3a0c16,#1a0509);border-top:1.5px solid #c99a4c;text-shadow:0 1px 2px #000}
+.unit .stat.p{border-right:0;z-index:4}
+.unit .stat.p::after{content:"";position:absolute;right:0;top:50%;width:26%;aspect-ratio:1;max-width:9px;translate:50% -50%;rotate:45deg;background:linear-gradient(135deg,#f0d08a,#8a5a22);border:1px solid #2a0508;z-index:1}
+.unit .stat.p{overflow:visible}
+/* campeão: moldura mais nobre, com brasão no alto e borda dupla de ouro */
+.unit.el-champ,.unit.camp{border-color:#f0d08a;box-shadow:0 0 0 1px #1a0408,0 0 0 2.5px #8a5a22,0 3px 10px #000c,0 0 10px #d3a85c66}
+/* estados que antes usavam só contorno: mantêm a moldura e somam o brilho por fora */
+.unit.can{box-shadow:0 0 0 1px #1a0408,0 3px 8px #000c,0 0 12px #f0d08a66;border-color:#f0d08a}
+.unit.can::after{filter:drop-shadow(0 0 2px #ffe3a0) brightness(1.15)}
+.unit.el-champ.can{box-shadow:0 0 0 1px #1a0408,0 0 0 2.5px #8a5a22,0 3px 10px #000c,0 0 14px #f0d08a99}
+
+/* ---- fim de partida (vitória com luz, derrota com trevas) ---- */
+.fx-fim{position:fixed;inset:0;z-index:80}
+.fim{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;overflow:hidden;isolation:isolate}
+.fim>div:not(.fim-centro){position:absolute;pointer-events:none}
+.fim-fundo{inset:0}
+.fim-part{inset:0}
+.fim-part i{position:absolute;left:var(--x);width:var(--s);height:var(--s);border-radius:50%;animation:fim-sobe var(--t) linear var(--d) infinite;opacity:0}
+@keyframes fim-sobe{0%{transform:translateY(0) scale(.6);opacity:0}15%{opacity:1}100%{transform:translateY(-110vh) scale(1.1);opacity:0}}
+.fim-centro{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:18px;max-width:min(92vw,760px);max-height:100%;overflow:auto;padding:16px max(16px,env(safe-area-inset-right))}
+
+/* a placa ornamentada */
+.placa{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:clamp(18px,4vh,34px) clamp(36px,8vw,84px);border:2px solid #d3a85c;border-radius:6px;
+  background-color:#2a0a12;background-image:var(--o-tl),var(--o-tr),var(--o-bl),var(--o-br),radial-gradient(120% 100% at 50% 0%,#7a0c1866,transparent 65%),linear-gradient(180deg,#3d0f1bf5,#14040af5);
+  background-repeat:no-repeat;background-position:left 4px top 4px,right 4px top 4px,left 4px bottom 4px,right 4px bottom 4px,0 0,0 0;background-size:38px 38px,38px 38px,38px 38px,38px 38px,auto,auto;
+  box-shadow:inset 0 0 0 4px #12040899,inset 0 0 0 5px #d3a85c55,inset 0 0 40px #000a,0 10px 40px #000c}
+.placa .orn{position:absolute;left:50%;width:min(320px,70%);height:22px;translate:-50% 0;background:var(--divisor) center/contain no-repeat;filter:drop-shadow(0 0 4px #000)}
+.placa .o-cima{top:-12px}.placa .o-baixo{bottom:-12px;rotate:180deg}
+.placa .gema{position:absolute;top:50%;width:16px;height:16px;rotate:45deg;translate:0 -50%;border:2px solid #f0d08a;background:radial-gradient(circle at 35% 35%,#fff9,transparent 50%),#b0182c;box-shadow:0 0 0 2px #1a0408,0 0 10px #b0182c}
+.placa .g-esq{left:-10px}.placa .g-dir{right:-10px}
+.placa .titulo{font:400 clamp(34px,7.4vw,84px)/1.05 var(--display);letter-spacing:.04em;text-align:center;-webkit-background-clip:text;background-clip:text;color:transparent}
+.placa small{font:400 clamp(12px,1.8vw,17px) var(--body);letter-spacing:.06em;color:#e8d6b8cc;text-align:center}
+
+/* derrota: as trevas fecham a tela */
+.fim.derrota .fim-fundo{background:radial-gradient(circle at 50% 50%,#2e0c40,#0c0314 55%,#030106 85%)}
+.fim.derrota .fim-veu{inset:-15%;background:radial-gradient(circle at 50% 50%,transparent 0 20%,#0a0212aa 32%,#000000f0 52%)}
+.fim.derrota .fim-nevoa{inset:-20%;background:radial-gradient(ellipse 30% 22% at 12% 20%,#000c,transparent),radial-gradient(ellipse 26% 30% at 88% 24%,#08020ecc,transparent),radial-gradient(ellipse 34% 24% at 20% 86%,#000d,transparent),radial-gradient(ellipse 30% 26% at 84% 80%,#0a0212d9,transparent),radial-gradient(ellipse 22% 18% at 50% 8%,#5a1a8a40,transparent),radial-gradient(ellipse 26% 16% at 50% 94%,#5a1a8a40,transparent);opacity:1;animation:fim-deriva 14s ease-in-out infinite alternate}
+.fim.derrota .fim-raios{inset:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 90' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='%23b0182c' stroke-linecap='round' opacity='.45'%3E%3Cpath d='M0 30 30 34 46 26 70 38M46 26 52 12M300 60 266 56 250 64 224 52M250 64 244 80M120 90 128 74 146 70M180 0 174 14 158 18' stroke-width='.8'/%3E%3C/g%3E%3C/svg%3E") center/100% 100% no-repeat;opacity:.55;mix-blend-mode:screen}
+.fim.derrota .fim-part i{background:#2a0a3a;box-shadow:0 0 10px 3px #5a1a8a88;filter:blur(1px)}
+.fim.derrota .placa{border-color:#7a5a8a;background-image:var(--o-tl),var(--o-tr),var(--o-bl),var(--o-br),radial-gradient(120% 100% at 50% 0%,#3a0f5e66,transparent 65%),linear-gradient(180deg,#1e0a24f5,#08020cf5);box-shadow:inset 0 0 0 4px #08020c99,inset 0 0 0 5px #7a5a8a55,inset 0 0 50px #000,0 0 60px #3a0f5e99,0 10px 40px #000}
+.fim.derrota .placa .gema{background:radial-gradient(circle at 35% 35%,#fff6,transparent 50%),#3a0f5e;box-shadow:0 0 0 2px #08020c,0 0 12px #8a4cff;border-color:#b9a0c8}
+.fim.derrota .placa .titulo{background-image:linear-gradient(180deg,#efe2f6,#a98ac0 45%,#4a1a5e 80%);filter:drop-shadow(0 0 12px #6a2aa0) drop-shadow(0 3px 0 #000)}
+.fim.derrota .placa .orn{filter:grayscale(.7) brightness(.8) drop-shadow(0 0 4px #000)}
+@keyframes fim-deriva{from{transform:translate(-4%,2%) scale(1)}to{transform:translate(4%,-3%) scale(1.08)}}
+
+/* vitória: a luz se abre */
+.fim.vitoria .fim-fundo,.fim.empate .fim-fundo{background:radial-gradient(circle at 50% 45%,#5a3510,#1e0a06 72%)}
+.fim.vitoria .fim-veu,.fim.empate .fim-veu{inset:-30%;background:radial-gradient(circle at 50% 50%,#fffbe8 0,#ffe7a8cc 9%,#f0c46a55 24%,transparent 52%)}
+.fim.vitoria .fim-raios,.fim.empate .fim-raios{inset:-60%;background:repeating-conic-gradient(from 0deg,#ffe9b040 0 6deg,transparent 6deg 18deg);-webkit-mask:radial-gradient(circle,#000 0,#0008 30%,transparent 62%);mask:radial-gradient(circle,#000 0,#0008 30%,transparent 62%);animation:fim-gira 40s linear infinite}
+.fim.vitoria .fim-nevoa,.fim.empate .fim-nevoa{inset:-20%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200' preserveAspectRatio='none'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.01' numOctaves='3' seed='3'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .86 0 0 0 0 .55 0 0 0 1.4 -.7'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url%28%2523f%29'/%3E%3C/svg%3E") 0 0/100% 100%;opacity:.35;mix-blend-mode:screen;animation:fim-deriva 16s ease-in-out infinite alternate}
+.fim.vitoria .fim-part i,.fim.empate .fim-part i{background:#fff3c8;box-shadow:0 0 10px 3px #ffd36a}
+.fim.vitoria .placa{border-color:#f0d08a;box-shadow:inset 0 0 0 4px #12040899,inset 0 0 0 5px #f0d08a77,inset 0 0 40px #000a,0 0 60px #ffd36a77,0 10px 40px #000c}
+.fim.vitoria .placa .titulo,.fim.empate .placa .titulo{background-image:linear-gradient(180deg,#fffbea,#f6d98e 45%,#b8802c 85%);filter:drop-shadow(0 0 14px #ffcf6a) drop-shadow(0 3px 0 #2a0a00)}
+.fim.vitoria .placa .gema{background:radial-gradient(circle at 35% 35%,#fffc,transparent 50%),#f0b43a;box-shadow:0 0 0 2px #1a0408,0 0 14px #ffd36a}
+@keyframes fim-gira{to{rotate:1turn}}
+
+/* a animação de entrada (Fx.victory); a tela parada já começa no estado final */
+.fim.anim .fim-fundo{animation:fim-in 1.4s ease-in .4s both}
+.fim.anim .fim-nevoa{animation:fim-in 2s ease-out .2s both,fim-deriva 14s ease-in-out 2.2s infinite alternate}
+.fim.anim .fim-part{animation:fim-in 1s ease-out 1.6s both}
+.fim.anim .placa{animation:fim-placa 1.1s cubic-bezier(.2,.8,.2,1) 1.6s both}
+.fim.derrota.anim .fim-veu{animation:fim-trevas 2.4s cubic-bezier(.5,0,.3,1) both}
+.fim.derrota.anim .fim-raios{animation:fim-in .2s 2.5s both}
+.fim.derrota.anim .placa{animation:fim-placa-d 1.3s cubic-bezier(.3,.7,.3,1) 1.7s both}
+.fim.vitoria.anim .fim-veu,.fim.empate.anim .fim-veu{animation:fim-luz 2.2s cubic-bezier(.2,.7,.3,1) both}
+.fim.vitoria.anim .fim-raios,.fim.empate.anim .fim-raios{animation:fim-in 1.4s ease-out .9s both,fim-gira 40s linear infinite}
+@keyframes fim-in{from{opacity:0}}
+@keyframes fim-trevas{0%{transform:scale(5);opacity:0}25%{opacity:1}100%{transform:scale(1)}}
+@keyframes fim-luz{0%{transform:scale(0);opacity:1;filter:brightness(2)}45%{transform:scale(2.2);opacity:1}100%{transform:scale(1)}}
+@keyframes fim-placa{0%{opacity:0;transform:scale(.6);filter:brightness(3)}60%{opacity:1;transform:scale(1.06);filter:brightness(1.4)}100%{transform:scale(1);filter:none}}
+@keyframes fim-placa-d{0%{opacity:0;transform:translateY(-40px) scale(1.1)}55%{opacity:1;transform:translateY(4px)}70%{transform:translateY(-2px) rotate(-.6deg)}85%{transform:translateY(1px) rotate(.3deg)}100%{transform:none}}
+
+/* resumo embaixo da placa */
+.fim-info{display:flex;flex-direction:column;align-items:center;gap:12px;animation:fim-in .6s ease-out both}
+.fim-almas{display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:center}
+.fim-alma{display:flex;align-items:center;gap:8px;padding:6px 14px;border:1px solid #a87a3c;border-radius:4px;background:#1a050cd9;font:400 15px var(--body);color:#f1e3cc}
+.fim-alma b{font:700 18px var(--display);color:var(--ouro2)}
+.fim-alma.perd{opacity:.7}.fim-alma.perd b{color:#c98aa0}
+.fim-vs{font:400 20px var(--display);color:#f0d08a;text-shadow:0 0 4px #000,0 1px 2px #000}
+.orbe-mini{width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fffbe8,#f0d08a 60%,#a47a2a);box-shadow:0 0 8px #ffe3a0}
+.orbe-mini.trevas{background:radial-gradient(circle at 35% 35%,#8a5ab0,#2a0a3a 60%,#0a020e);box-shadow:0 0 8px #8a4cff}
+.fim-log{width:min(560px,88vw);color:#e8d6b8}
+.fim-log{text-align:center}.fim-log summary{display:inline-block;padding:4px 14px;border:1px solid #6b4a2a;border-radius:99px;background:#14040ae0;cursor:pointer;text-align:center;font:400 13px var(--body);letter-spacing:.06em;color:#d3a85ccc}
+.fim-log .news{margin-top:8px;max-height:24vh;overflow:auto;background:#14040ad9;border:1px solid #6b4a2a;border-radius:4px;padding:8px 12px;font-size:13px}
+@media (max-height:500px){.fim-centro{gap:10px}.placa{padding:14px 40px}.fim-log .news{max-height:20vh}}
+@media (prefers-reduced-motion:reduce){.fim *,.fim{animation:none!important}}
+
+/* mão do oponente fechada: do mesmo tamanho da minha, de cabeça para baixo no canto de cima à esquerda (como se ele a segurasse) */
+@media (orientation:landscape) and (min-width:600px){
+  .mesa>.foehand:not(.aberta){--step:min(calc(var(--hc) * .4),calc((34vw - var(--hc)) / max(1,var(--n) - 1)));
+    position:absolute;left:calc(var(--uh) * .12);top:0;height:calc(var(--hc) * .5);width:calc(var(--hc) + (var(--n) - 1) * var(--step));display:block;overflow:visible;padding:0;z-index:7}
+  .mesa>.foehand:not(.aberta) i{position:absolute;left:calc(var(--i) * var(--step));top:calc(var(--hc) * -.66);width:var(--hc);height:calc(var(--hc) * 1.4);margin:0;
+    background:none!important;border:0;border-radius:calc(var(--hc) * .06);box-shadow:none;transform-origin:50% -30%;transform:rotate(calc((var(--i) - (var(--n) - 1) / 2) * -4deg));transition:transform .18s,top .18s}
+  .mesa>.foehand:not(.aberta) i::before{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--bk) center/cover;rotate:180deg;border:1px solid #d3a85caa;box-shadow:0 -4px 12px #000c}
+  .mesa>.foehand:not(.aberta):hover i{top:calc(var(--hc) * -.6)}
+  .mesa>.hud:not(.mine){padding-top:calc(var(--hc) * .8)}
+}
+
+/* ícones de região e elemento nos filtros */
+.chip .ico-regiao,.chip .ico-elemento{width:1.55em;height:1.55em;flex:none;margin:-3px 5px -3px -4px;vertical-align:middle;filter:drop-shadow(0 1px 2px #000a)}
+.chip{display:inline-flex;align-items:center}
+.chip small{margin-left:5px}
+
+/* ícones cheios (tela inicial, mesa e tocador) */
+.ico.ico-f,.nav .ico.ico-f,.topo .ico.ico-f,.icobtn .ico.ico-f,.ctl .rpt .ico.ico-f{fill:currentColor;stroke:none}
+.nav .ico.ico-f{color:var(--gold);filter:drop-shadow(0 1px 0 #000) drop-shadow(0 0 3px #d3a85c55)}
+.nav.on .ico.ico-f{color:#ffe3a0;filter:drop-shadow(0 1px 0 #000) drop-shadow(0 0 8px #ffcf7a)}
+.topo .ico.ico-f,.icobtn .ico.ico-f{color:var(--gold)}
+.ctl button .ico{width:22px;height:22px;margin:auto}
+.ctl .play .ico{width:26px;height:26px;color:#2a0a10}
+.ctl .pista .ico,.ctl .rpt .ico{color:var(--ouro2)}
+.ctl .rpt.on .ico{color:#7fd0ff}
+.ctl button.play .ico.ico-f{width:28px;height:28px;min-width:28px}
+.ctl button.pista .ico.ico-f,.ctl button.rpt .ico.ico-f{width:22px;height:22px;min-width:22px}
+.tocador input[type=range]{accent-color:#d3a85c}
+
+/* ---- decks como no LoR: capas em molduras ornamentadas, brasões das regiões e painel "Gerenciar deck" ---- */
+.decks-lor{display:flex;gap:16px;align-items:flex-start;min-height:0;height:100%}
+.decks-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:12px;min-height:0;max-height:100%}
+.decks-barra{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-bottom:10px;background:var(--divisor) left bottom/min(320px,60%) 12px no-repeat}
+.decks-barra .chips{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+.decks-barra button .ico{width:18px;height:18px;display:inline-block;vertical-align:-4px;margin-right:4px}
+.dtiles{grid-template-columns:repeat(auto-fill,minmax(clamp(110px,13vw,150px),1fr));gap:18px 16px;overflow:auto;min-height:0;padding:6px 4px 12px}
+.dtile{display:flex;flex-direction:column;align-items:center;gap:8px;background:none;border:0;padding:0;cursor:pointer;color:inherit;min-width:0}
+.dtile>b{font:400 clamp(13px,1.5vw,16px) var(--display);color:#f1e3cc;text-align:center;text-shadow:0 1px 3px #000;line-height:1.2;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-bottom:6px;background:var(--divisor) center bottom/80% 8px no-repeat}
+.dt-moldura{position:relative;display:block;width:100%;aspect-ratio:3/4;border-radius:10px 10px 6px 6px;padding:5px;
+  background:linear-gradient(160deg,#fff1c4,#d9a94e 30%,#7a5220 60%,#e9c47a 85%,#8a5a22);box-shadow:0 0 0 1px #1a0408,0 8px 18px #000c;transition:transform .15s,box-shadow .15s}
+.dt-moldura::before{content:"";position:absolute;inset:5px;border-radius:7px 7px 3px 3px;box-shadow:inset 0 0 0 1px #2a0508,inset 0 -40px 30px -10px #0a0206e6,inset 0 0 20px #000a;z-index:2;pointer-events:none}
+.dt-moldura::after{content:"";position:absolute;inset:-2px;z-index:3;pointer-events:none;border-radius:12px 12px 8px 8px;
+  background:var(--o-tl) left top/30% auto no-repeat,var(--o-tr) right top/30% auto no-repeat;opacity:.95}
+.dt-moldura .capa{display:block;width:100%;height:100%;border:0!important;border-radius:7px 7px 3px 3px;background-size:cover;background-position:50% 22%;box-shadow:none!important}
+.dt-regioes{position:absolute;left:50%;bottom:-12px;translate:-50% 0;z-index:4;display:flex;gap:4px}
+.dt-regioes svg{width:clamp(30px,3.6vw,40px);height:clamp(30px,3.6vw,40px);filter:drop-shadow(0 2px 3px #000)}
+.dt-selo{position:absolute;top:9px;right:9px;z-index:4;font:600 10px var(--body);letter-spacing:.08em;text-transform:uppercase;color:#2a0a10;background:linear-gradient(#f0d08a,#b98a3e);border-radius:3px;padding:1px 6px;box-shadow:0 1px 3px #000a}
+.dtile:hover .dt-moldura,.dtile:focus-visible .dt-moldura{transform:translateY(-3px);box-shadow:0 0 0 1px #1a0408,0 0 18px #d3a85c88,0 10px 20px #000c}
+.dtile.on .dt-moldura{box-shadow:0 0 0 2px #ffe3a0,0 0 22px #ffcf7a,0 10px 20px #000c}
+.dtiles .dtile{padding-bottom:10px}
+.dtile.mini{width:90px;flex:none}.dtile.mini>b{font-size:12px}.dtile.mini .dt-regioes svg{width:24px;height:24px}
+
+/* painel lateral */
+.gerenciar{flex:0 0 min(330px,38vw);display:flex;flex-direction:column;gap:12px;padding:16px 18px 18px;max-height:100%;overflow:auto;
+  background-color:var(--couro);background-image:var(--o-tl),var(--o-tr),var(--o-bl),var(--o-br),radial-gradient(120% 80% at 50% 0%,rgba(160,28,44,.38),transparent 62%),linear-gradient(180deg,#3d0f1bf2,#1a050cf5);
+  background-repeat:no-repeat;background-position:left 3px top 3px,right 3px top 3px,left 3px bottom 3px,right 3px bottom 3px,0 0,0 0;background-size:28px 28px,28px 28px,28px 28px,28px 28px,auto,auto;
+  border:1px solid #a87a3c;border-radius:6px;box-shadow:inset 0 0 0 3px #12040899,inset 0 0 0 4px #d3a85c38,0 8px 24px #000b;animation:g-entra .25s ease-out}
+@keyframes g-entra{from{opacity:0;transform:translateX(24px)}}
+.gerenciar h3{margin:0;text-align:center;font:400 clamp(16px,2vw,21px) var(--display);text-transform:uppercase;letter-spacing:.1em;color:var(--ouro2);padding-bottom:10px;background:var(--divisor) center bottom/min(240px,80%) 12px no-repeat}
+.g-meio{display:grid;grid-template-columns:52px 1fr 52px;align-items:start;gap:6px}
+.g-lado{display:flex;flex-direction:column;align-items:center;gap:3px;padding-top:12px}
+.g-lado small{font:400 10px var(--body);color:#e8d6b8cc;text-align:center;margin-bottom:8px}
+.g-ico{width:42px;height:42px;min-width:0;min-height:0;padding:0;display:grid;place-items:center;border-radius:6px;rotate:45deg;
+  background:linear-gradient(135deg,#4a1420,#1a050c);border:1px solid #d3a85c;box-shadow:0 0 0 1px #1a0408,0 3px 8px #000a}
+.g-ico .ico{rotate:-45deg;width:20px;height:20px;color:var(--ouro2)}
+.g-ico:hover{border-color:#ffe3a0;box-shadow:0 0 0 1px #1a0408,0 0 10px #d3a85c88}
+.g-ico.perigo{background:linear-gradient(135deg,#a3122a,#4a0710)}
+.g-nao{padding:2px 10px;font-size:12px}
+.g-capa{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.g-capa .dtile{width:min(150px,100%)}
+.g-capa .muted{font-size:12px;margin-top:6px}
+.g-editar{width:100%}
+.gerenciar .row{gap:8px}.gerenciar .row button{font-size:13px}
+
+/* curva de mana em colunas de vidro azul (como no LoR) */
+.curva{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;padding:2px 2px 0}
+.c-col{display:flex;flex-direction:column;align-items:center;gap:3px}
+.c-custo{font:700 11px var(--body);color:#e8d6b8aa}
+.c-tubo{position:relative;width:100%;height:64px;border-radius:4px;background:linear-gradient(#0a0206,#1a0810);border:1px solid #6b4a2a;box-shadow:inset 0 2px 6px #000;overflow:hidden}
+.c-tubo i{position:absolute;left:2px;right:2px;bottom:2px;height:calc((100% - 4px) * var(--h));min-height:0;border-radius:3px;background:linear-gradient(180deg,#e6f4ff,#7fc4ff 30%,#2f6fd0);box-shadow:0 0 8px #5aa8ff99;transition:height .3s}
+.c-col small{font:600 11px var(--body);color:#cfe6ff}
+
+/* "Meus decks" e "Decks prontos" em grade de cartões com moldura */
+.dgrade{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:16px;max-height:62vh;overflow:auto;padding:8px 4px 4px}
+.dcard{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 12px 12px;border:1px solid #6b4a2a;border-radius:6px;background:linear-gradient(180deg,#2a0a12,#14040a);box-shadow:inset 0 0 0 3px #12040899,inset 0 0 0 4px #d3a85c22}
+.dcard .dtile{width:min(140px,70%)}
+.dcard .muted{font-size:12px;text-align:center}
+.dcard .curva{width:100%}.dcard .c-tubo{height:38px}
+.dcard .row{width:100%;gap:8px;justify-content:center}
+.dcard .g-ico{width:34px;height:34px;margin:4px 6px}
+.perigo{background:linear-gradient(#a3122a,#5a0814)!important;color:#fff!important}
+
+/* compartilhar / importar */
+.codigo-deck{display:flex;gap:14px;align-items:center;width:100%}
+.codigo-deck textarea,#importcode{flex:1;min-width:0;width:100%;resize:none;font:600 14px/1.4 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.04em;color:var(--ouro2);background:#0e0407;border:1px solid #a87a3c;border-radius:4px;padding:10px;word-break:break-all}
+@media (max-height:500px){.gerenciar{padding:10px 12px;gap:8px}.c-tubo{height:40px}.g-capa .dtile{width:min(110px,100%)}.dtiles{gap:14px 12px}}
+@media (max-width:700px) and (orientation:portrait){.decks-lor{flex-direction:column}.gerenciar{flex:none;width:100%}}
+.dtile,.dtile:hover,.dtile.on{background:none!important;box-shadow:none!important;border:0!important}
+.box.moldurada.wide>h2{text-align:center}
+@media (max-height:500px){
+  .dtiles{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}
+  .dtiles .dtile{max-width:118px;justify-self:center;width:100%}
+  .dtile>b{font-size:12px}
+  .dt-regioes svg{width:26px;height:26px}
+  .gerenciar{flex-basis:min(290px,42vw)}
+  .g-capa .dtile{width:min(92px,100%)}
+  .g-ico{width:34px;height:34px}.g-ico .ico{width:17px;height:17px}
+  .dcard{padding:10px}.dcard .dtile{width:min(92px,60%)}
+  .dgrade{max-height:58vh;grid-template-columns:repeat(auto-fill,minmax(min(100%,180px),1fr))}
+}
+:root{--anel-ouro:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-2 -2 104 104'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23fff1c4'/%3E%3Cstop offset='.5' stop-color='%23d9a94e'/%3E%3Cstop offset='1' stop-color='%237a5220'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='50' cy='50' r='45' fill='none' stroke='%231a0408' stroke-width='7'/%3E%3Ccircle cx='50' cy='50' r='45' fill='none' stroke='url%28%23g%29' stroke-width='4.5'/%3E%3Ccircle cx='50' cy='50' r='41' fill='none' stroke='url%28%23g%29' stroke-width='1' opacity='.7'/%3E%3Ccircle cx='50' cy='50' r='48.6' fill='none' stroke='url%28%23g%29' stroke-width='.9' opacity='.75'/%3E%3Cg fill='url%28%23g%29' stroke='%231a0408' stroke-width='.5'%3E%3Cpath d='M50 1.5 53 5 50 8.5 47 5z' transform='rotate%2830 50 50%29'/%3E%3Cpath d='M50 1.5 53 5 50 8.5 47 5z' transform='rotate%2860 50 50%29'/%3E%3Cpath d='M50 1.5 53 5 50 8.5 47 5z' transform='rotate%28120 50 50%29'/%3E%3Cpath d='M50 1.5 53 5 50 8.5 47 5z' transform='rotate%28150 50 50%29'/%3E%3Cpath d='M50 1.5 53 5 50 8.5 47 5z' transform='rotate%28210 50 50%29'/%3E%3Cpath d='M50 1.5 53 5 50 8.5 47 5z' transform='rotate%28240 50 50%29'/%3E%3Cpath d='M50 1.5 53 5 50 8.5 47 5z' transform='rotate%28300 50 50%29'/%3E%3Cpath d='M50 1.5 53 5 50 8.5 47 5z' transform='rotate%28330 50 50%29'/%3E%3C/g%3E%3Cpath d='M38 7.5Q44 4.5 50 4.5T62 7.5' transform='rotate%2845 50 50%29' fill='none' stroke='url%28%23g%29' stroke-width='1.2' opacity='.8'/%3E%3Cpath d='M38 7.5Q44 4.5 50 4.5T62 7.5' transform='rotate%28135 50 50%29' fill='none' stroke='url%28%23g%29' stroke-width='1.2' opacity='.8'/%3E%3Cpath d='M38 7.5Q44 4.5 50 4.5T62 7.5' transform='rotate%28225 50 50%29' fill='none' stroke='url%28%23g%29' stroke-width='1.2' opacity='.8'/%3E%3Cpath d='M38 7.5Q44 4.5 50 4.5T62 7.5' transform='rotate%28315 50 50%29' fill='none' stroke='url%28%23g%29' stroke-width='1.2' opacity='.8'/%3E%3Cg transform='rotate%280 50 50%29'%3E%3Cpath d='M50 -1 55.5 5 50 11 44.5 5z' fill='url%28%23g%29' stroke='%231a0408' stroke-width='.8'/%3E%3Cpath d='M50 2.6 52.2 5 50 7.4 47.8 5z' fill='%23b0182c'/%3E%3C/g%3E%3Cg transform='rotate%2890 50 50%29'%3E%3Cpath d='M50 -1 55.5 5 50 11 44.5 5z' fill='url%28%23g%29' stroke='%231a0408' stroke-width='.8'/%3E%3Cpath d='M50 2.6 52.2 5 50 7.4 47.8 5z' fill='%23b0182c'/%3E%3C/g%3E%3Cg transform='rotate%28180 50 50%29'%3E%3Cpath d='M50 -1 55.5 5 50 11 44.5 5z' fill='url%28%23g%29' stroke='%231a0408' stroke-width='.8'/%3E%3Cpath d='M50 2.6 52.2 5 50 7.4 47.8 5z' fill='%23b0182c'/%3E%3C/g%3E%3Cg transform='rotate%28270 50 50%29'%3E%3Cpath d='M50 -1 55.5 5 50 11 44.5 5z' fill='url%28%23g%29' stroke='%231a0408' stroke-width='.8'/%3E%3Cpath d='M50 2.6 52.2 5 50 7.4 47.8 5z' fill='%23b0182c'/%3E%3C/g%3E%3C/svg%3E");--anel-ferro:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-2 -2 104 104'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23e6dcf2'/%3E%3Cstop offset='.5' stop-color='%238a7a9c'/%3E%3Cstop offset='1' stop-color='%232e2238'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='50' cy='50' r='45' fill='none' stroke='%231a0408' stroke-width='7'/%3E%3Ccircle cx='50' cy='50' r='45' fill='none' stroke='url%28%23g%29' stroke-width='4.5'/%3E%3Ccircle cx='50' cy='50' r='41' fill='none' stroke='url%28%23g%29' stroke-width='1' opacity='.7'/%3E%3Ccircle cx='50' cy='50' r='48.6' fill='none' stroke='url%28%23g%29' stroke-width='.9' opacity='.75'/%3E%3Cg fill='url%28%23g%29' stroke='%231a0408' stroke-width='.5'%3E%3Cpath d='M50 1.5 53 5 50 8.5 47 5z' transform='rotate%2830 50 50%29'/%3E%3Cpath d='M50 1.5 53 5 50 8.5 47 5z' transform='rotate%2860 50 50%29'/%3E%3Cpath d='M50 1.5 53 5 50 8.5 47 5z' transform='rotate%28120 50 50%29'/%3E%3Cpath d='M50 1.5 53 5 50 8.5 47 5z' transform='rotate%28150 50 50%29'/%3E%3Cpath d='M50 1.5 53 5 50 8.5 47 5z' transform='rotate%28210 50 50%29'/%3E%3Cpath d='M50 1.5 53 5 50 8.5 47 5z' transform='rotate%28240 50 50%29'/%3E%3Cpath d='M50 1.5 53 5 50 8.5 47 5z' transform='rotate%28300 50 50%29'/%3E%3Cpath d='M50 1.5 53 5 50 8.5 47 5z' transform='rotate%28330 50 50%29'/%3E%3C/g%3E%3Cpath d='M38 7.5Q44 4.5 50 4.5T62 7.5' transform='rotate%2845 50 50%29' fill='none' stroke='url%28%23g%29' stroke-width='1.2' opacity='.8'/%3E%3Cpath d='M38 7.5Q44 4.5 50 4.5T62 7.5' transform='rotate%28135 50 50%29' fill='none' stroke='url%28%23g%29' stroke-width='1.2' opacity='.8'/%3E%3Cpath d='M38 7.5Q44 4.5 50 4.5T62 7.5' transform='rotate%28225 50 50%29' fill='none' stroke='url%28%23g%29' stroke-width='1.2' opacity='.8'/%3E%3Cpath d='M38 7.5Q44 4.5 50 4.5T62 7.5' transform='rotate%28315 50 50%29' fill='none' stroke='url%28%23g%29' stroke-width='1.2' opacity='.8'/%3E%3Cg transform='rotate%280 50 50%29'%3E%3Cpath d='M50 -1 55.5 5 50 11 44.5 5z' fill='url%28%23g%29' stroke='%231a0408' stroke-width='.8'/%3E%3Cpath d='M50 2.6 52.2 5 50 7.4 47.8 5z' fill='%236a2aa0'/%3E%3C/g%3E%3Cg transform='rotate%2890 50 50%29'%3E%3Cpath d='M50 -1 55.5 5 50 11 44.5 5z' fill='url%28%23g%29' stroke='%231a0408' stroke-width='.8'/%3E%3Cpath d='M50 2.6 52.2 5 50 7.4 47.8 5z' fill='%236a2aa0'/%3E%3C/g%3E%3Cg transform='rotate%28180 50 50%29'%3E%3Cpath d='M50 -1 55.5 5 50 11 44.5 5z' fill='url%28%23g%29' stroke='%231a0408' stroke-width='.8'/%3E%3Cpath d='M50 2.6 52.2 5 50 7.4 47.8 5z' fill='%236a2aa0'/%3E%3C/g%3E%3Cg transform='rotate%28270 50 50%29'%3E%3Cpath d='M50 -1 55.5 5 50 11 44.5 5z' fill='url%28%23g%29' stroke='%231a0408' stroke-width='.8'/%3E%3Cpath d='M50 2.6 52.2 5 50 7.4 47.8 5z' fill='%236a2aa0'/%3E%3C/g%3E%3C/svg%3E")}:root{--anel-ouro:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-2 -2 104 104'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23fff1c4'/%3E%3Cstop offset='.5' stop-color='%23d9a94e'/%3E%3Cstop offset='1' stop-color='%237a5220'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='50' cy='50' r='45' fill='none' stroke='%231a0408' stroke-width='7'/%3E%3Ccircle cx='50' cy='50' r='45' fill='none' stroke='url%28%23g%29' stroke-width='4.5'/%3E%3Ccircle cx='50' cy='50' r='41' fill='none' stroke='url%28%23g%29' stroke-width='1' opacity='.7'/%3E%3Ccircle cx='50' cy='50' r='48.6' fill='none' stroke='url%28%23g%29' stroke-width='.9' opacity='.75'/%3E%3Cg fill='url%28%23g%29' stroke='%231a0408' stroke-width='.5'%3E%3Cpath d='M50 1.5 53 5 50 8.5 47 5z' transform='rotate%2830 50 50%29'/%3E%3Cpath d='M50 1.5 53 5 50 8.5 47 5z' transform='rotate%2860 50 50%29'/%3E%3Cpath d='M50 1.5 53 5 50 8.5 47 5z' transform='rotate%28120 50 50%29'/%3E%3Cpath d='M50 1.5 53 5 50 8.5 47 5z' transform='rotate%28150 50 50%29'/%3E%3Cpath d='M50 1.5 53 5 50 8.5 47 5z' transform='rotate%28210 50 50%29'/%3E%3Cpath d='M50 1.5 53 5 50 8.5 47 5z' transform='rotate%28240 50 50%29'/%3E%3Cpath d='M50 1.5 53 5 50 8.5 47 5z' transform='rotate%28300 50 50%29'/%3E%3Cpath d='M50 1.5 53 5 50 8.5 47 5z' transform='rotate%28330 50 50%29'/%3E%3C/g%3E%3Cpath d='M38 7.5Q44 4.5 50 4.5T62 7.5' transform='rotate%2845 50 50%29' fill='none' stroke='url%28%23g%29' stroke-width='1.2' opacity='.8'/%3E%3Cpath d='M38 7.5Q44 4.5 50 4.5T62 7.5' transform='rotate%28135 50 50%29' fill='none' stroke='url%28%23g%29' stroke-width='1.2' opacity='.8'/%3E%3Cpath d='M38 7.5Q44 4.5 50 4.5T62 7.5' transform='rotate%28225 50 50%29' fill='none' stroke='url%28%23g%29' stroke-width='1.2' opacity='.8'/%3E%3Cpath d='M38 7.5Q44 4.5 50 4.5T62 7.5' transform='rotate%28315 50 50%29' fill='none' stroke='url%28%23g%29' stroke-width='1.2' opacity='.8'/%3E%3Cg transform='rotate%280 50 50%29'%3E%3Cpath d='M50 -1 55.5 5 50 11 44.5 5z' fill='url%28%23g%29' stroke='%231a0408' stroke-width='.8'/%3E%3Cpath d='M50 2.6 52.2 5 50 7.4 47.8 5z' fill='%23b0182c'/%3E%3C/g%3E%3Cg transform='rotate%2890 50 50%29'%3E%3Cpath d='M50 -1 55.5 5 50 11 44.5 5z' fill='url%28%23g%29' stroke='%231a0408' stroke-width='.8'/%3E%3Cpath d='M50 2.6 52.2 5 50 7.4 47.8 5z' fill='%23b0182c'/%3E%3C/g%3E%3Cg transform='rotate%28180 50 50%29'%3E%3Cpath d='M50 -1 55.5 5 50 11 44.5 5z' fill='url%28%23g%29' stroke='%231a0408' stroke-width='.8'/%3E%3Cpath d='M50 2.6 52.2 5 50 7.4 47.8 5z' fill='%23b0182c'/%3E%3C/g%3E%3Cg transform='rotate%28270 50 50%29'%3E%3Cpath d='M50 -1 55.5 5 50 11 44.5 5z' fill='url%28%23g%29' stroke='%231a0408' stroke-width='.8'/%3E%3Cpath d='M50 2.6 52.2 5 50 7.4 47.8 5z' fill='%23b0182c'/%3E%3C/g%3E%3C/svg%3E");--anel-ferro:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-2 -2 104 104'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23e6dcf2'/%3E%3Cstop offset='.5' stop-color='%238a7a9c'/%3E%3Cstop offset='1' stop-color='%232e2238'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='50' cy='50' r='45' fill='none' stroke='%231a0408' stroke-width='7'/%3E%3Ccircle cx='50' cy='50' r='45' fill='none' stroke='url%28%23g%29' stroke-width='4.5'/%3E%3Ccircle cx='50' cy='50' r='41' fill='none' stroke='url%28%23g%29' stroke-width='1' opacity='.7'/%3E%3Ccircle cx='50' cy='50' r='48.6' fill='none' stroke='url%28%23g%29' stroke-width='.9' opacity='.75'/%3E%3Cg fill='url%28%23g%29' stroke='%231a0408' stroke-width='.5'%3E%3Cpath d='M50 1.5 53 5 50 8.5 47 5z' transform='rotate%2830 50 50%29'/%3E%3Cpath d='M50 1.5 53 5 50 8.5 47 5z' transform='rotate%2860 50 50%29'/%3E%3Cpath d='M50 1.5 53 5 50 8.5 47 5z' transform='rotate%28120 50 50%29'/%3E%3Cpath d='M50 1.5 53 5 50 8.5 47 5z' transform='rotate%28150 50 50%29'/%3E%3Cpath d='M50 1.5 53 5 50 8.5 47 5z' transform='rotate%28210 50 50%29'/%3E%3Cpath d='M50 1.5 53 5 50 8.5 47 5z' transform='rotate%28240 50 50%29'/%3E%3Cpath d='M50 1.5 53 5 50 8.5 47 5z' transform='rotate%28300 50 50%29'/%3E%3Cpath d='M50 1.5 53 5 50 8.5 47 5z' transform='rotate%28330 50 50%29'/%3E%3C/g%3E%3Cpath d='M38 7.5Q44 4.5 50 4.5T62 7.5' transform='rotate%2845 50 50%29' fill='none' stroke='url%28%23g%29' stroke-width='1.2' opacity='.8'/%3E%3Cpath d='M38 7.5Q44 4.5 50 4.5T62 7.5' transform='rotate%28135 50 50%29' fill='none' stroke='url%28%23g%29' stroke-width='1.2' opacity='.8'/%3E%3Cpath d='M38 7.5Q44 4.5 50 4.5T62 7.5' transform='rotate%28225 50 50%29' fill='none' stroke='url%28%23g%29' stroke-width='1.2' opacity='.8'/%3E%3Cpath d='M38 7.5Q44 4.5 50 4.5T62 7.5' transform='rotate%28315 50 50%29' fill='none' stroke='url%28%23g%29' stroke-width='1.2' opacity='.8'/%3E%3Cg transform='rotate%280 50 50%29'%3E%3Cpath d='M50 -1 55.5 5 50 11 44.5 5z' fill='url%28%23g%29' stroke='%231a0408' stroke-width='.8'/%3E%3Cpath d='M50 2.6 52.2 5 50 7.4 47.8 5z' fill='%236a2aa0'/%3E%3C/g%3E%3Cg transform='rotate%2890 50 50%29'%3E%3Cpath d='M50 -1 55.5 5 50 11 44.5 5z' fill='url%28%23g%29' stroke='%231a0408' stroke-width='.8'/%3E%3Cpath d='M50 2.6 52.2 5 50 7.4 47.8 5z' fill='%236a2aa0'/%3E%3C/g%3E%3Cg transform='rotate%28180 50 50%29'%3E%3Cpath d='M50 -1 55.5 5 50 11 44.5 5z' fill='url%28%23g%29' stroke='%231a0408' stroke-width='.8'/%3E%3Cpath d='M50 2.6 52.2 5 50 7.4 47.8 5z' fill='%236a2aa0'/%3E%3C/g%3E%3Cg transform='rotate%28270 50 50%29'%3E%3Cpath d='M50 -1 55.5 5 50 11 44.5 5z' fill='url%28%23g%29' stroke='%231a0408' stroke-width='.8'/%3E%3Cpath d='M50 2.6 52.2 5 50 7.4 47.8 5z' fill='%236a2aa0'/%3E%3C/g%3E%3C/svg%3E")}
+/* ---- mesa no estilo do grimório: Almas engastadas (luz e trevas), runas de mana, botão de ação e ficha de ataque ---- */
+/* Almas: esfera presa num engaste de ouro (a sua) ou de ferro escuro (a do oponente) */
+.alma .orb{overflow:visible}
+.alma .orb::after{content:"";position:absolute;inset:-21%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-2 -2 104 104'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23fff1c4'/%3E%3Cstop offset='.5' stop-color='%23d9a94e'/%3E%3Cstop offset='1' stop-color='%237a5220'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='50' cy='50' r='45' fill='none' stroke='%231a0408' stroke-width='7'/%3E%3Ccircle cx='50' cy='50' r='45' fill='none' stroke='url%28%23g%29' stroke-width='4.5'/%3E%3Ccircle cx='50' cy='50' r='41' fill='none' stroke='url%28%23g%29' stroke-width='1' opacity='.7'/%3E%3Ccircle cx='50' cy='50' r='48.6' fill='none' stroke='url%28%23g%29' stroke-width='.9' opacity='.75'/%3E%3Cg fill='url%28%23g%29' stroke='%231a0408' stroke-width='.5'%3E%3Cpath d='M50 1.5 53 5 50 8.5 47 5z' transform='rotate%2830 50 50%29'/%3E%3Cpath d='M50 1.5 53 5 50 8.5 47 5z' transform='rotate%2860 50 50%29'/%3E%3Cpath d='M50 1.5 53 5 50 8.5 47 5z' transform='rotate%28120 50 50%29'/%3E%3Cpath d='M50 1.5 53 5 50 8.5 47 5z' transform='rotate%28150 50 50%29'/%3E%3Cpath d='M50 1.5 53 5 50 8.5 47 5z' transform='rotate%28210 50 50%29'/%3E%3Cpath d='M50 1.5 53 5 50 8.5 47 5z' transform='rotate%28240 50 50%29'/%3E%3Cpath d='M50 1.5 53 5 50 8.5 47 5z' transform='rotate%28300 50 50%29'/%3E%3Cpath d='M50 1.5 53 5 50 8.5 47 5z' transform='rotate%28330 50 50%29'/%3E%3C/g%3E%3Cpath d='M38 7.5Q44 4.5 50 4.5T62 7.5' transform='rotate%2845 50 50%29' fill='none' stroke='url%28%23g%29' stroke-width='1.2' opacity='.8'/%3E%3Cpath d='M38 7.5Q44 4.5 50 4.5T62 7.5' transform='rotate%28135 50 50%29' fill='none' stroke='url%28%23g%29' stroke-width='1.2' opacity='.8'/%3E%3Cpath d='M38 7.5Q44 4.5 50 4.5T62 7.5' transform='rotate%28225 50 50%29' fill='none' stroke='url%28%23g%29' stroke-width='1.2' opacity='.8'/%3E%3Cpath d='M38 7.5Q44 4.5 50 4.5T62 7.5' transform='rotate%28315 50 50%29' fill='none' stroke='url%28%23g%29' stroke-width='1.2' opacity='.8'/%3E%3Cg transform='rotate%280 50 50%29'%3E%3Cpath d='M50 -1 55.5 5 50 11 44.5 5z' fill='url%28%23g%29' stroke='%231a0408' stroke-width='.8'/%3E%3Cpath d='M50 2.6 52.2 5 50 7.4 47.8 5z' fill='%23b0182c'/%3E%3C/g%3E%3Cg transform='rotate%2890 50 50%29'%3E%3Cpath d='M50 -1 55.5 5 50 11 44.5 5z' fill='url%28%23g%29' stroke='%231a0408' stroke-width='.8'/%3E%3Cpath d='M50 2.6 52.2 5 50 7.4 47.8 5z' fill='%23b0182c'/%3E%3C/g%3E%3Cg transform='rotate%28180 50 50%29'%3E%3Cpath d='M50 -1 55.5 5 50 11 44.5 5z' fill='url%28%23g%29' stroke='%231a0408' stroke-width='.8'/%3E%3Cpath d='M50 2.6 52.2 5 50 7.4 47.8 5z' fill='%23b0182c'/%3E%3C/g%3E%3Cg transform='rotate%28270 50 50%29'%3E%3Cpath d='M50 -1 55.5 5 50 11 44.5 5z' fill='url%28%23g%29' stroke='%231a0408' stroke-width='.8'/%3E%3Cpath d='M50 2.6 52.2 5 50 7.4 47.8 5z' fill='%23b0182c'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;pointer-events:none;filter:drop-shadow(0 2px 3px #000c)}
+.alma.trevas .orb::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-2 -2 104 104'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23e6dcf2'/%3E%3Cstop offset='.5' stop-color='%238a7a9c'/%3E%3Cstop offset='1' stop-color='%232e2238'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='50' cy='50' r='45' fill='none' stroke='%231a0408' stroke-width='7'/%3E%3Ccircle cx='50' cy='50' r='45' fill='none' stroke='url%28%23g%29' stroke-width='4.5'/%3E%3Ccircle cx='50' cy='50' r='41' fill='none' stroke='url%28%23g%29' stroke-width='1' opacity='.7'/%3E%3Ccircle cx='50' cy='50' r='48.6' fill='none' stroke='url%28%23g%29' stroke-width='.9' opacity='.75'/%3E%3Cg fill='url%28%23g%29' stroke='%231a0408' stroke-width='.5'%3E%3Cpath d='M50 1.5 53 5 50 8.5 47 5z' transform='rotate%2830 50 50%29'/%3E%3Cpath d='M50 1.5 53 5 50 8.5 47 5z' transform='rotate%2860 50 50%29'/%3E%3Cpath d='M50 1.5 53 5 50 8.5 47 5z' transform='rotate%28120 50 50%29'/%3E%3Cpath d='M50 1.5 53 5 50 8.5 47 5z' transform='rotate%28150 50 50%29'/%3E%3Cpath d='M50 1.5 53 5 50 8.5 47 5z' transform='rotate%28210 50 50%29'/%3E%3Cpath d='M50 1.5 53 5 50 8.5 47 5z' transform='rotate%28240 50 50%29'/%3E%3Cpath d='M50 1.5 53 5 50 8.5 47 5z' transform='rotate%28300 50 50%29'/%3E%3Cpath d='M50 1.5 53 5 50 8.5 47 5z' transform='rotate%28330 50 50%29'/%3E%3C/g%3E%3Cpath d='M38 7.5Q44 4.5 50 4.5T62 7.5' transform='rotate%2845 50 50%29' fill='none' stroke='url%28%23g%29' stroke-width='1.2' opacity='.8'/%3E%3Cpath d='M38 7.5Q44 4.5 50 4.5T62 7.5' transform='rotate%28135 50 50%29' fill='none' stroke='url%28%23g%29' stroke-width='1.2' opacity='.8'/%3E%3Cpath d='M38 7.5Q44 4.5 50 4.5T62 7.5' transform='rotate%28225 50 50%29' fill='none' stroke='url%28%23g%29' stroke-width='1.2' opacity='.8'/%3E%3Cpath d='M38 7.5Q44 4.5 50 4.5T62 7.5' transform='rotate%28315 50 50%29' fill='none' stroke='url%28%23g%29' stroke-width='1.2' opacity='.8'/%3E%3Cg transform='rotate%280 50 50%29'%3E%3Cpath d='M50 -1 55.5 5 50 11 44.5 5z' fill='url%28%23g%29' stroke='%231a0408' stroke-width='.8'/%3E%3Cpath d='M50 2.6 52.2 5 50 7.4 47.8 5z' fill='%236a2aa0'/%3E%3C/g%3E%3Cg transform='rotate%2890 50 50%29'%3E%3Cpath d='M50 -1 55.5 5 50 11 44.5 5z' fill='url%28%23g%29' stroke='%231a0408' stroke-width='.8'/%3E%3Cpath d='M50 2.6 52.2 5 50 7.4 47.8 5z' fill='%236a2aa0'/%3E%3C/g%3E%3Cg transform='rotate%28180 50 50%29'%3E%3Cpath d='M50 -1 55.5 5 50 11 44.5 5z' fill='url%28%23g%29' stroke='%231a0408' stroke-width='.8'/%3E%3Cpath d='M50 2.6 52.2 5 50 7.4 47.8 5z' fill='%236a2aa0'/%3E%3C/g%3E%3Cg transform='rotate%28270 50 50%29'%3E%3Cpath d='M50 -1 55.5 5 50 11 44.5 5z' fill='url%28%23g%29' stroke='%231a0408' stroke-width='.8'/%3E%3Cpath d='M50 2.6 52.2 5 50 7.4 47.8 5z' fill='%236a2aa0'/%3E%3C/g%3E%3C/svg%3E")}
+.alma.luz .orb{box-shadow:0 0 10px 3px #fff6cf80,0 0 22px 6px #ffe99b33,inset 0 0 8px #fff}
+.alma.trevas .orb{box-shadow:0 0 12px 4px #3a146baa,inset 0 0 10px #000}
+.mesa .hud .alma{gap:calc(var(--uh) * .22);padding-left:calc(var(--uh) * .16)}
+.mesa .hud .alma .orb{width:calc(var(--uh) * .62);height:calc(var(--uh) * .62)}
+.mesa .hud .alma b{font-size:max(20px,calc(var(--uh) * .36))}
+.alma>span{display:flex;flex-direction:column;align-items:center;line-height:1}
+.alma>span small{display:none}
+.alma b{font:400 max(20px,calc(var(--uh,60px) * .34))/1 var(--display);-webkit-background-clip:text;background-clip:text;color:transparent;padding:0 2px}
+.alma.luz b{background-image:linear-gradient(180deg,#fffbea,#f6d98e 50%,#b8802c);filter:drop-shadow(0 2px 0 #1a0408) drop-shadow(0 0 6px #ffcf6a66)}
+.alma.trevas b{background-image:linear-gradient(180deg,#f1e8ff,#b9a0d8 50%,#5a3a80);filter:drop-shadow(0 2px 0 #08020c) drop-shadow(0 0 6px #8a4cff66)}
+
+/* mana: cada cristal é a runa de Mana (azul = mana; lilás = reserva para magias) */
+.gems i,.mesa .gems i,.recursos .gems i,.simbolo .gems i{rotate:0deg;border:0;border-radius:0;box-shadow:none;background:#d3a85c38;
+  -webkit-mask:var(--runa-mana) center/contain no-repeat;mask:var(--runa-mana) center/contain no-repeat}
+.recursos .gems{--rs:max(15px,calc(var(--uh) * .2));display:grid;grid-template-columns:auto repeat(5,var(--rs));grid-auto-rows:var(--rs);gap:0 1px;align-items:center;justify-content:center}
+.recursos .gems i{width:var(--rs);height:var(--rs);margin:0}
+.recursos .gems.duas .gn{grid-row:span 2}
+.gems.azul i.on{background:linear-gradient(180deg,#f2f9ff,#8cc6ff 45%,#3a7bff)}
+.gems.roxa i.on{background:linear-gradient(180deg,#fbf6ff,#cfb0ff 45%,#8a52e0)}
+.gems.azul:has(i.on){filter:drop-shadow(0 0 3px #4a90ffaa)}.gems.roxa:has(i.on){filter:drop-shadow(0 0 3px #a070ffaa)}
+.recursos .gems .gn{font:400 max(15px,calc(var(--uh) * .2))/1 var(--display);margin-right:5px}
+.simbolo .gems i{width:14px;height:14px}
+
+/* botão de ação: esmalte com engaste de ouro e a runa de Mana gravada ao fundo */
+.orbe{position:relative;isolation:isolate;border:0!important;overflow:visible}
+.orbe::before{content:"";position:absolute;inset:-13%;z-index:-1;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-2 -2 104 104'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23fff1c4'/%3E%3Cstop offset='.5' stop-color='%23d9a94e'/%3E%3Cstop offset='1' stop-color='%237a5220'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='50' cy='50' r='45' fill='none' stroke='%231a0408' stroke-width='7'/%3E%3Ccircle cx='50' cy='50' r='45' fill='none' stroke='url%28%23g%29' stroke-width='4.5'/%3E%3Ccircle cx='50' cy='50' r='41' fill='none' stroke='url%28%23g%29' stroke-width='1' opacity='.7'/%3E%3Ccircle cx='50' cy='50' r='48.6' fill='none' stroke='url%28%23g%29' stroke-width='.9' opacity='.75'/%3E%3Cg fill='url%28%23g%29' stroke='%231a0408' stroke-width='.5'%3E%3Cpath d='M50 1.5 53 5 50 8.5 47 5z' transform='rotate%2830 50 50%29'/%3E%3Cpath d='M50 1.5 53 5 50 8.5 47 5z' transform='rotate%2860 50 50%29'/%3E%3Cpath d='M50 1.5 53 5 50 8.5 47 5z' transform='rotate%28120 50 50%29'/%3E%3Cpath d='M50 1.5 53 5 50 8.5 47 5z' transform='rotate%28150 50 50%29'/%3E%3Cpath d='M50 1.5 53 5 50 8.5 47 5z' transform='rotate%28210 50 50%29'/%3E%3Cpath d='M50 1.5 53 5 50 8.5 47 5z' transform='rotate%28240 50 50%29'/%3E%3Cpath d='M50 1.5 53 5 50 8.5 47 5z' transform='rotate%28300 50 50%29'/%3E%3Cpath d='M50 1.5 53 5 50 8.5 47 5z' transform='rotate%28330 50 50%29'/%3E%3C/g%3E%3Cpath d='M38 7.5Q44 4.5 50 4.5T62 7.5' transform='rotate%2845 50 50%29' fill='none' stroke='url%28%23g%29' stroke-width='1.2' opacity='.8'/%3E%3Cpath d='M38 7.5Q44 4.5 50 4.5T62 7.5' transform='rotate%28135 50 50%29' fill='none' stroke='url%28%23g%29' stroke-width='1.2' opacity='.8'/%3E%3Cpath d='M38 7.5Q44 4.5 50 4.5T62 7.5' transform='rotate%28225 50 50%29' fill='none' stroke='url%28%23g%29' stroke-width='1.2' opacity='.8'/%3E%3Cpath d='M38 7.5Q44 4.5 50 4.5T62 7.5' transform='rotate%28315 50 50%29' fill='none' stroke='url%28%23g%29' stroke-width='1.2' opacity='.8'/%3E%3Cg transform='rotate%280 50 50%29'%3E%3Cpath d='M50 -1 55.5 5 50 11 44.5 5z' fill='url%28%23g%29' stroke='%231a0408' stroke-width='.8'/%3E%3Cpath d='M50 2.6 52.2 5 50 7.4 47.8 5z' fill='%23b0182c'/%3E%3C/g%3E%3Cg transform='rotate%2890 50 50%29'%3E%3Cpath d='M50 -1 55.5 5 50 11 44.5 5z' fill='url%28%23g%29' stroke='%231a0408' stroke-width='.8'/%3E%3Cpath d='M50 2.6 52.2 5 50 7.4 47.8 5z' fill='%23b0182c'/%3E%3C/g%3E%3Cg transform='rotate%28180 50 50%29'%3E%3Cpath d='M50 -1 55.5 5 50 11 44.5 5z' fill='url%28%23g%29' stroke='%231a0408' stroke-width='.8'/%3E%3Cpath d='M50 2.6 52.2 5 50 7.4 47.8 5z' fill='%23b0182c'/%3E%3C/g%3E%3Cg transform='rotate%28270 50 50%29'%3E%3Cpath d='M50 -1 55.5 5 50 11 44.5 5z' fill='url%28%23g%29' stroke='%231a0408' stroke-width='.8'/%3E%3Cpath d='M50 2.6 52.2 5 50 7.4 47.8 5z' fill='%23b0182c'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;pointer-events:none;filter:drop-shadow(0 4px 8px #000c)}
+.orbe::after{content:"";position:absolute;inset:18%;z-index:-1;background:#ffffff;opacity:.08;-webkit-mask:var(--runa-mana) center/contain no-repeat;mask:var(--runa-mana) center/contain no-repeat;pointer-events:none}
+.mesa .actions button.orbe,.orbe.ativo{background:radial-gradient(circle at 40% 30%,#8cbcff,#2459d6 55%,#0e2466);color:#fff;text-shadow:0 1px 2px #001040,0 0 8px #9cc8ff;
+  box-shadow:inset 0 0 0 2px #0a1430,inset 0 0 18px #ffffff55,0 0 22px #3a7bff77;animation:orbe2 2.4s ease-in-out infinite}
+@keyframes orbe2{50%{box-shadow:inset 0 0 0 2px #0a1430,inset 0 0 22px #ffffff77,0 0 34px #5a9bffaa}}
+.orbe.apagado{background:radial-gradient(circle at 40% 30%,#4e3a40,#20141a 60%,#0e0609);color:#d8c6a8;box-shadow:inset 0 0 0 2px #0a0406,inset 0 0 18px #000c}
+.orbe.apagado::before{filter:grayscale(.6) brightness(.75) drop-shadow(0 4px 8px #000c)}
+.orbe-demo-btn{position:relative;isolation:isolate;border:0}
+.orbe-demo-btn::before{content:"";position:absolute;inset:-14%;z-index:-1;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-2 -2 104 104'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23fff1c4'/%3E%3Cstop offset='.5' stop-color='%23d9a94e'/%3E%3Cstop offset='1' stop-color='%237a5220'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='50' cy='50' r='45' fill='none' stroke='%231a0408' stroke-width='7'/%3E%3Ccircle cx='50' cy='50' r='45' fill='none' stroke='url%28%23g%29' stroke-width='4.5'/%3E%3Ccircle cx='50' cy='50' r='41' fill='none' stroke='url%28%23g%29' stroke-width='1' opacity='.7'/%3E%3Ccircle cx='50' cy='50' r='48.6' fill='none' stroke='url%28%23g%29' stroke-width='.9' opacity='.75'/%3E%3Cg fill='url%28%23g%29' stroke='%231a0408' stroke-width='.5'%3E%3Cpath d='M50 1.5 53 5 50 8.5 47 5z' transform='rotate%2830 50 50%29'/%3E%3Cpath d='M50 1.5 53 5 50 8.5 47 5z' transform='rotate%2860 50 50%29'/%3E%3Cpath d='M50 1.5 53 5 50 8.5 47 5z' transform='rotate%28120 50 50%29'/%3E%3Cpath d='M50 1.5 53 5 50 8.5 47 5z' transform='rotate%28150 50 50%29'/%3E%3Cpath d='M50 1.5 53 5 50 8.5 47 5z' transform='rotate%28210 50 50%29'/%3E%3Cpath d='M50 1.5 53 5 50 8.5 47 5z' transform='rotate%28240 50 50%29'/%3E%3Cpath d='M50 1.5 53 5 50 8.5 47 5z' transform='rotate%28300 50 50%29'/%3E%3Cpath d='M50 1.5 53 5 50 8.5 47 5z' transform='rotate%28330 50 50%29'/%3E%3C/g%3E%3Cpath d='M38 7.5Q44 4.5 50 4.5T62 7.5' transform='rotate%2845 50 50%29' fill='none' stroke='url%28%23g%29' stroke-width='1.2' opacity='.8'/%3E%3Cpath d='M38 7.5Q44 4.5 50 4.5T62 7.5' transform='rotate%28135 50 50%29' fill='none' stroke='url%28%23g%29' stroke-width='1.2' opacity='.8'/%3E%3Cpath d='M38 7.5Q44 4.5 50 4.5T62 7.5' transform='rotate%28225 50 50%29' fill='none' stroke='url%28%23g%29' stroke-width='1.2' opacity='.8'/%3E%3Cpath d='M38 7.5Q44 4.5 50 4.5T62 7.5' transform='rotate%28315 50 50%29' fill='none' stroke='url%28%23g%29' stroke-width='1.2' opacity='.8'/%3E%3Cg transform='rotate%280 50 50%29'%3E%3Cpath d='M50 -1 55.5 5 50 11 44.5 5z' fill='url%28%23g%29' stroke='%231a0408' stroke-width='.8'/%3E%3Cpath d='M50 2.6 52.2 5 50 7.4 47.8 5z' fill='%23b0182c'/%3E%3C/g%3E%3Cg transform='rotate%2890 50 50%29'%3E%3Cpath d='M50 -1 55.5 5 50 11 44.5 5z' fill='url%28%23g%29' stroke='%231a0408' stroke-width='.8'/%3E%3Cpath d='M50 2.6 52.2 5 50 7.4 47.8 5z' fill='%23b0182c'/%3E%3C/g%3E%3Cg transform='rotate%28180 50 50%29'%3E%3Cpath d='M50 -1 55.5 5 50 11 44.5 5z' fill='url%28%23g%29' stroke='%231a0408' stroke-width='.8'/%3E%3Cpath d='M50 2.6 52.2 5 50 7.4 47.8 5z' fill='%23b0182c'/%3E%3C/g%3E%3Cg transform='rotate%28270 50 50%29'%3E%3Cpath d='M50 -1 55.5 5 50 11 44.5 5z' fill='url%28%23g%29' stroke='%231a0408' stroke-width='.8'/%3E%3Cpath d='M50 2.6 52.2 5 50 7.4 47.8 5z' fill='%23b0182c'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat}
+.orbe-demo{position:relative}
+.orbe-demo::after{content:"";position:absolute;inset:-21%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-2 -2 104 104'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23fff1c4'/%3E%3Cstop offset='.5' stop-color='%23d9a94e'/%3E%3Cstop offset='1' stop-color='%237a5220'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='50' cy='50' r='45' fill='none' stroke='%231a0408' stroke-width='7'/%3E%3Ccircle cx='50' cy='50' r='45' fill='none' stroke='url%28%23g%29' stroke-width='4.5'/%3E%3Ccircle cx='50' cy='50' r='41' fill='none' stroke='url%28%23g%29' stroke-width='1' opacity='.7'/%3E%3Ccircle cx='50' cy='50' r='48.6' fill='none' stroke='url%28%23g%29' stroke-width='.9' opacity='.75'/%3E%3Cg fill='url%28%23g%29' stroke='%231a0408' stroke-width='.5'%3E%3Cpath d='M50 1.5 53 5 50 8.5 47 5z' transform='rotate%2830 50 50%29'/%3E%3Cpath d='M50 1.5 53 5 50 8.5 47 5z' transform='rotate%2860 50 50%29'/%3E%3Cpath d='M50 1.5 53 5 50 8.5 47 5z' transform='rotate%28120 50 50%29'/%3E%3Cpath d='M50 1.5 53 5 50 8.5 47 5z' transform='rotate%28150 50 50%29'/%3E%3Cpath d='M50 1.5 53 5 50 8.5 47 5z' transform='rotate%28210 50 50%29'/%3E%3Cpath d='M50 1.5 53 5 50 8.5 47 5z' transform='rotate%28240 50 50%29'/%3E%3Cpath d='M50 1.5 53 5 50 8.5 47 5z' transform='rotate%28300 50 50%29'/%3E%3Cpath d='M50 1.5 53 5 50 8.5 47 5z' transform='rotate%28330 50 50%29'/%3E%3C/g%3E%3Cpath d='M38 7.5Q44 4.5 50 4.5T62 7.5' transform='rotate%2845 50 50%29' fill='none' stroke='url%28%23g%29' stroke-width='1.2' opacity='.8'/%3E%3Cpath d='M38 7.5Q44 4.5 50 4.5T62 7.5' transform='rotate%28135 50 50%29' fill='none' stroke='url%28%23g%29' stroke-width='1.2' opacity='.8'/%3E%3Cpath d='M38 7.5Q44 4.5 50 4.5T62 7.5' transform='rotate%28225 50 50%29' fill='none' stroke='url%28%23g%29' stroke-width='1.2' opacity='.8'/%3E%3Cpath d='M38 7.5Q44 4.5 50 4.5T62 7.5' transform='rotate%28315 50 50%29' fill='none' stroke='url%28%23g%29' stroke-width='1.2' opacity='.8'/%3E%3Cg transform='rotate%280 50 50%29'%3E%3Cpath d='M50 -1 55.5 5 50 11 44.5 5z' fill='url%28%23g%29' stroke='%231a0408' stroke-width='.8'/%3E%3Cpath d='M50 2.6 52.2 5 50 7.4 47.8 5z' fill='%23b0182c'/%3E%3C/g%3E%3Cg transform='rotate%2890 50 50%29'%3E%3Cpath d='M50 -1 55.5 5 50 11 44.5 5z' fill='url%28%23g%29' stroke='%231a0408' stroke-width='.8'/%3E%3Cpath d='M50 2.6 52.2 5 50 7.4 47.8 5z' fill='%23b0182c'/%3E%3C/g%3E%3Cg transform='rotate%28180 50 50%29'%3E%3Cpath d='M50 -1 55.5 5 50 11 44.5 5z' fill='url%28%23g%29' stroke='%231a0408' stroke-width='.8'/%3E%3Cpath d='M50 2.6 52.2 5 50 7.4 47.8 5z' fill='%23b0182c'/%3E%3C/g%3E%3Cg transform='rotate%28270 50 50%29'%3E%3Cpath d='M50 -1 55.5 5 50 11 44.5 5z' fill='url%28%23g%29' stroke='%231a0408' stroke-width='.8'/%3E%3Cpath d='M50 2.6 52.2 5 50 7.4 47.8 5z' fill='%23b0182c'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat}
+.orbe-demo.trevas::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-2 -2 104 104'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23e6dcf2'/%3E%3Cstop offset='.5' stop-color='%238a7a9c'/%3E%3Cstop offset='1' stop-color='%232e2238'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='50' cy='50' r='45' fill='none' stroke='%231a0408' stroke-width='7'/%3E%3Ccircle cx='50' cy='50' r='45' fill='none' stroke='url%28%23g%29' stroke-width='4.5'/%3E%3Ccircle cx='50' cy='50' r='41' fill='none' stroke='url%28%23g%29' stroke-width='1' opacity='.7'/%3E%3Ccircle cx='50' cy='50' r='48.6' fill='none' stroke='url%28%23g%29' stroke-width='.9' opacity='.75'/%3E%3Cg fill='url%28%23g%29' stroke='%231a0408' stroke-width='.5'%3E%3Cpath d='M50 1.5 53 5 50 8.5 47 5z' transform='rotate%2830 50 50%29'/%3E%3Cpath d='M50 1.5 53 5 50 8.5 47 5z' transform='rotate%2860 50 50%29'/%3E%3Cpath d='M50 1.5 53 5 50 8.5 47 5z' transform='rotate%28120 50 50%29'/%3E%3Cpath d='M50 1.5 53 5 50 8.5 47 5z' transform='rotate%28150 50 50%29'/%3E%3Cpath d='M50 1.5 53 5 50 8.5 47 5z' transform='rotate%28210 50 50%29'/%3E%3Cpath d='M50 1.5 53 5 50 8.5 47 5z' transform='rotate%28240 50 50%29'/%3E%3Cpath d='M50 1.5 53 5 50 8.5 47 5z' transform='rotate%28300 50 50%29'/%3E%3Cpath d='M50 1.5 53 5 50 8.5 47 5z' transform='rotate%28330 50 50%29'/%3E%3C/g%3E%3Cpath d='M38 7.5Q44 4.5 50 4.5T62 7.5' transform='rotate%2845 50 50%29' fill='none' stroke='url%28%23g%29' stroke-width='1.2' opacity='.8'/%3E%3Cpath d='M38 7.5Q44 4.5 50 4.5T62 7.5' transform='rotate%28135 50 50%29' fill='none' stroke='url%28%23g%29' stroke-width='1.2' opacity='.8'/%3E%3Cpath d='M38 7.5Q44 4.5 50 4.5T62 7.5' transform='rotate%28225 50 50%29' fill='none' stroke='url%28%23g%29' stroke-width='1.2' opacity='.8'/%3E%3Cpath d='M38 7.5Q44 4.5 50 4.5T62 7.5' transform='rotate%28315 50 50%29' fill='none' stroke='url%28%23g%29' stroke-width='1.2' opacity='.8'/%3E%3Cg transform='rotate%280 50 50%29'%3E%3Cpath d='M50 -1 55.5 5 50 11 44.5 5z' fill='url%28%23g%29' stroke='%231a0408' stroke-width='.8'/%3E%3Cpath d='M50 2.6 52.2 5 50 7.4 47.8 5z' fill='%236a2aa0'/%3E%3C/g%3E%3Cg transform='rotate%2890 50 50%29'%3E%3Cpath d='M50 -1 55.5 5 50 11 44.5 5z' fill='url%28%23g%29' stroke='%231a0408' stroke-width='.8'/%3E%3Cpath d='M50 2.6 52.2 5 50 7.4 47.8 5z' fill='%236a2aa0'/%3E%3C/g%3E%3Cg transform='rotate%28180 50 50%29'%3E%3Cpath d='M50 -1 55.5 5 50 11 44.5 5z' fill='url%28%23g%29' stroke='%231a0408' stroke-width='.8'/%3E%3Cpath d='M50 2.6 52.2 5 50 7.4 47.8 5z' fill='%236a2aa0'/%3E%3C/g%3E%3Cg transform='rotate%28270 50 50%29'%3E%3Cpath d='M50 -1 55.5 5 50 11 44.5 5z' fill='url%28%23g%29' stroke='%231a0408' stroke-width='.8'/%3E%3Cpath d='M50 2.6 52.2 5 50 7.4 47.8 5z' fill='%236a2aa0'/%3E%3C/g%3E%3C/svg%3E")}
+/* botões de confirmar/decidir (fora do orbe) seguem o metal dourado do grimório */
+.mesa .actions .secs button{border-radius:4px}
+
+/* ficha de ataque: o medalhão já vem desenhado (Fx.tokenIcon) */
+.token svg,.mesa .token svg,.recursos .token svg{background:none!important;border:0!important;border-radius:50%;padding:0!important;box-shadow:none}
+.token:not(.used) svg{filter:drop-shadow(0 0 6px #ff5a4a88) drop-shadow(0 3px 4px #000c)}
+.recursos .token svg{width:calc(var(--uh) * .62);height:calc(var(--uh) * .62)}
+.fx-token svg{background:none;border:0}
+
+/* molduras das unidades sem brilho (a carta fica mais nítida) */
+.unit::after{box-shadow:inset 0 0 0 1px #2a0508,inset 0 0 0 2.5px var(--el,#8b858f),inset 0 0 0 3.5px #2a0508cc}
+.unit::before{box-shadow:0 0 0 1px #2a0508}
+.unit.can::after{filter:none}
+.unit.can{box-shadow:0 0 0 1px #1a0408,0 3px 8px #000c}
+.unit.el-champ,.unit.camp,.unit.el-champ.can{box-shadow:0 0 0 1px #1a0408,0 0 0 2.5px #8a5a22,0 3px 10px #000c}
+
+/* ---- fim do bloco da mesa (gerado) ---- */
+
+/* aviso da música: placa de couro e ouro que desce da borda de cima, presa por correntes, com ondas sonoras */
+.musicatoast{position:fixed;left:50%;top:0;translate:-50% 0;z-index:40;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:3px;
+  min-width:min(300px,86vw);max-width:min(460px,90vw);padding:calc(10px + env(safe-area-inset-top,0px)) 34px 12px;border:1px solid #d3a85c;border-top:0;border-radius:0 0 14px 14px;
+  background-color:#2a0a12;background-image:var(--o-bl),var(--o-br),radial-gradient(120% 90% at 50% 0%,#7a0c1866,transparent 65%),linear-gradient(180deg,#14040af5,#3d0f1bf5);
+  background-repeat:no-repeat;background-position:left 4px bottom 4px,right 4px bottom 4px,0 0,0 0;background-size:26px 26px,26px 26px,auto,auto;
+  box-shadow:inset 0 0 0 3px #12040899,inset 0 0 0 4px #d3a85c44,0 10px 26px #000c;animation:mt-desce .55s cubic-bezier(.2,.9,.3,1.15) both;animation-name:mt-desce;font:inherit}
+.musicatoast.sai{animation:mt-sobe .5s ease-in both}
+@keyframes mt-desce{from{transform:translateY(-110%)}}
+@keyframes mt-sobe{to{transform:translateY(-115%)}}
+.musicatoast::after{content:"";position:absolute;left:50%;bottom:-11px;translate:-50% 0;width:min(220px,70%);height:20px;background:var(--divisor) center/contain no-repeat;filter:drop-shadow(0 2px 2px #000)}
+.mt-rotulo{font:400 10px var(--body);letter-spacing:.18em;text-transform:uppercase;color:#d3a85cbb}
+.musicatoast b{font:400 clamp(14px,2.2vw,19px)/1.2 var(--display);color:var(--ouro2);text-align:center;text-shadow:0 1px 2px #000,0 0 10px #d3a85c55;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mt-ondas{display:flex;align-items:center;justify-content:center;gap:3px;height:22px;margin-top:2px}
+.mt-ondas i{width:3px;height:100%;border-radius:2px;background:linear-gradient(180deg,#fff1c4,#d9a94e 50%,#fff1c4);box-shadow:0 0 4px #d3a85c88;transform:scaleY(.15);transition:transform 80ms linear}
+.mt-corrente{position:absolute;top:0;width:6px;height:calc(10px + env(safe-area-inset-top,0px));background:repeating-linear-gradient(180deg,#d9a94e 0 3px,#5a3a14 3px 5px)}
+.mt-corrente.e{left:16px}.mt-corrente.d{right:16px}
+@media (prefers-reduced-motion:reduce){.musicatoast,.musicatoast.sai{animation:none}}
+
+/* Alma: esfera centralizada e o número embaixo dela */
+@media (orientation:landscape) and (min-width:600px){
+  .mesa .hud .alma{flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--uh) * .14);padding:0;justify-self:center;width:100%}
+  .mesa .hud .alma .orb{width:calc(var(--uh) * .56);height:calc(var(--uh) * .56)}
+  .mesa .hud .alma b{font-size:max(18px,calc(var(--uh) * .3));line-height:.9}
+  .mesa>.hud.mine .alma{padding-top:calc(var(--uh) * .16)}
+  .mesa>.hud:not(.mine) .alma{padding-bottom:calc(var(--uh) * .04)}
+  /* a ficha de ataque não encosta no engaste do botão */
+  .recursos.deles .tokenslot{margin-bottom:calc(var(--uh) * .2)}
+  .recursos.meus .tokenslot{margin-top:calc(var(--uh) * .2)}
+}
+.fx-token{transform-style:preserve-3d;backface-visibility:visible}
+.fx-token{width:44px;height:44px;margin:-22px;background:none;box-shadow:none;filter:drop-shadow(0 0 10px #ffcf6baa) drop-shadow(0 4px 6px #000c)}
+.fx-token svg{width:100%;height:100%}
+
+/* ---- ajustes: baralho do oponente no painel dele, Alma dele com o número em cima, mão dele sem corte ---- */
+@media (orientation:landscape) and (min-width:600px){
+  .mesa>.hud:not(.mine) .deckpile{position:relative;top:auto;right:auto;grid-area:deck;align-self:start;justify-self:start;z-index:auto}
+  .mesa>.hud:not(.mine){grid-template-areas:"deck info" "alma alma";grid-template-columns:auto 1fr;align-content:space-between}
+  .mesa>.hud:not(.mine) .hinfo{grid-area:info;align-self:center}
+  .mesa>.hud:not(.mine) .alma{flex-direction:column-reverse;padding:0 0 calc(var(--uh) * .16)}
+  .mesa>.foehand:not(.aberta){left:calc(var(--uh) * .12 + var(--hc) * .14)}
+}
+
+/* ---- troca inicial: botões Substituir de couro e ouro, e o OK no engaste ---- */
+.mcard .troca{position:relative;border-radius:4px;border:1px solid #a87a3c;color:#f1e3cc;font:400 clamp(11px,1.6vw,16px) var(--display);letter-spacing:.1em;
+  background:linear-gradient(180deg,#5a1420,#2a0810);box-shadow:inset 0 0 0 2px #12040888,inset 0 1px 0 #ffffff22,0 3px 8px #000a}
+.mcard .troca::before,.mcard .troca::after{content:"";position:absolute;top:50%;width:7px;height:7px;rotate:45deg;translate:0 -50%;background:#d3a85c;box-shadow:0 0 0 1px #1a0408}
+.mcard .troca::before{left:10px}.mcard .troca::after{right:10px}
+.mcard .troca:hover{border-color:#f0d08a}
+.mcard .troca.on{background:linear-gradient(180deg,#fff1c4,#d9a94e 45%,#8a5a22);color:#2a0a10;border-color:#fff1c4}
+.mcard .troca.on::before,.mcard .troca.on::after{background:#7a0c18}
+button.okbtn,button.okbtn.main{isolation:isolate;border:0!important;overflow:visible;font-family:var(--display);
+  background:radial-gradient(circle at 40% 30%,#8cbcff,#2459d6 55%,#0e2466);box-shadow:inset 0 0 0 2px #0a1430,inset 0 0 18px #ffffff55,0 0 24px #3a7bff77}
+button.okbtn::before{content:"";position:absolute;inset:-13%;z-index:-1;background:var(--anel-ouro) center/contain no-repeat;pointer-events:none;filter:drop-shadow(0 4px 8px #000c)}
+button.okbtn::after{content:"";position:absolute;inset:18%;z-index:-1;background:#fff;opacity:.08;-webkit-mask:var(--runa-mana) center/contain no-repeat;mask:var(--runa-mana) center/contain no-repeat}
+
+/* ---- VS no estilo do grimório ---- */
+.intro.vs{background:#0c0306}
+.lado .faixa.moldurado{background-color:#2a0a12d9;background-image:var(--o-tl),var(--o-tr),var(--o-bl),var(--o-br),radial-gradient(120% 70% at 50% 0%,rgba(160,28,44,.4),transparent 62%),linear-gradient(180deg,#3d0f1bd9,#14040ae6);
+  background-repeat:no-repeat;background-position:left 4px top 4px,right 4px top 4px,left 4px bottom 4px,right 4px bottom 4px,0 0,0 0;background-size:34px 34px,34px 34px,34px 34px,34px 34px,auto,auto;
+  border:1px solid #a87a3c;border-radius:6px;box-shadow:inset 0 0 0 4px #12040899,inset 0 0 0 5px #d3a85c38,0 10px 30px #000c}
+.lado .retrato{position:relative;overflow:visible;border:0;background:radial-gradient(circle,#2a0a12,#05020a)}
+.lado .retrato img{border-radius:50%}
+.lado .retrato::after{content:"";position:absolute;inset:-14%;background:var(--anel-ouro) center/contain no-repeat;filter:drop-shadow(0 3px 6px #000)}
+.lado.dir .retrato::after{background-image:var(--anel-ferro)}
+.lado .faixa h3{font:400 clamp(20px,4.4vh,40px) var(--display);color:var(--ouro2);letter-spacing:.06em;text-shadow:0 2px 0 #000,0 0 12px #d3a85c44;padding-bottom:10px;background:var(--divisor) center bottom/min(240px,80%) 12px no-repeat}
+.lado .faixa .champs img{border-radius:6px;box-shadow:0 0 0 2px #d9a94e,0 0 0 3px #1a0408,0 8px 16px #000c}
+.lado .regs span{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(180deg,#3d0f1b,#1a050c);border:1px solid #a87a3c;border-radius:4px;color:#f1e3cc;font-family:var(--display);letter-spacing:.08em;padding:4px 12px 4px 6px}
+.lado .regs span svg{width:1.8em;height:1.8em;filter:drop-shadow(0 1px 2px #000)}
+.vsmark{background:radial-gradient(circle at 40% 30%,#b0182c,#4a0710 60%,#1a0408)!important;border:0!important;box-shadow:0 0 40px #b0182c88!important;overflow:visible}
+.vsmark::before{content:"";position:absolute;inset:-14%;background:var(--anel-ouro) center/contain no-repeat;filter:drop-shadow(0 4px 10px #000)}
+.vsmark b{position:relative;background:linear-gradient(180deg,#fffbea,#f6d98e 50%,#b8802c);-webkit-background-clip:text;background-clip:text;color:transparent!important;text-shadow:none!important;filter:drop-shadow(0 2px 0 #1a0408)}
+
+/* ---- dados de RPG: arremessados sobre uma mesa de couro, quicam rolando e param ---- */
+.dado .lv-title{font:400 clamp(24px,6vh,44px) var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--ouro2);text-shadow:0 2px 0 #000,0 0 14px #d3a85c55;padding-bottom:12px;background:var(--divisor) center bottom/min(260px,70%) 12px no-repeat}
+.dados.mesa-rpg{position:relative;padding:clamp(18px,5vh,44px) clamp(30px,8vw,90px);border-radius:50% / 40%;
+  background:radial-gradient(ellipse at 50% 40%,#5a1420,#2a0810 70%);border:2px solid #a87a3c;box-shadow:inset 0 0 0 6px #12040899,inset 0 0 0 7px #d3a85c55,inset 0 0 40px #000c,0 14px 40px #000c}
+.dado-lado{position:relative}
+.dado-lado .sombra{position:absolute;left:50%;top:calc(clamp(110px,26vh,170px) * .82);width:60%;height:14px;translate:-50% 0;border-radius:50%;background:radial-gradient(#000a,transparent 70%)}
+.dado-lado.jogado .d20{animation:arremesso-e 1.5s cubic-bezier(.25,.6,.35,1) both}
+.dado-lado.dele.jogado .d20{animation-name:arremesso-d}
+.dado-lado.jogado .sombra{animation:sombra-quica 1.5s cubic-bezier(.25,.6,.35,1) both}
+@keyframes arremesso-e{0%{transform:translate(-40vw,30vh) scale(.5)}30%{transform:translate(-8vw,-14vh) scale(1.15)}48%{transform:translate(-2vw,0) scale(1)}62%{transform:translate(1vw,-5vh) scale(1.05)}76%{transform:translate(2vw,0)}86%{transform:translate(1vw,-1.2vh)}100%{transform:none}}
+@keyframes arremesso-d{0%{transform:translate(40vw,-30vh) scale(.5)}30%{transform:translate(8vw,-14vh) scale(1.15)}48%{transform:translate(2vw,0) scale(1)}62%{transform:translate(-1vw,-5vh) scale(1.05)}76%{transform:translate(-2vw,0)}86%{transform:translate(-1vw,-1.2vh)}100%{transform:none}}
+@keyframes sombra-quica{0%{opacity:0;scale:.3}30%{opacity:.4;scale:.6}48%{opacity:1;scale:1}62%{opacity:.6;scale:.8}76%{opacity:1;scale:1}86%{scale:.95}100%{opacity:1;scale:1}}
+.d20.d3.rolando .ico{animation:tomba-rpg 1.5s cubic-bezier(.2,.6,.3,1) both}
+@keyframes tomba-rpg{from{transform:scale(var(--z)) rotateX(900deg) rotateY(1260deg) rotateZ(240deg)}to{transform:scale(var(--z)) rotateX(0) rotateY(0) rotateZ(0)}}
+.ico .fc{box-shadow:inset 0 0 0 1px #d3a85c}
+.ico.luz .fc{background:linear-gradient(160deg,#fffaf0,#f1dca0 55%,#b98a3e)}
+.ico.trevas .fc{background:linear-gradient(160deg,#5a3a80,#241038 60%,#0a0412)}
+.ico .fc::after{content:"";position:absolute;inset:0;clip-path:polygon(0 100%,100% 100%,50% 0,50% 5%,4% 97%,96% 97%,50% 5%);background:linear-gradient(#fff1c4,#a87a3c)}
+.ico.trevas .fc::after{background:linear-gradient(#e6dcf2,#7a5aa0)}
+.ico .fc b,.ico .fc em{font-family:var(--display)!important}
+.d20.d3.venceu{filter:drop-shadow(0 0 16px #ffcf6a)}
+@media (prefers-reduced-motion:reduce){.dado-lado.jogado .d20,.dado-lado.jogado .sombra,.d20.d3.rolando .ico{animation:none}}
+.dado{background:radial-gradient(ellipse at 50% 50%,#2a0810e6,#0a0306f2)}
+
+/* ---- números de ataque e vida um pouco mais altos (a moldura tapava a base) ---- */
+@media (orientation:landscape) and (min-width:600px){
+  .mesa .unit .stat{line-height:calc(var(--uh) * .165)}
+  .mesa .lane>.unit .stat{line-height:calc(var(--lh) * .165)}
+}
+.unit .stat.p::after{top:42%}
+
+/* ---- VS: a arte de fundo numa camada própria, que vira para os dois se encararem ---- */
+.lado[style*="--arte"]{background:#0c0306}
+.lado[style*="--arte"]::before{content:"";position:absolute;inset:0;background:var(--arte) center 20%/cover;z-index:0}
+.lado.vira::before{transform:scaleX(-1)}
+.lado[style*="--arte"]::after{content:"";position:absolute;inset:0;z-index:0;background:linear-gradient(90deg,#0007,#0000 35%,#0000 65%,#0007)}
+.lado .faixa{position:relative;z-index:1}
+
+/* ---- baralhos de cartas soltas, um pouco tortos e maiores; o meu sai do painel e fica ao lado do meu banco ---- */
+.deckpile .back{position:relative;z-index:3;rotate:-2deg;box-shadow:0 2px 0 #1a0b10,0 3px 0 #6d5230,0 6px 12px #000b}
+.deckpile .sob{position:absolute;inset:0;z-index:1;border-radius:4px;background-size:cover;background-position:center;box-shadow:0 2px 6px #000a;border:1px solid #2a0a10}
+.deckpile .s1{rotate:5deg;translate:3px 2px}
+.deckpile .s2{rotate:-8deg;translate:-4px 3px;z-index:0}
+.deckpile .s3{rotate:10deg;translate:5px 5px;z-index:-1}
+.deckpile b{z-index:4}
+@media (orientation:landscape) and (min-width:600px){
+  .mesa .deckpile{width:calc(var(--uh) * .62);height:calc(var(--uh) * .87)}
+  .mesa>.hud.mine{position:relative;overflow:visible}
+  .mesa>.hud.mine .deckpile{position:absolute;left:calc(100% + var(--uh) * .5);bottom:calc(var(--uh) * .14);z-index:5;margin:0}
+  .mesa>.hud.mine{grid-template-areas:"alma" "info"}
+  .mesa>.hud.mine .hinfo{justify-self:center;align-self:end;padding-bottom:calc(var(--uh) * .1)}
+}
+.fx-token{z-index:60}
+body.ficha-voa-0 [data-slot="0"] .token,body.ficha-voa-1 [data-slot="1"] .token{visibility:hidden}
+
+/* ---- baralho do oponente no alto à direita, de cabeça para baixo (espelho do meu) ---- */
+@media (orientation:landscape) and (min-width:600px){
+  .mesa>.hud:not(.mine){position:static;grid-template-areas:"info" "alma";grid-template-columns:1fr}
+  .mesa>.hud:not(.mine) .hinfo{justify-self:center}
+  .mesa>.hud:not(.mine) .deckpile{position:absolute;grid-area:auto;top:calc(var(--uh) * .12);left:auto;right:calc(max(124px,var(--uh) * 1.7 + 10px) + var(--uh) * .5);z-index:3;margin:0}
+  .mesa>.hud:not(.mine) .deckpile .back{rotate:182deg}
+  .mesa>.hud:not(.mine) .deckpile .s1{rotate:175deg;translate:-3px -2px}
+  .mesa>.hud:not(.mine) .deckpile .s2{rotate:188deg;translate:4px -3px}
+  .mesa>.hud:not(.mine) .deckpile .s3{rotate:170deg;translate:-5px -5px}
+  .mesa>.hud:not(.mine) .deckpile b{bottom:auto;top:-6px}
+  /* números das cartas em batalha mais para o centro da faixa */
+  .mesa .lane>.unit .stat{line-height:calc(var(--lh) * .14)}
+  .mesa .lane>.unit .stat.p{text-align:right;padding-right:14%}
+  .mesa .lane>.unit .stat.h{text-align:left;padding-left:14%}
+}
+
 /* ---------- ABERTURA: logotipo em fundo preto e "Verificando atualizações" (src/abertura.js) ---------- */
 #abertura{position:fixed;inset:0;z-index:9999;background:#000;color:#f4ece0;overflow:hidden;font-family:var(--body);transition:opacity .7s}
 #abertura.saindo{opacity:0;pointer-events:none}
@@ -1525,7 +1991,7 @@ button.okbtn,button.okbtn.main{background:radial-gradient(circle at 40% 30%,#6ea
 <body>
 <div id="app"></div>
 <script>
-const BUILD='3a34bbab';
+const BUILD='eccba172';
 const VERSAO={"numero": "0.1.0", "fase": "Alpha", "nome": "Alpha 0.1.0"};
 </script>
 <script>
@@ -1620,6 +2086,31 @@ const IMG_BACK="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBAUEB
   const deckable = () => Object.keys(CARDS)
     .filter(id => !CARDS[id].created)
     .sort((a, b) => CARDS[a].cost - CARDS[b].cost || CARDS[a].name.localeCompare(CARDS[b].name, 'pt'));
+
+  /* Código de compartilhamento: "AI1" + (quantidade + 2 letras de cada carta) + "." + nome (base64url).
+     As 2 letras vêm de um hash do id da carta; o teste garante que não há colisão entre as cartas da montagem. */
+  const cardHash = id => { let h = 2166136261; for (const ch of id) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } return (h % 1296).toString(36).padStart(2, '0'); };
+  const b64 = s => (typeof btoa === 'function' ? btoa(unescape(encodeURIComponent(s))) : Buffer.from(s, 'utf8').toString('base64')).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  const unb64 = s => { s = s.replace(/-/g, '+').replace(/_/g, '/'); return typeof atob === 'function' ? decodeURIComponent(escape(atob(s))) : Buffer.from(s, 'base64').toString('utf8'); };
+  function deckCode(cards, name) {
+    const body = Object.keys(cards).filter(id => cards[id] > 0).sort().map(id => cards[id] + cardHash(id)).join('');
+    return 'AI1' + body.toUpperCase() + (name ? '.' + b64(String(name).slice(0, 40)) : '');
+  }
+  function fromCode(code) {
+    const m = /^AI1([0-9A-Z]+)(?:\.([A-Za-z0-9_-]+))?$/.exec(String(code || '').trim().replace(/\s+/g, ''));
+    if (!m || m[1].length % 3) return null;
+    const byHash = {};
+    for (const id of deckable()) byHash[cardHash(id)] = id;
+    const cards = {};
+    for (let i = 0; i < m[1].length; i += 3) {
+      const n = +m[1][i], id = byHash[m[1].slice(i + 1, i + 3).toLowerCase()];
+      if (!id || !(n >= 1 && n <= 9)) return null;
+      cards[id] = n;
+    }
+    let name = '';
+    try { name = m[2] ? unb64(m[2]) : ''; } catch (e) { name = ''; }
+    return { cards, name };
+  }
 
   function checkDeck(deck) {
     let total = 0, champions = 0;
@@ -2846,7 +3337,7 @@ const IMG_BACK="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBAUEB
 
   const Engine = {
     viewFor,
-    RULES, CARDS, MUNITIONS, DEFAULT_DECK, PRESETS, REGIONS, LEVEL, regionsOf, forcedBlocks, hasToken, deckable, checkDeck, createGame, apply, whoActs, context, idleActions, canDoAnything,
+    RULES, CARDS, MUNITIONS, DEFAULT_DECK, PRESETS, REGIONS, LEVEL, regionsOf, deckCode, fromCode, cardHash, forcedBlocks, hasToken, deckable, checkDeck, createGame, apply, whoActs, context, idleActions, canDoAnything,
     canPlay, canAttack, canBlock, lockCost, power, health, maxHealth, costOf, findUnit, isUnitCard,
     _internal: { makeUnit, makeCard, run, autoAdvance, giveBarrier }
   };
@@ -3346,6 +3837,83 @@ const SFX_DATA={"cuckoo": "SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAAAAAA
 const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u00c9bano", "src": "audio/abertura-flecha-de-ebano.mp3"}, {"name": "Adrien x Timur (guerra)", "src": "audio/adrien-x-timur.mp3"}, {"name": "Batalha contra Lavoisier", "src": "audio/batalha-lavoisier.mp3"}, {"name": "Lord of Ashes: Batalha Final no Continente Voador", "src": "audio/lord-of-ashes.mp3"}, {"name": "Tema de Minerva", "src": "audio/tema-minerva.mp3"}, {"name": "Tema de Naim", "src": "audio/tema-naim.mp3"}, {"name": "Tema de Rudiguer", "src": "audio/tema-rudiguer.mp3"}, {"name": "Tema de Strivenhart", "src": "audio/tema-strivenhart.mp3"}, {"name": "You Wanted This", "src": "audio/you-wanted-this.mp3"}]};
 </script>
 <script>
+/* Runas de mana (geradas por runas.py a partir de assets/runas; não editar à mão). */
+(function (root) {
+  const RUNAS = {
+    agua: 'data:image/png;base64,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',
+    ar: 'data:image/png;base64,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',
+    criacao: 'data:image/png;base64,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',
+    eletricidade: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAANBElEQVR42u2de5TVVRXHz29mYHg/B0FC8BEgPlIkAzVc0gN1hUW4UKsl0cPQspdFL7OsMF+VWC4rV2tFWpmmZotwpWU+SUQktAxCIhHwESCPAWWYuffTH+7fanc6vzv3zuvee+4+a82ae+/cmTu/s7+//fzufZyzZcuWLVu2bNmyZaucC0iAxHaitoReB/QDemkg2M70zGqogP+hzjl3pHNuPLDVOfdEkiQtQJIkCSaiyFW+fJ8BLAc2A98HxqTawXapNgAwDljJf9fvgcMMBLUFgouAVqBNQPBHYLzyE8wviNnzB/oA3xHhpyB4EjhVO4y2Y3Frgb7AFUBOtAHAS8DFQG8DQW2AoBdwrQj/gPILlgCHGAhqAwT9gJ+K4FuBvDx+WPkF9bZjcYNgKHCH8glSv+DP2jm0HYs0OyjfR0hI6INgJTDF0se1AYJDJEnkg+B5YK6BoDZAcDSwVoEgJ49fA76o3mcmIWIQTAPWi+BzCgQAi4EBBoL4QfBmYLWnCVIg3KnDRDMJ8YJggucT5JVfsAo4zcrKtQGCxzNAsAP4HNDHTEL8ILhf+QR4fsHtwASLEuIGwUHAz5Tw8/KVAmEd8B4rJsUNgj7A9R4IdEVxL3AZ0N9AEC8IGiUUxNMA2iT8DjjKooS4QXC1EnpbABDrgVlmEuItINUBFwL/LmAS9gCfTVnIpg0iA4E8ng78Sal/3yTkgVtSk2DaIMLGEmCw1Al2BISfaoXNwEJgkIEgQr9AUc6f9syA//ge4BgzCfFpg9RBPMzjFRAoKm0AzjKTEDe55O4ACPTzXX4a2bRBXCBoApZlgEDnDH4LHG/aIE4QjAGeUIRTvXTOYJOElP0MCPGAoF6+T5Y6gc8wCjmI9wGne93MZhYi0ASTpf0sZAL8cPFV4EZgkgEhPur5JcDGQOYwpA22AJcDB5tZiCtXMEkoZb4foLWBBsKTwHuVNjG+QQS5ggHANV4xKR+IFNoUI3kJcJyZhXj8gjrgAkkKZfkG/mtbgUs9s2AaoVILRa64YtJ44Eqx+Vkg8E3FX6WuMC4wA8nAUKmCLzSlDDgOWFrAQQwBYS3wpbR/0ZzFyigPDxYbn5QwuSw1C8OAmws4iGQ0q2wCfi7OYqNpg/KEeQOBsyTUOx3o20HfYBBwg0cuyRcJhBxwF/Am8xF6lg9wIvBLmTDyd2BeOmWkgyDoLZNKXvByBFlAyAdyCF8GxvpRiIGh61X++dI9nK5ndDt5J//2FOA2CQPJKCwVAsI6IaqYs9gNYVyDOGCpcFrk+zWKA5h0gXbpDZwpNn53Ef5B6Ofrge8Cp6U+ggGhc8IfCvxAqeQWNUzisK7qFfS9eeEfLitSG4R8hGYpP58BNBgQOpbFm6QYP3rC2Gpgclc3iurPVlnEhco/aE8b+FlFgH3SzvZuYGDAT6gzUITV8QxV2m1VG38fMLG7Y3APCFPE48+624sxDS3AH4D3A8MLAbAmweAVYD6kegBa1ab/CBjRUwkYTxv1k2hhXQEhFwOENjFf1wELJJ9wMjA6lLOIPrT0Nnm4DJVuDfQB/k/TRxkrjIcLv/DxEoFAgfe8KiHtYhmWkXQ2+1mNId4Jqukjr2Lx14AF5U69BtLJw4H5Mt6uFNOg3xfKNWwDbhVt8w7giChnJ3oqf56kWEObc7maO5xU2uknEqUsAJ4q4k5vz0z4v9cqeY8fdmXEU0kcvtFi19syhH+Dav9OKtV0qWtZKKq8MyufwWe8Og0nqxYEnpc/VZ0l4N8BrTJhfHApZd9yhFUBIIwFflJAxZeycirvcYsqPiXVKPh69Xy2Sun6s4B2yZ3Ur5iL9QVQrsOq9DWK3V7bQXMQcio3Sh4hqXaO3kDgq5IcCQl/AzBXbWS7wlePG4FjJfM2PQ0Xe+KO8eN34HhFSM13QvDPAzfJ9fSqZg+/EXiXJHGyPOFHgBNLvXMlPp8j2bYtAq6dwArJJ/TqThB4AG8QYd1bgvBDDuCLEg5PS9vZqvmuP0Ny6vs9Bk5OZchuKuVAKe9MotuUnSTgRV+qI45uyl80SkLnN2LC2hN+lte/TYB8Zur8VpXN9xg3TVKt21tgoMN64AOlnBqihF8P/Njb0Lz6alXzBSd3VQ4h4PSdIEI70E4YmJUs2icDMr8NzNRp4qrJAgY25STggUAlTdv7FR71OimRFTQGeC5QfAll3s7rCgB41zgI+IwimBainPuC3wmsEc13tlxLfVdm/hp60M4nSZLkX3/KWOfcPOfcxc65kc65nHv9AMl651xePX7UOXdBkiTrZFMp4TDJxDmHc26Qc26g/M3Q7yLv3euce7Er/JkkSfISncxyzl3onJshb8nJddV7n+/k/3POuU3Oucfk6xnn3Ebn3AtJkrQEPoeKPlwzIy36BeAfGWowpwY53QQc2tE7UmmAgyVqyAc0gDYBdxYbUhap2e5Rd3lWt5F+7SngK1JRHFDgdLWqVPXDgHPVkGefZq03Y7nE/707q+LUpl0dyJ7pzf9LStos5fMC15mq+5cyhBxy6l4Ru354lsCrKq73NuRQ4GtCzMi6GzQQ7tR8+s5euNICw+UQKl8DNEt00BHh13kh5jnAgxl2PqR9dsrwylk6dVu1Zd2Auj9bumUoQvAAv9Aqv6s2QYGgv0QSSyQMu07CqH6lOpfqbzYK7XyZ58BmCX4v8BDwLfHkh1V9GTegBicKN29/xgAGHwhrpIZ/UHdthAfMOk3CLLWGoJ6/TbqG9gd8GF/wO4VAOhsYVa40dLelNNUQpkvaaazMe710n/J58j0I1KJpVd51NgGLxHwQmFTuTyFbKvX6PrEIPvFeGwa8r4D984W/S5yesWUsxiQdMCENYudXBq4zF+D1PQR8JK1URtURJOSGU6TT5RGV3coXyG6l4d2Hq4X6rLKVIyWb2FrgbAKA7dJHOAsYEqPgR4qaX6EaIopht+RUIWdoodJsBfIPj1HaLWsU/QZJZ7/FK2fHRdQEPh7w5EshOf4tVf2VCgDPTzhLJa3aMu74q4A3Rt3mpezgOartqg1Kql+nX4sqtWde3fV9JX/RHFD56bXfDUyvCa6+AkAfaWzcUyLNWYPgAPB13TNfYRS0kZKTyMpXLJemjb7tMY1cxPz8mdK9Ugx9OSsMvB04spy2MhAavlP8Gy34VNO9IE7vqJqd+uHFw4OE5vx0CVx2X2s8C5xTjg317voxQi5tziCjPCcUtMQaN//fURoDfFrq+rsDQxazgJDeWQekWDPEb3Xqof9/rhSDCPQXprMFzreDKIvrkH0r8A3gsSKYL/7r9wJTu3uwUmAuYEvgaPqUb3ejcPcGWFduCXRrSZfOkU7ZAyVM2douTR7TuiOk8jiCv1aff8Ar2NwlIeBQE3zn6gO9hQS5qkRt8IoA4Yiu0gZK+FNUw6YeF79HytHnConEBN/F7VCLVQ6hkDZo8zJsn9eVwk6yg45RTmuLqk3cLKXhIdF32pYZCLMlG9heJjE0nHlOR8yCEn4vKVPrcPRhqdT1shFuPRdyHSHO1fYiqNAaIPvl98aXYhbU5w6QoUx7gZeloWK0Cb58Q5mnAld47dLFDGfeAFzkZeKSInsRJkk6+xRFw7K5O+Wc3yv+wXwZ+tBWwDT4WmIZcGpnnEQTfGVFDAPEA3+0HR8h5/ELrky5de3dzYp0aXd9BTuKwyWzuKYdH0E7iffrSaAm3DiAMAr4WMZsnRDFfLOYksRStnEBoQn4ZKDo1BY4Gr4VuB5oMhDEB4RxkhRamdFOpl97IG0oNXsfUQ5BETbOk3z9vgJ8/H/5ySPbzbiA0AC8XUUNIZOwT0gcvU0bxGsaDlbzebNYu7cCR5s2iHd0bJPw9tsK8Pa3At9Mj3ezcDG+9HIj8MGMSZxaG6wCzjRtEC9XcbSwjrcV0AZ7RRv0NxDE6xucFBg352cQ70grglEOWjbfgMGiDfZ5DCCtDR4EJliUEDdzea43kdPXBqs9HqKBIEIiyhQ5nCnLJLwoB0fXmV8Qb2tbf2lmedZrV9Ng+F56aJOBIN5IYaKcKppVZfxV2gJmIIjXQWyUQyabM9q/H9QFJdu9eB3EOcA/M3oCN6UFJXMM43YQj/VO/8x5U0vnW5gYv0kYJEMhdgdA0AycbyCoDZMwWx0Bq2cc7gbmWa6gNrTBTDXeXfMMXhNWUp2BIH4QTFejbv1pp4vkIAoDQOQl5olCOScwZXyhhYhxg6Be0dOXBo58bwZONxDUhiZokuwgaqwNwkccYSCoDRD0B671Jp60yWljjeYU1kYxqU7OHFipuAVbgE8AI22naqeYNBL4qHQ0t8h5AIuBo0wL1FZvwtEyaGKHaILLNOu4Gq6pwcRa/EqPaFPHtj0DXOWcW++cO9k519859wbgZTkir/KvycTaOY2QJAly7tBE59wI59wW59yzSZK02g7Vnm/QRyaN241Vy2NvbNmyZcuWLVu2bNmq6PUfHEtSmkLBKk4AAAAASUVORK5CYII=',
+    fogo: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAALF0lEQVR42u2df4wdVRXHz923i0vbpd1Cf4CQUqBKSiU1SpNCaS0KQiMgP9Q0Ea1BUKJBjVQaQ6oJIAZESBR/gPUHWA3YiKQRUWgqojElQUqLiEJb/LkF/FGgLXb3vfn4x54bbseZN/P2vbf73sw5yWY28/btzNx77vd8z497RsTExMTExMSkjOKK9kCAC54L5xw2zSUVwKlCmJRo0vuAxcCbY6hgUvTVrsdrgX3AHuB7wKApQfEnv0ePs4AhRqWmxweAKWYOyqEApwBVINKfYVWC7wM9QMWUoNgK8Had8IjXZESPV+vfVGzEiqcAFT1enKAAkaLCPmCJKcHB0lOw5/HMP4rFOpyITBKRdcDRzrmaRw2T4rD/XuBXuuqr/L/4cz9WPmAKUDD7/wbgPwkmIEkJrg6/a1IM+78y5v4lSaSfV4H3mhIUiwOc4nVCsnMfFRG5BThyVAfK6xr2FMD+e8K3oIFnronIUSKyVpNFZgq63P7PBHZl2P8kPjACvMtcw+63/0t0MvNOfsgVdgLHlJUPFOWBF4hIb8z/z2sK5orI7cChZUwadbsCeMJ36hi/XxGRqoicLSKrnXOR8YHuCwANAE/ncAGzXMOXgDeVzRR084P2qBIsFJHjFA3GAt/+O4eJyDeBac65qCymoKs1XV2480SkT+2/a2IcaiKyWERuUwTosdRxB7t/WuDxeuDvTcB/XHzq+HJzDbvD//9SA5Nfy/F3ng88D7zRQsWdvfpPBl7WCYtyTCw5lcUnjB4GJvvrGQfoPNt/mYgM5CR/TkS2iMiT+sxkuIY1EVkqIp9X19C4QIet/hnA34Lav6xo381APzAVuKFOzUC8imgYOM1MQefZ/tU54Nx/9g9gZuz/fC3H972C/MwXkJhX0BmTf1Sw+rMmMALuCdCjoscB4PEGlGiVoUDnJH4+m5PM+c8viX3fH88JoD7KII+7gRNMCSY+7DsZ2JZj9fvPngWOiCGIC37/Tg4+4P/XRq07NAWYQPh/R063z/v8H0hatX6XEDAdeLQBPnCJBYgmFv6vi0Xs6k3W/X61J5G3QKnmAy9mBIq80u3S6KMzJBjnLd76szmnCxflqfQJFOuyBhTrDuMCEwP/S4ADGb6/X6mPK1+ouyFUP6/oMYsPeN7xX+BUU4LxXf0VJWFZq99/9vG8tjq4xmQN/5JhCgB+brGBcbL9OjnLM9y1cPIfBQYb2Q4eoMxxml2sxwf8dT5oKDB+8P+NHPAM8E/g9LHU9gV8YFXGtUJCOMMIYfsn/wRdlWm235/7F3DmWFdlg3zAn/+MuYXttf99wN117HIU1Pdf1OxkBHxgAPh1xnUjVcw5Zgra5/dfGIPdtAqem/Tve1t47YXAK3WuXQuSRa8zQtjale8TNw/WgWI/+Y/pim3ZBARK8IUMU+DvYa2hQOtX/wWaj09agdVgV0/LS7kDJZyWkTX0sYG9wFtMCVpH/E4CdqQMvJ/8PwAntWvQA0VcrsGfNDc0LCHrN1PQfMZvDrA1ZfLDLN+CdjPwQAluzekVXGMo0BzkHhZE46op7t4u3wW03e5X4BXMAJ7JYQpeBk42JRj7SrulzuR7W7u0VYy/QbO0Qu+rlmEKfmSdScfe4qWaArPDrXb3xniPN+WISA5bO7rGB3aFbs5MivZ5V2s7cPhEdPgKTMEUdTvTlMCbh/vq1SLYxB9clnW+NnaO29coGOQtwU4dN8EeSpZXEKnSLjcUqDOQ+vvlateTJt/LOmBaJ9jVQAluzNGPcKP1Jk6H/F7gy3W2bkW6yj6dpDgd4K1MU5OU5BVExgVSMm1BQ4c7Y7X78dUzHNbid9IqClBgGbA/I1L5w9K7hGFhhrZzT2vnWg3SuivDgpA2rGDXZrfVI8Mw8M7SKkEIfcBVumLiAxaSve3AonbF9rPOjWGP4hzdSp6EAt40bNMAV3leWBGD/L5gL1588sOBeyDIrVfadF8zgXnhXsFmlCAHCvhzHysNF4ix/Planx+f7FpswL4CTGr1IAX+e78y953AC3r8FnD8WL2LAAWO0fB0lJK7iIAnlPsUFwXCAI3a7it1sMOVEB+k3cCn2sX0g/u5PiVy91yQxnVNcIFVdbar+fNnFBIF4pE54K1aJRPfpRuu+Kd0l8/Cdr3aLbabeChAHT8hPsK4tdEq4gSEmaoZyqhO+npN4RQgHDBgkbp3r+gDH0jYafMi8EVv69sZ3AlW57tzlJStaaKYNL5trZpCBh8qZHgYOBG4PWD4SVushoD1PjDSLAtvEAGuyXDVIuCPY402Blxgep3gkN9RtKIQKBD49ccDf0rI2gE8AqwBztUKn0PG83WuwT1+O0cGLwpKyitNKNtpKY2rvELsAOZ1fbo4eOCzdLVXg4d8DviIZ/VpJmMc7/XeHBs9wp0+lSZNzicyqpk2q1fiilK+tT1YSQ/6ipjAG5iQPXTBPf4ggYQmTcz7mlQAb997gU11spsRcEYYK5EubhP3vIg8LaNtWl8QkWudc9t8CNc5V3PORfrDBD3bU5Le5s3f0wER2ZHjlTOS0brOOeeqIvI5ERmJXdcFLe3O1b+naxVAV9gBEdmr/ycSkSE9zwRMeNrkbhSRV3Xgq3qf/qem975JRLb7e2/imr7J9G9E5BG9Zk0O7kEoIrJSPSG6NkcQy4r9GdjQaS9dCO7xhjq7ih8KGkC5Fl7zgjrRQYCbC5MkAo6N9+LrMK7SB3xUCeEWDURtAq4AprRaaYONpj9NSX5FWgU1v+uVoNvYrDaCOCL0UtoYhXxb8C6jpLqHWwuBAp2e5EgLOrXTOwm8n/tSsqDom04mWRn5BDWdGqfyt/NSOo54fnCOlY0Ve6vboAbH4oTQI8IvlKMYAhR4s+v1KTkSzwvOMhQotrk5HPh9QnTQo8B64wHFR4HTEzqOhM2t5tqm0uIqQW8sNV1L8AhWmxko/ptOZusLLKJYfWQEPFm66uGSmoKv1okLfNhQoPgKcKJufolXSfsup/2GAsVXgrUp9QIjwNJOqRUwaR8XGNQ6xFAJvEm40byBcuyQvjSmAGEDrEHrQVz84NChavOjBBQwMlgSFHh/CgpsBwYtOlh8FJgC/C5FCT5pKFAOFHhPghnwFda2+kuAAocAv014xf2zndIbyaT9KHBxgAI+OLRfO6qYN1ACFOjVwhBizTKvs5hAeaKDy4BXY3zgL8AsQ4HyIMFPElDgKvMGysMFPhQjg37r+qAliMrzhrQ9Ce10rjQuUJ4q4g2BGfAosBWYbC5hOczAYiWDtVjl0IWGAuUxBXcnkME72oEApk2dJX5y18notvJwso/0fQhaqQSmAJ0lvr/AZhF5OOi7ICIyC+i3ISoPFzg71ntpbyG2k5vkDgpVgvCw7752qQWFyoUCF8X2FN4f1BWaO1gCFJgUFIxUFQnONBQoFwpcETMDGywgVK6YwGzgr7G2u3NapQTGJjs1IOBcBPQ453aLyC/19IiIzBaRRa2aP1OA7ggMfVdGexz6+Tq/maaWJt35gs27glTxv4MXaNsiLgkZXBbreXybvZiyXGniqdpu3tcKPAbMaJYMGnx0PhlEyeBLInJXwA36WsEBTAG6S9aLyB79vVdeSxSZAhTdJdRfd4rIE7ryp4nI9Ji3YApQZDLonKvJaGt7JyKDInK0IUB5JArMwJCI9AcKYAhQIjK4U0S+rqfnxpTDFKAkbuE9IvKMiBwLTGmmTMwUoMvmX1/Fs1NE7hSRfSIy0Mw/7LUx7Toz4JxzI8C9IjJPRPbbyJTUK/BvJLfRMDEpc57AxMTExMTExKRR+R9LllyDZrbLIwAAAABJRU5ErkJggg==',
+    luz: 'data:image/png;base64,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',
+    terra: 'data:image/png;base64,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',
+    trevas: 'data:image/png;base64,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',
+    mana: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAxMDAgMTAwJz48ZyBmaWxsPSdub25lJyBzdHJva2U9J3doaXRlJyBzdHJva2UtbGluZWNhcD0ncm91bmQnIHN0cm9rZS1saW5lam9pbj0ncm91bmQnPjxwYXRoIGQ9J003NCA3IDMzIDg4JyBzdHJva2Utd2lkdGg9JzcnLz48cGF0aCBkPSdNMjAgNDFjMjAgMiA0MCA5IDU3IDIyJyBzdHJva2Utd2lkdGg9JzYuNScvPjxwYXRoIGQ9J003NyA2MyAzMiA4OCcgc3Ryb2tlLXdpZHRoPSc2LjUnLz48L2c+PGNpcmNsZSBjeD0nNDAnIGN5PScyMycgcj0nNS41JyBmaWxsPSd3aGl0ZScvPjwvc3ZnPg=='
+  };
+  if (typeof module !== 'undefined' && module.exports) module.exports = RUNAS;
+  else {
+    root.RUNAS = RUNAS;
+    /* para o CSS: --runa-<nome> */
+    if (root.document) for (const k of Object.keys(RUNAS)) root.document.documentElement.style.setProperty('--runa-' + k, 'url(' + RUNAS[k] + ')');
+  }
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+/* Almas Impuras - ícones de região (brasão) e de elemento (gema), em SVG.
+   Usados nos filtros da montagem e nas capas dos decks. `node icones.js` gera os PNGs em assets/icones/. */
+(function (root) {
+  'use strict';
+  const OURO = '<linearGradient id="ouro-@" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1c4"/><stop offset=".45" stop-color="#d9a94e"/><stop offset="1" stop-color="#7a5220"/></linearGradient>';
+
+  /* brasão: escudo de couro na cor da região, borda dourada e o emblema claro */
+  const REGIOES = {
+    Valandur: { cor: '#2f5bb8', claro: '#e6eeff', emblema: '<path d="M19 37h26l2.5-15-8 5.5L32 17l-7.5 10.5-8-5.5z"/><path d="M19 39.5h26v4.5H19z"/><circle cx="32" cy="15.5" r="2.2"/><circle cx="16.5" cy="21" r="1.8"/><circle cx="47.5" cy="21" r="1.8"/><circle cx="32" cy="41.7" r="1.2" fill="#2f5bb8"/><circle cx="25" cy="41.7" r="1" fill="#2f5bb8"/><circle cx="39" cy="41.7" r="1" fill="#2f5bb8"/>' },
+    Crimson: { cor: '#a3122a', claro: '#ffe3e6', emblema: '<path d="M32 15c6.5 0 11 4.3 11 9.8 0 6.4-5.2 10.6-11 10.6S21 31.2 21 24.8C21 19.3 25.5 15 32 15z"/><path d="M32 19.5c3 0 5.2 2 5.2 4.6 0 2.7-2.3 4.4-5 4.4-2.4 0-4.2-1.6-4.2-3.7 0-1.8 1.4-3.1 3.3-3.1 1.6 0 2.6 1 2.6 2.2" fill="none" stroke="#a3122a" stroke-width="1.6" stroke-linecap="round"/><path d="M31 35h2v13h-2z"/><path d="M31.5 44c-4.6-.4-7.6-3.5-8.2-7.4 4.2.2 7.4 3 8.2 7.4zM32.5 41.5c4.4-.6 7.2-3.4 7.8-7 -4 .2-7 2.8-7.8 7z"/>' },
+    Panko: { cor: '#a9620f', claro: '#fff0d6', emblema: '<path d="M18 14l8.5 10h11L46 14l1.5 15-4.5 9.5L32 47l-11-8.5L16.5 29z"/><path d="M24.5 30.5l5 1.6-1 2.2zM39.5 30.5l-5 1.6 1 2.2z" fill="#a9620f"/><path d="M28.5 39.5h7L32 43.5z" fill="#a9620f"/><path d="M21 19.5l3.5 4M43 19.5l-3.5 4" stroke="#a9620f" stroke-width="1.4" stroke-linecap="round"/>' },
+    Fordoho: { cor: '#11819c', claro: '#e0fbff', emblema: '<path d="M19.5 31a6.5 6.5 0 01-.6-13 9.5 9.5 0 0118-2.6 7.4 7.4 0 017.6 8.2A5.4 5.4 0 0143.6 31z"/><path d="M34.5 29.5 27 41h5.5l-3 10.5L40 37.5h-5.6l4.4-8z" stroke="#11819c" stroke-width="1.2" stroke-linejoin="round"/>' },
+    'Artemísia': { cor: '#6a52b8', claro: '#f1ecff', emblema: '<circle cx="29" cy="30" r="14"/><circle cx="35.5" cy="25.5" r="11.5" fill="#4a3890"/><path d="M44 17l1.8 4.2 4.2 1.8-4.2 1.8L44 29l-1.8-4.2-4.2-1.8 4.2-1.8zM37.5 33.5l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z"/>' }
+  };
+  /* gema: círculo com aro de ouro e o símbolo do elemento */
+  const ELEMENTOS = {
+    Fogo: { cor: '#d8461f', claro: '#fff1d6', simbolo: '<path d="M32 11c1 4.8 5.6 7 7.4 11.2 2.1 5-.3 11.4-5.6 14 1.2-2.4 1-5.2-.8-7.2-.3 2.1-1.5 3.5-2.9 4-.1-3.2-2-4.5-3.4-6.4-1.5 2.6-2.1 5.6-.5 9-4.2-2.5-5.3-8.9-2.1-13.6.5 1.8 1.6 2.9 2.9 3.2C26.2 20.2 29.4 16.4 32 11z"/><path d="M32 30c1.6 2.4 2.6 4.4 2.6 6.4a2.6 2.6 0 01-5.2 0c0-2 1-4 2.6-6.4z" fill="#d8461f"/><path d="M22 50h20" stroke-width="2.4" stroke-linecap="round"/>' },
+    'Água': { cor: '#1f63c4', claro: '#e3f0ff', simbolo: '<path d="M32 11C26 21 20.5 27 20.5 35a11.5 11.5 0 0023 0C43.5 27 38 21 32 11z"/><path d="M26.5 35.5a5.5 5.5 0 004.5 5.4" fill="none" stroke="#1f63c4" stroke-width="2" stroke-linecap="round"/>' },
+    Terra: { cor: '#5b7f2c', claro: '#f0f6dc', simbolo: '<path d="M11 46 25.5 22l6.5 9.5 7.5-13L53 46z"/><path d="M39.5 18.5l-4 7 2.4-1.5 1.6 2.3 1.7-2.4 2.3 1.2z" fill="#5b7f2c"/><path d="M25.5 22l-3.6 6 2-1 1.6 2 1.7-2 1.8.7z" fill="#5b7f2c"/>' },
+    Ar: { cor: '#3c9c94', claro: '#e6fffb', simbolo: '<path d="M13 26h21a5.5 5.5 0 10-5.5-5.5M13 33.5h28a5.5 5.5 0 11-5.5 5.5M13 41h13" fill="none" stroke-width="3.2" stroke-linecap="round"/>' },
+    Eletricidade: { cor: '#1597b8', claro: '#fffbd0', simbolo: '<path d="M36.5 9 19.5 35h10.5l-4 20L44 29H33.5z"/>' },
+    Luz: { cor: '#c89a2a', claro: '#fffbea', simbolo: '<circle cx="32" cy="32" r="7.5"/><path d="M32 10l2.2 8.5h-4.4zM32 54l-2.2-8.5h4.4zM10 32l8.5-2.2v4.4zM54 32l-8.5 2.2v-4.4zM16.4 16.4l7.6 4.5-3.1 3.1zM47.6 47.6 40 43.1l3.1-3.1zM47.6 16.4 43.1 24 40 20.9zM16.4 47.6 20.9 40l3.1 3.1z"/>' },
+    Trevas: { cor: '#4a2378', claro: '#e9dcff', simbolo: '<circle cx="32" cy="32" r="14.5" fill="none" stroke-width="2.4"/><circle cx="35.5" cy="29" r="11.5" fill="#1a0a2a"/><path d="M14 32h4M46 32h4M32 14v4M32 46v4" stroke-width="2" stroke-linecap="round"/>' },
+    'Criação': { cor: '#3f8a3a', claro: '#effff0', simbolo: '<path d="M31 50V30h2v20z"/><path d="M32 35c-8.5.3-13-5.3-13.2-12.4 8.3-.2 13 4.8 13.2 12.4zM32.6 30.5c.2-8.3 5.2-13.4 13.4-13.6.1 8.3-5 13.3-13.4 13.6z"/><path d="M22 52h20" stroke-width="2.4" stroke-linecap="round"/><path d="M47 39l1 2.4 2.4 1-2.4 1-1 2.4-1-2.4-2.4-1 2.4-1z"/>' },
+    Neutro: { cor: '#6d6672', claro: '#f2eef4', simbolo: '<path d="M32 14 47 32 32 50 17 32z" fill="none" stroke-width="2.6" stroke-linejoin="round"/><path d="M32 23 40.5 32 32 41 23.5 32z"/>' }
+  };
+
+  const slug = s => String(s).toLowerCase().normalize('NFD').replace(/[^a-z]/g, '');
+  function regiao(nome) {
+    const r = REGIOES[nome]; if (!r) return '';
+    const k = 'r' + slug(nome);
+    return '<svg class="ico-regiao" viewBox="0 0 64 64" role="img" aria-label="' + nome + '"><defs>' + OURO.replace('@', k)
+      + '<linearGradient id="f-' + k + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + r.cor + '"/><stop offset="1" stop-color="#14040a"/></linearGradient></defs>'
+      + '<path d="M32 3.5 57 11.5v18.5c0 15.5-10.5 26-25 31C17.5 56 7 45.5 7 30V11.5z" fill="url(#f-' + k + ')" stroke="url(#ouro-' + k + ')" stroke-width="3"/>'
+      + '<path d="M32 8.5 52.5 15v15c0 12.6-8.6 21.4-20.5 25.8C20.1 51.4 11.5 42.6 11.5 30V15z" fill="none" stroke="#f0d08a" stroke-opacity=".45" stroke-width="1"/>'
+      + '<g fill="' + r.claro + '" stroke="none">' + r.emblema + '</g></svg>';
+  }
+  function elemento(nome) {
+    const e = ELEMENTOS[nome]; if (!e) return '';
+    const k = 'e' + slug(nome);
+    /* a runa da ficha do RPG, quando o elemento tem uma (Neutro não tem) */
+    const R = root.RUNAS || (typeof require === 'function' ? (() => { try { return require('./runas.js'); } catch (x) { return {}; } })() : {}), runa = R[slug(nome)];
+    return '<svg class="ico-elemento" viewBox="0 0 64 64" role="img" aria-label="' + nome + '"><defs>' + OURO.replace('@', k)
+      + '<radialGradient id="f-' + k + '" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="' + e.cor + '" stop-opacity=".95"/><stop offset=".7" stop-color="' + e.cor + '" stop-opacity=".55"/><stop offset="1" stop-color="#14040a"/></radialGradient></defs>'
+      + '<circle cx="32" cy="32" r="29" fill="#14040a" stroke="url(#ouro-' + k + ')" stroke-width="3.2"/><circle cx="32" cy="32" r="25.5" fill="url(#f-' + k + ')"/>'
+      + '<circle cx="32" cy="32" r="25.5" fill="none" stroke="#f0d08a" stroke-opacity=".35" stroke-width="1"/>'
+      + (runa ? '<mask id="m-' + k + '"><image href="' + runa + '" x="9" y="9" width="46" height="46"/></mask><rect x="9" y="9" width="46" height="46" fill="' + e.claro + '" mask="url(#m-' + k + ')"/>'
+        : '<g fill="' + e.claro + '" stroke="' + e.claro + '" stroke-width="0">' + e.simbolo + '</g>') + '</svg>';
+  }
+  const Icones = { regiao, elemento, REGIOES: Object.keys(REGIOES), ELEMENTOS: Object.keys(ELEMENTOS) };
+  if (typeof module !== 'undefined' && module.exports) module.exports = Icones;
+  else root.Icones = Icones;
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
 /* Almas Impuras - música, efeitos sonoros e animações de subida de nível e de fusão.
    Compara o estado anterior com o atual, então vale igual no mesmo aparelho e online. */
 (function (root) {
@@ -3534,16 +4102,48 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
   let gi = Math.floor(Math.random() * LIST.length), onTrack = null, musicToast = null;
   const trackKey = () => track === 'game' && LIST.length ? 'game' + gi : track;
   const trackSrc = () => track === 'game' && LIST.length ? LIST[gi].src : MUSIC[track];
+  /* ondas da música: lê o som de verdade quando dá (mesma origem e áudio liberado); senão, simula */
+  let analyser = null, tapped = false;
+  function tap() {
+    if (tapped || !ctx || !player || ctx.state !== 'running' || /^file:/.test(root.location.protocol)) return analyser;
+    tapped = true;
+    try {
+      const src = ctx.createMediaElementSource(player);
+      analyser = ctx.createAnalyser(); analyser.fftSize = 64; analyser.smoothingTimeConstant = 0.7;
+      src.connect(analyser); analyser.connect(ctx.destination);
+    } catch (e) { analyser = null; }
+    return analyser;
+  }
+  /* aviso da faixa: uma placa desce da borda de cima com o nome e as ondas sonoras */
   function announce() {
     if (onTrack) onTrack();
     if (track !== 'game' || !LIST.length || !document.body) return;
     if (musicToast) musicToast.remove();
+    const N = 28;
     musicToast = document.createElement('div');
     musicToast.className = 'musicatoast';
-    musicToast.textContent = '♪ ' + LIST[gi].name;
+    musicToast.setAttribute('role', 'status');
+    musicToast.innerHTML = '<span class="mt-corrente e"></span><span class="mt-corrente d"></span><span class="mt-rotulo">Tocando agora</span><b></b><span class="mt-ondas">' + '<i></i>'.repeat(N) + '</span>';
+    musicToast.querySelector('b').textContent = LIST[gi].name;
     document.body.appendChild(musicToast);
-    const mine = musicToast;
-    setTimeout(() => { if (musicToast === mine) { mine.remove(); musicToast = null; } }, 3200);
+    const mine = musicToast, bars = [...mine.querySelectorAll('.mt-ondas i')], an = tap(), data = an ? new Uint8Array(an.frequencyBinCount) : null;
+    const t0 = performance.now();
+    const step = now => {
+      if (musicToast !== mine || !mine.isConnected) return;
+      const t = (now - t0) / 1000, quiet = !player || player.paused;
+      if (data) an.getByteFrequencyData(data);
+      bars.forEach((b, i) => {
+        const mid = 1 - Math.abs(i - (N - 1) / 2) / (N / 2);
+        let v = data ? data[Math.min(data.length - 1, Math.floor(Math.abs(i - (N - 1) / 2) * 1.2) + 1)] / 255
+          : 0.25 + 0.45 * mid * (0.6 + 0.4 * Math.sin(t * 7.3 + i * 0.9)) * (0.6 + 0.4 * Math.sin(t * 3.1 - i * 0.45)) + 0.15 * Math.random();
+        if (quiet) v = 0.08;
+        b.style.transform = 'scaleY(' + Math.max(0.12, Math.min(1, v)).toFixed(3) + ')';
+      });
+      requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+    setTimeout(() => { if (musicToast === mine) mine.classList.add('sai'); }, 4200);
+    setTimeout(() => { if (musicToast === mine) { mine.remove(); musicToast = null; } }, 4800);
   }
   /* tocador: repetir a faixa, pausar e escolher o ponto */
   let repeatOne = false, userPause = false;
@@ -3923,10 +4523,10 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
   }
   function diceScene(rolls, names, winner, viewer) {
     const quiet = calm(), me = viewer === null || viewer === undefined ? 0 : viewer;
-    const die = i => '<span class="dado-lado"><span class="d20 d3">' + d20html(i === me) + '</span><span class="dado-nome">' + escape(names[i]) + '</span></span>';
+    const die = i => '<span class="dado-lado ' + (i === me ? 'meu' : 'dele') + '"><span class="sombra"></span><span class="d20 d3">' + d20html(i === me) + '</span><span class="dado-nome">' + escape(names[i]) + '</span></span>';
     scene({
       kind: 'dado', sound: 'begin', time: quiet ? 2600 : rolls.length * 2200 + 900, label: names[winner] + ' começa com a ficha de ataque',
-      html: '<span class="lv-title">Quem começa?</span><span class="dados">' + die(0) + die(1) + '</span><span class="lv-who" role="status">Rolando os dados…</span>',
+      html: '<span class="lv-title">Quem começa?</span><span class="dados mesa-rpg">' + die(0) + die(1) + '</span><span class="lv-who" role="status">Rolando os dados…</span>',
       start(el) {
         const dice = el.querySelectorAll('.d20'), text = el.querySelector('.lv-who');
         const roll = n => {
@@ -3943,9 +4543,11 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
           if (quiet) { rolls.length - 1 > n ? roll(n + 1) : settle(); return; }
           if (n) play('begin');
           text.textContent = 'Rolando os dados…';
-          dice.forEach(d => { d.classList.remove('venceu'); d.classList.add('rolando'); });
+          /* os dados são jogados de cada lado da mesa, quicam rolando e param */
+          dice.forEach(d => { d.classList.remove('venceu'); d.classList.remove('rolando'); d.parentNode.classList.remove('jogado'); void d.offsetWidth; d.classList.add('rolando'); d.parentNode.classList.add('jogado'); });
           spin = setInterval(() => dice.forEach(d => { d.querySelector('b').textContent = 1 + Math.floor(Math.random() * 20); }), 80);
-          setTimeout(settle, 1300);
+          setTimeout(() => play('hit'), 450); setTimeout(() => play('hit'), 800);
+          setTimeout(settle, 1500);
         };
         setTimeout(() => roll(0), 0);
       }
@@ -3956,17 +4558,34 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
   /* A ficha de ataque: espada e machado cruzados. O machado sozinho é a ficha extra (Luxan). */
   const BLADE = '<g transform="rotate(45 16 16)"><path d="M16 2l3 4v14h-6V6z"/><rect x="9.5" y="20" width="13" height="2.6" rx="1"/><rect x="14.6" y="22.6" width="2.8" height="6" rx="1"/><circle cx="16" cy="30" r="1.6"/></g>';
   const AXE = r => '<g transform="rotate(' + r + ' 16 16)"><rect x="14.8" y="3" width="2.4" height="26" rx="1.2"/><path d="M17.2 5C24 4 28 8 27 14c-3-2-6-2.6-9.8-2.6z"/><path d="M14.8 7.5L10.5 8.5v4l4.3 1z"/></g>';
-  const tokenIcon = kind => '<svg viewBox="0 0 32 32" aria-hidden="true">' + (kind === 'axe' ? AXE(-25) : BLADE + AXE(-45)) + '</svg>';
+  /* ficha de ataque: medalhão de ouro com esmalte carmesim e espadas cruzadas (ataque extra: uma espada) */
+  const TK_SW1 = '<path d="M2.5 2.5l4 .6 9.2 9.2-3.4 3.4-9.2-9.2z"/><path d="M12.6 17.8l5.2-5.2 1.5 1.5-5.2 5.2z"/><path d="M16.7 18.6l1.9-1.9 2.6 2.6-1.9 1.9z"/>';
+  const TK_SW2 = '<path d="M21.5 2.5l-4 .6-9.2 9.2 3.4 3.4 9.2-9.2z"/><path d="M11.4 17.8 6.2 12.6l-1.5 1.5 5.2 5.2z"/><path d="M7.3 18.6l-1.9-1.9-2.6 2.6 1.9 1.9z"/>';
+  const tokenIcon = kind => '<svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="tk-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1c4"/><stop offset=".45" stop-color="#d9a94e"/><stop offset="1" stop-color="#7a5220"/></linearGradient>'
+    + '<radialGradient id="tk-e" cx=".4" cy=".32" r=".8"><stop offset="0" stop-color="' + (kind === 'axe' ? '#3a6ad0' : '#b0182c') + '"/><stop offset="1" stop-color="' + (kind === 'axe' ? '#0e1a40' : '#3a0610') + '"/></radialGradient></defs>'
+    + '<circle cx="32" cy="32" r="29" fill="#14040a" stroke="url(#tk-g)" stroke-width="3"/>'
+    + [0, 45, 90, 135, 180, 225, 270, 315].map(a => '<path d="M32 .8 34.4 3.2 32 5.6 29.6 3.2z" fill="url(#tk-g)" transform="rotate(' + a + ' 32 32)"/>').join('')
+    + '<circle cx="32" cy="32" r="24.5" fill="url(#tk-e)"/><circle cx="32" cy="32" r="24.5" fill="none" stroke="#f0d08a" stroke-opacity=".45"/>'
+    + '<g fill="url(#tk-g)" stroke="#2a0508" stroke-width=".35" transform="translate(14 14) scale(1.5)">' + (kind === 'axe' ? TK_SW1 : TK_SW1 + TK_SW2) + '</g></svg>';
   const SWORD = tokenIcon('both');
-  function flyToken(a, b, wait, rally) {
-    const el = make('fx-token', rally ? tokenIcon('axe') : SWORD), mid = { x: root.innerWidth / 2, y: root.innerHeight / 2 };
-    const at = p => 'translate(' + p.x + 'px,' + p.y + 'px)';
-    put(el, null, 1600 + wait);
+  /* a ficha vira de lado como uma moeda: sobe girando, passa por cima do botão e cai no outro lado */
+  function flyToken(a, b, wait, rally, target, tries) {
+    /* espera as cenas do centro (magias, subida de nível) acabarem para a moeda não passar por baixo delas */
+    if ((showing || waiting.length) && (tries || 0) < 60) { if (target !== undefined && target !== null) document.body.classList.add('ficha-voa-' + target); setTimeout(() => flyToken(a, b, Math.min(wait, 150), rally, target, (tries || 0) + 1), 200); return; }
+    const el = make('fx-token', rally ? tokenIcon('axe') : SWORD);
+    const at = (p, k) => 'translate(' + p.x + 'px,' + p.y + 'px)';
+    const mid = { x: (a.x + b.x) / 2 + 26, y: (a.y + b.y) / 2 }, T = 1250;
+    put(el, null, T + wait + 100);
+    /* a ficha de verdade só aparece no destino quando a moeda pousa */
+    /* (a tela pode ser redesenhada no meio do voo: a regra fica no body) */
+    if (target !== undefined && target !== null) { document.body.classList.add('ficha-voa-' + target); setTimeout(() => document.body.classList.remove('ficha-voa-' + target), wait + T - 40); }
     el.animate([
-      { transform: at(a) + ' scale(.5) rotate(0)', opacity: 0 }, { opacity: 1, offset: 0.08 },
-      { transform: at(mid) + ' scale(2.4) rotate(360deg)', offset: 0.4 }, { transform: at(mid) + ' scale(2.2) rotate(360deg)', offset: 0.6 },
-      { transform: at(b) + ' scale(.8) rotate(720deg)', opacity: 1, offset: 0.95 }, { transform: at(b) + ' scale(1.6) rotate(720deg)', opacity: 0 }
-    ], { duration: 1500, delay: wait, easing: 'ease-in-out', fill: 'both' });
+      { transform: at(a) + ' perspective(400px) rotateX(0) scale(1)', opacity: 0 },
+      { transform: at(a) + ' perspective(400px) rotateX(90deg) scale(1.15)', opacity: 1, offset: 0.08 },
+      { transform: at(mid) + ' perspective(400px) rotateX(900deg) scale(1.9)', offset: 0.5 },
+      { transform: at(b) + ' perspective(400px) rotateX(1710deg) scale(1.1)', offset: 0.88 },
+      { transform: at(b) + ' perspective(400px) rotateX(1800deg) scale(1)', opacity: 1 }
+    ], { duration: T, delay: wait, easing: 'cubic-bezier(.35,.1,.35,1)', fill: 'both' });
     setTimeout(() => play('turn'), wait);
   }
 
@@ -4539,7 +5158,7 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
   }
 
   /* fim da partida: a Alma de quem perdeu se parte e o resultado aparece */
-  async function victory(app, text, loser, viewer, dark) {
+  async function victory(app, text, loser, viewer, mood) {
     const hud = app.querySelectorAll('.hud')[loser === viewer ? 1 : 0], orb = hud && hud.querySelector('.orb');
     if (orb) {
       const r = orb.getBoundingClientRect(), c = center(r), light = !!hud.querySelector('.alma.luz');
@@ -4559,12 +5178,22 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
       shake(app);
       await pause(900);
     }
-    play('rise');
-    const el = make('fx-victory', '<b></b>');
-    el.firstChild.textContent = text;
-    put(el, null, 3200);
-    el.animate([{ opacity: 0, transform: 'scale(.5)' }, { opacity: 1, transform: 'scale(1.08)', offset: .25 }, { opacity: 1, transform: 'scale(1)', offset: .8 }, { opacity: 0, transform: 'scale(1.1)' }], { duration: 2600, easing: 'ease-out', fill: 'both' });
-    await pause(2600);
+    /* a cena final: trevas tomando a tela (derrota) ou luz se abrindo (vitória), com a placa ornamentada */
+    const scene = make('fx-fim', endHTML(mood || 'vitoria', text, '', true));
+    scene.querySelector('.titulo').textContent = text;
+    put(scene, null, 6500);
+    play(mood === 'derrota' ? 'death' : 'rise');
+    if (mood === 'derrota') setTimeout(() => play('quake'), 1500); else setTimeout(() => play('barrier'), 1500);
+    await pause(3900);
+    scene.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 500, delay: 250, fill: 'forwards' });
+  }
+
+  /* tela de fim de partida (também usada parada, depois da animação) */
+  function endHTML(mood, title, body, anim) {
+    const bits = Array.from({ length: 28 }, () => '<i style="--x:' + rnd(0, 100).toFixed(1) + '%;--d:' + rnd(0, 4).toFixed(2) + 's;--t:' + rnd(3.5, 7).toFixed(2) + 's;--s:' + rnd(3, 9).toFixed(1) + 'px"></i>').join('');
+    const sub = mood === 'derrota' ? 'As trevas tomaram a sua Alma.' : mood === 'empate' ? 'Nenhuma Alma prevaleceu.' : 'A luz prevalece sobre as trevas.';
+    return '<div class="fim ' + mood + (anim ? ' anim' : '') + '"><div class="fim-fundo"></div><div class="fim-veu"></div><div class="fim-raios"></div><div class="fim-nevoa"></div><div class="fim-part">' + bits + '</div>'
+      + '<div class="fim-centro"><div class="placa"><span class="orn o-cima"></span><span class="gema g-esq"></span><span class="gema g-dir"></span><b class="titulo"></b><small>' + sub + '</small><span class="orn o-baixo"></span></div>' + (body || '') + '</div></div>';
   }
 
   const GEM = '<svg viewBox="0 0 100 100" aria-hidden="true">';
@@ -4655,6 +5284,20 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
     burst({ x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 });
   }
 
+  /* onde a última carta da mão foi solta (para a unidade nova sair dali) */
+  let dropMark = null;
+  const dropAt = (x, y) => { dropMark = { x, y, t: Date.now() }; };
+  /* unidade posta no campo de ataque ou de bloqueio: desce e assenta no "chão", com o som de invocar */
+  function pousa(el, i) {
+    if (!el || calm()) return;
+    setTimeout(() => {
+      if (!el.isConnected) return;
+      el.animate([{ transform: 'translateY(-16px) scale(1.12)', filter: 'drop-shadow(0 20px 12px #000b)' }, { transform: 'translateY(2px) scale(.97)', filter: 'drop-shadow(0 2px 3px #000b)', offset: 0.72 }, { transform: 'none', filter: 'none' }], { duration: 320, easing: 'cubic-bezier(.4,0,.6,1)' });
+      setTimeout(() => { if (!el.isConnected) return; const r = el.getBoundingClientRect(); put(make('fx-ring'), { left: r.left, top: r.top, width: r.width, height: r.height }, 700); }, 230);
+      play('play');
+    }, (i || 0) * 90);
+  }
+
   /* chamada depois de cada redesenho em que a mesa aparece */
   function table(app, state, viewer) {
     const E = root.Engine, key = state.players.map(p => p.name).join('|');
@@ -4678,7 +5321,14 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
       const was = old.units.get(u.uid);
       if (!was) {
         if (u.id === 'fusao') fused = true;
-        el.animate([{ transform: 'scale(1.7) translateY(-14px)', opacity: 0 }, { transform: 'scale(.92)', opacity: 1, offset: 0.7 }, { transform: 'none' }], { duration: 480, easing: 'ease-in' });
+        /* a carta desliza de onde veio (onde a soltei, ou a mão do oponente) até o seu lugar no banco */
+        const fromPt = u.owner === viewer ? (dropMark && Date.now() - dropMark.t < 2500 ? dropMark : null) : (() => { const fh = app.querySelector('.foehand'); return fh && center(fh.getBoundingClientRect()); })();
+        if (u.owner === viewer) dropMark = null;
+        if (fromPt) {
+          const c = center(r), dx = fromPt.x - c.x, dy = fromPt.y - c.y;
+          el.animate([{ transform: 'translate(' + dx + 'px,' + dy + 'px) scale(1.25) rotate(' + (u.owner === viewer ? -4 : 4) + 'deg)', opacity: 0.85, filter: 'drop-shadow(0 18px 14px #000a)' },
+            { transform: 'translateY(-12px) scale(1.08)', opacity: 1, filter: 'drop-shadow(0 14px 10px #0009)', offset: 0.72 }, { transform: 'none', filter: 'none' }], { duration: 560, easing: 'cubic-bezier(.3,.7,.35,1)' });
+        } else el.animate([{ transform: 'scale(1.7) translateY(-14px)', opacity: 0 }, { transform: 'scale(.92)', opacity: 1, offset: 0.7 }, { transform: 'none' }], { duration: 480, easing: 'ease-in' });
         const dust = make('fx-ring');
         put(dust, r, 900);
         kwsOf(el).forEach((k, i) => {
@@ -4718,8 +5368,8 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
       });
       const slot = p => { const el = app.querySelector('[data-slot="' + p + '"]'); return el && center(el.getBoundingClientRect()); };
       /* se há carta comprada sendo mostrada no centro, a ficha espera a vez dela */
-      const wait = state.players[viewer].deck.length < old.decks[viewer] ? 1750 : 500;
-      if (state.attackToken !== old.token && slot(old.token) && slot(state.attackToken)) flyToken(slot(old.token), slot(state.attackToken), wait);
+      const wait = state.players[viewer].deck.length < old.decks[viewer] ? 1750 : 250;
+      if (state.attackToken !== old.token && slot(old.token) && slot(state.attackToken)) flyToken(slot(old.token), slot(state.attackToken), wait, false, state.attackToken);
       state.players.forEach((p, i) => { if (p.rally && !old.rally[i] && slot(i)) flyToken({ x: root.innerWidth / 2, y: root.innerHeight / 2 }, slot(i), 500, true); });
       if (state.combat && !old.combat) {
         banner('Ataque!');
@@ -4833,7 +5483,7 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
   /* alguns navegadores deixam tocar sem toque (site já visitado, atalho na tela inicial) */
   startMusic();
 
-  root.Fx = { sound: (n, d) => play(n, d), setVolume, volume, dealIn, dealOut, chains, corner, clock, seek, pauseMusic, toggleRepeat, tokenIcon, playlist: () => LIST.map(x => x.name), trackIndex: () => gi, pickTrack, onTrack: fn => { onTrack = fn; }, update, reset, table, strike, effect, showLevel, victory, cast, howl, arrow, fuse, calm, pull, shuffle: shuffleScene, toggle, music, error: () => play('error'), muted: () => muted, musicOff: () => noMusic, hasMusic: () => !!MUSIC };
+  root.Fx = { dropAt, pousa, sound: (n, d) => play(n, d), setVolume, volume, dealIn, dealOut, chains, corner, clock, seek, pauseMusic, toggleRepeat, tokenIcon, playlist: () => LIST.map(x => x.name), trackIndex: () => gi, pickTrack, onTrack: fn => { onTrack = fn; }, update, reset, table, strike, effect, showLevel, victory, endHTML: (mood, title, body, anim) => endHTML(mood, title, body, anim).replace('<b class="titulo"></b>', '<b class="titulo">' + title + '</b>'), cast, howl, arrow, fuse, calm, pull, shuffle: shuffleScene, toggle, music, error: () => play('error'), muted: () => muted, musicOff: () => noMusic, hasMusic: () => !!MUSIC };
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
 <script>
@@ -5500,7 +6150,27 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
     hist: 'M7 3h10a2 2 0 012 2v14a2 2 0 01-2 2H7M7 3a2 2 0 00-2 2v2h4M9 9h6M9 13h6M9 17h4M5 7v10a2 2 0 002 2',
     user: 'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c0-4 3.5-7 8-7s8 3 8 7'
   };
-  const icon = k => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[k]}"/></svg>`;
+  /* ícones cheios no estilo do grimório (os demais seguem no traço de ICONS) */
+  const ICONF = {
+    inicio: '<path d="M2.5 21.5V11h2.2V8.2h2V11h1.9V5.6L12 1.8l3.4 3.8V11h1.9V8.2h2V11h2.2v10.5h-7.2v-4.6a2.3 2.3 0 00-4.6 0v4.6z"/><path d="M11.2 6.2h1.6v2.6h-1.6zM4.7 13.5h1.6v2h-1.6zM17.7 13.5h1.6v2h-1.6z" fill="#1a0509"/><path d="M12 1.8V.5l2.6.9L12 2.3z"/>',
+    decks: '<path d="M4.3 5.9l7.3-2.3 4.6 15-7.3 2.3z" opacity=".5"/><path d="M9.2 4.2h9.1a1.2 1.2 0 011.2 1.2v15.2a1.2 1.2 0 01-1.2 1.2H9.2A1.2 1.2 0 018 20.6V5.4a1.2 1.2 0 011.2-1.2z"/><path d="M9.6 5.8h8.3v14.4H9.6z" fill="#1a0509" fill-opacity=".55"/><path d="M13.75 8.6l3 4.4-3 4.4-3-4.4z"/><path d="M13.75 11l1.4 2-1.4 2-1.4-2z" fill="#1a0509"/>',
+    jogar: '<path d="M2.5 2.5l4 .6 9.2 9.2-3.4 3.4-9.2-9.2zM21.5 2.5l-4 .6-9.2 9.2 3.4 3.4 9.2-9.2z"/><path d="M12.6 17.8l5.2-5.2 1.5 1.5-5.2 5.2zM11.4 17.8 6.2 12.6l-1.5 1.5 5.2 5.2z"/><path d="M16.7 18.6l1.9-1.9 2.6 2.6-1.9 1.9zM7.3 18.6l-1.9-1.9-2.6 2.6 1.9 1.9z"/>',
+    note: '<path d="M7.3 2.5C5 5.7 5.2 10.6 8.4 13.9V17.5H6.5v3.6h11v-3.6h-1.9v-3.6c3.2-3.3 3.4-8.2 1.1-11.4l-2 1.1c1.4 2.4 1.3 5.6-.7 7.8V4.4h-4v6.9c-2-2.2-2.1-5.4-.7-7.8z"/><path d="M11 6v9M13 6v9" stroke="#1a0509" stroke-width=".9"/><path d="M8.4 17.5h7.2v1.2H8.4z" fill="#1a0509" fill-opacity=".6"/>',
+    gear: '<path fill-rule="evenodd" d="M10.4 1.5h3.2l.5 2.6 1.9.8 2.2-1.5 2.3 2.3-1.5 2.2.8 1.9 2.6.5v3.2l-2.6.5-.8 1.9 1.5 2.2-2.3 2.3-2.2-1.5-1.9.8-.5 2.6h-3.2l-.5-2.6-1.9-.8-2.2 1.5-2.3-2.3 1.5-2.2-.8-1.9-2.6-.5v-3.2l2.6-.5.8-1.9-1.5-2.2 2.3-2.3 2.2 1.5 1.9-.8zM12 7.6a4.4 4.4 0 100 8.8 4.4 4.4 0 000-8.8z"/><path d="M12 9.6l2.1 2.4-2.1 2.4-2.1-2.4z"/>',
+    user: '<path d="M12 1.8c-4.4 0-7.2 3.3-7.2 7.6v6.3l2.2 3.4h10l2.2-3.4V9.4c0-4.3-2.8-7.6-7.2-7.6z"/><path d="M7.4 10.1h9.2v1.7H7.4zM11.15 11.8h1.7v5h-1.7z" fill="#1a0509"/><path d="M12 1.8c1.8-1.2 4.2-1.2 5.6.3-1.6 0-3 .5-4 1.6z"/><path d="M6 21.5h12v1.5H6z"/>',
+    hist: '<path d="M2.5 4.6c3.3-1.2 6.4-1 9 1v15.2c-2.6-1.6-5.7-1.8-9-.6zM21.5 4.6c-3.3-1.2-6.4-1-9 1v15.2c2.6-1.6 5.7-1.8 9-.6z"/><path d="M4.5 8.2c1.9-.4 3.6-.3 5.1.4M4.5 11.2c1.9-.4 3.6-.3 5.1.4M4.5 14.2c1.9-.4 3.6-.3 5.1.4M19.5 8.2c-1.9-.4-3.6-.3-5.1.4M19.5 11.2c-1.9-.4-3.6-.3-5.1.4" stroke="#1a0509" stroke-width="1" fill="none" stroke-linecap="round"/>',
+    chat: '<path d="M4 3.5h16a1.5 1.5 0 011.5 1.5v10a1.5 1.5 0 01-1.5 1.5h-8.2L6.5 20.8v-4.3H4A1.5 1.5 0 012.5 15V5A1.5 1.5 0 014 3.5z"/><path d="M6.5 8h11M6.5 11.5h7.5" stroke="#1a0509" stroke-width="1.4" stroke-linecap="round"/>',
+    repetir: '<path d="M4 12.5V10a4 4 0 014-4h8.5V3.2L21 7.5l-4.5 4.3V9H8a1 1 0 00-1 1v2.5zM20 11.5V14a4 4 0 01-4 4H7.5v2.8L3 16.5l4.5-4.3V15H16a1 1 0 001-1v-2.5z"/>',
+    anterior: '<path d="M4.5 4.5h2.4v15H4.5zM20 4.8v14.4l-6.4-7.2zM13.6 4.8v14.4L7.2 12z"/>',
+    proxima: '<path d="M19.5 4.5h-2.4v15h2.4zM4 4.8v14.4l6.4-7.2zM10.4 4.8v14.4l6.4-7.2z"/>',
+    tocar: '<path d="M7 3.8v16.4L20.5 12z"/>',
+    compartilhar: '<path d="M17.5 2.5a3.3 3.3 0 11-3.1 4.4L8.9 9.8a3.4 3.4 0 010 4.4l5.5 2.9a3.3 3.3 0 11-.9 1.7L8 15.9a3.3 3.3 0 110-7.8l5.5-2.9a3.3 3.3 0 014-2.7z"/>',
+    importar: '<path d="M11 2.5h2v10.2l3.6-3.6 1.4 1.4-6 6-6-6 1.4-1.4 3.6 3.6z"/><path d="M3.5 15h2v4.5h13V15h2v6.5h-17z"/>',
+    lixo: '<path d="M9 2.5h6l1 1.5h4.5v2.2h-17V4H8z"/><path d="M5 7.5h14l-1.2 14H6.2z"/><path d="M9 10v9M12 10v9M15 10v9" stroke="#1a0509" stroke-width="1.3"/>',
+    capa: '<path d="M3.5 4h17a1 1 0 011 1v14a1 1 0 01-1 1h-17a1 1 0 01-1-1V5a1 1 0 011-1z"/><path d="M4.5 17.5l5-6 3.5 4 2.5-2.8 4 4.8z" fill="#1a0509"/><circle cx="16.5" cy="8.5" r="2" fill="#1a0509"/>',
+    pausar: '<path d="M6 4h4.2v16H6zM13.8 4H18v16h-4.2z"/>'
+  };
+  const icon = k => ICONF[k] ? `<svg class="ico ico-f" viewBox="0 0 24 24" aria-hidden="true">${ICONF[k]}</svg>` : `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[k]}"/></svg>`;
 
   const soundToggles = () => `${btn('sound', `Efeitos: ${window.Fx.muted() ? 'desligados' : 'ligados'}`, `aria-pressed="${!window.Fx.muted()}"`)}${
     window.Fx.hasMusic() ? btn('music', `Música: ${window.Fx.musicOff() ? 'desligada' : 'ligada'}`, `aria-pressed="${!window.Fx.musicOff()}"`) : ''}${btn('talk', `Diálogos: ${window.Talk.off() ? 'desligados' : 'ligados'}`, `aria-pressed="${!window.Talk.off()}"`)}`;
@@ -5856,6 +6526,8 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
   /* ---------- tela inicial (no estilo do Legends of Runeterra) ---------- */
 
   /* heróis que aparecem ao fundo: [carta, cor das partículas, efeito] */
+  /* para que lado o rosto de cada arte olha (e = esquerda, d = direita), para o VS deixar os dois se encarando */
+  const FACING = { timur: 'e', timur_up: 'e', baldric: 'd', baldric_up: 'e', amalia: 'd', amalia_up: 'd' };
   const HEROES = [
     ['timur', '#ffd98a', 'brasas'], ['timur_up', '#fff0b0', 'raios'],
     ['baldric', '#ff9d4d', 'brasas'], ['baldric_up', '#ffc27a', 'petalas'],
@@ -5955,16 +6627,52 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
     return '<p class="muted vazio">Escolha como quer jogar.</p>';
   }
 
+  /* ---------- decks: grade em molduras (como no LoR) e painel "Gerenciar deck" ---------- */
+  const regIcons = cards => E.regionsOf(cards).map(r => window.Icones.regiao(r)).join('');
+  const total = cards => Object.values(cards).reduce((a, b) => a + b, 0);
+  /* capa do deck numa moldura ornamentada, com os brasões das regiões embaixo */
+  const dtile = (x, act, attrs, cls) => btn(act, `<span class="dt-moldura">${capa(x.cards, x.key)}<span class="dt-regioes">${regIcons(x.cards)}</span>${x.own ? '' : '<span class="dt-selo">Pronto</span>'}</span><b>${esc(x.name)}</b>`, `class="dtile ${cls || ''}" ${attrs}`);
+  /* curva de mana: quantas cartas de cada custo */
+  function curva(cards) {
+    const b = [0, 0, 0, 0, 0, 0, 0];
+    for (const [id, n] of Object.entries(cards)) if (C[id]) b[Math.min(7, Math.max(1, C[id].cost)) - 1] += n;
+    const max = Math.max(1, ...b);
+    return `<div class="curva" role="img" aria-label="Curva de mana: ${b.map((n, i) => `${n} de custo ${i === 0 ? '0 a 1' : i === 6 ? '7 ou mais' : i + 1}`).join(', ')}">${b.map((n, i) => `<div class="c-col"><span class="c-custo">${i === 0 ? '0–1' : i === 6 ? '7+' : i + 1}</span><span class="c-tubo"><i style="--h:${n / max}"></i></span><small>x${n}</small></div>`).join('')}</div>`;
+  }
+  const deckItems = () => ui.lib.map(x => ({ key: 'lib:' + x.id, id: x.id, name: x.name, cards: x.cards, own: true }))
+    .concat(E.PRESETS.map(p => ({ key: 'preset:' + p.id, id: p.id, name: p.name, cards: p.cards, own: false })));
   function decksTab() {
-    const items = ui.lib.map(x => ({ key: 'lib:' + x.id, id: x.id, name: x.name, cards: x.cards, own: true }))
-      .concat(E.PRESETS.map(p => ({ key: 'preset:' + p.id, id: p.id, name: p.name, cards: p.cards, own: false })));
-    const sel = items.find(x => x.key === ui.deckSel);
-    const tiles = items.map(x => btn('tilesel', `${capa(x.cards, x.key)}<b>${esc(x.name)}</b><small>${E.regionsOf(x.cards).join(' e ')}${x.own ? '' : ' · pronto'}</small>`, `class="tile ${sel === x ? 'on' : ''}" data-k="${esc(x.key)}" aria-pressed="${sel === x}"`)).join('');
+    const f = ui.deckFilter || 'todos';
+    const items = deckItems().filter(x => f === 'todos' || (f === 'meus') === x.own);
+    const sel = deckItems().find(x => x.key === ui.deckSel);
+    const tiles = items.map(x => dtile(x, 'tilesel', `data-k="${esc(x.key)}" aria-pressed="${sel && sel.key === x.key}"`, sel && sel.key === x.key ? 'on' : '')).join('')
+      || '<p class="muted vazio">Nenhum deck aqui ainda. Toque em Novo deck ou Importar deck.</p>';
+    const chips = [['todos', 'Todos'], ['meus', 'Meus decks'], ['prontos', 'Prontos']].map(([k, l]) => btn('deckfilter', l, `class="chip ${f === k ? 'on' : ''}" data-v="${k}" aria-pressed="${f === k}"`)).join('');
     const ask = sel && sel.own && ui.delAsk === sel.id;
-    const acts = sel ? `<div class="acoes"><b>${esc(sel.name)}</b>
-      ${btn('usemine', 'Usar como meu deck', 'class="main"')}${btn('usebot', 'Usar para o bot')}${btn('editsel', sel.own ? 'Editar' : 'Editar uma cópia')}${btn('coverpick', 'Escolher capa')}
-      ${sel.own ? (ask ? btn('dellib', 'Confirmar exclusão', `data-id="${sel.id}"`) + btn('nodel', 'Não') : btn('askdel', 'Excluir', `data-id="${sel.id}"`)) : ''}</div>` : '<p class="muted">Toque num deck para usar, editar ou trocar a capa.</p>';
-    return `<div class="barra"><h3>Seus decks</h3>${btn('newdeck', 'Novo deck', 'class="main"')}</div><div class="tiles">${tiles}</div>${acts}`;
+    const painel = sel ? `<aside class="gerenciar moldurado"><h3>Gerenciar deck</h3>${curva(sel.cards)}
+      <div class="g-meio"><div class="g-lado">${btn('sharedeck', icon('compartilhar'), 'class="g-ico" aria-label="Compartilhar por código"')}<small>Compartilhar</small>${btn('coverpick', icon('capa'), 'class="g-ico" aria-label="Escolher capa"')}<small>Capa</small></div>
+        <div class="g-capa">${dtile(sel, 'tilesel', `data-k="${esc(sel.key)}" aria-label="Fechar o painel de ${esc(sel.name)}"`, 'grande')}<span class="muted">${E.regionsOf(sel.cards).join(' e ')} · ${total(sel.cards)} cartas</span></div>
+        <div class="g-lado">${sel.own ? (ask ? btn('dellib', icon('lixo'), `class="g-ico perigo" data-id="${sel.id}" aria-label="Confirmar exclusão"`) + '<small>Confirmar?</small>' + btn('nodel', 'Não', 'class="g-nao"') : btn('askdel', icon('lixo'), `class="g-ico" data-id="${sel.id}" aria-label="Excluir"`) + '<small>Excluir</small>') : ''}</div></div>
+      ${btn('editsel', sel.own ? 'Editar deck' : 'Editar uma cópia', 'class="main g-editar"')}
+      <div class="row">${btn('usemine', 'Usar como meu deck', 'class="grow"')}${btn('usebot', 'Usar para o bot', 'class="grow"')}</div></aside>` : '';
+    return `<div class="decks-lor ${sel ? 'com-painel' : ''}"><div class="decks-main"><div class="barra decks-barra">${btn('newdeck', 'Novo deck', 'class="main"')}${btn('importdeck', `${icon('importar')} Importar deck`)}<span class="chips">${chips}</span></div>
+      <div class="tiles dtiles">${tiles}</div></div>${painel}</div>`;
+  }
+
+  /* compartilhar e importar por código */
+  function shareView() {
+    const x = deckItems().find(k => k.key === ui.deckSel) || ui.shareDeck;
+    if (!x) return '';
+    const code = E.deckCode(x.cards, x.name);
+    return overlay(`<h2>Compartilhar deck</h2><p class="muted">Envie este código. Quem receber toca em Importar deck e cola o código.</p>
+      <div class="codigo-deck">${dtile(x, 'noop', 'tabindex="-1" aria-hidden="true"', 'mini')}<textarea id="codigodeck" readonly rows="3" aria-label="Código do deck">${code}</textarea></div>
+      <div class="row center">${btn('copydeck', ui.copied ? 'Copiado!' : 'Copiar código', 'class="main"')}${btn('closeshare', 'Fechar')}</div>`, 'tela', 'moldurada');
+  }
+  function importView() {
+    return overlay(`<h2>Importar deck</h2><p class="muted">Cole o código do deck (começa com AI1).</p>
+      <textarea id="importcode" rows="3" placeholder="AI1..." aria-label="Código do deck" autocomplete="off" autocapitalize="characters" spellcheck="false">${esc(ui.importText || '')}</textarea>
+      ${ui.importErr ? `<p role="alert" class="banner">${esc(ui.importErr)}</p>` : ''}
+      <div class="row center">${btn('doimport', 'Importar', 'class="main"')}${btn('closeimport', 'Cancelar')}</div>`, 'tela', 'moldurada');
   }
 
   function shell(body, panelCls, active, withLogo) {
@@ -6047,7 +6755,8 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
     const active = Object.values(ui.filters).reduce((n, list) => n + list.length, 0);
     const groups = FILTERS.map(([key, title, options, match]) => `<div class="fgroup" role="group" aria-label="${title}"><span class="muted">${title}</span>${options.map(([v, label]) => {
       const on = ui.filters[key].includes(v), count = E.deckable().filter(id => match(C[id], v)).length;
-      return btn('filter', `${label} <small>${count}</small>`, `class="chip ${on ? 'on' : ''} ${count ? '' : 'none'}" data-g="${key}" data-v="${v}" aria-pressed="${on}"`);
+      const ico = key === 'region' ? window.Icones.regiao(v) : key === 'element' ? window.Icones.elemento(v) : '';
+      return btn('filter', `${ico}${label} <small>${count}</small>`, `class="chip ${on ? 'on' : ''} ${count ? '' : 'none'}" data-g="${key}" data-v="${v}" aria-pressed="${on}"`);
     }).join('')}</div>`).join('');
     return `<div class="filters"><div class="row">${btn('togglefilters', ui.showFilters ? 'Esconder filtros' : `Mostrar filtros${active ? ` (${active})` : ''}`)}${active ? btn('clearfilters', 'Limpar filtros') : ''}</div>${ui.showFilters ? groups : ''}</div>`;
   }
@@ -6077,7 +6786,7 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
     const ids = Object.keys(ui.draft).filter(id => ui.draft[id] > 0)
       .sort((a, b) => (C[b].type === 'campeao') - (C[a].type === 'campeao') || C[a].cost - C[b].cost || C[a].name.localeCompare(C[b].name, 'pt'));
     const rows = ids.map(id => btn('zoomdeck', `<span class="custo"><b>${C[id].cost}</b></span><span class="nm">${esc(C[id].name)}</span><span class="qtd">x${ui.draft[id]}</span><span class="tirar" aria-hidden="true">✕</span>`, `class="linha ${C[id].type === 'campeao' ? 'camp' : ''}" data-id="${id}" style="--art:url(${IMG_ART[id]})" aria-label="Ler ${esc(C[id].name)}. Arraste para as cartas para tirar uma cópia"`)).join('');
-    const regionChips = E.REGIONS.map(r => btn('filter', r, `class="chip ${ui.filters.region.includes(r) ? 'on' : ''}" data-g="region" data-v="${r}" aria-pressed="${ui.filters.region.includes(r)}"`)).join('');
+    const regionChips = E.REGIONS.map(r => btn('filter', window.Icones.regiao(r) + r, `class="chip com-ico ${ui.filters.region.includes(r) ? 'on' : ''}" data-g="region" data-v="${r}" aria-pressed="${ui.filters.region.includes(r)}"`)).join('');
     const sh = ui.deckMsg ? `<p class="aviso" role="status">${esc(ui.deckMsg)}</p>` : '';
     return `<div class="lordeck">
       <aside class="lista">
@@ -6099,26 +6808,20 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
 
   /* lista de baralhos pré-criados; na montagem, preenche o rascunho para o jogador ajustar */
   function presetsView() {
-    const list = E.PRESETS.map(pr => {
-      const cards = Object.entries(pr.cards).sort((a, b) => C[a[0]].cost - C[b[0]].cost);
-      return `<div class="preset"><div><b>${pr.name}</b><div class="muted">${E.regionsOf(pr.cards).join(' e ')} · ${pr.style}</div></div>
-        <div class="strip">${cards.map(([id, n]) => `<figure>${btn('zoomid', img(id), `class="img-btn" data-id="${id}"`)}<figcaption>${n}x</figcaption></figure>`).join('')}</div>
-        ${btn('usepreset', `Usar ${pr.name}`, `class="main" data-id="${pr.id}"`)}</div>`;
-    }).join('');
-    return overlay(`<h2>Decks prontos</h2>${list}${btn('closepresets', 'Fechar')}`, 'solid', 'wide');
+    const list = E.PRESETS.map(pr => { const x = { key: 'preset:' + pr.id, name: pr.name, cards: pr.cards, own: false };
+      return `<div class="dcard">${dtile(x, 'noop', 'tabindex="-1"')}<span class="muted">${E.regionsOf(pr.cards).join(' e ')} · ${pr.style}</span>${curva(pr.cards)}
+        <div class="row">${btn('usepreset', 'Usar', `class="main grow" data-id="${pr.id}"`)}${btn('sharepreset', icon('compartilhar'), `class="g-ico" data-id="${pr.id}" aria-label="Compartilhar ${esc(pr.name)}"`)}</div></div>`; }).join('');
+    return overlay(`<h2>Decks prontos</h2><div class="dgrade">${list}</div><div class="row center">${btn('closepresets', 'Fechar')}</div>`, 'tela', 'wide moldurada');
   }
 
   /* baralhos que o jogador criou, nomeou e salvou */
   function libView() {
-    const list = ui.lib.map(x => {
-      const cards = Object.entries(x.cards).sort((a, b) => C[a[0]].cost - C[b[0]].cost);
-      const ask = ui.delAsk === x.id;
-      return `<div class="preset"><div><b>${esc(x.name)}</b><div class="muted">${E.regionsOf(x.cards).join(' e ')}</div></div>
-        <div class="strip">${cards.map(([id, n]) => `<figure>${btn('zoomid', img(id), `class="img-btn" data-id="${id}"`)}<figcaption>${n}x</figcaption></figure>`).join('')}</div>
-        <div class="row">${btn('uselib', 'Usar', `class="main grow" data-id="${x.id}"`)}${btn('editlib', 'Editar', `class="grow" data-id="${x.id}"`)}
-        ${ask ? btn('dellib', 'Confirmar exclusão', `class="grow" data-id="${x.id}"`) + btn('nodel', 'Não') : btn('askdel', 'Excluir', `data-id="${x.id}"`)}</div></div>`;
-    }).join('');
-    return overlay(`<h2>Meus decks</h2>${list || '<p class="muted">Você ainda não salvou nenhum baralho. Monte um, dê um nome e toque em Salvar.</p>'}${btn('closelib', 'Fechar')}`, 'solid', 'wide');
+    const list = ui.lib.map(l => { const x = { key: 'lib:' + l.id, id: l.id, name: l.name, cards: l.cards, own: true }, ask = ui.delAsk === l.id;
+      return `<div class="dcard">${dtile(x, 'noop', 'tabindex="-1"')}<span class="muted">${E.regionsOf(l.cards).join(' e ')} · ${total(l.cards)} cartas</span>${curva(l.cards)}
+        <div class="row">${btn('uselib', 'Usar', `class="main grow" data-id="${l.id}"`)}${btn('editlib', 'Editar', `class="grow" data-id="${l.id}"`)}</div>
+        <div class="row">${btn('sharelib', icon('compartilhar'), `class="g-ico" data-id="${l.id}" aria-label="Compartilhar ${esc(l.name)}"`)}${ask ? btn('dellib', 'Confirmar exclusão', `class="grow perigo" data-id="${l.id}"`) + btn('nodel', 'Não') : btn('askdel', icon('lixo'), `class="g-ico" data-id="${l.id}" aria-label="Excluir ${esc(l.name)}"`)}</div></div>`; }).join('');
+    return overlay(`<h2>Meus decks</h2>${list ? `<div class="dgrade">${list}</div>` : '<p class="muted">Você ainda não salvou nenhum baralho. Monte um, dê um nome e toque em Salvar.</p>'}
+      <div class="row center">${btn('importdeck', `${icon('importar')} Importar deck`)}${btn('closelib', 'Fechar')}</div>`, 'tela', 'wide moldurada');
   }
 
   const splash = () => `<button type="button" class="splash" data-act="enter">${logo()}<span>Toque para entrar</span></button>`;
@@ -6128,15 +6831,15 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
 
   /* ícone de cada palavra-chave (desenhos próprios, em traço) */
   const KEYWORDS = {
-    ataque_rapido: ['Ataque Rápido', 'M2 7h7M2 12h5M2 17h7M10 12h11M16 6l6 6-6 6'],
-    ataque_duplo: ['Ataque Duplo', 'M5 3l9 18M11 3l9 18'],
-    atropelar: ['Atropelar', 'M4 5l7 7-7 7M12 5l7 7-7 7'],
-    oculto: ['Oculto', 'M3 12c3-6 15-6 18 0-3 6-15 6-18 0zM4 20L20 4'],
-    barreira: ['Barreira', 'M12 3l8 4.5v9L12 21l-8-4.5v-9z'],
-    furia: ['Fúria', 'M12 3c1 5 7 6 6 12-1 4-4 6-6 6s-6-2-6-6c0-3 2-4 3-6 0 2 1 3 2 3-1-3 0-6 1-9z'],
-    roubo_de_vida: ['Roubo de Vida', 'M12 3c4 6 6 8 6 12a6 6 0 01-12 0c0-4 2-6 6-12z'],
-    elusivo: ['Elusivo', 'M3 8h11a3 3 0 10-3-3M3 13h15a3 3 0 11-3 3M3 18h7'],
-    temporal: ['Temporal', 'M12 4a8 8 0 100 16 8 8 0 000-16zM12 8v4l3 2']
+    ataque_rapido: ['Ataque Rápido', '<path d="M16.4 1.5 8.2 13h5l-2 9.5 9-12h-5.2l2.6-9z"/><path d="M2 8.5h4.2M1 12.5h4M2.4 16.5h3.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>'],
+    ataque_duplo: ['Ataque Duplo', '<path d="M2.5 2.5l4 .6 9.2 9.2-3.4 3.4-9.2-9.2zM21.5 2.5l-4 .6-9.2 9.2 3.4 3.4 9.2-9.2z"/><path d="M12.6 17.8l5.2-5.2 1.5 1.5-5.2 5.2zM11.4 17.8 6.2 12.6l-1.5 1.5 5.2 5.2z"/><path d="M16.7 18.6l1.9-1.9 2.6 2.6-1.9 1.9zM7.3 18.6l-1.9-1.9-2.6 2.6 1.9 1.9z"/>'],
+    atropelar: ['Atropelar', '<path d="M1.5 3.2c.3 4.2 2.6 6.8 6.2 7L9 9h6l1.3 1.2c3.6-.2 5.9-2.8 6.2-7-1.7 2.1-3.8 3.1-6.3 3.1H7.8C5.3 6.3 3.2 5.3 1.5 3.2z"/><path d="M7.6 9.6h8.8l-.9 6.6-1.7 4.6h-3.6l-1.7-4.6z"/><circle cx="10.1" cy="12.6" r="1" fill="#1a0509"/><circle cx="13.9" cy="12.6" r="1" fill="#1a0509"/><path d="M10.6 18.2h.9M12.5 18.2h.9" stroke="#1a0509" stroke-width="1.3" stroke-linecap="round"/>'],
+    oculto: ['Oculto', '<path d="M12 1.8C7 1.8 3.6 6.6 3.6 12.2V22h4.2v-5.8c0-2.5 1.9-4.6 4.2-4.6s4.2 2.1 4.2 4.6V22h4.2v-9.8C20.4 6.6 17 1.8 12 1.8z"/><path d="M8.6 16.4c1.9-2.1 4.9-2.1 6.8 0-1.9 2.1-4.9 2.1-6.8 0z"/><circle cx="12" cy="16.4" r="1.1" fill="#1a0509"/>'],
+    barreira: ['Barreira', '<path d="M12 1.8 20.6 5v6.5c0 5.2-3.6 9-8.6 10.9-5-1.9-8.6-5.7-8.6-10.9V5z"/><path d="M12 4.4v15.6c3.7-1.7 6.1-4.8 6.1-8.6V6.8z" fill="#ffffff" fill-opacity=".45"/><path d="M12 8.5l1.2 2.4 2.6.3-1.9 1.8.5 2.6L12 14.3l-2.4 1.3.5-2.6-1.9-1.8 2.6-.3z" fill="#1a0509"/>'],
+    furia: ['Fúria', '<path d="M12 1.5c.8 3.6 4.2 5.2 5.6 8.4 1.6 3.8-.2 8.6-4.2 10.6.9-1.8.8-3.9-.6-5.4-.2 1.6-1.1 2.6-2.2 3-.1-2.4-1.5-3.4-2.6-4.8-1.1 2-1.6 4.2-.4 6.8-3.2-1.9-4-6.7-1.6-10.3.4 1.4 1.2 2.2 2.2 2.4C7.6 8 10 5.2 12 1.5z"/><path d="M8.2 9.4l2.4 1.5M15.8 9.4l-2.4 1.5" stroke="#1a0509" stroke-width="1.3" stroke-linecap="round"/>'],
+    roubo_de_vida: ['Roubo de Vida', '<path d="M12 21.5 3.8 13.6C1.4 11.2 1.6 7.1 4.4 5.4 6.8 4 9.7 4.7 12 7.3c2.3-2.6 5.2-3.3 7.6-1.9 2.8 1.7 3 5.8.6 8.2z"/><path d="M8.4 8.8h2.9l-1.4 4.6zM12.7 8.8h2.9l-1.5 4.6z" fill="#1a0509"/><path d="M12 15.5c.8 1.2 1.3 2 1.3 2.6a1.3 1.3 0 01-2.6 0c0-.6.5-1.4 1.3-2.6z" fill="#1a0509"/>'],
+    elusivo: ['Elusivo', '<path d="M21 2.5c-6.6.2-12.2 4.4-14.3 10.6l-.9 2.7 2.5-1c.3 1 1.2 1.6 2.4 1.5l-1.1 1.3c4.7-.4 8.6-3.7 10-8.3l-2.5.6 2.1-2.5C20.4 6 20.9 4.4 21 2.5z"/><path d="M2.5 21.5 15 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M15 9 9.8 14.2" stroke="#1a0509" stroke-width="1" stroke-linecap="round"/>'],
+    temporal: ['Temporal', '<path d="M4.5 1.8h15v2.4h-15zM4.5 19.8h15v2.4h-15z"/><path d="M6.8 4.2h10.4c0 4.2-3 6-4.3 7.8 1.3 1.8 4.3 3.6 4.3 7.8H6.8c0-4.2 3-6 4.3-7.8-1.3-1.8-4.3-3.6-4.3-7.8z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M8.7 6.3h6.6c-.6 1.7-2.1 2.8-3.3 4.1-1.2-1.3-2.7-2.4-3.3-4.1zM8.5 18.6c.5-1.9 2.1-3.1 3.5-4 1.4.9 3 2.1 3.5 4z"/>']
   };
   function keywordsOf(u) {
     const all = (C[u.id].keywords || []).concat(u.extra || [], ...(u.equip || []).map(id => C[id].grants || []));
@@ -6146,9 +6849,7 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
     if (u.fury) list.push('furia');
     return list;
   }
-  const keywordIcon = (k, u) => `<span class="kw ${k}" title="${KEYWORDS[k][0]}"><svg viewBox="0 0 24 24"><path d="${KEYWORDS[k][1]}"/></svg>${k === 'barreira' ? `<b>${u.barrier}</b>` : ''}</span>`;
-  /* camadas que ficam sobre a arte enquanto a palavra-chave vale */
-  const AURAS = ['barreira', 'oculto', 'furia', 'temporal'];
+  const keywordIcon = (k, u) => `<span class="kw ${k}" title="${KEYWORDS[k][0]}"><svg viewBox="0 0 24 24" aria-hidden="true">${KEYWORDS[k][1]}</svg>${k === 'barreira' ? `<b>${u.barrier}</b>` : ''}</span>`;
 
   /* quanto falta para o campeão subir de nível (seta como no LoR) */
   const levelProg = u => u.id === 'baldric' ? [u.seen || 0, 3] : u.id === 'amalia' ? [u.kills || 0, 2]
@@ -6175,7 +6876,7 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
     const fresh = !(ui.knownUnits || (ui.knownUnits = new Set())).has(u.uid + (opts.lane ? 'L' : ''));
     ui.knownUnits.add(u.uid + (opts.lane ? 'L' : ''));
     return `<div class="unit ${fresh ? 'novo' : ''} ${elClass(u.id)} ${opts.cls || ''} ${u.stun ? 'paralisado' : ''} ${kws.map(k => 'kw-' + k).join(' ')}" data-kws="${kws.join(' ')}" data-act="unit" data-uid="${u.uid}" tabindex="0" role="button" aria-label="${esc(d.short)}, ataque ${p}, vida ${h}${kws.map(k => ', ' + KEYWORDS[k][0]).join('')}">
-      <img src="${IMG_ART[u.id]}" alt="">${kws.filter(k => AURAS.includes(k)).map(k => `<span class="aura a-${k}" aria-hidden="true"></span>`).join('')}${u.stun ? BOLTS : ''}<div class="kws">${kws.map(k => keywordIcon(k, u)).join('')}</div><div class="tag">${tags.join('')}</div>
+      <img src="${IMG_ART[u.id]}" alt="">${kws.map(k => `<span class="aura a-${k}" aria-hidden="true"><i></i></span>`).join('')}${u.stun ? BOLTS : ''}<div class="kws">${kws.map(k => keywordIcon(k, u)).join('')}</div><div class="tag">${tags.join('')}</div>
       ${lvlBadge(u)}<div class="stat p ${pc}">${p}</div><div class="stat h ${hc}">${Math.max(0, h)}</div></div>`;
   }
 
@@ -6210,7 +6911,7 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
   }
 
   /* pontos de mana em forma de gemas */
-  const gems = (n, max, cls) => `<span class="gems ${cls}" aria-hidden="true"><b class="gn">${n}</b>${Array.from({ length: max }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span>`;
+  const gems = (n, max, cls) => `<span class="gems ${cls} ${max > 5 ? 'duas' : ''}" aria-hidden="true"><b class="gn">${n}</b>${Array.from({ length: max }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span>`;
 
   /* A Alma de quem vê é de luz; a do oponente, de trevas. O baralho fica no canto. */
   const CRACKS = '<svg class="rachas" data-n="0" viewBox="0 0 100 100">' + ['M52 4 46 22 56 34 48 50', 'M48 50 30 58 22 76', 'M48 50 66 56 74 72 70 90', 'M56 34 78 28 92 38', 'M46 22 28 16 14 26', 'M30 58 18 52 6 58'].map(d => '<path d="' + d + '"/>').join('') + '</svg>';
@@ -6222,7 +6923,7 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
     const alma = targetAlma ? btn('almatarget', orb, `class="alma ${side} target" data-who="${mine ? 'me' : 'foe'}"`) : `<span class="alma ${side}">${orb}</span>`;
     return `<div class="hud ${mine ? 'mine' : ''}">${alma}
       <div class="hinfo"><span class="who">${esc(pl.name)}</span></div>
-      <span class="deckpile" aria-label="Baralho: ${pl.deck.length} cartas"><span class="back" style="background-image:url(${IMG_BACK})"></span><b>${pl.deck.length}</b></span></div>`;
+      <span class="deckpile" aria-label="Baralho: ${pl.deck.length} cartas"><span class="back" style="background-image:url(${IMG_BACK})"></span>${pl.deck.length > 1 ? `<i class="sob s1" style="background-image:url(${IMG_BACK})"></i>` : ''}${pl.deck.length > 6 ? `<i class="sob s2" style="background-image:url(${IMG_BACK})"></i>` : ''}${pl.deck.length > 14 ? `<i class="sob s3" style="background-image:url(${IMG_BACK})"></i>` : ''}<b>${pl.deck.length}</b></span></div>`;
   }
 
   /* mana, reserva e ficha de ataque de cada jogador, junto do botão (como no LoR) */
@@ -6410,7 +7111,7 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
   /* a mão do oponente: só a ponta das costas das cartas aparecendo no alto da mesa, dá para contar */
   const foeFan = p => {
     const n = state.players[p].hand.length;
-    return `<button type="button" data-act="foefan" class="foehand ${ui.foeOpen ? 'aberta' : ''}" aria-label="${esc(state.players[p].name)} tem ${n} ${n === 1 ? 'carta' : 'cartas'} na mão. Toque para ${ui.foeOpen ? 'recolher' : 'ampliar'}">${Array.from({ length: n }, (_, i) => `<i style="--i:${i};--a:${((i - (n - 1) / 2) * 4).toFixed(1)}deg;background-image:url(${IMG_BACK})"></i>`).join('')}${ui.foeOpen ? `<b class="foecount">${n} ${n === 1 ? 'carta' : 'cartas'}</b>` : ''}</button>`;
+    return `<button type="button" data-act="foefan" class="foehand ${ui.foeOpen ? 'aberta' : ''}" style="--n:${n};--bk:url(${IMG_BACK})" aria-label="${esc(state.players[p].name)} tem ${n} ${n === 1 ? 'carta' : 'cartas'} na mão. Toque para ${ui.foeOpen ? 'recolher' : 'ampliar'}">${Array.from({ length: n }, (_, i) => `<i style="--i:${i};--a:${((i - (n - 1) / 2) * 4).toFixed(1)}deg;background-image:url(${IMG_BACK})"></i>`).join('')}</button>`;
   };
 
   /* cartas jogadas, da mais antiga (alto) à mais nova (embaixo), separadas por rodada */
@@ -6470,7 +7171,7 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
     return overlay(`<div class="tocador"><h2>Músicas</h2>
       <p class="tocando" role="status">${off ? 'Música desligada' : '♪ ' + esc(list[cur])}</p>
       <div class="barra-tempo"><span id="mt">${mmss(c.t)}</span><input type="range" id="seek" min="0" max="1000" value="${c.d ? Math.round(c.t / c.d * 1000) : 0}" aria-label="Posição da música"><span id="md">${mmss(c.d)}</span></div>
-      <div class="ctl">${btn('toggleRepeat', `<svg class="ico" viewBox="0 0 24 24"><path d="M4 11V9a3 3 0 013-3h11M15 3l3 3-3 3M20 13v2a3 3 0 01-3 3H6M9 21l-3-3 3-3"/></svg>`, `class="rpt ${c.repeat ? 'on' : ''}" aria-pressed="${c.repeat}" aria-label="Repetir esta faixa"`)}${btn('prevtrack', '⏮', 'aria-label="Anterior"')}${btn('pausemusic', c.paused ? '▶' : '⏸', `class="main play" aria-label="${c.paused ? 'Tocar' : 'Pausar'}"`)}${btn('nexttrack', '⏭', 'aria-label="Próxima"')}${btn('music', off ? 'Ligar' : 'Desligar', 'class="onoff"')}</div>
+      <div class="ctl">${btn('toggleRepeat', icon('repetir'), `class="rpt ${c.repeat ? 'on' : ''}" aria-pressed="${c.repeat}" aria-label="Repetir esta faixa"`)}${btn('prevtrack', icon('anterior'), 'class="pista" aria-label="Anterior"')}${btn('pausemusic', icon(c.paused ? 'tocar' : 'pausar'), `class="main play" aria-label="${c.paused ? 'Tocar' : 'Pausar'}"`)}${btn('nexttrack', icon('proxima'), 'class="pista" aria-label="Próxima"')}${btn('music', off ? 'Ligar' : 'Desligar', 'class="onoff"')}</div>
       <ol class="faixas">${list.map((n, i) => `<li>${btn('picktrack', esc(n), `data-i="${i}" class="${i === cur ? 'on' : ''}" aria-current="${i === cur}"`)}</li>`).join('')}</ol>
       ${btn('musica', 'Fechar', 'class="main"')}</div>`, 'tela', 'player');
   }
@@ -6485,7 +7186,7 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
     if (mt) mt.textContent = mmss(c.t);
     if (md) md.textContent = mmss(c.d);
     const pl = app.querySelector('.play');
-    if (pl) pl.textContent = c.paused ? '▶' : '⏸';
+    if (pl && pl.dataset.p !== String(c.paused)) { pl.dataset.p = String(c.paused); pl.innerHTML = icon(c.paused ? 'tocar' : 'pausar'); pl.setAttribute('aria-label', c.paused ? 'Tocar' : 'Pausar'); }
   }, 400);
 
   /* tela cheia e giro dependem do navegador: quando não dá, explica o que fazer */
@@ -6514,15 +7215,22 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
   }
 
   function mulligan() {
-    const pl = state.players[ui.viewer], foe = state.players[1 - ui.viewer];
+    const after = ui.mullAfter, who = after ? after.p : ui.viewer;
+    const pl = state.players[who], foe = state.players[1 - who];
+    /* logo depois da troca: as novas ocupam o lugar das que voltaram ao baralho */
+    let shown = pl.hand;
+    if (after) {
+      const fresh = pl.hand.filter(c => !after.order.includes(c.uid));
+      shown = after.order.map(u => pl.hand.find(c => c.uid === u) || fresh.shift()).filter(Boolean);
+    }
     ui.dealtSet = ui.dealtSet || new Set();
-    const fresh = pl.hand.filter(c => !ui.dealtSet.has(c.uid));
-    pl.hand.forEach(c => ui.dealtSet.add(c.uid));
+    const fresh = shown.filter(c => !ui.dealtSet.has(c.uid));
+    shown.forEach(c => ui.dealtSet.add(c.uid));
     ui.dealing = ui.dealing || new Set();
     if (fresh.length) { fresh.forEach(c => ui.dealing.add(c.uid)); ui.toDeal = fresh.map(c => c.uid); }
     const deal = false;
-    const cards = pl.hand.map((c, i) => {
-      const out = ui.mull.includes(c.uid);
+    const cards = shown.map((c, i) => {
+      const out = !after && ui.mull.includes(c.uid);
       return `<div class="mcard ${out ? 'out' : ''} ${out && ui.mullBusy || ui.dealing.has(c.uid) ? 'saindo' : ''} ${deal ? 'deal' : ''}" style="--i:${i}">${btn('zoomid', img(c.id), `class="img-btn" data-id="${c.id}" data-uid="${c.uid}" aria-label="Ler ${esc(C[c.id].name)}"`)}
         ${btn('mulltoggle', out ? 'Substituir ✓' : 'Substituir', `class="troca ${out ? 'on' : ''}" data-uid="${c.uid}" aria-pressed="${out}"`)}</div>`;
     }).join('');
@@ -6530,7 +7238,7 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
     return overlay(`<div class="mulltela"><div class="mfoe" aria-label="Mão de ${esc(foe.name)}: ${foe.hand.length} cartas">${backs}</div>
       <h2>Mão inicial</h2><p class="sub">${esc(pl.name)}: escolha cartas para substituir. Toque na carta para ler.</p>${clockBar()}
       <div class="mrow">${cards}</div></div>
-      ${btn('mulligan', ui.mull.length ? `Trocar ${ui.mull.length}` : 'OK', 'class="main okbtn"')}`, 'mulligano');
+      ${after ? '' : btn('mulligan', ui.mull.length ? `Trocar ${ui.mull.length}` : 'OK', 'class="main okbtn"')}`, 'mulligano');
   }
 
   /* ---------- carregamento, VS e entrada na arena ---------- */
@@ -6541,11 +7249,15 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
   const modeLabel = () => ui.bot ? 'Contra o computador' : ui.net ? 'Partida online' : 'Partida local';
   const sideOf = (p, cls) => {
     const pl = state.players[p], me = p === (solo() === null ? 0 : solo());
-    const face = me ? `<img src="arte/${heroNow()[0]}-p.jpg" alt="">` : '';
     const art = ui.intro && ui.intro.art && ui.intro.art[p];
-    return `<div class="lado ${cls}" ${art ? `style="--arte:url(arte/${art}.jpg)"` : ''}><div class="faixa"><span class="retrato">${face}</span><h3>${esc(pl.name)}</h3>
+    /* os dois se encaram: a arte vira quando o rosto olha para fora da tela */
+    const olha = art && FACING[art], vira = (cls === 'esq' && olha === 'e') || (cls === 'dir' && olha === 'd');
+    /* retrato: o herói escolhido (meu) ou o campeão do deck dele (oponente) */
+    const pic = me ? heroNow()[0] : art;
+    const face = pic ? `<img src="arte/${pic}-p.jpg" alt="">` : '';
+    return `<div class="lado ${cls} ${vira ? 'vira' : ''}" ${art ? `style="--arte:url(arte/${art}.jpg)"` : ''}><div class="faixa moldurado"><span class="retrato">${face}</span><h3>${esc(pl.name)}</h3>
       <div class="champs">${champsOf(p).map(id => `<img src="${IMG_FULL[id]}" alt="${esc(C[id].short)}">`).join('')}</div>
-      <div class="regs">${regionsFor(p).map(r => `<span>${esc(r)}</span>`).join('')}</div></div></div>`;
+      <div class="regs">${regionsFor(p).map(r => `<span>${window.Icones.regiao(r)}${esc(r)}</span>`).join('')}</div></div></div>`;
   };
   /* arte de fundo do VS: um campeão do deck de cada jogador, sorteado quando há mais de um */
   function vsArt(p) {
@@ -6786,13 +7498,21 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
 
   const logView = () => overlay(`<h2>Registro da partida</h2><div>${state.log.slice().reverse().map(l => `<div><span class="muted">R${l.round}</span> ${esc(l.text)}</div>`).join('')}</div>${btn('closelog', 'Fechar', 'class="main"')}`, 'solid', 'wide');
 
+  /* título e clima do fim: quem joga sozinho na tela vê "Você venceu!" (luz) ou "Você perdeu!" (trevas) */
+  function endTitle() {
+    const w = state.winner, me = solo();
+    if (w === 'draw') return { text: 'Empate!', mood: 'empate' };
+    if (me !== null) return w === me ? { text: 'Você venceu!', mood: 'vitoria' } : { text: 'Você perdeu!', mood: 'derrota' };
+    return { text: 'Vitória de ' + state.players[w].name + '!', mood: 'vitoria' };
+  }
   function gameOver() {
-    const title = state.winner === 'draw' ? 'Empate' : `Vitória de ${esc(state.players[state.winner].name)}`;
-    return overlay(`${logo()}<h2>${title}</h2>
-      <p>${state.players.map(p => `${esc(p.name)}: Alma ${p.alma}`).join(' · ')}</p>
-      <div class="news">${state.log.slice(-8).map(l => `<div>${esc(l.text)}</div>`).join('')}</div>
+    const { text, mood } = endTitle(), w = state.winner;
+    const almas = state.players.map((p, i) => `<div class="fim-alma ${w === i ? 'venc' : w === 'draw' ? '' : 'perd'}"><i class="orbe-mini ${i === ui.viewer ? 'luz' : 'trevas'}"></i><span>${esc(p.name)}</span><b>${Math.max(0, p.alma)}</b></div>`).join('<span class="fim-vs">×</span>');
+    const body = `<div class="fim-info"><div class="fim-almas">${almas}</div>
+      <details class="fim-log"><summary>Últimos acontecimentos</summary><div class="news">${state.log.slice(-8).map(l => `<div>${esc(l.text)}</div>`).join('')}</div></details>
       ${ui.net && ui.net.me === 1 ? '<p class="muted">Só quem criou a sala pode começar outra partida.</p>' : ''}
-      <div class="row center">${ui.net && ui.net.me === 1 ? '' : btn('start', 'Jogar de novo', 'class="main"')}${btn('home', 'Início')}</div>`, 'solid');
+      <div class="row center">${ui.net && ui.net.me === 1 ? '' : btn('start', 'Jogar de novo', 'class="main"')}${btn('home', 'Início')}</div></div>`;
+    return window.Fx.endHTML(mood, esc(text), body, false);
   }
 
   /* ---------- combate golpe a golpe ---------- */
@@ -6948,13 +7668,13 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
     if (ui.overBusy) return;
     ui.overBusy = true;
     const w = state.winner, key = state.logCount, me = solo();
-    const text = w === 'draw' ? 'Empate!' : me !== null ? (w === me ? 'Você venceu!' : 'Você perdeu...') : 'Vitória de ' + state.players[w].name + '!';
+    const { text, mood } = endTitle();
     const loser = w === 'draw' ? 1 - ui.viewer : 1 - w;
     let ended = false;
     const finish = () => { if (ended) return; ended = true; ui.overBusy = false; ui.overDone = key; render(); };
     /* se a animação falhar ou travar, o resultado aparece do mesmo jeito */
     setTimeout(finish, 7000);
-    try { window.Fx.victory(app, text, loser, ui.viewer).then(finish, finish); } catch (e) { finish(); }
+    try { window.Fx.victory(app, text, loser, ui.viewer, mood).then(finish, finish); } catch (e) { finish(); }
   }
 
   let renders = 0;
@@ -6991,8 +7711,9 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
         if (ui.overDone === state.logCount || window.Fx.calm()) out = gameOver();
         else { out = board(); ui.overNow = true; }
       }
+      else if (ui.mullAfter && state.phase === 'play' && state.round <= 1) out = board() + mulligan();
       else if (state.phase === 'mulligan') {
-        out = board() + (ui.intro ? arenaIntro() : solo() === null || !state.players[solo()].mulliganDone ? mulligan()
+        out = board() + (ui.intro ? arenaIntro() : ui.mullAfter || solo() === null || !state.players[solo()].mulliganDone ? mulligan()
           : overlay(`<img class="cardback" src="${IMG_BACK}" alt=""><h2>${esc(state.players[1 - solo()].name)} está escolhendo a mão inicial</h2>${clockBar()}${btn('home', 'Sair')}`, 'tela'));
       }
       else {
@@ -7009,6 +7730,8 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
     }
     if (ui.presets !== null) out += presetsView();
     if (ui.libOpen !== null) out += libView();
+    if (ui.shareOpen) out += shareView();
+    if (ui.importOpen) out += importView();
     out += netBanner();
     if (ui.settings) out += settingsView();
     if (ui.musicOpen && window.Fx.playlist().length) out += musicView();
@@ -7025,6 +7748,7 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
     const hl = app.querySelector('.hist ol');
     if (hl) hl.scrollTop = hl.scrollHeight;
     if (ui.intro && ui.intro.stage === 'arena') introFly();
+    if (ui.landing && ui.landing.length) { ui.landing.forEach((uid, i) => window.Fx.pousa(app.querySelector(`.lanes .unit[data-uid="${uid}"]`), i)); ui.landing = null; }
     if (ui.toDeal && ui.toDeal.length && app.querySelector('.mcard')) {
       const hand = state.players[ui.viewer].hand, uids = ui.toDeal;
       ui.toDeal = [];
@@ -7115,6 +7839,34 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
     ruletab: d => { ui.ruleTab = d.v; },
     mode: d => { ui.mode = ui.mode === d.v ? null : d.v; },
     tilesel: d => { ui.deckSel = ui.deckSel === d.k ? null : d.k; ui.delAsk = null; },
+    deckfilter: d => { ui.deckFilter = d.v; },
+    noop: () => {},
+    sharedeck: () => { ui.shareDeck = null; ui.shareOpen = true; ui.copied = false; },
+    sharelib: d => { const l = ui.lib.find(x => x.id === d.id); if (l) { ui.shareDeck = { key: 'lib:' + l.id, name: l.name, cards: l.cards, own: true }; ui.deckSel = null; ui.shareOpen = true; ui.copied = false; } },
+    sharepreset: d => { const p = E.PRESETS.find(x => x.id === d.id); if (p) { ui.shareDeck = { key: 'preset:' + p.id, name: p.name, cards: p.cards, own: false }; ui.deckSel = null; ui.shareOpen = true; ui.copied = false; } },
+    closeshare: () => { ui.shareOpen = false; ui.shareDeck = null; },
+    copydeck: () => {
+      const ta = document.getElementById('codigodeck'); if (!ta) return;
+      const done = () => { ui.copied = true; render(); };
+      try { navigator.clipboard.writeText(ta.value).then(done, () => { ta.select(); }); } catch (e) { ta.select(); }
+    },
+    importdeck: () => { ui.importOpen = true; ui.importErr = ''; ui.importText = ''; },
+    closeimport: () => { ui.importOpen = false; ui.importErr = ''; },
+    doimport: () => {
+      const ta = document.getElementById('importcode'), text = ta ? ta.value : '';
+      ui.importText = text;
+      const got = E.fromCode(text);
+      if (!got) { ui.importErr = 'Código inválido. Confira se copiou o código inteiro.'; return; }
+      const check = E.checkDeck(got.cards);
+      if (!check.ok) { ui.importErr = 'Este deck não segue as regras de montagem: ' + (check.errors || []).join(' '); return; }
+      const name = got.name || 'Deck importado';
+      const same = ui.lib.find(x => sameDeck(x.cards, got.cards));
+      const id = same ? same.id : Date.now().toString(36);
+      if (!same) { ui.lib.push({ id, name, cards: got.cards }); store.set('lib', ui.lib); }
+      ui.importOpen = false; ui.importErr = ''; ui.libOpen = null; ui.presets = null;
+      if (ui.screen === 'deck') { ui.draft = Object.assign({}, got.cards); ui.libId = id; ui.draftName = name; }
+      else { ui.screen = 'home'; ui.tab = 'decks'; ui.deckFilter = 'todos'; ui.deckSel = 'lib:' + id; }
+    },
     usemine: () => { const x = selDeck(); if (x) { ui.decks[0] = Object.assign({}, x.cards); store.set('decks', ui.decks); ui.tab = 'jogar'; ui.mode = ui.mode || 'bot'; } },
     usebot: () => { const x = selDeck(); if (x) { ui.decks[1] = Object.assign({}, x.cards); store.set('decks', ui.decks); ui.tab = 'jogar'; ui.mode = 'bot'; } },
     newdeck: () => { ui.editing = 0; ui.draft = {}; ui.libId = null; ui.draftName = ''; ui.screen = 'deck'; },
@@ -7238,7 +7990,14 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
       const ms = out.length ? window.Fx.dealOut(app, out.map(x => ({ el: x.el.querySelector('img') || x.el, id: x.id }))) : 0;
       if (!ms) { send({ type: 'mulligan', uids }); return; }
       ui.mullBusy = true;
-      setTimeout(() => { ui.mullBusy = false; send({ type: 'mulligan', uids }); render(); }, ms);
+      const order = hand.map(c => c.uid), p = ui.viewer;
+      setTimeout(() => {
+        ui.mullBusy = false;
+        /* a troca continua na tela enquanto as cartas novas saem do baralho para o lugar das antigas */
+        ui.mullAfter = { p, order };
+        send({ type: 'mulligan', uids });
+        setTimeout(() => { ui.mullAfter = null; render(); }, 120 + out.length * 260 + 720 + 650);
+      }, ms);
     },
     hand: d => {
       const c = state.players[ui.viewer].hand.find(x => x.uid === +d.uid);
@@ -7383,6 +8142,7 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
       ui.handOpen = false; ui.handSel = null;
       const check = E.canPlay(state, me, d.uid);
       if (!check.ok) { ui.error = check.reason; return; }
+      window.Fx.dropAt(x, y);
       if (!check.targets) { handlers.play({ uid: d.uid }); return; }
       const unit = under.closest('.unit[data-uid]'), alma = under.closest('.hud.mine .alma'), foe = under.closest('.hud:not(.mine) .alma');
       const target = unit ? +unit.dataset.uid : alma ? 'alma' : foe ? 'foe_alma' : null;
@@ -7402,6 +8162,7 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
         if (backToBench) return;
         if (!under.closest('.arena,.bench,.hud')) return;
         ui.attackers = ui.attackers.filter(uid => !grp.includes(uid)).concat(grp);
+        ui.landing = grp.slice();
         return;
       }
       ui.pick = (ui.pick || []).filter(uid => uid !== d.uid);
@@ -7414,6 +8175,7 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
           return !r || r.left + r.width / 2 < x;
         }).length;
         rest.splice(before, 0, d.uid);
+        if (!ui.attackers.includes(d.uid)) ui.landing = [d.uid];
       }
       ui.attackers = rest;
       return;
@@ -7426,6 +8188,7 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
       if (!E.canBlock(state, d.uid, state.combat.lanes[i].a)) { ui.error = 'Esta unidade não pode bloquear esse atacante.'; return; }
       if (old !== undefined) delete ui.blocks[old];
       ui.blocks[i] = d.uid;
+      if (old === undefined) ui.landing = [d.uid];
       ui.blocker = null;
     } else if (backToBench && old !== undefined) delete ui.blocks[old];
   }

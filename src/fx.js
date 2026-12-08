@@ -186,16 +186,48 @@
   let gi = Math.floor(Math.random() * LIST.length), onTrack = null, musicToast = null;
   const trackKey = () => track === 'game' && LIST.length ? 'game' + gi : track;
   const trackSrc = () => track === 'game' && LIST.length ? LIST[gi].src : MUSIC[track];
+  /* ondas da música: lê o som de verdade quando dá (mesma origem e áudio liberado); senão, simula */
+  let analyser = null, tapped = false;
+  function tap() {
+    if (tapped || !ctx || !player || ctx.state !== 'running' || /^file:/.test(root.location.protocol)) return analyser;
+    tapped = true;
+    try {
+      const src = ctx.createMediaElementSource(player);
+      analyser = ctx.createAnalyser(); analyser.fftSize = 64; analyser.smoothingTimeConstant = 0.7;
+      src.connect(analyser); analyser.connect(ctx.destination);
+    } catch (e) { analyser = null; }
+    return analyser;
+  }
+  /* aviso da faixa: uma placa desce da borda de cima com o nome e as ondas sonoras */
   function announce() {
     if (onTrack) onTrack();
     if (track !== 'game' || !LIST.length || !document.body) return;
     if (musicToast) musicToast.remove();
+    const N = 28;
     musicToast = document.createElement('div');
     musicToast.className = 'musicatoast';
-    musicToast.textContent = '♪ ' + LIST[gi].name;
+    musicToast.setAttribute('role', 'status');
+    musicToast.innerHTML = '<span class="mt-corrente e"></span><span class="mt-corrente d"></span><span class="mt-rotulo">Tocando agora</span><b></b><span class="mt-ondas">' + '<i></i>'.repeat(N) + '</span>';
+    musicToast.querySelector('b').textContent = LIST[gi].name;
     document.body.appendChild(musicToast);
-    const mine = musicToast;
-    setTimeout(() => { if (musicToast === mine) { mine.remove(); musicToast = null; } }, 3200);
+    const mine = musicToast, bars = [...mine.querySelectorAll('.mt-ondas i')], an = tap(), data = an ? new Uint8Array(an.frequencyBinCount) : null;
+    const t0 = performance.now();
+    const step = now => {
+      if (musicToast !== mine || !mine.isConnected) return;
+      const t = (now - t0) / 1000, quiet = !player || player.paused;
+      if (data) an.getByteFrequencyData(data);
+      bars.forEach((b, i) => {
+        const mid = 1 - Math.abs(i - (N - 1) / 2) / (N / 2);
+        let v = data ? data[Math.min(data.length - 1, Math.floor(Math.abs(i - (N - 1) / 2) * 1.2) + 1)] / 255
+          : 0.25 + 0.45 * mid * (0.6 + 0.4 * Math.sin(t * 7.3 + i * 0.9)) * (0.6 + 0.4 * Math.sin(t * 3.1 - i * 0.45)) + 0.15 * Math.random();
+        if (quiet) v = 0.08;
+        b.style.transform = 'scaleY(' + Math.max(0.12, Math.min(1, v)).toFixed(3) + ')';
+      });
+      requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+    setTimeout(() => { if (musicToast === mine) mine.classList.add('sai'); }, 4200);
+    setTimeout(() => { if (musicToast === mine) { mine.remove(); musicToast = null; } }, 4800);
   }
   /* tocador: repetir a faixa, pausar e escolher o ponto */
   let repeatOne = false, userPause = false;
@@ -575,10 +607,10 @@
   }
   function diceScene(rolls, names, winner, viewer) {
     const quiet = calm(), me = viewer === null || viewer === undefined ? 0 : viewer;
-    const die = i => '<span class="dado-lado"><span class="d20 d3">' + d20html(i === me) + '</span><span class="dado-nome">' + escape(names[i]) + '</span></span>';
+    const die = i => '<span class="dado-lado ' + (i === me ? 'meu' : 'dele') + '"><span class="sombra"></span><span class="d20 d3">' + d20html(i === me) + '</span><span class="dado-nome">' + escape(names[i]) + '</span></span>';
     scene({
       kind: 'dado', sound: 'begin', time: quiet ? 2600 : rolls.length * 2200 + 900, label: names[winner] + ' começa com a ficha de ataque',
-      html: '<span class="lv-title">Quem começa?</span><span class="dados">' + die(0) + die(1) + '</span><span class="lv-who" role="status">Rolando os dados…</span>',
+      html: '<span class="lv-title">Quem começa?</span><span class="dados mesa-rpg">' + die(0) + die(1) + '</span><span class="lv-who" role="status">Rolando os dados…</span>',
       start(el) {
         const dice = el.querySelectorAll('.d20'), text = el.querySelector('.lv-who');
         const roll = n => {
@@ -595,9 +627,11 @@
           if (quiet) { rolls.length - 1 > n ? roll(n + 1) : settle(); return; }
           if (n) play('begin');
           text.textContent = 'Rolando os dados…';
-          dice.forEach(d => { d.classList.remove('venceu'); d.classList.add('rolando'); });
+          /* os dados são jogados de cada lado da mesa, quicam rolando e param */
+          dice.forEach(d => { d.classList.remove('venceu'); d.classList.remove('rolando'); d.parentNode.classList.remove('jogado'); void d.offsetWidth; d.classList.add('rolando'); d.parentNode.classList.add('jogado'); });
           spin = setInterval(() => dice.forEach(d => { d.querySelector('b').textContent = 1 + Math.floor(Math.random() * 20); }), 80);
-          setTimeout(settle, 1300);
+          setTimeout(() => play('hit'), 450); setTimeout(() => play('hit'), 800);
+          setTimeout(settle, 1500);
         };
         setTimeout(() => roll(0), 0);
       }
@@ -608,17 +642,34 @@
   /* A ficha de ataque: espada e machado cruzados. O machado sozinho é a ficha extra (Luxan). */
   const BLADE = '<g transform="rotate(45 16 16)"><path d="M16 2l3 4v14h-6V6z"/><rect x="9.5" y="20" width="13" height="2.6" rx="1"/><rect x="14.6" y="22.6" width="2.8" height="6" rx="1"/><circle cx="16" cy="30" r="1.6"/></g>';
   const AXE = r => '<g transform="rotate(' + r + ' 16 16)"><rect x="14.8" y="3" width="2.4" height="26" rx="1.2"/><path d="M17.2 5C24 4 28 8 27 14c-3-2-6-2.6-9.8-2.6z"/><path d="M14.8 7.5L10.5 8.5v4l4.3 1z"/></g>';
-  const tokenIcon = kind => '<svg viewBox="0 0 32 32" aria-hidden="true">' + (kind === 'axe' ? AXE(-25) : BLADE + AXE(-45)) + '</svg>';
+  /* ficha de ataque: medalhão de ouro com esmalte carmesim e espadas cruzadas (ataque extra: uma espada) */
+  const TK_SW1 = '<path d="M2.5 2.5l4 .6 9.2 9.2-3.4 3.4-9.2-9.2z"/><path d="M12.6 17.8l5.2-5.2 1.5 1.5-5.2 5.2z"/><path d="M16.7 18.6l1.9-1.9 2.6 2.6-1.9 1.9z"/>';
+  const TK_SW2 = '<path d="M21.5 2.5l-4 .6-9.2 9.2 3.4 3.4 9.2-9.2z"/><path d="M11.4 17.8 6.2 12.6l-1.5 1.5 5.2 5.2z"/><path d="M7.3 18.6l-1.9-1.9-2.6 2.6 1.9 1.9z"/>';
+  const tokenIcon = kind => '<svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="tk-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1c4"/><stop offset=".45" stop-color="#d9a94e"/><stop offset="1" stop-color="#7a5220"/></linearGradient>'
+    + '<radialGradient id="tk-e" cx=".4" cy=".32" r=".8"><stop offset="0" stop-color="' + (kind === 'axe' ? '#3a6ad0' : '#b0182c') + '"/><stop offset="1" stop-color="' + (kind === 'axe' ? '#0e1a40' : '#3a0610') + '"/></radialGradient></defs>'
+    + '<circle cx="32" cy="32" r="29" fill="#14040a" stroke="url(#tk-g)" stroke-width="3"/>'
+    + [0, 45, 90, 135, 180, 225, 270, 315].map(a => '<path d="M32 .8 34.4 3.2 32 5.6 29.6 3.2z" fill="url(#tk-g)" transform="rotate(' + a + ' 32 32)"/>').join('')
+    + '<circle cx="32" cy="32" r="24.5" fill="url(#tk-e)"/><circle cx="32" cy="32" r="24.5" fill="none" stroke="#f0d08a" stroke-opacity=".45"/>'
+    + '<g fill="url(#tk-g)" stroke="#2a0508" stroke-width=".35" transform="translate(14 14) scale(1.5)">' + (kind === 'axe' ? TK_SW1 : TK_SW1 + TK_SW2) + '</g></svg>';
   const SWORD = tokenIcon('both');
-  function flyToken(a, b, wait, rally) {
-    const el = make('fx-token', rally ? tokenIcon('axe') : SWORD), mid = { x: root.innerWidth / 2, y: root.innerHeight / 2 };
-    const at = p => 'translate(' + p.x + 'px,' + p.y + 'px)';
-    put(el, null, 1600 + wait);
+  /* a ficha vira de lado como uma moeda: sobe girando, passa por cima do botão e cai no outro lado */
+  function flyToken(a, b, wait, rally, target, tries) {
+    /* espera as cenas do centro (magias, subida de nível) acabarem para a moeda não passar por baixo delas */
+    if ((showing || waiting.length) && (tries || 0) < 60) { if (target !== undefined && target !== null) document.body.classList.add('ficha-voa-' + target); setTimeout(() => flyToken(a, b, Math.min(wait, 150), rally, target, (tries || 0) + 1), 200); return; }
+    const el = make('fx-token', rally ? tokenIcon('axe') : SWORD);
+    const at = (p, k) => 'translate(' + p.x + 'px,' + p.y + 'px)';
+    const mid = { x: (a.x + b.x) / 2 + 26, y: (a.y + b.y) / 2 }, T = 1250;
+    put(el, null, T + wait + 100);
+    /* a ficha de verdade só aparece no destino quando a moeda pousa */
+    /* (a tela pode ser redesenhada no meio do voo: a regra fica no body) */
+    if (target !== undefined && target !== null) { document.body.classList.add('ficha-voa-' + target); setTimeout(() => document.body.classList.remove('ficha-voa-' + target), wait + T - 40); }
     el.animate([
-      { transform: at(a) + ' scale(.5) rotate(0)', opacity: 0 }, { opacity: 1, offset: 0.08 },
-      { transform: at(mid) + ' scale(2.4) rotate(360deg)', offset: 0.4 }, { transform: at(mid) + ' scale(2.2) rotate(360deg)', offset: 0.6 },
-      { transform: at(b) + ' scale(.8) rotate(720deg)', opacity: 1, offset: 0.95 }, { transform: at(b) + ' scale(1.6) rotate(720deg)', opacity: 0 }
-    ], { duration: 1500, delay: wait, easing: 'ease-in-out', fill: 'both' });
+      { transform: at(a) + ' perspective(400px) rotateX(0) scale(1)', opacity: 0 },
+      { transform: at(a) + ' perspective(400px) rotateX(90deg) scale(1.15)', opacity: 1, offset: 0.08 },
+      { transform: at(mid) + ' perspective(400px) rotateX(900deg) scale(1.9)', offset: 0.5 },
+      { transform: at(b) + ' perspective(400px) rotateX(1710deg) scale(1.1)', offset: 0.88 },
+      { transform: at(b) + ' perspective(400px) rotateX(1800deg) scale(1)', opacity: 1 }
+    ], { duration: T, delay: wait, easing: 'cubic-bezier(.35,.1,.35,1)', fill: 'both' });
     setTimeout(() => play('turn'), wait);
   }
 
@@ -1191,7 +1242,7 @@
   }
 
   /* fim da partida: a Alma de quem perdeu se parte e o resultado aparece */
-  async function victory(app, text, loser, viewer, dark) {
+  async function victory(app, text, loser, viewer, mood) {
     const hud = app.querySelectorAll('.hud')[loser === viewer ? 1 : 0], orb = hud && hud.querySelector('.orb');
     if (orb) {
       const r = orb.getBoundingClientRect(), c = center(r), light = !!hud.querySelector('.alma.luz');
@@ -1211,12 +1262,22 @@
       shake(app);
       await pause(900);
     }
-    play('rise');
-    const el = make('fx-victory', '<b></b>');
-    el.firstChild.textContent = text;
-    put(el, null, 3200);
-    el.animate([{ opacity: 0, transform: 'scale(.5)' }, { opacity: 1, transform: 'scale(1.08)', offset: .25 }, { opacity: 1, transform: 'scale(1)', offset: .8 }, { opacity: 0, transform: 'scale(1.1)' }], { duration: 2600, easing: 'ease-out', fill: 'both' });
-    await pause(2600);
+    /* a cena final: trevas tomando a tela (derrota) ou luz se abrindo (vitória), com a placa ornamentada */
+    const scene = make('fx-fim', endHTML(mood || 'vitoria', text, '', true));
+    scene.querySelector('.titulo').textContent = text;
+    put(scene, null, 6500);
+    play(mood === 'derrota' ? 'death' : 'rise');
+    if (mood === 'derrota') setTimeout(() => play('quake'), 1500); else setTimeout(() => play('barrier'), 1500);
+    await pause(3900);
+    scene.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 500, delay: 250, fill: 'forwards' });
+  }
+
+  /* tela de fim de partida (também usada parada, depois da animação) */
+  function endHTML(mood, title, body, anim) {
+    const bits = Array.from({ length: 28 }, () => '<i style="--x:' + rnd(0, 100).toFixed(1) + '%;--d:' + rnd(0, 4).toFixed(2) + 's;--t:' + rnd(3.5, 7).toFixed(2) + 's;--s:' + rnd(3, 9).toFixed(1) + 'px"></i>').join('');
+    const sub = mood === 'derrota' ? 'As trevas tomaram a sua Alma.' : mood === 'empate' ? 'Nenhuma Alma prevaleceu.' : 'A luz prevalece sobre as trevas.';
+    return '<div class="fim ' + mood + (anim ? ' anim' : '') + '"><div class="fim-fundo"></div><div class="fim-veu"></div><div class="fim-raios"></div><div class="fim-nevoa"></div><div class="fim-part">' + bits + '</div>'
+      + '<div class="fim-centro"><div class="placa"><span class="orn o-cima"></span><span class="gema g-esq"></span><span class="gema g-dir"></span><b class="titulo"></b><small>' + sub + '</small><span class="orn o-baixo"></span></div>' + (body || '') + '</div></div>';
   }
 
   const GEM = '<svg viewBox="0 0 100 100" aria-hidden="true">';
@@ -1307,6 +1368,20 @@
     burst({ x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 });
   }
 
+  /* onde a última carta da mão foi solta (para a unidade nova sair dali) */
+  let dropMark = null;
+  const dropAt = (x, y) => { dropMark = { x, y, t: Date.now() }; };
+  /* unidade posta no campo de ataque ou de bloqueio: desce e assenta no "chão", com o som de invocar */
+  function pousa(el, i) {
+    if (!el || calm()) return;
+    setTimeout(() => {
+      if (!el.isConnected) return;
+      el.animate([{ transform: 'translateY(-16px) scale(1.12)', filter: 'drop-shadow(0 20px 12px #000b)' }, { transform: 'translateY(2px) scale(.97)', filter: 'drop-shadow(0 2px 3px #000b)', offset: 0.72 }, { transform: 'none', filter: 'none' }], { duration: 320, easing: 'cubic-bezier(.4,0,.6,1)' });
+      setTimeout(() => { if (!el.isConnected) return; const r = el.getBoundingClientRect(); put(make('fx-ring'), { left: r.left, top: r.top, width: r.width, height: r.height }, 700); }, 230);
+      play('play');
+    }, (i || 0) * 90);
+  }
+
   /* chamada depois de cada redesenho em que a mesa aparece */
   function table(app, state, viewer) {
     const E = root.Engine, key = state.players.map(p => p.name).join('|');
@@ -1330,7 +1405,14 @@
       const was = old.units.get(u.uid);
       if (!was) {
         if (u.id === 'fusao') fused = true;
-        el.animate([{ transform: 'scale(1.7) translateY(-14px)', opacity: 0 }, { transform: 'scale(.92)', opacity: 1, offset: 0.7 }, { transform: 'none' }], { duration: 480, easing: 'ease-in' });
+        /* a carta desliza de onde veio (onde a soltei, ou a mão do oponente) até o seu lugar no banco */
+        const fromPt = u.owner === viewer ? (dropMark && Date.now() - dropMark.t < 2500 ? dropMark : null) : (() => { const fh = app.querySelector('.foehand'); return fh && center(fh.getBoundingClientRect()); })();
+        if (u.owner === viewer) dropMark = null;
+        if (fromPt) {
+          const c = center(r), dx = fromPt.x - c.x, dy = fromPt.y - c.y;
+          el.animate([{ transform: 'translate(' + dx + 'px,' + dy + 'px) scale(1.25) rotate(' + (u.owner === viewer ? -4 : 4) + 'deg)', opacity: 0.85, filter: 'drop-shadow(0 18px 14px #000a)' },
+            { transform: 'translateY(-12px) scale(1.08)', opacity: 1, filter: 'drop-shadow(0 14px 10px #0009)', offset: 0.72 }, { transform: 'none', filter: 'none' }], { duration: 560, easing: 'cubic-bezier(.3,.7,.35,1)' });
+        } else el.animate([{ transform: 'scale(1.7) translateY(-14px)', opacity: 0 }, { transform: 'scale(.92)', opacity: 1, offset: 0.7 }, { transform: 'none' }], { duration: 480, easing: 'ease-in' });
         const dust = make('fx-ring');
         put(dust, r, 900);
         kwsOf(el).forEach((k, i) => {
@@ -1370,8 +1452,8 @@
       });
       const slot = p => { const el = app.querySelector('[data-slot="' + p + '"]'); return el && center(el.getBoundingClientRect()); };
       /* se há carta comprada sendo mostrada no centro, a ficha espera a vez dela */
-      const wait = state.players[viewer].deck.length < old.decks[viewer] ? 1750 : 500;
-      if (state.attackToken !== old.token && slot(old.token) && slot(state.attackToken)) flyToken(slot(old.token), slot(state.attackToken), wait);
+      const wait = state.players[viewer].deck.length < old.decks[viewer] ? 1750 : 250;
+      if (state.attackToken !== old.token && slot(old.token) && slot(state.attackToken)) flyToken(slot(old.token), slot(state.attackToken), wait, false, state.attackToken);
       state.players.forEach((p, i) => { if (p.rally && !old.rally[i] && slot(i)) flyToken({ x: root.innerWidth / 2, y: root.innerHeight / 2 }, slot(i), 500, true); });
       if (state.combat && !old.combat) {
         banner('Ataque!');
@@ -1485,5 +1567,5 @@
   /* alguns navegadores deixam tocar sem toque (site já visitado, atalho na tela inicial) */
   startMusic();
 
-  root.Fx = { sound: (n, d) => play(n, d), setVolume, volume, dealIn, dealOut, chains, corner, clock, seek, pauseMusic, toggleRepeat, tokenIcon, playlist: () => LIST.map(x => x.name), trackIndex: () => gi, pickTrack, onTrack: fn => { onTrack = fn; }, update, reset, table, strike, effect, showLevel, victory, cast, howl, arrow, fuse, calm, pull, shuffle: shuffleScene, toggle, music, error: () => play('error'), muted: () => muted, musicOff: () => noMusic, hasMusic: () => !!MUSIC };
+  root.Fx = { dropAt, pousa, sound: (n, d) => play(n, d), setVolume, volume, dealIn, dealOut, chains, corner, clock, seek, pauseMusic, toggleRepeat, tokenIcon, playlist: () => LIST.map(x => x.name), trackIndex: () => gi, pickTrack, onTrack: fn => { onTrack = fn; }, update, reset, table, strike, effect, showLevel, victory, endHTML: (mood, title, body, anim) => endHTML(mood, title, body, anim).replace('<b class="titulo"></b>', '<b class="titulo">' + title + '</b>'), cast, howl, arrow, fuse, calm, pull, shuffle: shuffleScene, toggle, music, error: () => play('error'), muted: () => muted, musicOff: () => noMusic, hasMusic: () => !!MUSIC };
 })(typeof window !== 'undefined' ? window : globalThis);

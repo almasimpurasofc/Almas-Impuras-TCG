@@ -21,7 +21,7 @@ faixas=[('abertura-flecha-de-ebano','Abertura: Flecha de Ébano'),('adrien-x-tim
  ('tema-rudiguer','Tema de Rudiguer'),('tema-strivenhart','Tema de Strivenhart'),('you-wanted-this','You Wanted This')]
 music={'menu':'audio/menu.mp3','game':[{'name':n,'src':'audio/%s.mp3'%f} for f,n in faixas]}
 sound=lambda m:js('const SFX_DATA=%s;\nconst MUSIC=%s;\n'%(json.dumps(sfx),json.dumps(m)))
-body=lambda net,m=None:('<div id="app"></div>\n'+js("const BUILD='%s';\nconst VERSAO=%s;\n"%(version,json.dumps({'numero':VERSAO,'fase':FASE,'nome':NOME_VERSAO})))+js(r('assets/cards.js'))+js(r('src/engine.js'))+js(r('src/bot.js'))+net+sound(m)+js(r('src/fx.js'))+js(r('src/dialogos.js'))+js(r('src/conta.js'))+js(r('src/chat.js'))+js(r('src/abertura.js'))+js(r('src/ui.js')))
+body=lambda net,m=None:('<div id="app"></div>\n'+js("const BUILD='%s';\nconst VERSAO=%s;\n"%(version,json.dumps({'numero':VERSAO,'fase':FASE,'nome':NOME_VERSAO})))+js(r('assets/cards.js'))+js(r('src/engine.js'))+js(r('src/bot.js'))+net+sound(m)+js(r('src/runas.js'))+js(r('src/icones.js'))+js(r('src/fx.js'))+js(r('src/dialogos.js'))+js(r('src/conta.js'))+js(r('src/chat.js'))+js(r('src/abertura.js'))+js(r('src/ui.js')))
 # a prévia do chat não tem a pasta fontes/: usa o Google Fonts
 local='<meta name="claude:viewport-fit-sides" content="cover">\n'+head.replace('fontes/fontes.css','https://fonts.googleapis.com/css2?family=Marcellus&family=Montserrat:wght@400;600;700&display=swap')+body('')
 net='<script src="peerjs.min.js"></script>\n'+js(r('src/net.js'))

@@ -60,7 +60,27 @@
     hist: 'M7 3h10a2 2 0 012 2v14a2 2 0 01-2 2H7M7 3a2 2 0 00-2 2v2h4M9 9h6M9 13h6M9 17h4M5 7v10a2 2 0 002 2',
     user: 'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c0-4 3.5-7 8-7s8 3 8 7'
   };
-  const icon = k => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[k]}"/></svg>`;
+  /* ícones cheios no estilo do grimório (os demais seguem no traço de ICONS) */
+  const ICONF = {
+    inicio: '<path d="M2.5 21.5V11h2.2V8.2h2V11h1.9V5.6L12 1.8l3.4 3.8V11h1.9V8.2h2V11h2.2v10.5h-7.2v-4.6a2.3 2.3 0 00-4.6 0v4.6z"/><path d="M11.2 6.2h1.6v2.6h-1.6zM4.7 13.5h1.6v2h-1.6zM17.7 13.5h1.6v2h-1.6z" fill="#1a0509"/><path d="M12 1.8V.5l2.6.9L12 2.3z"/>',
+    decks: '<path d="M4.3 5.9l7.3-2.3 4.6 15-7.3 2.3z" opacity=".5"/><path d="M9.2 4.2h9.1a1.2 1.2 0 011.2 1.2v15.2a1.2 1.2 0 01-1.2 1.2H9.2A1.2 1.2 0 018 20.6V5.4a1.2 1.2 0 011.2-1.2z"/><path d="M9.6 5.8h8.3v14.4H9.6z" fill="#1a0509" fill-opacity=".55"/><path d="M13.75 8.6l3 4.4-3 4.4-3-4.4z"/><path d="M13.75 11l1.4 2-1.4 2-1.4-2z" fill="#1a0509"/>',
+    jogar: '<path d="M2.5 2.5l4 .6 9.2 9.2-3.4 3.4-9.2-9.2zM21.5 2.5l-4 .6-9.2 9.2 3.4 3.4 9.2-9.2z"/><path d="M12.6 17.8l5.2-5.2 1.5 1.5-5.2 5.2zM11.4 17.8 6.2 12.6l-1.5 1.5 5.2 5.2z"/><path d="M16.7 18.6l1.9-1.9 2.6 2.6-1.9 1.9zM7.3 18.6l-1.9-1.9-2.6 2.6 1.9 1.9z"/>',
+    note: '<path d="M7.3 2.5C5 5.7 5.2 10.6 8.4 13.9V17.5H6.5v3.6h11v-3.6h-1.9v-3.6c3.2-3.3 3.4-8.2 1.1-11.4l-2 1.1c1.4 2.4 1.3 5.6-.7 7.8V4.4h-4v6.9c-2-2.2-2.1-5.4-.7-7.8z"/><path d="M11 6v9M13 6v9" stroke="#1a0509" stroke-width=".9"/><path d="M8.4 17.5h7.2v1.2H8.4z" fill="#1a0509" fill-opacity=".6"/>',
+    gear: '<path fill-rule="evenodd" d="M10.4 1.5h3.2l.5 2.6 1.9.8 2.2-1.5 2.3 2.3-1.5 2.2.8 1.9 2.6.5v3.2l-2.6.5-.8 1.9 1.5 2.2-2.3 2.3-2.2-1.5-1.9.8-.5 2.6h-3.2l-.5-2.6-1.9-.8-2.2 1.5-2.3-2.3 1.5-2.2-.8-1.9-2.6-.5v-3.2l2.6-.5.8-1.9-1.5-2.2 2.3-2.3 2.2 1.5 1.9-.8zM12 7.6a4.4 4.4 0 100 8.8 4.4 4.4 0 000-8.8z"/><path d="M12 9.6l2.1 2.4-2.1 2.4-2.1-2.4z"/>',
+    user: '<path d="M12 1.8c-4.4 0-7.2 3.3-7.2 7.6v6.3l2.2 3.4h10l2.2-3.4V9.4c0-4.3-2.8-7.6-7.2-7.6z"/><path d="M7.4 10.1h9.2v1.7H7.4zM11.15 11.8h1.7v5h-1.7z" fill="#1a0509"/><path d="M12 1.8c1.8-1.2 4.2-1.2 5.6.3-1.6 0-3 .5-4 1.6z"/><path d="M6 21.5h12v1.5H6z"/>',
+    hist: '<path d="M2.5 4.6c3.3-1.2 6.4-1 9 1v15.2c-2.6-1.6-5.7-1.8-9-.6zM21.5 4.6c-3.3-1.2-6.4-1-9 1v15.2c2.6-1.6 5.7-1.8 9-.6z"/><path d="M4.5 8.2c1.9-.4 3.6-.3 5.1.4M4.5 11.2c1.9-.4 3.6-.3 5.1.4M4.5 14.2c1.9-.4 3.6-.3 5.1.4M19.5 8.2c-1.9-.4-3.6-.3-5.1.4M19.5 11.2c-1.9-.4-3.6-.3-5.1.4" stroke="#1a0509" stroke-width="1" fill="none" stroke-linecap="round"/>',
+    chat: '<path d="M4 3.5h16a1.5 1.5 0 011.5 1.5v10a1.5 1.5 0 01-1.5 1.5h-8.2L6.5 20.8v-4.3H4A1.5 1.5 0 012.5 15V5A1.5 1.5 0 014 3.5z"/><path d="M6.5 8h11M6.5 11.5h7.5" stroke="#1a0509" stroke-width="1.4" stroke-linecap="round"/>',
+    repetir: '<path d="M4 12.5V10a4 4 0 014-4h8.5V3.2L21 7.5l-4.5 4.3V9H8a1 1 0 00-1 1v2.5zM20 11.5V14a4 4 0 01-4 4H7.5v2.8L3 16.5l4.5-4.3V15H16a1 1 0 001-1v-2.5z"/>',
+    anterior: '<path d="M4.5 4.5h2.4v15H4.5zM20 4.8v14.4l-6.4-7.2zM13.6 4.8v14.4L7.2 12z"/>',
+    proxima: '<path d="M19.5 4.5h-2.4v15h2.4zM4 4.8v14.4l6.4-7.2zM10.4 4.8v14.4l6.4-7.2z"/>',
+    tocar: '<path d="M7 3.8v16.4L20.5 12z"/>',
+    compartilhar: '<path d="M17.5 2.5a3.3 3.3 0 11-3.1 4.4L8.9 9.8a3.4 3.4 0 010 4.4l5.5 2.9a3.3 3.3 0 11-.9 1.7L8 15.9a3.3 3.3 0 110-7.8l5.5-2.9a3.3 3.3 0 014-2.7z"/>',
+    importar: '<path d="M11 2.5h2v10.2l3.6-3.6 1.4 1.4-6 6-6-6 1.4-1.4 3.6 3.6z"/><path d="M3.5 15h2v4.5h13V15h2v6.5h-17z"/>',
+    lixo: '<path d="M9 2.5h6l1 1.5h4.5v2.2h-17V4H8z"/><path d="M5 7.5h14l-1.2 14H6.2z"/><path d="M9 10v9M12 10v9M15 10v9" stroke="#1a0509" stroke-width="1.3"/>',
+    capa: '<path d="M3.5 4h17a1 1 0 011 1v14a1 1 0 01-1 1h-17a1 1 0 01-1-1V5a1 1 0 011-1z"/><path d="M4.5 17.5l5-6 3.5 4 2.5-2.8 4 4.8z" fill="#1a0509"/><circle cx="16.5" cy="8.5" r="2" fill="#1a0509"/>',
+    pausar: '<path d="M6 4h4.2v16H6zM13.8 4H18v16h-4.2z"/>'
+  };
+  const icon = k => ICONF[k] ? `<svg class="ico ico-f" viewBox="0 0 24 24" aria-hidden="true">${ICONF[k]}</svg>` : `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[k]}"/></svg>`;
 
   const soundToggles = () => `${btn('sound', `Efeitos: ${window.Fx.muted() ? 'desligados' : 'ligados'}`, `aria-pressed="${!window.Fx.muted()}"`)}${
     window.Fx.hasMusic() ? btn('music', `Música: ${window.Fx.musicOff() ? 'desligada' : 'ligada'}`, `aria-pressed="${!window.Fx.musicOff()}"`) : ''}${btn('talk', `Diálogos: ${window.Talk.off() ? 'desligados' : 'ligados'}`, `aria-pressed="${!window.Talk.off()}"`)}`;
@@ -416,6 +436,8 @@
   /* ---------- tela inicial (no estilo do Legends of Runeterra) ---------- */
 
   /* heróis que aparecem ao fundo: [carta, cor das partículas, efeito] */
+  /* para que lado o rosto de cada arte olha (e = esquerda, d = direita), para o VS deixar os dois se encarando */
+  const FACING = { timur: 'e', timur_up: 'e', baldric: 'd', baldric_up: 'e', amalia: 'd', amalia_up: 'd' };
   const HEROES = [
     ['timur', '#ffd98a', 'brasas'], ['timur_up', '#fff0b0', 'raios'],
     ['baldric', '#ff9d4d', 'brasas'], ['baldric_up', '#ffc27a', 'petalas'],
@@ -515,16 +537,52 @@
     return '<p class="muted vazio">Escolha como quer jogar.</p>';
   }
 
+  /* ---------- decks: grade em molduras (como no LoR) e painel "Gerenciar deck" ---------- */
+  const regIcons = cards => E.regionsOf(cards).map(r => window.Icones.regiao(r)).join('');
+  const total = cards => Object.values(cards).reduce((a, b) => a + b, 0);
+  /* capa do deck numa moldura ornamentada, com os brasões das regiões embaixo */
+  const dtile = (x, act, attrs, cls) => btn(act, `<span class="dt-moldura">${capa(x.cards, x.key)}<span class="dt-regioes">${regIcons(x.cards)}</span>${x.own ? '' : '<span class="dt-selo">Pronto</span>'}</span><b>${esc(x.name)}</b>`, `class="dtile ${cls || ''}" ${attrs}`);
+  /* curva de mana: quantas cartas de cada custo */
+  function curva(cards) {
+    const b = [0, 0, 0, 0, 0, 0, 0];
+    for (const [id, n] of Object.entries(cards)) if (C[id]) b[Math.min(7, Math.max(1, C[id].cost)) - 1] += n;
+    const max = Math.max(1, ...b);
+    return `<div class="curva" role="img" aria-label="Curva de mana: ${b.map((n, i) => `${n} de custo ${i === 0 ? '0 a 1' : i === 6 ? '7 ou mais' : i + 1}`).join(', ')}">${b.map((n, i) => `<div class="c-col"><span class="c-custo">${i === 0 ? '0–1' : i === 6 ? '7+' : i + 1}</span><span class="c-tubo"><i style="--h:${n / max}"></i></span><small>x${n}</small></div>`).join('')}</div>`;
+  }
+  const deckItems = () => ui.lib.map(x => ({ key: 'lib:' + x.id, id: x.id, name: x.name, cards: x.cards, own: true }))
+    .concat(E.PRESETS.map(p => ({ key: 'preset:' + p.id, id: p.id, name: p.name, cards: p.cards, own: false })));
   function decksTab() {
-    const items = ui.lib.map(x => ({ key: 'lib:' + x.id, id: x.id, name: x.name, cards: x.cards, own: true }))
-      .concat(E.PRESETS.map(p => ({ key: 'preset:' + p.id, id: p.id, name: p.name, cards: p.cards, own: false })));
-    const sel = items.find(x => x.key === ui.deckSel);
-    const tiles = items.map(x => btn('tilesel', `${capa(x.cards, x.key)}<b>${esc(x.name)}</b><small>${E.regionsOf(x.cards).join(' e ')}${x.own ? '' : ' · pronto'}</small>`, `class="tile ${sel === x ? 'on' : ''}" data-k="${esc(x.key)}" aria-pressed="${sel === x}"`)).join('');
+    const f = ui.deckFilter || 'todos';
+    const items = deckItems().filter(x => f === 'todos' || (f === 'meus') === x.own);
+    const sel = deckItems().find(x => x.key === ui.deckSel);
+    const tiles = items.map(x => dtile(x, 'tilesel', `data-k="${esc(x.key)}" aria-pressed="${sel && sel.key === x.key}"`, sel && sel.key === x.key ? 'on' : '')).join('')
+      || '<p class="muted vazio">Nenhum deck aqui ainda. Toque em Novo deck ou Importar deck.</p>';
+    const chips = [['todos', 'Todos'], ['meus', 'Meus decks'], ['prontos', 'Prontos']].map(([k, l]) => btn('deckfilter', l, `class="chip ${f === k ? 'on' : ''}" data-v="${k}" aria-pressed="${f === k}"`)).join('');
     const ask = sel && sel.own && ui.delAsk === sel.id;
-    const acts = sel ? `<div class="acoes"><b>${esc(sel.name)}</b>
-      ${btn('usemine', 'Usar como meu deck', 'class="main"')}${btn('usebot', 'Usar para o bot')}${btn('editsel', sel.own ? 'Editar' : 'Editar uma cópia')}${btn('coverpick', 'Escolher capa')}
-      ${sel.own ? (ask ? btn('dellib', 'Confirmar exclusão', `data-id="${sel.id}"`) + btn('nodel', 'Não') : btn('askdel', 'Excluir', `data-id="${sel.id}"`)) : ''}</div>` : '<p class="muted">Toque num deck para usar, editar ou trocar a capa.</p>';
-    return `<div class="barra"><h3>Seus decks</h3>${btn('newdeck', 'Novo deck', 'class="main"')}</div><div class="tiles">${tiles}</div>${acts}`;
+    const painel = sel ? `<aside class="gerenciar moldurado"><h3>Gerenciar deck</h3>${curva(sel.cards)}
+      <div class="g-meio"><div class="g-lado">${btn('sharedeck', icon('compartilhar'), 'class="g-ico" aria-label="Compartilhar por código"')}<small>Compartilhar</small>${btn('coverpick', icon('capa'), 'class="g-ico" aria-label="Escolher capa"')}<small>Capa</small></div>
+        <div class="g-capa">${dtile(sel, 'tilesel', `data-k="${esc(sel.key)}" aria-label="Fechar o painel de ${esc(sel.name)}"`, 'grande')}<span class="muted">${E.regionsOf(sel.cards).join(' e ')} · ${total(sel.cards)} cartas</span></div>
+        <div class="g-lado">${sel.own ? (ask ? btn('dellib', icon('lixo'), `class="g-ico perigo" data-id="${sel.id}" aria-label="Confirmar exclusão"`) + '<small>Confirmar?</small>' + btn('nodel', 'Não', 'class="g-nao"') : btn('askdel', icon('lixo'), `class="g-ico" data-id="${sel.id}" aria-label="Excluir"`) + '<small>Excluir</small>') : ''}</div></div>
+      ${btn('editsel', sel.own ? 'Editar deck' : 'Editar uma cópia', 'class="main g-editar"')}
+      <div class="row">${btn('usemine', 'Usar como meu deck', 'class="grow"')}${btn('usebot', 'Usar para o bot', 'class="grow"')}</div></aside>` : '';
+    return `<div class="decks-lor ${sel ? 'com-painel' : ''}"><div class="decks-main"><div class="barra decks-barra">${btn('newdeck', 'Novo deck', 'class="main"')}${btn('importdeck', `${icon('importar')} Importar deck`)}<span class="chips">${chips}</span></div>
+      <div class="tiles dtiles">${tiles}</div></div>${painel}</div>`;
+  }
+
+  /* compartilhar e importar por código */
+  function shareView() {
+    const x = deckItems().find(k => k.key === ui.deckSel) || ui.shareDeck;
+    if (!x) return '';
+    const code = E.deckCode(x.cards, x.name);
+    return overlay(`<h2>Compartilhar deck</h2><p class="muted">Envie este código. Quem receber toca em Importar deck e cola o código.</p>
+      <div class="codigo-deck">${dtile(x, 'noop', 'tabindex="-1" aria-hidden="true"', 'mini')}<textarea id="codigodeck" readonly rows="3" aria-label="Código do deck">${code}</textarea></div>
+      <div class="row center">${btn('copydeck', ui.copied ? 'Copiado!' : 'Copiar código', 'class="main"')}${btn('closeshare', 'Fechar')}</div>`, 'tela', 'moldurada');
+  }
+  function importView() {
+    return overlay(`<h2>Importar deck</h2><p class="muted">Cole o código do deck (começa com AI1).</p>
+      <textarea id="importcode" rows="3" placeholder="AI1..." aria-label="Código do deck" autocomplete="off" autocapitalize="characters" spellcheck="false">${esc(ui.importText || '')}</textarea>
+      ${ui.importErr ? `<p role="alert" class="banner">${esc(ui.importErr)}</p>` : ''}
+      <div class="row center">${btn('doimport', 'Importar', 'class="main"')}${btn('closeimport', 'Cancelar')}</div>`, 'tela', 'moldurada');
   }
 
   function shell(body, panelCls, active, withLogo) {
@@ -607,7 +665,8 @@
     const active = Object.values(ui.filters).reduce((n, list) => n + list.length, 0);
     const groups = FILTERS.map(([key, title, options, match]) => `<div class="fgroup" role="group" aria-label="${title}"><span class="muted">${title}</span>${options.map(([v, label]) => {
       const on = ui.filters[key].includes(v), count = E.deckable().filter(id => match(C[id], v)).length;
-      return btn('filter', `${label} <small>${count}</small>`, `class="chip ${on ? 'on' : ''} ${count ? '' : 'none'}" data-g="${key}" data-v="${v}" aria-pressed="${on}"`);
+      const ico = key === 'region' ? window.Icones.regiao(v) : key === 'element' ? window.Icones.elemento(v) : '';
+      return btn('filter', `${ico}${label} <small>${count}</small>`, `class="chip ${on ? 'on' : ''} ${count ? '' : 'none'}" data-g="${key}" data-v="${v}" aria-pressed="${on}"`);
     }).join('')}</div>`).join('');
     return `<div class="filters"><div class="row">${btn('togglefilters', ui.showFilters ? 'Esconder filtros' : `Mostrar filtros${active ? ` (${active})` : ''}`)}${active ? btn('clearfilters', 'Limpar filtros') : ''}</div>${ui.showFilters ? groups : ''}</div>`;
   }
@@ -637,7 +696,7 @@
     const ids = Object.keys(ui.draft).filter(id => ui.draft[id] > 0)
       .sort((a, b) => (C[b].type === 'campeao') - (C[a].type === 'campeao') || C[a].cost - C[b].cost || C[a].name.localeCompare(C[b].name, 'pt'));
     const rows = ids.map(id => btn('zoomdeck', `<span class="custo"><b>${C[id].cost}</b></span><span class="nm">${esc(C[id].name)}</span><span class="qtd">x${ui.draft[id]}</span><span class="tirar" aria-hidden="true">✕</span>`, `class="linha ${C[id].type === 'campeao' ? 'camp' : ''}" data-id="${id}" style="--art:url(${IMG_ART[id]})" aria-label="Ler ${esc(C[id].name)}. Arraste para as cartas para tirar uma cópia"`)).join('');
-    const regionChips = E.REGIONS.map(r => btn('filter', r, `class="chip ${ui.filters.region.includes(r) ? 'on' : ''}" data-g="region" data-v="${r}" aria-pressed="${ui.filters.region.includes(r)}"`)).join('');
+    const regionChips = E.REGIONS.map(r => btn('filter', window.Icones.regiao(r) + r, `class="chip com-ico ${ui.filters.region.includes(r) ? 'on' : ''}" data-g="region" data-v="${r}" aria-pressed="${ui.filters.region.includes(r)}"`)).join('');
     const sh = ui.deckMsg ? `<p class="aviso" role="status">${esc(ui.deckMsg)}</p>` : '';
     return `<div class="lordeck">
       <aside class="lista">
@@ -659,26 +718,20 @@
 
   /* lista de baralhos pré-criados; na montagem, preenche o rascunho para o jogador ajustar */
   function presetsView() {
-    const list = E.PRESETS.map(pr => {
-      const cards = Object.entries(pr.cards).sort((a, b) => C[a[0]].cost - C[b[0]].cost);
-      return `<div class="preset"><div><b>${pr.name}</b><div class="muted">${E.regionsOf(pr.cards).join(' e ')} · ${pr.style}</div></div>
-        <div class="strip">${cards.map(([id, n]) => `<figure>${btn('zoomid', img(id), `class="img-btn" data-id="${id}"`)}<figcaption>${n}x</figcaption></figure>`).join('')}</div>
-        ${btn('usepreset', `Usar ${pr.name}`, `class="main" data-id="${pr.id}"`)}</div>`;
-    }).join('');
-    return overlay(`<h2>Decks prontos</h2>${list}${btn('closepresets', 'Fechar')}`, 'solid', 'wide');
+    const list = E.PRESETS.map(pr => { const x = { key: 'preset:' + pr.id, name: pr.name, cards: pr.cards, own: false };
+      return `<div class="dcard">${dtile(x, 'noop', 'tabindex="-1"')}<span class="muted">${E.regionsOf(pr.cards).join(' e ')} · ${pr.style}</span>${curva(pr.cards)}
+        <div class="row">${btn('usepreset', 'Usar', `class="main grow" data-id="${pr.id}"`)}${btn('sharepreset', icon('compartilhar'), `class="g-ico" data-id="${pr.id}" aria-label="Compartilhar ${esc(pr.name)}"`)}</div></div>`; }).join('');
+    return overlay(`<h2>Decks prontos</h2><div class="dgrade">${list}</div><div class="row center">${btn('closepresets', 'Fechar')}</div>`, 'tela', 'wide moldurada');
   }
 
   /* baralhos que o jogador criou, nomeou e salvou */
   function libView() {
-    const list = ui.lib.map(x => {
-      const cards = Object.entries(x.cards).sort((a, b) => C[a[0]].cost - C[b[0]].cost);
-      const ask = ui.delAsk === x.id;
-      return `<div class="preset"><div><b>${esc(x.name)}</b><div class="muted">${E.regionsOf(x.cards).join(' e ')}</div></div>
-        <div class="strip">${cards.map(([id, n]) => `<figure>${btn('zoomid', img(id), `class="img-btn" data-id="${id}"`)}<figcaption>${n}x</figcaption></figure>`).join('')}</div>
-        <div class="row">${btn('uselib', 'Usar', `class="main grow" data-id="${x.id}"`)}${btn('editlib', 'Editar', `class="grow" data-id="${x.id}"`)}
-        ${ask ? btn('dellib', 'Confirmar exclusão', `class="grow" data-id="${x.id}"`) + btn('nodel', 'Não') : btn('askdel', 'Excluir', `data-id="${x.id}"`)}</div></div>`;
-    }).join('');
-    return overlay(`<h2>Meus decks</h2>${list || '<p class="muted">Você ainda não salvou nenhum baralho. Monte um, dê um nome e toque em Salvar.</p>'}${btn('closelib', 'Fechar')}`, 'solid', 'wide');
+    const list = ui.lib.map(l => { const x = { key: 'lib:' + l.id, id: l.id, name: l.name, cards: l.cards, own: true }, ask = ui.delAsk === l.id;
+      return `<div class="dcard">${dtile(x, 'noop', 'tabindex="-1"')}<span class="muted">${E.regionsOf(l.cards).join(' e ')} · ${total(l.cards)} cartas</span>${curva(l.cards)}
+        <div class="row">${btn('uselib', 'Usar', `class="main grow" data-id="${l.id}"`)}${btn('editlib', 'Editar', `class="grow" data-id="${l.id}"`)}</div>
+        <div class="row">${btn('sharelib', icon('compartilhar'), `class="g-ico" data-id="${l.id}" aria-label="Compartilhar ${esc(l.name)}"`)}${ask ? btn('dellib', 'Confirmar exclusão', `class="grow perigo" data-id="${l.id}"`) + btn('nodel', 'Não') : btn('askdel', icon('lixo'), `class="g-ico" data-id="${l.id}" aria-label="Excluir ${esc(l.name)}"`)}</div></div>`; }).join('');
+    return overlay(`<h2>Meus decks</h2>${list ? `<div class="dgrade">${list}</div>` : '<p class="muted">Você ainda não salvou nenhum baralho. Monte um, dê um nome e toque em Salvar.</p>'}
+      <div class="row center">${btn('importdeck', `${icon('importar')} Importar deck`)}${btn('closelib', 'Fechar')}</div>`, 'tela', 'wide moldurada');
   }
 
   const splash = () => `<button type="button" class="splash" data-act="enter">${logo()}<span>Toque para entrar</span></button>`;
@@ -688,15 +741,15 @@
 
   /* ícone de cada palavra-chave (desenhos próprios, em traço) */
   const KEYWORDS = {
-    ataque_rapido: ['Ataque Rápido', 'M2 7h7M2 12h5M2 17h7M10 12h11M16 6l6 6-6 6'],
-    ataque_duplo: ['Ataque Duplo', 'M5 3l9 18M11 3l9 18'],
-    atropelar: ['Atropelar', 'M4 5l7 7-7 7M12 5l7 7-7 7'],
-    oculto: ['Oculto', 'M3 12c3-6 15-6 18 0-3 6-15 6-18 0zM4 20L20 4'],
-    barreira: ['Barreira', 'M12 3l8 4.5v9L12 21l-8-4.5v-9z'],
-    furia: ['Fúria', 'M12 3c1 5 7 6 6 12-1 4-4 6-6 6s-6-2-6-6c0-3 2-4 3-6 0 2 1 3 2 3-1-3 0-6 1-9z'],
-    roubo_de_vida: ['Roubo de Vida', 'M12 3c4 6 6 8 6 12a6 6 0 01-12 0c0-4 2-6 6-12z'],
-    elusivo: ['Elusivo', 'M3 8h11a3 3 0 10-3-3M3 13h15a3 3 0 11-3 3M3 18h7'],
-    temporal: ['Temporal', 'M12 4a8 8 0 100 16 8 8 0 000-16zM12 8v4l3 2']
+    ataque_rapido: ['Ataque Rápido', '<path d="M16.4 1.5 8.2 13h5l-2 9.5 9-12h-5.2l2.6-9z"/><path d="M2 8.5h4.2M1 12.5h4M2.4 16.5h3.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>'],
+    ataque_duplo: ['Ataque Duplo', '<path d="M2.5 2.5l4 .6 9.2 9.2-3.4 3.4-9.2-9.2zM21.5 2.5l-4 .6-9.2 9.2 3.4 3.4 9.2-9.2z"/><path d="M12.6 17.8l5.2-5.2 1.5 1.5-5.2 5.2zM11.4 17.8 6.2 12.6l-1.5 1.5 5.2 5.2z"/><path d="M16.7 18.6l1.9-1.9 2.6 2.6-1.9 1.9zM7.3 18.6l-1.9-1.9-2.6 2.6 1.9 1.9z"/>'],
+    atropelar: ['Atropelar', '<path d="M1.5 3.2c.3 4.2 2.6 6.8 6.2 7L9 9h6l1.3 1.2c3.6-.2 5.9-2.8 6.2-7-1.7 2.1-3.8 3.1-6.3 3.1H7.8C5.3 6.3 3.2 5.3 1.5 3.2z"/><path d="M7.6 9.6h8.8l-.9 6.6-1.7 4.6h-3.6l-1.7-4.6z"/><circle cx="10.1" cy="12.6" r="1" fill="#1a0509"/><circle cx="13.9" cy="12.6" r="1" fill="#1a0509"/><path d="M10.6 18.2h.9M12.5 18.2h.9" stroke="#1a0509" stroke-width="1.3" stroke-linecap="round"/>'],
+    oculto: ['Oculto', '<path d="M12 1.8C7 1.8 3.6 6.6 3.6 12.2V22h4.2v-5.8c0-2.5 1.9-4.6 4.2-4.6s4.2 2.1 4.2 4.6V22h4.2v-9.8C20.4 6.6 17 1.8 12 1.8z"/><path d="M8.6 16.4c1.9-2.1 4.9-2.1 6.8 0-1.9 2.1-4.9 2.1-6.8 0z"/><circle cx="12" cy="16.4" r="1.1" fill="#1a0509"/>'],
+    barreira: ['Barreira', '<path d="M12 1.8 20.6 5v6.5c0 5.2-3.6 9-8.6 10.9-5-1.9-8.6-5.7-8.6-10.9V5z"/><path d="M12 4.4v15.6c3.7-1.7 6.1-4.8 6.1-8.6V6.8z" fill="#ffffff" fill-opacity=".45"/><path d="M12 8.5l1.2 2.4 2.6.3-1.9 1.8.5 2.6L12 14.3l-2.4 1.3.5-2.6-1.9-1.8 2.6-.3z" fill="#1a0509"/>'],
+    furia: ['Fúria', '<path d="M12 1.5c.8 3.6 4.2 5.2 5.6 8.4 1.6 3.8-.2 8.6-4.2 10.6.9-1.8.8-3.9-.6-5.4-.2 1.6-1.1 2.6-2.2 3-.1-2.4-1.5-3.4-2.6-4.8-1.1 2-1.6 4.2-.4 6.8-3.2-1.9-4-6.7-1.6-10.3.4 1.4 1.2 2.2 2.2 2.4C7.6 8 10 5.2 12 1.5z"/><path d="M8.2 9.4l2.4 1.5M15.8 9.4l-2.4 1.5" stroke="#1a0509" stroke-width="1.3" stroke-linecap="round"/>'],
+    roubo_de_vida: ['Roubo de Vida', '<path d="M12 21.5 3.8 13.6C1.4 11.2 1.6 7.1 4.4 5.4 6.8 4 9.7 4.7 12 7.3c2.3-2.6 5.2-3.3 7.6-1.9 2.8 1.7 3 5.8.6 8.2z"/><path d="M8.4 8.8h2.9l-1.4 4.6zM12.7 8.8h2.9l-1.5 4.6z" fill="#1a0509"/><path d="M12 15.5c.8 1.2 1.3 2 1.3 2.6a1.3 1.3 0 01-2.6 0c0-.6.5-1.4 1.3-2.6z" fill="#1a0509"/>'],
+    elusivo: ['Elusivo', '<path d="M21 2.5c-6.6.2-12.2 4.4-14.3 10.6l-.9 2.7 2.5-1c.3 1 1.2 1.6 2.4 1.5l-1.1 1.3c4.7-.4 8.6-3.7 10-8.3l-2.5.6 2.1-2.5C20.4 6 20.9 4.4 21 2.5z"/><path d="M2.5 21.5 15 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M15 9 9.8 14.2" stroke="#1a0509" stroke-width="1" stroke-linecap="round"/>'],
+    temporal: ['Temporal', '<path d="M4.5 1.8h15v2.4h-15zM4.5 19.8h15v2.4h-15z"/><path d="M6.8 4.2h10.4c0 4.2-3 6-4.3 7.8 1.3 1.8 4.3 3.6 4.3 7.8H6.8c0-4.2 3-6 4.3-7.8-1.3-1.8-4.3-3.6-4.3-7.8z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M8.7 6.3h6.6c-.6 1.7-2.1 2.8-3.3 4.1-1.2-1.3-2.7-2.4-3.3-4.1zM8.5 18.6c.5-1.9 2.1-3.1 3.5-4 1.4.9 3 2.1 3.5 4z"/>']
   };
   function keywordsOf(u) {
     const all = (C[u.id].keywords || []).concat(u.extra || [], ...(u.equip || []).map(id => C[id].grants || []));
@@ -706,9 +759,7 @@
     if (u.fury) list.push('furia');
     return list;
   }
-  const keywordIcon = (k, u) => `<span class="kw ${k}" title="${KEYWORDS[k][0]}"><svg viewBox="0 0 24 24"><path d="${KEYWORDS[k][1]}"/></svg>${k === 'barreira' ? `<b>${u.barrier}</b>` : ''}</span>`;
-  /* camadas que ficam sobre a arte enquanto a palavra-chave vale */
-  const AURAS = ['barreira', 'oculto', 'furia', 'temporal'];
+  const keywordIcon = (k, u) => `<span class="kw ${k}" title="${KEYWORDS[k][0]}"><svg viewBox="0 0 24 24" aria-hidden="true">${KEYWORDS[k][1]}</svg>${k === 'barreira' ? `<b>${u.barrier}</b>` : ''}</span>`;
 
   /* quanto falta para o campeão subir de nível (seta como no LoR) */
   const levelProg = u => u.id === 'baldric' ? [u.seen || 0, 3] : u.id === 'amalia' ? [u.kills || 0, 2]
@@ -735,7 +786,7 @@
     const fresh = !(ui.knownUnits || (ui.knownUnits = new Set())).has(u.uid + (opts.lane ? 'L' : ''));
     ui.knownUnits.add(u.uid + (opts.lane ? 'L' : ''));
     return `<div class="unit ${fresh ? 'novo' : ''} ${elClass(u.id)} ${opts.cls || ''} ${u.stun ? 'paralisado' : ''} ${kws.map(k => 'kw-' + k).join(' ')}" data-kws="${kws.join(' ')}" data-act="unit" data-uid="${u.uid}" tabindex="0" role="button" aria-label="${esc(d.short)}, ataque ${p}, vida ${h}${kws.map(k => ', ' + KEYWORDS[k][0]).join('')}">
-      <img src="${IMG_ART[u.id]}" alt="">${kws.filter(k => AURAS.includes(k)).map(k => `<span class="aura a-${k}" aria-hidden="true"></span>`).join('')}${u.stun ? BOLTS : ''}<div class="kws">${kws.map(k => keywordIcon(k, u)).join('')}</div><div class="tag">${tags.join('')}</div>
+      <img src="${IMG_ART[u.id]}" alt="">${kws.map(k => `<span class="aura a-${k}" aria-hidden="true"><i></i></span>`).join('')}${u.stun ? BOLTS : ''}<div class="kws">${kws.map(k => keywordIcon(k, u)).join('')}</div><div class="tag">${tags.join('')}</div>
       ${lvlBadge(u)}<div class="stat p ${pc}">${p}</div><div class="stat h ${hc}">${Math.max(0, h)}</div></div>`;
   }
 
@@ -770,7 +821,7 @@
   }
 
   /* pontos de mana em forma de gemas */
-  const gems = (n, max, cls) => `<span class="gems ${cls}" aria-hidden="true"><b class="gn">${n}</b>${Array.from({ length: max }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span>`;
+  const gems = (n, max, cls) => `<span class="gems ${cls} ${max > 5 ? 'duas' : ''}" aria-hidden="true"><b class="gn">${n}</b>${Array.from({ length: max }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span>`;
 
   /* A Alma de quem vê é de luz; a do oponente, de trevas. O baralho fica no canto. */
   const CRACKS = '<svg class="rachas" data-n="0" viewBox="0 0 100 100">' + ['M52 4 46 22 56 34 48 50', 'M48 50 30 58 22 76', 'M48 50 66 56 74 72 70 90', 'M56 34 78 28 92 38', 'M46 22 28 16 14 26', 'M30 58 18 52 6 58'].map(d => '<path d="' + d + '"/>').join('') + '</svg>';
@@ -782,7 +833,7 @@
     const alma = targetAlma ? btn('almatarget', orb, `class="alma ${side} target" data-who="${mine ? 'me' : 'foe'}"`) : `<span class="alma ${side}">${orb}</span>`;
     return `<div class="hud ${mine ? 'mine' : ''}">${alma}
       <div class="hinfo"><span class="who">${esc(pl.name)}</span></div>
-      <span class="deckpile" aria-label="Baralho: ${pl.deck.length} cartas"><span class="back" style="background-image:url(${IMG_BACK})"></span><b>${pl.deck.length}</b></span></div>`;
+      <span class="deckpile" aria-label="Baralho: ${pl.deck.length} cartas"><span class="back" style="background-image:url(${IMG_BACK})"></span>${pl.deck.length > 1 ? `<i class="sob s1" style="background-image:url(${IMG_BACK})"></i>` : ''}${pl.deck.length > 6 ? `<i class="sob s2" style="background-image:url(${IMG_BACK})"></i>` : ''}${pl.deck.length > 14 ? `<i class="sob s3" style="background-image:url(${IMG_BACK})"></i>` : ''}<b>${pl.deck.length}</b></span></div>`;
   }
 
   /* mana, reserva e ficha de ataque de cada jogador, junto do botão (como no LoR) */
@@ -970,7 +1021,7 @@
   /* a mão do oponente: só a ponta das costas das cartas aparecendo no alto da mesa, dá para contar */
   const foeFan = p => {
     const n = state.players[p].hand.length;
-    return `<button type="button" data-act="foefan" class="foehand ${ui.foeOpen ? 'aberta' : ''}" aria-label="${esc(state.players[p].name)} tem ${n} ${n === 1 ? 'carta' : 'cartas'} na mão. Toque para ${ui.foeOpen ? 'recolher' : 'ampliar'}">${Array.from({ length: n }, (_, i) => `<i style="--i:${i};--a:${((i - (n - 1) / 2) * 4).toFixed(1)}deg;background-image:url(${IMG_BACK})"></i>`).join('')}${ui.foeOpen ? `<b class="foecount">${n} ${n === 1 ? 'carta' : 'cartas'}</b>` : ''}</button>`;
+    return `<button type="button" data-act="foefan" class="foehand ${ui.foeOpen ? 'aberta' : ''}" style="--n:${n};--bk:url(${IMG_BACK})" aria-label="${esc(state.players[p].name)} tem ${n} ${n === 1 ? 'carta' : 'cartas'} na mão. Toque para ${ui.foeOpen ? 'recolher' : 'ampliar'}">${Array.from({ length: n }, (_, i) => `<i style="--i:${i};--a:${((i - (n - 1) / 2) * 4).toFixed(1)}deg;background-image:url(${IMG_BACK})"></i>`).join('')}</button>`;
   };
 
   /* cartas jogadas, da mais antiga (alto) à mais nova (embaixo), separadas por rodada */
@@ -1030,7 +1081,7 @@
     return overlay(`<div class="tocador"><h2>Músicas</h2>
       <p class="tocando" role="status">${off ? 'Música desligada' : '♪ ' + esc(list[cur])}</p>
       <div class="barra-tempo"><span id="mt">${mmss(c.t)}</span><input type="range" id="seek" min="0" max="1000" value="${c.d ? Math.round(c.t / c.d * 1000) : 0}" aria-label="Posição da música"><span id="md">${mmss(c.d)}</span></div>
-      <div class="ctl">${btn('toggleRepeat', `<svg class="ico" viewBox="0 0 24 24"><path d="M4 11V9a3 3 0 013-3h11M15 3l3 3-3 3M20 13v2a3 3 0 01-3 3H6M9 21l-3-3 3-3"/></svg>`, `class="rpt ${c.repeat ? 'on' : ''}" aria-pressed="${c.repeat}" aria-label="Repetir esta faixa"`)}${btn('prevtrack', '⏮', 'aria-label="Anterior"')}${btn('pausemusic', c.paused ? '▶' : '⏸', `class="main play" aria-label="${c.paused ? 'Tocar' : 'Pausar'}"`)}${btn('nexttrack', '⏭', 'aria-label="Próxima"')}${btn('music', off ? 'Ligar' : 'Desligar', 'class="onoff"')}</div>
+      <div class="ctl">${btn('toggleRepeat', icon('repetir'), `class="rpt ${c.repeat ? 'on' : ''}" aria-pressed="${c.repeat}" aria-label="Repetir esta faixa"`)}${btn('prevtrack', icon('anterior'), 'class="pista" aria-label="Anterior"')}${btn('pausemusic', icon(c.paused ? 'tocar' : 'pausar'), `class="main play" aria-label="${c.paused ? 'Tocar' : 'Pausar'}"`)}${btn('nexttrack', icon('proxima'), 'class="pista" aria-label="Próxima"')}${btn('music', off ? 'Ligar' : 'Desligar', 'class="onoff"')}</div>
       <ol class="faixas">${list.map((n, i) => `<li>${btn('picktrack', esc(n), `data-i="${i}" class="${i === cur ? 'on' : ''}" aria-current="${i === cur}"`)}</li>`).join('')}</ol>
       ${btn('musica', 'Fechar', 'class="main"')}</div>`, 'tela', 'player');
   }
@@ -1045,7 +1096,7 @@
     if (mt) mt.textContent = mmss(c.t);
     if (md) md.textContent = mmss(c.d);
     const pl = app.querySelector('.play');
-    if (pl) pl.textContent = c.paused ? '▶' : '⏸';
+    if (pl && pl.dataset.p !== String(c.paused)) { pl.dataset.p = String(c.paused); pl.innerHTML = icon(c.paused ? 'tocar' : 'pausar'); pl.setAttribute('aria-label', c.paused ? 'Tocar' : 'Pausar'); }
   }, 400);
 
   /* tela cheia e giro dependem do navegador: quando não dá, explica o que fazer */
@@ -1074,15 +1125,22 @@
   }
 
   function mulligan() {
-    const pl = state.players[ui.viewer], foe = state.players[1 - ui.viewer];
+    const after = ui.mullAfter, who = after ? after.p : ui.viewer;
+    const pl = state.players[who], foe = state.players[1 - who];
+    /* logo depois da troca: as novas ocupam o lugar das que voltaram ao baralho */
+    let shown = pl.hand;
+    if (after) {
+      const fresh = pl.hand.filter(c => !after.order.includes(c.uid));
+      shown = after.order.map(u => pl.hand.find(c => c.uid === u) || fresh.shift()).filter(Boolean);
+    }
     ui.dealtSet = ui.dealtSet || new Set();
-    const fresh = pl.hand.filter(c => !ui.dealtSet.has(c.uid));
-    pl.hand.forEach(c => ui.dealtSet.add(c.uid));
+    const fresh = shown.filter(c => !ui.dealtSet.has(c.uid));
+    shown.forEach(c => ui.dealtSet.add(c.uid));
     ui.dealing = ui.dealing || new Set();
     if (fresh.length) { fresh.forEach(c => ui.dealing.add(c.uid)); ui.toDeal = fresh.map(c => c.uid); }
     const deal = false;
-    const cards = pl.hand.map((c, i) => {
-      const out = ui.mull.includes(c.uid);
+    const cards = shown.map((c, i) => {
+      const out = !after && ui.mull.includes(c.uid);
       return `<div class="mcard ${out ? 'out' : ''} ${out && ui.mullBusy || ui.dealing.has(c.uid) ? 'saindo' : ''} ${deal ? 'deal' : ''}" style="--i:${i}">${btn('zoomid', img(c.id), `class="img-btn" data-id="${c.id}" data-uid="${c.uid}" aria-label="Ler ${esc(C[c.id].name)}"`)}
         ${btn('mulltoggle', out ? 'Substituir ✓' : 'Substituir', `class="troca ${out ? 'on' : ''}" data-uid="${c.uid}" aria-pressed="${out}"`)}</div>`;
     }).join('');
@@ -1090,7 +1148,7 @@
     return overlay(`<div class="mulltela"><div class="mfoe" aria-label="Mão de ${esc(foe.name)}: ${foe.hand.length} cartas">${backs}</div>
       <h2>Mão inicial</h2><p class="sub">${esc(pl.name)}: escolha cartas para substituir. Toque na carta para ler.</p>${clockBar()}
       <div class="mrow">${cards}</div></div>
-      ${btn('mulligan', ui.mull.length ? `Trocar ${ui.mull.length}` : 'OK', 'class="main okbtn"')}`, 'mulligano');
+      ${after ? '' : btn('mulligan', ui.mull.length ? `Trocar ${ui.mull.length}` : 'OK', 'class="main okbtn"')}`, 'mulligano');
   }
 
   /* ---------- carregamento, VS e entrada na arena ---------- */
@@ -1101,11 +1159,15 @@
   const modeLabel = () => ui.bot ? 'Contra o computador' : ui.net ? 'Partida online' : 'Partida local';
   const sideOf = (p, cls) => {
     const pl = state.players[p], me = p === (solo() === null ? 0 : solo());
-    const face = me ? `<img src="arte/${heroNow()[0]}-p.jpg" alt="">` : '';
     const art = ui.intro && ui.intro.art && ui.intro.art[p];
-    return `<div class="lado ${cls}" ${art ? `style="--arte:url(arte/${art}.jpg)"` : ''}><div class="faixa"><span class="retrato">${face}</span><h3>${esc(pl.name)}</h3>
+    /* os dois se encaram: a arte vira quando o rosto olha para fora da tela */
+    const olha = art && FACING[art], vira = (cls === 'esq' && olha === 'e') || (cls === 'dir' && olha === 'd');
+    /* retrato: o herói escolhido (meu) ou o campeão do deck dele (oponente) */
+    const pic = me ? heroNow()[0] : art;
+    const face = pic ? `<img src="arte/${pic}-p.jpg" alt="">` : '';
+    return `<div class="lado ${cls} ${vira ? 'vira' : ''}" ${art ? `style="--arte:url(arte/${art}.jpg)"` : ''}><div class="faixa moldurado"><span class="retrato">${face}</span><h3>${esc(pl.name)}</h3>
       <div class="champs">${champsOf(p).map(id => `<img src="${IMG_FULL[id]}" alt="${esc(C[id].short)}">`).join('')}</div>
-      <div class="regs">${regionsFor(p).map(r => `<span>${esc(r)}</span>`).join('')}</div></div></div>`;
+      <div class="regs">${regionsFor(p).map(r => `<span>${window.Icones.regiao(r)}${esc(r)}</span>`).join('')}</div></div></div>`;
   };
   /* arte de fundo do VS: um campeão do deck de cada jogador, sorteado quando há mais de um */
   function vsArt(p) {
@@ -1346,13 +1408,21 @@
 
   const logView = () => overlay(`<h2>Registro da partida</h2><div>${state.log.slice().reverse().map(l => `<div><span class="muted">R${l.round}</span> ${esc(l.text)}</div>`).join('')}</div>${btn('closelog', 'Fechar', 'class="main"')}`, 'solid', 'wide');
 
+  /* título e clima do fim: quem joga sozinho na tela vê "Você venceu!" (luz) ou "Você perdeu!" (trevas) */
+  function endTitle() {
+    const w = state.winner, me = solo();
+    if (w === 'draw') return { text: 'Empate!', mood: 'empate' };
+    if (me !== null) return w === me ? { text: 'Você venceu!', mood: 'vitoria' } : { text: 'Você perdeu!', mood: 'derrota' };
+    return { text: 'Vitória de ' + state.players[w].name + '!', mood: 'vitoria' };
+  }
   function gameOver() {
-    const title = state.winner === 'draw' ? 'Empate' : `Vitória de ${esc(state.players[state.winner].name)}`;
-    return overlay(`${logo()}<h2>${title}</h2>
-      <p>${state.players.map(p => `${esc(p.name)}: Alma ${p.alma}`).join(' · ')}</p>
-      <div class="news">${state.log.slice(-8).map(l => `<div>${esc(l.text)}</div>`).join('')}</div>
+    const { text, mood } = endTitle(), w = state.winner;
+    const almas = state.players.map((p, i) => `<div class="fim-alma ${w === i ? 'venc' : w === 'draw' ? '' : 'perd'}"><i class="orbe-mini ${i === ui.viewer ? 'luz' : 'trevas'}"></i><span>${esc(p.name)}</span><b>${Math.max(0, p.alma)}</b></div>`).join('<span class="fim-vs">×</span>');
+    const body = `<div class="fim-info"><div class="fim-almas">${almas}</div>
+      <details class="fim-log"><summary>Últimos acontecimentos</summary><div class="news">${state.log.slice(-8).map(l => `<div>${esc(l.text)}</div>`).join('')}</div></details>
       ${ui.net && ui.net.me === 1 ? '<p class="muted">Só quem criou a sala pode começar outra partida.</p>' : ''}
-      <div class="row center">${ui.net && ui.net.me === 1 ? '' : btn('start', 'Jogar de novo', 'class="main"')}${btn('home', 'Início')}</div>`, 'solid');
+      <div class="row center">${ui.net && ui.net.me === 1 ? '' : btn('start', 'Jogar de novo', 'class="main"')}${btn('home', 'Início')}</div></div>`;
+    return window.Fx.endHTML(mood, esc(text), body, false);
   }
 
   /* ---------- combate golpe a golpe ---------- */
@@ -1508,13 +1578,13 @@
     if (ui.overBusy) return;
     ui.overBusy = true;
     const w = state.winner, key = state.logCount, me = solo();
-    const text = w === 'draw' ? 'Empate!' : me !== null ? (w === me ? 'Você venceu!' : 'Você perdeu...') : 'Vitória de ' + state.players[w].name + '!';
+    const { text, mood } = endTitle();
     const loser = w === 'draw' ? 1 - ui.viewer : 1 - w;
     let ended = false;
     const finish = () => { if (ended) return; ended = true; ui.overBusy = false; ui.overDone = key; render(); };
     /* se a animação falhar ou travar, o resultado aparece do mesmo jeito */
     setTimeout(finish, 7000);
-    try { window.Fx.victory(app, text, loser, ui.viewer).then(finish, finish); } catch (e) { finish(); }
+    try { window.Fx.victory(app, text, loser, ui.viewer, mood).then(finish, finish); } catch (e) { finish(); }
   }
 
   let renders = 0;
@@ -1551,8 +1621,9 @@
         if (ui.overDone === state.logCount || window.Fx.calm()) out = gameOver();
         else { out = board(); ui.overNow = true; }
       }
+      else if (ui.mullAfter && state.phase === 'play' && state.round <= 1) out = board() + mulligan();
       else if (state.phase === 'mulligan') {
-        out = board() + (ui.intro ? arenaIntro() : solo() === null || !state.players[solo()].mulliganDone ? mulligan()
+        out = board() + (ui.intro ? arenaIntro() : ui.mullAfter || solo() === null || !state.players[solo()].mulliganDone ? mulligan()
           : overlay(`<img class="cardback" src="${IMG_BACK}" alt=""><h2>${esc(state.players[1 - solo()].name)} está escolhendo a mão inicial</h2>${clockBar()}${btn('home', 'Sair')}`, 'tela'));
       }
       else {
@@ -1569,6 +1640,8 @@
     }
     if (ui.presets !== null) out += presetsView();
     if (ui.libOpen !== null) out += libView();
+    if (ui.shareOpen) out += shareView();
+    if (ui.importOpen) out += importView();
     out += netBanner();
     if (ui.settings) out += settingsView();
     if (ui.musicOpen && window.Fx.playlist().length) out += musicView();
@@ -1585,6 +1658,7 @@
     const hl = app.querySelector('.hist ol');
     if (hl) hl.scrollTop = hl.scrollHeight;
     if (ui.intro && ui.intro.stage === 'arena') introFly();
+    if (ui.landing && ui.landing.length) { ui.landing.forEach((uid, i) => window.Fx.pousa(app.querySelector(`.lanes .unit[data-uid="${uid}"]`), i)); ui.landing = null; }
     if (ui.toDeal && ui.toDeal.length && app.querySelector('.mcard')) {
       const hand = state.players[ui.viewer].hand, uids = ui.toDeal;
       ui.toDeal = [];
@@ -1675,6 +1749,34 @@
     ruletab: d => { ui.ruleTab = d.v; },
     mode: d => { ui.mode = ui.mode === d.v ? null : d.v; },
     tilesel: d => { ui.deckSel = ui.deckSel === d.k ? null : d.k; ui.delAsk = null; },
+    deckfilter: d => { ui.deckFilter = d.v; },
+    noop: () => {},
+    sharedeck: () => { ui.shareDeck = null; ui.shareOpen = true; ui.copied = false; },
+    sharelib: d => { const l = ui.lib.find(x => x.id === d.id); if (l) { ui.shareDeck = { key: 'lib:' + l.id, name: l.name, cards: l.cards, own: true }; ui.deckSel = null; ui.shareOpen = true; ui.copied = false; } },
+    sharepreset: d => { const p = E.PRESETS.find(x => x.id === d.id); if (p) { ui.shareDeck = { key: 'preset:' + p.id, name: p.name, cards: p.cards, own: false }; ui.deckSel = null; ui.shareOpen = true; ui.copied = false; } },
+    closeshare: () => { ui.shareOpen = false; ui.shareDeck = null; },
+    copydeck: () => {
+      const ta = document.getElementById('codigodeck'); if (!ta) return;
+      const done = () => { ui.copied = true; render(); };
+      try { navigator.clipboard.writeText(ta.value).then(done, () => { ta.select(); }); } catch (e) { ta.select(); }
+    },
+    importdeck: () => { ui.importOpen = true; ui.importErr = ''; ui.importText = ''; },
+    closeimport: () => { ui.importOpen = false; ui.importErr = ''; },
+    doimport: () => {
+      const ta = document.getElementById('importcode'), text = ta ? ta.value : '';
+      ui.importText = text;
+      const got = E.fromCode(text);
+      if (!got) { ui.importErr = 'Código inválido. Confira se copiou o código inteiro.'; return; }
+      const check = E.checkDeck(got.cards);
+      if (!check.ok) { ui.importErr = 'Este deck não segue as regras de montagem: ' + (check.errors || []).join(' '); return; }
+      const name = got.name || 'Deck importado';
+      const same = ui.lib.find(x => sameDeck(x.cards, got.cards));
+      const id = same ? same.id : Date.now().toString(36);
+      if (!same) { ui.lib.push({ id, name, cards: got.cards }); store.set('lib', ui.lib); }
+      ui.importOpen = false; ui.importErr = ''; ui.libOpen = null; ui.presets = null;
+      if (ui.screen === 'deck') { ui.draft = Object.assign({}, got.cards); ui.libId = id; ui.draftName = name; }
+      else { ui.screen = 'home'; ui.tab = 'decks'; ui.deckFilter = 'todos'; ui.deckSel = 'lib:' + id; }
+    },
     usemine: () => { const x = selDeck(); if (x) { ui.decks[0] = Object.assign({}, x.cards); store.set('decks', ui.decks); ui.tab = 'jogar'; ui.mode = ui.mode || 'bot'; } },
     usebot: () => { const x = selDeck(); if (x) { ui.decks[1] = Object.assign({}, x.cards); store.set('decks', ui.decks); ui.tab = 'jogar'; ui.mode = 'bot'; } },
     newdeck: () => { ui.editing = 0; ui.draft = {}; ui.libId = null; ui.draftName = ''; ui.screen = 'deck'; },
@@ -1798,7 +1900,14 @@
       const ms = out.length ? window.Fx.dealOut(app, out.map(x => ({ el: x.el.querySelector('img') || x.el, id: x.id }))) : 0;
       if (!ms) { send({ type: 'mulligan', uids }); return; }
       ui.mullBusy = true;
-      setTimeout(() => { ui.mullBusy = false; send({ type: 'mulligan', uids }); render(); }, ms);
+      const order = hand.map(c => c.uid), p = ui.viewer;
+      setTimeout(() => {
+        ui.mullBusy = false;
+        /* a troca continua na tela enquanto as cartas novas saem do baralho para o lugar das antigas */
+        ui.mullAfter = { p, order };
+        send({ type: 'mulligan', uids });
+        setTimeout(() => { ui.mullAfter = null; render(); }, 120 + out.length * 260 + 720 + 650);
+      }, ms);
     },
     hand: d => {
       const c = state.players[ui.viewer].hand.find(x => x.uid === +d.uid);
@@ -1943,6 +2052,7 @@
       ui.handOpen = false; ui.handSel = null;
       const check = E.canPlay(state, me, d.uid);
       if (!check.ok) { ui.error = check.reason; return; }
+      window.Fx.dropAt(x, y);
       if (!check.targets) { handlers.play({ uid: d.uid }); return; }
       const unit = under.closest('.unit[data-uid]'), alma = under.closest('.hud.mine .alma'), foe = under.closest('.hud:not(.mine) .alma');
       const target = unit ? +unit.dataset.uid : alma ? 'alma' : foe ? 'foe_alma' : null;
@@ -1962,6 +2072,7 @@
         if (backToBench) return;
         if (!under.closest('.arena,.bench,.hud')) return;
         ui.attackers = ui.attackers.filter(uid => !grp.includes(uid)).concat(grp);
+        ui.landing = grp.slice();
         return;
       }
       ui.pick = (ui.pick || []).filter(uid => uid !== d.uid);
@@ -1974,6 +2085,7 @@
           return !r || r.left + r.width / 2 < x;
         }).length;
         rest.splice(before, 0, d.uid);
+        if (!ui.attackers.includes(d.uid)) ui.landing = [d.uid];
       }
       ui.attackers = rest;
       return;
@@ -1986,6 +2098,7 @@
       if (!E.canBlock(state, d.uid, state.combat.lanes[i].a)) { ui.error = 'Esta unidade não pode bloquear esse atacante.'; return; }
       if (old !== undefined) delete ui.blocks[old];
       ui.blocks[i] = d.uid;
+      if (old === undefined) ui.landing = [d.uid];
       ui.blocker = null;
     } else if (backToBench && old !== undefined) delete ui.blocks[old];
   }
