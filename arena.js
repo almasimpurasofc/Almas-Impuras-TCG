@@ -1,7 +1,7 @@
 /* Arena de bots: node arena.js [partidas] [nivelA] [nivelB]   (deck de A = Baldric e Amalia, de B = Timur; troca de lado a cada partida) */
 const E = require('./src/engine.js');
 const Bot = require('./src/bot.js');
-const N = +process.argv[2] || 20, LA = process.argv[3] || 'mediano', LB = process.argv[4] || 'facil';
+const N = +process.argv[2] || 20, LA = process.argv[3] || 'incomum', LB = process.argv[4] || 'comum';
 if (process.env.CFG) for (const [k, v] of Object.entries(JSON.parse(process.env.CFG))) Object.assign(Bot.LEVELS[k], v);
 const [A, B] = E.PRESETS;
 function play(seed, levels, decks, opts) {

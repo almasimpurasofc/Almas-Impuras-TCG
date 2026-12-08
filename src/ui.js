@@ -25,7 +25,7 @@
     names: store.get('names', ['Jogador 1', 'Jogador 2']),
     decks: store.get('decks', [null, null]).map(validDeck),
     hide: store.get('hide', true),
-    bot: null, botTries: {}, botLevel: store.get('botlevel', 'mediano'),
+    bot: null, botTries: {}, botLevel: window.Bot.levelKey(store.get('botlevel', 'incomum')),
     tab: invited ? 'jogar' : 'inicio', mode: invited ? 'online' : null, deckSel: null, covers: store.get('covers', {}), coverFor: false,
     hero: store.get('hero', 'random'), heroRoll: Math.floor(Math.random() * 6), heroPick: false, contaOpen: false, ctEmail: '', ctPass: '',
     net: null, roomName: '', roomPass: '', rooms: null, roomsBusy: false, passes: {}, joinCode: invited, notice: '', copied: false,
@@ -596,7 +596,7 @@
     }
     if (m === 'bot') {
       const lv = window.Bot.LEVELS, cur = lv[ui.botLevel];
-      const list = Object.entries(lv).map(([k, l], i) => btn('botlevel', `<span class="estrelas" aria-hidden="true">${'◆'.repeat(i + 1)}${'◇'.repeat(4 - i)}</span><b>${l.name}</b><small>${l.desc}</small>`, `class="nivel ${ui.botLevel === k ? 'on' : ''}" data-v="${k}" aria-pressed="${ui.botLevel === k}"`)).join('');
+      const list = Object.entries(lv).map(([k, l], i) => btn('botlevel', `<span class="estrelas" aria-hidden="true">${'◆'.repeat(i + 1)}${'◇'.repeat(5 - i)}</span><b>${l.name}</b><small>${l.desc}</small>`, `class="nivel ${ui.botLevel === k ? 'on' : ''}" data-v="${k}" aria-pressed="${ui.botLevel === k}"`)).join('');
       return `<h3>Contra o bot</h3>${nameField(0, 'Seu nome')}${slot(0, 'Seu deck')}<span class="muted">Dificuldade</span><div class="niveis">${list}</div>${slot(1, 'Deck do bot')}
         ${btn('startbot', `Jogar contra o bot ${cur.name}`, 'class="main"')}`;
     }
@@ -685,7 +685,8 @@
   /* notas de atualização (a mais nova primeiro); o ponto dourado some depois de lidas */
   const NOTAS = [
     ['Alpha 0.1.2', [
-      ['Perfil', ['Seu perfil no canto superior esquerdo da tela inicial (no lugar do logotipo).', 'Foto de perfil com qualquer arte do jogo, separada do campeão da tela inicial (que agora se escolhe no perfil).', 'Carta favorita e deck favorito.', 'Histórico das partidas: contra quem, vitória ou derrota, campeões e replay das 12 mais recentes.', 'Maestria dos campeões: Comum, Incomum, Sagrado, Lendário, Divino e Profano. Vitória dá 100 pontos, derrota 20 (contra o bot e online).', 'Amigos e oponentes da sala veem seu perfil; o histórico pode ser ocultado.']],
+      ['Bots', ['Novos níveis: Comum, Incomum, Sagrado, Lendário, Divino e Profano, cada um com uma descrição da sua força.', 'Bots mais fortes: leem as palavras-chave e o efeito de cada carta antes de jogar, comparam mais grupos de ataque e jeitos de bloquear e simulam mais futuros possíveis.']],
+      ['Perfil', ['Seu perfil no canto superior esquerdo da tela inicial (no lugar do logotipo).', 'Foto de perfil com qualquer arte do jogo, separada do campeão da tela inicial (que agora se escolhe no perfil).', 'Carta favorita e deck favorito.', 'Histórico das partidas: contra quem, vitória ou derrota, campeões e replay das 12 mais recentes.', 'Maestria dos campeões: Comum, Incomum, Sagrado, Lendário, Divino e Profano. Sobe devagar: vitória dá 100 pontos, derrota só 10 (contra o bot e online); Profano pede 120.000 pontos.', 'Amigos e oponentes da sala veem seu perfil; o histórico pode ser ocultado.']],
       ['Amigos', ['Novo ícone de amigos no alto da tela inicial: cada jogador tem um código de amigo de 6 letras.', 'Adicione pelo código; o amigo aceita ou recusa o pedido.', 'Veja quem está Online, Offline ou Em partida.', 'Desafiar: o amigo vê quem o desafia e escolhe Aceitar ou Recusar; aceitando, os dois vão para uma sala fechada.', 'Adicionar pelo e-mail: cadastre o seu em Amigos e seus amigos o encontram digitando o mesmo e-mail.']],
       ['Assistir', ['Partidas em andamento aparecem em Procurar salas com o botão Assistir.', 'Assista o seu amigo: com ele Em partida online, toque em Assistir na lista de amigos.', 'Quem cria a sala escolhe se permite espectadores e vê quantos estão assistindo.']],
       ['Opções organizadas', ['As abas Geral, Vídeo, Áudio e Partida agora têm seções.', 'Windows: escolha entre Tela cheia, Tela cheia em janela e Janela, e a resolução da janela.', 'F11 entra e sai da tela cheia; Esc fica só para voltar.']],
@@ -2045,7 +2046,7 @@
     continue: () => {
       const saved = savedGame();
       if (!saved) return;
-      state = saved.state; ui.rec = saved.rec || null; ui.seen = saved.seen || [0, 0]; ui.bot = saved.bot && window.Bot.LEVELS[saved.bot.level] ? { level: saved.bot.level } : null; ui.botTries = {};
+      state = saved.state; ui.rec = saved.rec || null; ui.seen = saved.seen || [0, 0]; ui.bot = saved.bot ? { level: window.Bot.levelKey(saved.bot.level) } : null; ui.botTries = {};
       clearSelection(); ui.introKey = state.seed; ui.intro = null; ui.screen = 'game'; ui.viewer = ui.bot ? 0 : E.whoActs(state); ui.covered = ui.hide && !ui.bot;
     },
     home: () => { clearTimeout(ui.introT); ui.intro = null; leaveNet(); ui.screen = 'home'; ui.quit = false; clearSelection(); },
@@ -2496,7 +2497,7 @@
       if (d.hero) { ui.hero = d.hero; store.set('hero', d.hero); }
       if (d.name) { ui.names[0] = d.name; store.set('names', ui.names); }
       if (Array.isArray(d.decks) && !state) { ui.decks = d.decks.map(validDeck); store.set('decks', ui.decks); }
-      if (window.Bot.LEVELS[d.botlevel]) { ui.botLevel = d.botlevel; store.set('botlevel', d.botlevel); }
+      if (d.botlevel && (window.Bot.LEVELS[d.botlevel] || window.Bot.ALIAS[d.botlevel])) { ui.botLevel = window.Bot.levelKey(d.botlevel); store.set('botlevel', ui.botLevel); }
     }
   });
   window.Conta.subscribe(() => { if (ui.screen === 'home' && !ui.playing) render(); });
@@ -2504,8 +2505,8 @@
   /* ---------- perfil: foto, carta e deck favoritos, histórico com replay e maestria ----------
      Tudo fica neste aparelho (store 'perfil', 'historico', 'maestria'). O perfil público (perfilPublico)
      vai aos amigos que pedem e ao oponente na sala de espera. */
-  const MAESTRIA = [['Comum', 0], ['Incomum', 200], ['Sagrado', 600], ['Lendário', 1200], ['Divino', 2200], ['Profano', 3600]];
-  const PONTOS = { vitoria: 100, empate: 40, derrota: 20 };
+  const MAESTRIA = [['Comum', 0], ['Incomum', 3000], ['Sagrado', 10000], ['Lendário', 25000], ['Divino', 60000], ['Profano', 120000]];
+  const PONTOS = { vitoria: 100, empate: 30, derrota: 10 };
   const nivelDe = pts => { let i = 0; while (i + 1 < MAESTRIA.length && pts >= MAESTRIA[i + 1][1]) i++; return i; };
   const CAMPEOES = () => E.deckable().filter(id => C[id].type === 'campeao');
   Object.assign(ui, { perfil: Object.assign({ avatar: null, carta: null, deck: null, ocultar: false }, store.get('perfil', {}) || {}), perfilTab: 'resumo', perfilDe: null, perfilPick: null, replayV: null, ganho: null });
@@ -3023,7 +3024,7 @@
   document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && !document.getElementById('abertura')) back(); });
 
   function boot(data) {
-    if (data && data.state && data.state.v === 6) { state = data.state; ui.introKey = state.seed; ui.seen = data.seen; ui.bot = data.bot && window.Bot.LEVELS[data.bot.level] ? { level: data.bot.level } : null; ui.screen = 'game'; ui.viewer = ui.bot ? 0 : E.whoActs(state) || 0; ui.covered = ui.hide && !ui.bot && state.phase !== 'over'; }
+    if (data && data.state && data.state.v === 6) { state = data.state; ui.introKey = state.seed; ui.seen = data.seen; ui.bot = data.bot ? { level: window.Bot.levelKey(data.bot.level) } : null; ui.screen = 'game'; ui.viewer = ui.bot ? 0 : E.whoActs(state) || 0; ui.covered = ui.hide && !ui.bot && state.phase !== 'over'; }
     render();
   }
   window.claude?.hot?.snapshot?.(() => ui.screen === 'game' && !ui.net ? { state, seen: ui.seen } : {});

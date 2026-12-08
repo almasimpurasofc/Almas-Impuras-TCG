@@ -667,7 +667,7 @@ test('bots de todas as dificuldades terminam partidas com jogadas legais', () =>
     let n = 0;
     while (s.phase !== 'over' && n++ < 1500) {
       const p = E.whoActs(s);
-      const a = Bot.chooseSync(s, p, n % 2 ? lv : 'mediano'); a.player = p;
+      const a = Bot.chooseSync(s, p, n % 2 ? lv : 'incomum'); a.player = p;
       const r = E.apply(s, a);
       assert(r.ok, lv + ' ' + JSON.stringify(a) + ' ' + r.error);
     }
@@ -678,7 +678,7 @@ test('bots jogam com as cartas novas (Marko, Faelin, Machado, Poções)', () => 
   const Bot = require('./src/bot.js');
   const deck = { marko: 3, faelin: 3, machado: 3, pocao: 3, pocao_mana: 3, sold_panko: 3, luxan: 3, frederick: 3, carlos: 3, filipe: 3 };
   assert(E.checkDeck(deck).ok, JSON.stringify(E.checkDeck(deck)));
-  for (const [lv, seed] of [['facil', 1], ['mediano', 2], ['dificil', 3], ['mediano', 4], ['facil', 5]]) {
+  for (const [lv, seed] of [['comum', 1], ['incomum', 2], ['sagrado', 3], ['incomum', 4], ['comum', 5]]) {
     const s = E.createGame({ names: ['A', 'B'], decks: [deck, seed % 2 ? E.PRESETS[0].cards : deck], autoPass: true, swap: true, seed });
     let n = 0;
     while (s.phase !== 'over' && n++ < 2000) {
@@ -696,7 +696,7 @@ test('histórico guarda as cartas jogadas com a rodada', () => {
   assert(s.seed === 3 && Array.isArray(s.hist), 'estado sem seed/hist');
   let n = 0;
   while (s.phase !== 'over' && n++ < 400 && s.hist.length < 3) {
-    const p = E.whoActs(s), a = Bot.chooseSync(s, p, 'mediano'); a.player = p;
+    const p = E.whoActs(s), a = Bot.chooseSync(s, p, 'incomum'); a.player = p;
     assert(E.apply(s, a).ok);
   }
   assert(s.hist.length >= 3 && s.hist.every(h => h.id && h.round >= 1 && (h.p === 0 || h.p === 1)), 'histórico vazio');

@@ -1,4 +1,4 @@
-/* Almas Impuras - jogadores automáticos (bots) em cinco dificuldades.
+/* Almas Impuras - jogadores automáticos (bots) em seis dificuldades (Comum, Incomum, Sagrado, Lendário, Divino, Profano).
    Só decide jogadas: quem aplica é a tela (ou o simulador). Sem DOM, funciona também no Node.
 
    facil    : joga quase ao acaso, erra de propósito.
@@ -11,21 +11,35 @@
   const E = root.Engine || require('./engine.js');
   const C = E.CARDS;
 
+  /* policy: como o bot imagina o resto da rodada nas simulações (basic = regras simples; smart = testa cada carta
+     na mesa e fica com a melhor, que é como ele "lê" o que a carta faz) */
   const LEVELS = {
-    facil:   { name: 'Fácil', desc: 'Joga quase ao acaso e erra de propósito. Bom para aprender as regras e conhecer as cartas.', min: 500, budget: 0 },
-    mediano: { name: 'Mediano', desc: 'Segue o básico: joga a carta mais cara que pode, ataca com o que é seguro e bloqueia quando compensa.', min: 800, budget: 0 },
-    dificil: { name: 'Difícil', desc: 'Confere a mesa depois de cada jogada possível e simula o combate seguinte. Quase não desperdiça cartas.', min: 1200, budget: 700, rounds: 0, samples: 2, top: 6 },
-    divino:  { name: 'Divino', desc: 'Testa muitas jogadas com simulações até o fim da rodada, tentando adivinhar a sua mão. Pensa por mais tempo e planeja ataques e bloqueios.', min: 1800, budget: 1800, rounds: 0, samples: 8, top: 12 },
-    profano: { name: 'Profano', desc: 'O mais implacável: simula a fundo e enxerga a sua mão. Treino extremo, para quem já domina o jogo.', min: 2600, budget: 3200, rounds: 0, samples: 12, top: 16, peek: true }
+    comum:    { name: 'Comum', desc: 'Iniciante: joga quase ao acaso e erra de propósito. Bom para aprender as regras.', min: 500, budget: 0 },
+    incomum:  { name: 'Incomum', desc: 'Aprendiz: segue o básico, joga a carta mais cara e ataca quando parece seguro.', min: 800, budget: 0 },
+    sagrado:  { name: 'Sagrado', desc: 'Veterano: testa cada jogada na mesa antes de fazê-la e quase não desperdiça cartas.', min: 1100, budget: 900, rounds: 0, samples: 3, top: 6 },
+    lendario: { name: 'Lendário', desc: 'Estrategista: lê o efeito de cada carta, compara grupos de ataque e bloqueios e monta combos.', min: 1500, budget: 2000, rounds: 0, samples: 8, top: 12 },
+    divino:   { name: 'Divino', desc: 'Mestre: simula cada jogada em muitos futuros possíveis antes de decidir e pune cada erro.', min: 1900, budget: 3500, rounds: 0, samples: 14, top: 16 },
+    profano:  { name: 'Profano', desc: 'Implacável: enxerga a sua mão e pensa mais fundo que qualquer outro. Só para quem domina o jogo.', min: 2300, budget: 4500, rounds: 0, samples: 18, top: 20, peek: true }
   };
+  if (typeof process !== 'undefined' && process.env && process.env.LV) for (const [k, v] of Object.entries(JSON.parse(process.env.LV))) Object.assign(LEVELS[k], v);
+  /* nomes antigos (guardados nas configurações de quem já jogava) */
+  const ALIAS = { facil: 'comum', mediano: 'incomum', dificil: 'sagrado' };
+  const levelKey = k => LEVELS[k] ? k : ALIAS[k] || 'incomum';
 
   const OPT = { atk: 'simples', order: 'custo', trade: 0 };
+  const F = Object.assign({ uv2: 1, ev2: 1, halving: 1, settle: 1, moreBlocks: 1, atkSets: 1 }, typeof process !== 'undefined' && process.env && process.env.BOTF ? JSON.parse(process.env.BOTF) : {});
   const isTimur = u => u.id === 'timur' || u.id === 'timur_up';
+  /* o peso de cada palavra-chave: o bot lê as da carta e as ganhas por efeito */
+  const KW_VAL = { elusivo: 1.7, atropelar: 0.9, ataque_rapido: 1.2, ataque_duplo: 2, oculto: 0.8, desafiador: 1.1, escudo_feitico: 1.3, furia: 0.9, temporal: 1.1, roubo_de_vida: 1.3 };
   const unitValue = u => {
-    const d = C[u.id];
-    let v = E.power(u) * 1.7 + E.health(u) * 1.15 + (u.barrier || 0) * 0.9 + (u.equip || []).length * 1.4 + ((d.keywords || []).length + (u.extra || []).length) * 0.8;
+    const d = C[u.id], pw = E.power(u), hp = E.health(u);
+    if (!F.uv2) { let w = pw * 1.7 + hp * 1.15 + (u.barrier || 0) * 0.9 + (u.equip || []).length * 1.4 + ((d.keywords || []).length + (u.extra || []).length) * 0.8; if (d.type === 'campeao') w += 3.5; if (u.id.endsWith('_up')) w += 4; if (u.stun) w *= 0.45; return w; }
+    let v = pw * 1.6 + hp * 1.1 + Math.min(pw, hp) * 0.35 + (u.barrier || 0) * 0.9 + (u.equip || []).length * 1.4;
+    for (const k of (d.keywords || []).concat(u.extra || [])) v += (KW_VAL[k] || 0.7) * (k === 'ataque_duplo' || k === 'atropelar' || k === 'roubo_de_vida' ? Math.max(0.5, pw / 2) : 1);
+    if (u.shieldGone) v -= KW_VAL.escudo_feitico;
     if (d.type === 'campeao') v += 3.5;
     if (u.id.endsWith('_up')) v += 4;
+    if (u.tf) v += 2;
     if (u.stun) v *= 0.45;
     return v;
   };
@@ -56,7 +70,17 @@
     const soul = a => a + (a < 7 ? (7 - a) * 1.6 : 0);
     let v = (soul(me.alma) - soul(op.alma)) * 5;
     v += me.board.reduce((t, u) => t + unitValue(u), 0) - op.board.reduce((t, u) => t + unitValue(u), 0);
-    v += me.hand.length * 1.3 - (knowHand ? op.hand.length * 1.3 : 4);
+    if (!F.ev2) { v += me.hand.length * 1.3 - (knowHand ? op.hand.length * 1.3 : 4); for (const u of me.board) if (u.id === 'amalia') v += (u.kills || 0) * 2.2; if (s.attackToken === p) v += 1.5; if (me.deck.length <= 2) v -= 8; if (op.deck.length <= 2) v += 5; return v; }
+    /* mão: quantidade e qualidade (o que o bot sabe da do oponente) */
+    const handV = h => h.reduce((t, c) => t + 1 + Math.min(cardValue(c), 9) * 0.12, 0);
+    v += handV(me.hand) * 1.1 - (knowHand ? handV(op.hand) * 1.1 : Math.min(op.hand.length, 6) * 1.5);
+    /* ameaça de vitória: força em campo contra a Alma do outro */
+    const force = pl => pl.board.filter(u => !u.stun).reduce((t, u) => t + E.power(u), 0);
+    const mine = force(me), theirs = force(op);
+    if (mine >= op.alma) v += 5 + (s.attackToken === p ? 6 : 0);
+    else v += Math.max(0, mine - op.alma / 2) * 0.4;
+    if (theirs >= me.alma) v -= 5 + (s.attackToken === 1 - p ? 6 : 0);
+    v += ((me.leveled || []).length - (op.leveled || []).length) * 3;
     for (const u of me.board) if (u.id === 'amalia') v += (u.kills || 0) * 2.2;
     if (s.attackToken === p) v += 1.5;
     if (me.deck.length <= 2) v -= 8;
@@ -195,6 +219,25 @@
     return plans.filter(b => { const k = JSON.stringify(b); if (seen.has(k)) return false; seen.add(k); return true; });
   }
 
+  /* mais jeitos de bloquear: os planos de sempre e, a partir do padrão, tirar ou trocar um bloqueador por vez */
+  function blockVariants(s, p) {
+    const plans = blockPlans(s, p), base = plans[0], lanes = s.combat.lanes, forced = E.forcedBlocks(s);
+    const me = s.players[p], free = me.board.filter(b => !b.stun && !Object.values(forced).includes(b.uid));
+    const out = plans.slice();
+    for (let i = 0; i < lanes.length; i++) {
+      if (forced[i]) continue;
+      const x = E.findUnit(s, lanes[i].a);
+      if (base[i]) { const b = Object.assign({}, base); delete b[i]; out.push(b); }
+      const used = new Set(Object.values(base));
+      for (const bl of free) {
+        if (used.has(bl.uid) || !E.canBlock(s, bl.uid, x.uid)) continue;
+        out.push(Object.assign({}, base, { [i]: bl.uid }));
+      }
+    }
+    const seen = new Set();
+    return out.filter(b => { const k = JSON.stringify(b); if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 14);
+  }
+
   /* ---------- todas as jogadas que valem ser testadas ---------- */
   function candidates(s, p, lv) {
     const me = s.players[p], op = s.players[1 - p], out = [];
@@ -205,7 +248,7 @@
       if (pr.type === 'target') return pr.targets.map(choice => ({ type: 'answer', choice })).concat(pr.optional ? [{ type: 'answer', choice: 'skip' }] : []);
       return [{ type: 'answer', choice: 'yes' }, { type: 'answer', choice: 'no' }];
     }
-    if (E.context(s) === 'block') return blockPlans(s, p).map(blocks => ({ type: 'block', blocks }));
+    if (E.context(s) === 'block') return (F.moreBlocks ? blockVariants(s, p) : blockPlans(s, p)).map(blocks => ({ type: 'block', blocks }));
     if (s.added) return [{ type: 'ok' }];
     const seen = new Set();
     for (const card of me.hand) {
@@ -234,7 +277,18 @@
       const n = pool.length, masks = [];
       for (let m = 1; m < (1 << n); m++) masks.push(m);
       masks.sort((a, b) => bits(b) - bits(a));
-      const picked = masks.length > 12 ? masks.slice(0, 1).concat(masks.slice(1).filter((m, i) => i % Math.ceil(masks.length / 11) === 0)) : masks;
+      let picked = masks.length > 12 ? masks.slice(0, 1).concat(masks.slice(1).filter((m, i) => i % Math.ceil(masks.length / 11) === 0)) : masks;
+      if (F.atkSets && masks.length > 12) {
+        /* grupos que fazem sentido: todos, os "seguros", os seguros com mais um, cada um sozinho e os mais fortes */
+        const idx = uid => pool.findIndex(u => u.uid === uid), mask = uids => uids.reduce((m, uid) => idx(uid) >= 0 ? m | (1 << idx(uid)) : m, 0);
+        const keep = OPT.atk; OPT.atk = 'avaliado'; const safe = attackers(s, p); OPT.atk = keep;
+        const set = new Set([(1 << n) - 1, mask(safe)]);
+        for (let i = 0; i < n; i++) { set.add(1 << i); set.add(mask(safe) | (1 << i)); set.add(((1 << n) - 1) & ~(1 << i)); }
+        const strong = pool.map((u, i) => [i, E.power(u)]).sort((a, b) => b[1] - a[1]);
+        for (let k = 2; k < n; k++) set.add(strong.slice(0, k).reduce((m, [i]) => m | (1 << i), 0));
+        set.delete(0);
+        picked = [...set];
+      }
       for (const m of picked) out.push({ type: 'attack', units: pool.filter((u, i) => m & (1 << i)).map(u => u.uid) });
     }
     out.push({ type: 'ok' });
@@ -251,13 +305,59 @@
     return E.apply(c, a).ok;
   }
 
-  /* joga os dois lados com as regras simples até o fim da rodada (ou de mais rodadas) */
-  function rollout(c, rounds) {
-    const stop = c.round + 1 + (rounds || 0);
-    for (let i = 0; i < 90 && c.phase === 'play' && c.round < stop; i++) {
+  /* "lê" a carta: depois de jogá-la, deixa a pilha resolver (os dois confirmam / respondem com o básico)
+     para enxergar o efeito de verdade antes de dar a nota */
+  function settle(c) {
+    if (!F.settle) return c;
+    for (let i = 0; i < 10 && c.phase === 'play' && (c.added || c.stack.length || c.prompt); i++) {
       const who = E.whoActs(c);
       if (who === null || who === undefined) break;
       const a = basic(c, who);
+      a.player = who;
+      if (!E.apply(c, a).ok) break;
+    }
+    return c;
+  }
+
+  /* política "esperta" das simulações: testa cada carta jogável (com alvos razoáveis) e fica com a que deixa a
+     mesa melhor; ataca e bloqueia como as regras simples, mas só com quem compensa */
+  function smart(s, p) {
+    if (s.prompt || s.phase !== 'play' || s.added) return basic(s, p);
+    const ctx = E.context(s);
+    if (ctx === 'block') return basic(s, p);
+    const me = s.players[p], base = evaluate(s, p, false);
+    let bestA = null, bestV = base + 0.4;
+    for (const card of me.hand) {
+      const k = E.canPlay(s, p, card.uid);
+      if (!k.ok) continue;
+      const pl = playFor(s, p, card, k);
+      const tries = pl ? [pl.target] : [];
+      if (k.targets && !['pocao', 'corrente', 'espada', 'escudo'].includes(card.id)) for (const t of k.targets.slice(0, 3)) if (!tries.includes(t)) tries.push(t);
+      for (const target of tries.slice(0, 4)) {
+        const a = Object.assign({ type: 'play', card: card.uid, player: p }, target !== undefined ? { target } : {}, pl && pl.replace ? { replace: pl.replace } : k.replace ? { replace: k.replace[0] } : {});
+        const c = clone(s);
+        if (!E.apply(c, a).ok) continue;
+        const v = evaluate(settle(c), p, false);
+        if (v > bestV) { bestV = v; delete a.player; bestA = a; }
+      }
+    }
+    if (bestA) return bestA;
+    if (ctx === 'main' && E.canAttack(s, p)) {
+      const keep = OPT.atk; OPT.atk = 'avaliado';
+      const u = attackers(s, p);
+      OPT.atk = keep;
+      if (u.length) return { type: 'attack', units: u };
+    }
+    return { type: 'ok' };
+  }
+
+  /* joga os dois lados até o fim da rodada (ou de mais rodadas) */
+  function rollout(c, rounds, policy) {
+    const stop = c.round + 1 + (rounds || 0), pol = policy === 'smart' ? smart : basic;
+    for (let i = 0; i < 90 && c.phase === 'play' && c.round < stop; i++) {
+      const who = E.whoActs(c);
+      if (who === null || who === undefined) break;
+      const a = pol(c, who);
       a.player = who;
       if (!E.apply(c, a).ok) break;
     }
@@ -268,13 +368,14 @@
 
   /* escolhe a jogada (gerador: devolve o controle de vez em quando para a tela não travar) */
   function* think(s, p, level) {
-    const lv = LEVELS[level] || LEVELS.mediano;
+    level = levelKey(level);
+    const lv = LEVELS[level];
     if (s.phase === 'mulligan') return mulligan(s, p, level);
     const cands = candidates(s, p, lv);
     if (!cands.length) return { type: 'ok' };
     if (cands.length === 1) return cands[0];
 
-    if (level === 'facil') {
+    if (level === 'comum') {
       /* erra de propósito: ignora a lógica boa e escolhe quase ao acaso */
       if (s.prompt || E.context(s) === 'block') return cands[rnd(cands.length)];
       if (Math.random() < 0.3) return { type: 'ok' };
@@ -282,7 +383,7 @@
       const pool = plays.concat(attacks.length && Math.random() < 0.5 ? [attacks[rnd(attacks.length)]] : []);
       return pool.length ? pool[rnd(pool.length)] : { type: 'ok' };
     }
-    if (level === 'mediano') return basic(s, p);
+    if (level === 'incomum') return basic(s, p);
 
     const t0 = now(), peek = !!lv.peek;
     /* primeira passada barata: nota a mesa logo depois de cada jogada */
@@ -292,7 +393,7 @@
       a.player = p;
       if (!E.apply(c, a).ok) continue;
       delete a.player;
-      scored.push({ a, quick: evaluate(c, p, peek) });
+      scored.push({ a, quick: evaluate(a.type === 'play' ? settle(c) : c, p, peek) });
     }
     if (!scored.length) return { type: 'ok' };
     scored.sort((x, y) => y.quick - x.quick);
@@ -306,19 +407,27 @@
     const worlds = [];
     for (let k = 0; k < lv.samples; k++) worlds.push(determinize(s, p, peek));
     for (const x of top) { x.sum = 0; x.n = 0; }
+    let alive = top.slice();
     for (let k = 0; k < worlds.length; k++) {
-      for (const x of top) {
+      for (const x of alive) {
         const c = clone(worlds[k]);
         x.a.player = p;
         const ok = E.apply(c, x.a).ok;
         delete x.a.player;
         if (!ok) continue;
-        rollout(c, lv.rounds);
+        rollout(c, lv.rounds, lv.policy);
         x.sum += evaluate(c, p, peek); x.n++;
+        if (lv.rounds && k % 2 === 1) yield;
       }
       yield;
       if (k >= 1 && now() - t0 > lv.budget) break;
+      /* corte sucessivo: as piores saem e as boas ganham mais simulações */
+      if (F.halving && k >= 1 && k % 2 === 1 && alive.length > 3) {
+        alive.sort((x, y) => (y.n ? y.sum / y.n : -1e9) - (x.n ? x.sum / x.n : -1e9));
+        alive = alive.slice(0, Math.max(3, Math.ceil(alive.length * 0.6)));
+      }
     }
+    for (const x of top) if (!alive.includes(x)) x.n = 0;
     for (const x of top) if (x.n) x.deep = x.sum / x.n;
     const done = top.filter(x => x.deep !== undefined);
     if (!done.length) return top[0].a;
@@ -329,15 +438,16 @@
 
   function mulligan(s, p, level) {
     const hand = s.players[p].hand;
-    if (level === 'facil') return { type: 'mulligan', uids: hand.filter(() => Math.random() < 0.4).map(c => c.uid) };
+    level = levelKey(level);
+    if (level === 'comum') return { type: 'mulligan', uids: hand.filter(() => Math.random() < 0.4).map(c => c.uid) };
     const cheap = hand.filter(c => C[c.id].cost <= 3).length;
-    const keepLimit = level === 'mediano' ? 3 : 4;
+    const keepLimit = level === 'incomum' ? 3 : 4;
     const uids = hand.filter(c => {
       const d = C[c.id];
       if (d.cost <= 2) return false;
       if (d.type === 'campeao' && d.cost <= 4) return false;
       if (d.cost >= 6) return true;
-      return d.cost > keepLimit - (cheap >= 2 ? 0 : 1) + (level === 'mediano' ? 0 : 0);
+      return d.cost > keepLimit - (cheap >= 2 ? 0 : 1);
     }).map(c => c.uid);
     return { type: 'mulligan', uids };
   }
@@ -350,7 +460,7 @@
     return r.value;
   }
 
-  const api = { OPT, LEVELS, think, chooseSync, basic, evaluate, clone };
+  const api = { OPT, LEVELS, ALIAS, levelKey, think, chooseSync, basic, smart, evaluate, clone };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Bot = api;
 })(typeof window !== 'undefined' ? window : globalThis);
