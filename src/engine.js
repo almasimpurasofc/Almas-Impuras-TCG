@@ -813,7 +813,8 @@
     },
 
     endCombat: s => {
-      const attacker = s.combat.attacker;
+      const attacker = s.combat.attacker, duel = s.combat.duel;
+      if (duel) { const u = findUnit(s, duel.uid); if (u) u.barrier = Math.min(u.barrier, duel.prev); }
       for (const u of s.players[attacker].board) {
         if (!u.lock) continue;
         u.lock = u.lock.next ? { n: u.lock.next, next: 0 } : null;
@@ -1083,12 +1084,15 @@
       if (pr.kind === 'stun') { t.stun = true; log(s, def(src).short + ' paralisa ' + def(t).short + '.'); }
       if (pr.kind === 'taunt') { t.taunt = src.uid; log(s, def(t).short + ' fica obrigado(a) a bloquear ' + def(src).short + '.'); }
       if (pr.kind === 'amalia') {
-        record(s, { type: 'chain', src: src.uid, tgt: t.uid, before: snap(s) });
-        const prev = src.barrier;
+        /* um ataque de verdade só com a Amalia, e o alvo puxado para bloqueá-la; não gasta a ficha de ataque */
+        const before = snap(s), prev = src.barrier;
         giveBarrier(src, 2);
-        log(s, def(src).short + ' ataca ' + def(t).short + ' e recebe Barreira 2 até o fim do ataque.');
-        const hit = (x, y, first) => ({ src: x.uid, srcOwner: x.owner, tgt: y.uid, amt: power(x), kind: 'effect', overwhelm: first && hasKw(x, 'atropelar'), stage: 0 });
-        s.queue.unshift({ op: 'damage', hits: [hit(src, t, true), hit(t, src, false)] }, { op: 'deaths' }, { op: 'endDuel', uid: src.uid, prev });
+        s.combat = { attacker: src.owner, step: 'respond', duel: { uid: src.uid, prev }, lanes: [{ a: src.uid, b: t.uid, blocked: true }] };
+        s.priority = 1 - src.owner;
+        s.added = false;
+        s.passes = 0;
+        record(s, { type: 'chain', src: src.uid, tgt: t.uid, before, after: snap(s) });
+        log(s, def(src).short + ' puxa ' + def(t).short + ' com as correntes e o ataca, com Barreira 2 até o fim do ataque.');
       }
       if (pr.kind === 'filipe') {
         record(s, { type: 'arrow', src: src.uid, tgt: t.uid, before: snap(s) });

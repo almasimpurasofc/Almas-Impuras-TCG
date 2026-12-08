@@ -861,7 +861,7 @@
     const q = arena.getBoundingClientRect(), mid = center(q), below = r.top + r.height / 2 > mid.y;
     return { x: mid.x, y: mid.y + (below ? 1 : -1) * (r.height * 0.5 + Math.max(8, q.height * 0.05)) };
   };
-  async function chains(app, f, hidden) {
+  async function chains(app, f, hidden, land) {
     await settled();
     const a = app.querySelector('.unit[data-uid="' + f.src + '"]'), b = app.querySelector('.unit[data-uid="' + f.tgt + '"]'), arena = app.querySelector('.arena');
     if (!a || !b || !arena) return;
@@ -907,8 +907,17 @@
     burst(mid);
     chain.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, fill: 'forwards' });
     await pause(240);
-    held.set(f.src, { ghost: ga, to: da }); held.set(f.tgt, { ghost: gb, to: db });
-    setTimeout(() => { for (const id of [f.src, f.tgt]) { const h = held.get(id); if (h) { h.ghost.remove(); held.delete(id); } } }, 4000);
+    /* a mesa passa a mostrar o ataque: os dois assentam nas faixas de combate (Amalia atacando, o alvo bloqueando) */
+    if (land) land();
+    const pairs = [[f.src, ga, ca, da], [f.tgt, gb, cb, db]].map(([id, g, c0, d0]) => {
+      const el = app.querySelector('.unit[data-uid="' + id + '"]');
+      if (!el) return { id, g };
+      const r = el.getBoundingClientRect(), c1 = center(r), sc = r.width / (id === f.src ? ra.width : rb.width);
+      g.animate([{ transform: 'translate(' + d0.x + 'px,' + d0.y + 'px) scale(1.12)' }, { transform: 'translate(' + (c1.x - c0.x) + 'px,' + (c1.y - c0.y) + 'px) scale(' + sc + ')' }], { duration: 260, easing: 'ease-out', fill: 'forwards' });
+      return { id, g, el };
+    });
+    await pause(280);
+    for (const x of pairs) { x.g.remove(); hidden.delete(x.id); if (x.el) x.el.style.visibility = ''; }
   }
 
   async function strike(app, hits, viewer, hidden, hooks) {
