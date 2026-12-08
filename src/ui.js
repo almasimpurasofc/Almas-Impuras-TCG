@@ -47,6 +47,11 @@
   const ICONS = {
     gear: 'M12 8.5a3.5 3.5 0 100 7 3.5 3.5 0 000-7zM19 12l2-1-1-3-2.2.3-1.4-1.9.9-2-2.8-1.4L13 5h-2L9.5 3 6.7 4.4l.9 2-1.4 1.9L4 8l-1 3 2 1v1l-2 1 1 3 2.2-.3 1.4 1.9-.9 2 2.8 1.4L11 20h2l1.5 2 2.8-1.4-.9-2 1.4-1.9 2.2.3 1-3-2-1z',
     chat: 'M4 5h16v11H11l-5 4v-4H4zM8 10h8',
+    lock: 'M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 017 0v3',
+    open: 'M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 016.8-1.2',
+    copy: 'M8 8h11v12H8zM5 16V4h11',
+    back: 'M15 5l-7 7 7 7',
+    crown: 'M4 18h16M5 16l-1-9 5 4 3-6 3 6 5-4-1 9z',
     note: 'M9 18V6l10-2v12M9 18a3 3 0 11-2-2.8M19 16a3 3 0 11-2-2.8',
     inicio: 'M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10',
     decks: 'M7 3h11a2 2 0 012 2v13M4 6h11a2 2 0 012 2v12a1 1 0 01-1 1H5a1 1 0 01-1-1z',
@@ -355,21 +360,31 @@
     lobbyShare();
   }
 
-  /* sala de espera: os dois conectados escolhem o baralho, conversam e marcam pronto */
+  /* sala: os dois lugares lado a lado; a vaga do oponente fica aberta até ele entrar */
   function lobby() {
-    const n = ui.net, peer = n.peer || { name: '…', deckName: '…', regions: '', ready: false }, mine = ui.decks[0];
+    const n = ui.net, on = n.status === 'on' && !state, peer = on ? (n.peer || { name: '…', deckName: '…', regions: '', ready: false }) : null;
     const unread = window.Chat.unread();
-    const seat = (title, name, deck, regions, ready, own) => `<div class="seat lseat ${ready ? 'pronto' : ''}"><span class="muted">${title}</span><b class="lname">${esc(name)}</b>
-      <div><b>${esc(deck)}</b><div class="muted">${esc(regions)}${regions ? ' · 30 cartas' : ''}</div></div>
-      ${own ? `<div class="row">${btn('presets', 'Decks prontos', 'class="grow" data-p="0"')}${btn('deck', 'Montar baralho', 'class="grow" data-p="0"')}</div>` : ''}
-      <span class="lstate">${ready ? 'Pronto' : own ? 'Escolhendo o baralho' : 'Escolhendo o baralho…'}</span></div>`;
-    return `<main class="home lobby">${logo()}
-      <p class="okline" role="status">Os dois jogadores estão conectados · sala ${esc(n.code)}</p>
-      <div class="lseats">${seat('Você', myName(), deckName(mine), E.regionsOf(mine).join(' e '), n.ready, true)}${seat('Oponente', peer.name, peer.deckName, peer.regions, peer.ready, false)}</div>
-      <div class="row center">${btn('chat', `${icon('chat')} Conversar <span class="badge" ${unread ? '' : 'hidden'}>${unread}</span>`, 'class="chatbtn"')}${btn('fullscreen', document.fullscreenElement ? 'Sair da tela cheia' : 'Tela cheia')}</div>
-      ${btn('ready', n.ready ? 'Cancelar pronto' : 'Estou pronto', 'class="main"')}
-      <p class="muted">A partida começa quando os dois marcarem pronto. Trocar o baralho tira o seu pronto.</p>
-      ${btn('home', 'Sair da sala')}</main>`;
+    const meu = `<div class="assento ${on && n.ready ? 'pronto' : ''}"><span class="rotulo">Você${n.me === 0 ? ' · anfitrião' : ''}</span>
+      ${nameField(0, 'Seu nome')}${slot(0, 'Seu deck')}<span class="lstate">${on && n.ready ? '✦ Pronto' : 'Escolhendo o baralho'}</span></div>`;
+    const dele = peer
+      ? `<div class="assento ${peer.ready ? 'pronto' : ''}"><span class="rotulo">Oponente${n.me === 1 ? ' · anfitrião' : ''}</span><b class="lname">${esc(peer.name)}</b>
+          <div class="dslot"><span class="capa verso" style="background-image:url(${IMG_BACK})"></span><div class="grow"><span class="muted">Deck do oponente</span><b>${esc(peer.deckName)}</b><div class="muted">${esc(peer.regions)}${peer.regions ? ' · 30 cartas' : ''}</div></div></div>
+          <span class="lstate">${peer.ready ? '✦ Pronto' : 'Escolhendo o baralho…'}</span></div>`
+      : `<div class="assento vaga" aria-live="polite"><span class="rotulo">Oponente</span><div class="vazia"><span class="silhueta">${icon('user')}</span>
+          <b>${n.me === 0 ? 'Aguardando oponente' : 'Entrando na sala'}<span class="reticencias"></span></b><small>${esc(STATUS[n.status] || '')}</small></div></div>`;
+    const info = n.me === 0
+      ? `<div class="infosala"><div><span class="rotulo">${icon(n.pass ? 'lock' : 'open')} ${esc(n.name || 'Sala')}${n.pass ? ' · com senha' : ''}</span>
+          <div class="code" aria-label="Código da sala">${esc(n.code)}</div><small class="muted">Aparece em "Procurar salas". Ou passe o código ou o link ao seu amigo.</small></div>
+          ${btn('copy', `${icon('copy')} ${ui.copied ? 'Link copiado' : 'Copiar convite'}`, 'class="main"')}</div>`
+      : `<div class="infosala"><div><span class="rotulo">Sala</span><div class="code">${esc(n.code)}</div></div></div>`;
+    const acoes = on
+      ? `${btn('chat', `${icon('chat')} Conversar <span class="badge" ${unread ? '' : 'hidden'}>${unread}</span>`, 'class="chatbtn"')}${btn('ready', n.ready ? 'Cancelar pronto' : 'Estou pronto', 'class="main grande"')}`
+      : '';
+    return `<div class="barra"><h3>${on ? 'Sala de espera' : n.me === 0 ? 'Sala criada' : 'Entrando'}</h3>${btn('home', `${icon('back')} Sair da sala`)}</div>
+      ${ui.notice ? `<p role="alert" class="banner">${esc(ui.notice)}</p>` : ''}${info}
+      <div class="assentos">${meu}<div class="vs-mini" aria-hidden="true">VS</div>${dele}</div>
+      <div class="lobacoes">${acoes}</div>
+      <p class="muted centro-txt">${on ? 'A partida começa quando os dois marcarem pronto. Trocar o baralho tira o seu pronto.' : 'Deixe esta tela aberta. Você já pode escolher e ajustar o seu deck.'}</p>`;
   }
 
   /* salas anunciadas por outros anfitriões */
@@ -379,26 +394,18 @@
     window.Net.list(BUILD, rooms => { ui.roomsBusy = false; ui.rooms = rooms; if (ui.screen === 'rooms') render(); });
   }
   function roomsScreen() {
-    const rows = (ui.rooms || []).map(r => `<div class="seat sala"><div><b>${esc(r.name)}</b><div class="muted">Anfitrião: ${esc(r.host)} · ${r.lock ? 'com senha' : 'aberta'}</div></div>
+    const rows = (ui.rooms || []).map(r => `<div class="salacard"><span class="selo">${icon(r.lock ? 'lock' : 'open')}</span><div class="grow"><b>${esc(r.name)}</b><div class="muted">${icon('crown')} ${esc(r.host)} · ${r.lock ? 'com senha' : 'aberta'}</div></div>
       <div class="row">${r.lock ? `<input type="password" class="grow" data-pass="${esc(r.code)}" placeholder="Senha" aria-label="Senha de ${esc(r.name)}" autocomplete="off" value="${esc(ui.passes[r.code] || '')}">` : ''}${btn('joinlisted', 'Entrar', `class="main" data-code="${esc(r.code)}"`)}</div></div>`).join('');
-    return `<main class="home">${logo()}
+    const body = `<div class="barra"><h3>Salas abertas</h3><div class="row">${btn('refreshrooms', 'Atualizar')}${btn('tab', `${icon('back')} Voltar`, 'data-v="jogar"')}</div></div>
       ${ui.notice ? `<p role="alert" class="banner">${esc(ui.notice)}</p>` : ''}
-      <h2>Salas abertas</h2>
-      ${ui.roomsBusy || ui.rooms === null ? '<p class="muted" role="status">Procurando salas…</p>' : rows || '<p class="muted">Nenhuma sala aberta agora. Crie a sua ou entre com um código.</p>'}
-      <div class="row center">${btn('refreshrooms', 'Atualizar')}${btn('home', 'Voltar')}</div></main>`;
+      <div class="salas">${ui.roomsBusy || ui.rooms === null ? '<p class="muted procurando" role="status">Procurando salas…</p>' : rows || `<div class="semsalas"><p>Nenhuma sala aberta agora.</p><p class="muted">Crie a sua ou entre com um código.</p>${btn('tab', 'Criar uma sala', 'data-v="jogar" class="main"')}</div>`}</div>`;
+    return shell(body, 'salas-tela', 'jogar', false);
   }
 
   function roomScreen() {
-    const n = ui.net;
-    if (n.status === 'on' && !state) return lobby();
-    const body = n.me === 0
-      ? `<p>Sala <b>${esc(n.name)}</b>${n.pass ? ' (com senha)' : ''}: ela aparece em "Procurar salas". Ou passe este código para o seu amigo:</p><div class="code">${n.code}</div>
-         <p class="muted link">${esc(inviteLink())}</p>${btn('copy', ui.copied ? 'Link copiado' : 'Copiar link de convite', 'class="main"')}
-         <p class="muted">Deixe esta tela aberta até ele entrar.</p>`
-      : `<p>Entrando na sala</p><div class="code">${esc(n.code)}</div>`;
-    return `<main class="home">${logo()}${body}
-      <p role="status">${STATUS[n.status]}</p>${btn('home', 'Cancelar')}</main>`;
+    return shell(lobby() + (ui.leaveAsk ? overlay(`<h2>Sair da sala?</h2><p>A sala será fechada${ui.net && ui.net.status === 'on' ? ' e o seu oponente será desconectado' : ''}.</p><div class="row center">${btn('leaveyes', 'Sair', 'class="main"')}${btn('leaveno', 'Ficar')}</div>`, 'tela', 'moldurada') : ''), 'sala-tela', 'jogar', false);
   }
+
 
   const netBanner = () => ui.net && ui.screen === 'game' && ui.net.status !== 'on' ? `<div class="banner" role="status">${STATUS[ui.net.status]}${ui.net.me === 0 ? ` Código da sala: <b>${ui.net.code}</b>` : ''}</div>` : '';
 
@@ -518,11 +525,15 @@
     return `<div class="barra"><h3>Seus decks</h3>${btn('newdeck', 'Novo deck', 'class="main"')}</div><div class="tiles">${tiles}</div>${acts}`;
   }
 
-  function home() {
-    const saved = savedGame(), tab = ui.tab, h = heroNow();
-    const nav = NAV.map(([k, label]) => btn('tab', `${icon(k)}<span>${label}</span>`, `class="nav ${tab === k ? 'on' : ''}" data-v="${k}" aria-current="${tab === k}"`)).join('');
+  function shell(body, panelCls, active, withLogo) {
+    const nav = NAV.map(([k, label]) => btn('tab', `${icon(k)}<span>${label}</span>`, `class="nav ${active === k ? 'on' : ''}" data-v="${k}" aria-current="${active === k}"`)).join('');
     const who = window.Conta.user() ? window.Conta.label() : myName();
     const topo = `${window.Fx.playlist().length ? btn('musica', icon('note'), 'class="icobtn" aria-label="Músicas"') : ''}${btn('settings', icon('gear'), 'class="icobtn" aria-label="Configurações"')}${btn('conta', `${icon('user')}<span class="contanome">${esc(who)}</span>`, 'class="icobtn conta" aria-label="Conta"')}`;
+    return `<main class="lor ${withLogo ? 'com-logo' : 'sem-logo'}">${withLogo ? `<img class="logo-canto" src="${IMG_LOGO}" alt="Almas Impuras">` : ''}<nav class="lateral" aria-label="Menu">${nav}</nav><div class="topo">${topo}</div><section class="painel ${panelCls}">${body}</section></main>`;
+  }
+
+  function home() {
+    const saved = savedGame(), tab = ui.tab, h = heroNow();
     let body;
     if (tab === 'decks') body = decksTab();
     else if (tab === 'jogar') {
@@ -532,7 +543,7 @@
       body = `<div class="heroi"><span class="muted">${ui.hero === 'random' ? 'Campeão sorteado' : 'Seu campeão'}</span><h2>${esc(C[h[0]].name)}</h2>
         <div class="row">${btn('pickhero', 'Escolher campeão')}${btn('rules', 'Regras')}</div></div>`;
     }
-    return `<main class="lor"><img class="logo-canto" src="${IMG_LOGO}" alt="Almas Impuras"><nav class="lateral" aria-label="Menu">${nav}</nav><div class="topo">${topo}</div><section class="painel ${tab}">${body}</section></main>`;
+    return shell(body, tab, tab, tab === 'inicio');
   }
 
   /* escolher o herói que fica ao fundo */
@@ -540,14 +551,14 @@
     const cards = HEROES.map(h => btn('sethero', `<img src="arte/${h[0]}-p.jpg" alt=""><span>${esc(C[h[0]].name)}</span>`, `class="heroi-op ${ui.hero === h[0] ? 'on' : ''}" data-v="${h[0]}"`)).join('');
     return overlay(`<h2>Escolher campeão</h2><p class="muted">Ele aparece na tela inicial sempre que você abrir o jogo.</p>
       <div class="heroes">${cards}</div>
-      <div class="row center">${btn('sethero', 'Sortear a cada visita', `data-v="random" class="${ui.hero === 'random' ? 'main' : ''}"`)}${btn('closehero', 'Fechar')}</div>`, 'tela', 'wide');
+      <div class="row center">${btn('sethero', 'Sortear a cada visita', `data-v="random" class="${ui.hero === 'random' ? 'main' : ''}"`)}${btn('closehero', 'Fechar')}</div>`, 'tela', 'wide moldurada');
   }
 
   function coverView() {
     const sel = ui.deckSel, cards = (ui.lib.find(x => 'lib:' + x.id === sel) || E.PRESETS.find(p => 'preset:' + p.id === sel) || {}).cards || {};
     const ids = Object.keys(cards).filter(id => IMG_ART[id]).sort((a, b) => C[a].cost - C[b].cost);
     return overlay(`<h2>Capa do deck</h2><p class="muted">A carta escolhida aparece no deck.</p>
-      <div class="deckgrid">${ids.map(id => btn('coverset', img(id), `class="img-btn ${coverOf(sel, cards) === id ? 'on' : ''}" data-id="${id}"`)).join('')}</div>${btn('closecover', 'Fechar')}`, 'tela', 'wide');
+      <div class="deckgrid">${ids.map(id => btn('coverset', img(id), `class="img-btn ${coverOf(sel, cards) === id ? 'on' : ''}" data-id="${id}"`)).join('')}</div>${btn('closecover', 'Fechar')}`, 'tela', 'wide moldurada');
   }
 
   function contaView() {
@@ -569,7 +580,7 @@
         <div class="row">${btn('contaemail', 'Entrar', `class="grow" ${K.working() ? 'disabled' : ''}`)}${btn('contanova', 'Criar conta', `class="grow" ${K.working() ? 'disabled' : ''}`)}${btn('contareset', 'Esqueci a senha')}</div>
         <p class="muted">Sem conta, tudo continua salvo só neste aparelho.</p>`;
     }
-    return overlay(`<h2>Conta</h2>${inner}${btn('conta', 'Fechar')}`, 'tela');
+    return overlay(`<h2>Conta</h2>${inner}${btn('conta', 'Fechar')}`, 'tela', 'moldurada');
   }
 
   /* Filtros da montagem. As listas já trazem o que ainda não tem carta, para quando chegar. */
@@ -1015,7 +1026,7 @@
     const list = window.Fx.playlist(), cur = window.Fx.trackIndex(), off = window.Fx.musicOff(), c = window.Fx.clock();
     return overlay(`<div class="tocador"><h2>Músicas</h2>
       <p class="tocando" role="status">${off ? 'Música desligada' : '♪ ' + esc(list[cur])}</p>
-      <div class="barra"><span id="mt">${mmss(c.t)}</span><input type="range" id="seek" min="0" max="1000" value="${c.d ? Math.round(c.t / c.d * 1000) : 0}" aria-label="Posição da música"><span id="md">${mmss(c.d)}</span></div>
+      <div class="barra-tempo"><span id="mt">${mmss(c.t)}</span><input type="range" id="seek" min="0" max="1000" value="${c.d ? Math.round(c.t / c.d * 1000) : 0}" aria-label="Posição da música"><span id="md">${mmss(c.d)}</span></div>
       <div class="ctl">${btn('toggleRepeat', `<svg class="ico" viewBox="0 0 24 24"><path d="M4 11V9a3 3 0 013-3h11M15 3l3 3-3 3M20 13v2a3 3 0 01-3 3H6M9 21l-3-3 3-3"/></svg>`, `class="rpt ${c.repeat ? 'on' : ''}" aria-pressed="${c.repeat}" aria-label="Repetir esta faixa"`)}${btn('prevtrack', '⏮', 'aria-label="Anterior"')}${btn('pausemusic', c.paused ? '▶' : '⏸', `class="main play" aria-label="${c.paused ? 'Tocar' : 'Pausar'}"`)}${btn('nexttrack', '⏭', 'aria-label="Próxima"')}${btn('music', off ? 'Ligar' : 'Desligar', 'class="onoff"')}</div>
       <ol class="faixas">${list.map((n, i) => `<li>${btn('picktrack', esc(n), `data-i="${i}" class="${i === cur ? 'on' : ''}" aria-current="${i === cur}"`)}</li>`).join('')}</ol>
       ${btn('musica', 'Fechar', 'class="main"')}</div>`, 'tela', 'player');
@@ -1081,9 +1092,9 @@
 
   /* ---------- carregamento, VS e entrada na arena ---------- */
 
-  const champsOf = p => [...new Set(state.players[p].deck.concat(state.players[p].hand).map(c => c.id))].filter(id => C[id].type === 'campeao' && !LEVEL_UP.has(id));
+  const champsOf = p => [...new Set(state.players[p].deck.concat(state.players[p].hand).map(c => c.id))].filter(id => id && C[id] && C[id].type === 'campeao' && !LEVEL_UP.has(id));
   const LEVEL_UP = new Set(['baldric_up', 'timur_up', 'amalia_up']);
-  const regionsFor = p => { const n = {}; for (const c of state.players[p].deck.concat(state.players[p].hand)) n[c.id] = (n[c.id] || 0) + 1; return E.regionsOf(n); };
+  const regionsFor = p => { const n = {}; for (const c of state.players[p].deck.concat(state.players[p].hand)) if (c.id && C[c.id]) n[c.id] = (n[c.id] || 0) + 1; return E.regionsOf(n); };
   const modeLabel = () => ui.bot ? 'Contra o computador' : ui.net ? 'Partida online' : 'Partida local';
   const sideOf = (p, cls) => {
     const pl = state.players[p], me = p === (solo() === null ? 0 : solo());
@@ -1269,17 +1280,65 @@
     return overlay(`${gallery(id)}${extra}${action ? `<div class="row center">${action}</div>` : ''}<p class="muted fechar-dica">Toque fora da carta para fechar</p>`, 'tela zoomtela');
   }
 
+  /* Regras: um livro com abas. A aba "Mesa" mostra o que cada símbolo da partida significa. */
+  const KW_DESC = {
+    barreira: 'Vida extra temporária, mostrada sobre o escudo. Não soma: vale a maior.',
+    ataque_rapido: 'Ao atacar, golpeia antes do bloqueador.',
+    ataque_duplo: 'Ao atacar, golpeia primeiro e depois outra vez junto com o bloqueador.',
+    atropelar: 'O dano que sobra depois de matar o bloqueador vai para a Alma.',
+    roubo_de_vida: 'O dano causado cura a sua Alma.',
+    elusivo: 'Só pode ser bloqueado por outra unidade Elusiva.',
+    oculto: 'Não pode ser alvo de magias durante o combate.',
+    furia: '+1/+1 enquanto estiver com menos da metade da vida (o ícone só aparece quando está ativa).',
+    temporal: 'Recupera toda a vida no início de cada rodada.'
+  };
+  const RULE_TABS = [['partida', 'Partida'], ['mesa', 'Mesa e símbolos'], ['combate', 'Combate'], ['magias', 'Magias'], ['palavras', 'Palavras-chave'], ['equip', 'Equipamentos'], ['cartas', 'Como o jogo lê as cartas']];
   function rules() {
-    const sec = (t, items) => `<h3>${t}</h3><ul>${items.map(i => `<li>${i}</li>`).join('')}</ul>`;
-    return overlay(`<h2>Regras</h2>
-      ${sec('Partida', ['Cada jogador tem 20 Pontos de Alma. Quem chegar a 0 perde.', 'No início, cada um rola um d20: o maior começa com a ficha de ataque; empate rola de novo.', 'Baralho de 30 cartas, até 3 cópias, até 6 campeões e no máximo 2 regiões (Fordoho, Valandur, Crimson, Panko, Artemísia). Mão inicial de 4, com uma troca.', 'A cada rodada: +1 de mana (até 9), compra de 1 carta e a ficha de ataque muda de lado.', 'Até 3 de mana não usada ficam na reserva, só para magias.', 'Mão de no máximo 9; carta extra é descartada. Precisar comprar com o baralho vazio é derrota.', 'As ações se alternam. A rodada acaba quando os dois passam seguidos.'])}
-      ${sec('Combate', ['Até 5 unidades por lado. Quem tem a ficha ataca uma vez por rodada.', 'Atacante bloqueado não fere a Alma, a não ser com Atropelar. O dano nas unidades permanece.', 'Resolve da esquerda para a direita.'])}
-      ${sec('Velocidades', ['Lento: fora de combate; o oponente pode responder.', 'Foco: fora de combate; resolve na hora.', 'Rápido: também em combate; pode ser respondido.', 'Instantâneo: também em combate; resolve na hora.', 'Reação: o jogo oferece quando a condição acontece.'])}
-      ${sec('Palavras-chave', ['Barreira: vida extra até ser destruída; não soma, vale a maior.', 'Ataque Rápido: ao atacar, golpeia primeiro.', 'Atropelar: o dano que sobra vai para a Alma.', 'Roubo de Vida: o dano causado cura sua Alma.', 'Elusivo: só é bloqueado por Elusivo.', 'Oculto: não pode ser alvo de magias durante o combate.', 'Fúria: +1/+1 com menos da metade da vida.', 'Temporal: recupera toda a vida no início da rodada.', 'Ataque Duplo: ao atacar, golpeia primeiro e depois outra vez junto com o bloqueador.', 'Paralisado: não ataca nem bloqueia até a próxima rodada.', 'Fugaz: sai da mão no fim da rodada.', 'Consumível: usado uma vez. Outros equipamentos ficam na unidade até ela sair do campo.'])}
-      ${sec('Como o jogo interpreta as cartas', ['Troca Rápida vale quando um atacante vai acertar uma unidade sua. Basta Isabel estar em campo, no combate ou não.', 'Poção de Cura é usada fora de combate, sem passar a vez, em aliados ou na sua Alma (máximo 20).', 'Ava, Arthon, Criar Munição e Baldric nível 2 deixam você escolher a Munição. Baldric nível 1 cria uma sorteada.', 'Helena já entra equipada; se for abatida, as Espadas Luminosas voltam para a mão.', 'Bênção de Lúmen não traz velocidade na carta: o jogo trata como magia lenta.', 'Comprar Equipamento compra o equipamento mais perto do topo do baralho; se não houver, não compra nada.', 'Incapacitante acumula (+1 de mana por uso) e dura até o próximo ataque do lado da unidade.', 'Soldados de Valandur ganham +1/+1 só com um Eldrac aliado em campo (Baldric, Isabel ou Isabel e Amanda). Se perderem o bônus já feridos, podem cair.', 'Reduções de ataque e o bônus de Amalia nível 2 são permanentes.', 'Amalia: ao ser invocada ela ataca a criatura inimiga escolhida (só criaturas, não campeões) e os dois se golpeiam ao mesmo tempo; o excesso do Atropelar vai para a Alma inimiga. A Barreira 2 dura só esse ataque. Os abates dela contam em qualquer momento (2 para subir de nível).', 'Amalia nível 2 entra com Barreira 3 ao subir de nível. Resiliência vale para qualquer unidade com Barreira, inclusive campeões.', 'Munição Alquímica Flamejante: 1 de dano em unidade ou Alma de qualquer lado; o excesso de dano em unidade vai para a Alma inimiga de quem conjurou.', 'Baldric conta criaturas abatidas dos dois lados enquanto está em campo. Ao subir de nível, todas as cópias sobem.', 'Com o campeão em campo, as outras cópias na mão viram a magia dele: Baldric, Criar Munição Alquímica; Amalia, Resiliência; Timur, Espada da Honra e Escudo da Ignorância.', 'Com o campo cheio não dá para invocar.'])}
-      ${sec('Equipamentos', ['Equipar é como invocar: fora de combate, e a vez passa para o oponente.', 'Uma unidade leva um equipamento; só Espada e Escudo vão juntos.', 'Se a unidade for abatida, os equipamentos voltam para a mão. O Escudo usado para salvá-la é destruído.'])}
-      ${sec('Interpretações do deck do Timur', ['Espada e Escudo (magia do Timur) é lenta: compra do baralho o equipamento escolhido; se não houver, cria um na mão.', 'Paralisar (Timur nível 2) é obrigatório e só em inimigos. A Barreira 1 é opcional.', 'Luxan dá uma ficha de ataque se você não tiver uma pronta; o oponente não perde a dele.', 'Frederick: o +0/+1 é concedido só quando ele ataca, a quem ataca à direita dele. É permanente e acumula a cada ataque. Receber o dano no lugar de um aliado vale em qualquer combate.', 'Oculto vale contra magias dos dois lados, incluindo Resiliência e Troca Rápida.', 'Lobo Atroz entra já atacando, ao lado de Filipe. Sem espaço, é destruído e não conta como criatura abatida.', 'Carlos: a escolha vale na rodada; o bloqueio é obrigatório se a unidade puder bloquear.', 'Ritmo Acelerado dá Ataque Duplo para sempre.', 'Corrente de Trovões: golpes simultâneos, um inimigo por vez, até o aliado cair.'])}
-      ${btn('closerules', 'Fechar', 'class="main"')}`, 'solid', 'wide');
+    const tab = RULE_TABS.some(x => x[0] === ui.ruleTab) ? ui.ruleTab : 'partida';
+    const lista = items => `<ul class="pergaminho">${items.map(i => `<li>${i}</li>`).join('')}</ul>`;
+    const sim = (icone, nome, desc) => `<div class="simbolo"><span class="sim">${icone}</span><div><b>${nome}</b><p>${desc}</p></div></div>`;
+    const lvl = f => `<span class="lvl demo ${f >= 1 ? 'pronto' : ''}" style="--p:${f}"><i class="v">${LVL_SVG}</i><i class="c">${LVL_SVG}</i></span>`;
+    let body = '';
+    if (tab === 'partida') body = `<h3>Objetivo</h3>${lista(['Cada jogador tem uma <b>Alma</b> com 20 pontos. Quem chegar a 0 perde.', 'Precisar comprar com o baralho vazio também é derrota.'])}
+      <h3>Antes de começar</h3>${lista(['Cada um rola um d20: quem tirar mais começa com a ficha de ataque (empate rola de novo).', 'Mão inicial de 4 cartas, com uma troca: marque "Substituir" nas que quiser devolver.'])}
+      <h3>Cada rodada</h3>${lista(['+1 de mana (até 9) e 1 carta comprada.', 'A ficha de ataque muda de lado.', 'Até 3 de mana que sobrar vai para a reserva, só para magias.', 'As ações se alternam; a rodada acaba quando os dois passam seguidos.', 'Mão de no máximo 9 cartas: a décima é descartada.'])}
+      <h3>Baralho</h3>${lista(['30 cartas, até 3 cópias de cada e até 6 campeões.', 'No máximo 2 regiões: Fordoho, Valandur, Crimson, Panko e Artemísia.', 'Cartas criadas por efeito e campeões de nível 2 não entram na montagem.'])}`;
+    else if (tab === 'mesa') body = `<div class="simbolos">
+      ${sim('<i class="orbe-demo luz"></i>', 'Sua Alma', 'Esfera de luz no lado esquerdo, logo abaixo da linha central. O número é a vida que resta; ela racha conforme cai.')}
+      ${sim('<i class="orbe-demo trevas"></i>', 'Alma do oponente', 'Esfera de trevas, logo acima da linha central.')}
+      ${sim(gems(3, 5, 'azul'), 'Mana', 'Losangos azuis, à direita. Paga cartas; recarrega a cada rodada.')}
+      ${sim(gems(2, 3, 'roxa'), 'Reserva de magia', 'Losangos roxos: até 3 de mana guardada, só para magias.')}
+      ${sim(`<span class="tok">${window.Fx.tokenIcon('both')}</span>`, 'Ficha de ataque', 'Quem tem pode atacar nesta rodada. Muda de lado a cada rodada.')}
+      ${sim(`<span class="tok">${window.Fx.tokenIcon('axe')}</span>`, 'Ataque extra', 'Concedido por efeitos (como o de Luxan): ataca sem tirar a ficha do oponente.')}
+      ${sim('<span class="orbe-demo-btn azul">OK</span>', 'Botão de ação azul', 'Você pode agir: o texto diz o que ele faz (passar, atacar, confirmar…).')}
+      ${sim('<span class="orbe-demo-btn cinza">…</span>', 'Botão apagado', 'Não é a sua vez; o texto diz o que está acontecendo.')}
+      ${sim(`<span class="carta-demo"><img src="${IMG_BACK}" alt=""></span>`, 'Baralho', 'O seu fica embaixo à esquerda; o do oponente, no alto à direita. O número é quantas cartas restam.')}
+      ${sim(`<span class="carta-demo brilha"><img src="${IMG_BACK}" alt=""></span>`, 'Contorno brilhante', 'A carta da mão pode ser jogada agora. A cor é a do elemento dela.')}
+      ${sim(`${lvl(0.34)}${lvl(1)}`, 'Seta de nível', 'Nos campeões: enche de dourado conforme se aproximam de subir de nível e brilha quando estão prontos.')}
+      ${sim(`<span class="feitico-demo"><img src="${IMG_BACK}" alt=""><b>1</b></span>`, 'Magia na linha central', 'Magias lançadas ficam no centro, na ordem em que vão resolver. A do oponente aparece de costas até ele confirmar.')}
+      ${sim('<span class="stat-demo"><b>3</b><b>2</b></span>', 'Ataque e vida', 'Na base da carta: ataque à esquerda, vida à direita. Verde = acima do normal, vermelho = ferido.')}
+      ${sim(icon('hist'), 'Cartas jogadas', 'Botão no alto: mostra as cartas jogadas por rodada (azul = suas, vermelho = do oponente).')}
+      </div>`;
+    else if (tab === 'combate') body = `<h3>Atacar</h3>${lista(['Arraste suas unidades para o campo de combate e toque no botão azul para atacar.', 'Até 5 unidades por lado. Quem tem a ficha ataca uma vez por rodada.'])}
+      <h3>Bloquear</h3>${lista(['Arraste uma unidade sua para a frente do atacante que quer bloquear.', 'Atacante bloqueado não fere a Alma, a não ser com Atropelar.'])}
+      <h3>Resolução</h3>${lista(['Os golpes acontecem da esquerda para a direita.', 'O dano nas unidades permanece de uma rodada para outra.', 'Unidade abatida devolve os equipamentos para a mão.'])}`;
+    else if (tab === 'magias') body = `<div class="simbolos">
+      ${sim('<span class="vel lenta">Lenta</span>', 'Lenta', 'Fora de combate. O oponente pode responder antes de resolver.')}
+      ${sim('<span class="vel foco">Foco</span>', 'Foco', 'Fora de combate. Resolve na hora, sem resposta.')}
+      ${sim('<span class="vel rapida">Rápida</span>', 'Rápida', 'Também em combate. Pode ser respondida.')}
+      ${sim('<span class="vel inst">Instantânea</span>', 'Instantânea', 'Também em combate. Resolve na hora.')}
+      ${sim('<span class="vel reacao">Reação</span>', 'Reação', 'O jogo oferece quando a condição acontece.')}
+      </div>${lista(['Para lançar, arraste a magia para o campo; se precisar de alvo, toque nele.', 'Antes de confirmar, arraste o ícone da magia de volta para a mão para desistir.', 'Com o campeão em campo, as outras cópias dele na mão viram a magia dele.'])}`;
+    else if (tab === 'palavras') body = `<div class="simbolos">${Object.keys(KEYWORDS).map(k => sim(keywordIcon(k, { barrier: 2 }), KEYWORDS[k][0], KW_DESC[k] || '')).join('')}
+      ${sim('<span class="kw-txt">Paralisado</span>', 'Paralisado', 'Não ataca nem bloqueia até a próxima rodada.')}
+      ${sim('<span class="kw-txt">Fugaz</span>', 'Fugaz', 'Sai da mão no fim da rodada.')}
+      ${sim('<span class="kw-txt">Consumível</span>', 'Consumível', 'Usado uma vez. Outros equipamentos ficam na unidade até ela sair do campo.')}</div>`;
+    else if (tab === 'equip') body = lista(['Equipar é como invocar: fora de combate, e a vez passa para o oponente.', 'Uma unidade leva um equipamento; só Espada e Escudo vão juntos.', 'Se a unidade for abatida, os equipamentos voltam para a mão. O Escudo usado para salvá-la é destruído.', 'Poções somem ao usar. Poção de Cura não é equipável e não passa a vez.']);
+    else body = `<h3>Deck de Baldric e Amalia</h3>${lista(['Troca Rápida vale quando um atacante vai acertar uma unidade sua. Basta Isabel estar em campo, no combate ou não.', 'Poção de Cura é usada fora de combate, sem passar a vez, em aliados ou na sua Alma (máximo 20).', 'Ava, Arthon, Criar Munição e Baldric nível 2 deixam você escolher a Munição. Baldric nível 1 cria uma sorteada.', 'Helena já entra equipada; se for abatida, as Espadas Luminosas voltam para a mão.', 'Bênção de Lúmen não traz velocidade na carta: o jogo trata como magia lenta.', 'Comprar Equipamento compra um equipamento do baralho; se não houver, não compra nada.', 'Incapacitante acumula (+1 de mana por uso) e dura até o próximo ataque do lado da unidade.', 'Soldados de Valandur ganham +1/+1 só com um Eldrac aliado em campo (Baldric, Isabel ou Isabel e Amanda). Se perderem o bônus já feridos, podem cair.', 'Reduções de ataque e o bônus de Amalia nível 2 são permanentes.', 'Amalia: ao ser invocada, escolhe uma criatura ou campeão inimigo e o desafia; os dois se golpeiam ao mesmo tempo e o excesso do Atropelar vai para a Alma inimiga. A Barreira 2 dura só esse ataque. Os abates dela contam em qualquer momento (2 para subir de nível).', 'Amalia nível 2 entra com Barreira 3 ao subir de nível. Resiliência vale para qualquer unidade com Barreira, inclusive campeões.', 'Munição Alquímica Flamejante: 1 de dano em unidade ou Alma de qualquer lado; o excesso de dano em unidade vai para a Alma inimiga de quem conjurou.', 'Baldric conta criaturas abatidas dos dois lados enquanto está em campo. Ao subir de nível, todas as cópias sobem.', 'Com o campeão em campo, as outras cópias na mão viram a magia dele: Baldric, Criar Munição Alquímica; Amalia, Resiliência; Timur, Espada da Honra e Escudo da Ignorância.', 'Com o campo cheio, escolha uma unidade sua para dar lugar à nova.'])}
+      <h3>Deck do Timur</h3>${lista(['Espada e Escudo (magia do Timur) é lenta: compra do baralho o equipamento escolhido; se não houver, cria um na mão.', 'Paralisar (Timur nível 2) é obrigatório e só em inimigos. A Barreira 1 é opcional.', 'Luxan dá uma ficha de ataque se você não tiver uma pronta; o oponente não perde a dele.', 'Frederick: o +0/+1 é concedido só quando ele ataca, a quem ataca à direita dele. É permanente e acumula a cada ataque. Receber o dano no lugar de um aliado vale em qualquer combate.', 'Oculto vale contra magias dos dois lados, incluindo Resiliência e Troca Rápida.', 'Lobo Atroz entra já atacando, ao lado de Filipe. Sem espaço, é destruído e não conta como criatura abatida.', 'Carlos: a escolha vale na rodada; o bloqueio é obrigatório se a unidade puder bloquear.', 'Ritmo Acelerado dá Ataque Duplo para sempre.', 'Corrente de Trovões: golpes simultâneos, um inimigo por vez, até o aliado cair.'])}`;
+    const abas = RULE_TABS.map(([k, l]) => btn('ruletab', l, `class="aba ${tab === k ? 'on' : ''}" data-v="${k}" aria-current="${tab === k}"`)).join('');
+    return overlay(`<div class="opcoes regras"><h2>Regras</h2><nav class="abas" aria-label="Capítulos">${abas}</nav>
+      <div class="conteudo">${body}</div><div class="rodape">${btn('closerules', 'Fechar', 'class="main"')}</div></div>`, 'tela', 'opc');
   }
 
   const logView = () => overlay(`<h2>Registro da partida</h2><div>${state.log.slice().reverse().map(l => `<div><span class="muted">R${l.round}</span> ${esc(l.text)}</div>`).join('')}</div>${btn('closelog', 'Fechar', 'class="main"')}`, 'solid', 'wide');
@@ -1471,7 +1530,7 @@
     const hand0 = app.querySelector('.hand');
     const scroll = hand0 ? hand0.scrollLeft : 0;
     let out = '';
-    const lor = ui.screen === 'home';
+    const lor = ui.screen === 'home' || ui.screen === 'room' || ui.screen === 'rooms';
     document.body.classList.toggle('lor', lor);
     if (lor) paintFundo();
     if (ui.splash && ui.screen !== 'game') { app.innerHTML = splash(); window.Fx.music('menu'); return; }
@@ -1602,7 +1661,14 @@
     return l ? { own: true, id: l.id, name: l.name, cards: l.cards } : p ? { own: false, id: p.id, name: p.name, cards: p.cards } : null;
   };
   const handlers = {
-    tab: d => { ui.tab = d.v; ui.delAsk = null; },
+    tab: d => {
+      if (ui.screen === 'room') { ui.leaveAsk = d.v; return; }
+      if (ui.screen === 'rooms') ui.screen = 'home';
+      ui.tab = d.v; ui.delAsk = null;
+    },
+    leaveyes: () => { const v = ui.leaveAsk; ui.leaveAsk = null; leaveNet(); ui.screen = 'home'; ui.tab = v || 'jogar'; },
+    leaveno: () => { ui.leaveAsk = null; },
+    ruletab: d => { ui.ruleTab = d.v; },
     mode: d => { ui.mode = ui.mode === d.v ? null : d.v; },
     tilesel: d => { ui.deckSel = ui.deckSel === d.k ? null : d.k; ui.delAsk = null; },
     usemine: () => { const x = selDeck(); if (x) { ui.decks[0] = Object.assign({}, x.cards); store.set('decks', ui.decks); ui.tab = 'jogar'; ui.mode = ui.mode || 'bot'; } },
@@ -2022,7 +2088,7 @@
     if (t.id === 'ctemail') ui.ctEmail = t.value;
     if (t.id === 'ctpass') ui.ctPass = t.value;
     if (t.id === 'nameconta') { ui.names[0] = t.value; store.set('names', ui.names); }
-    if (t.id === 'name0' || t.id === 'name1') { ui.names[+t.id.slice(-1)] = t.value; store.set('names', ui.names); }
+    if (t.id === 'name0' || t.id === 'name1') { ui.names[+t.id.slice(-1)] = t.value; store.set('names', ui.names); if (ui.net && !state) { clearTimeout(ui.nameT); ui.nameT = setTimeout(lobbyShare, 400); } }
     if (t.id === 'code') ui.joinCode = t.value;
     if (t.id === 'roomname') ui.roomName = t.value;
     if (t.id === 'roompass') ui.roomPass = t.value;
