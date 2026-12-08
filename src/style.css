@@ -699,7 +699,6 @@ input[type=email],input[type=password]{width:100%;font:600 15px var(--body);back
 .catcard .img-btn img{width:100%;display:block;border-radius:8px}
 .catcard.tem img{box-shadow:0 0 0 2px var(--gold),0 0 14px rgba(211,168,92,.5)}
 .catcard.travada .img-btn{filter:grayscale(.85) brightness(.55)}
-.catcard .info{position:absolute;top:4px;right:4px;width:24px;height:24px;border-radius:50%;padding:0;font:italic 700 13px var(--body);background:rgba(0,0,0,.7);border:1px solid var(--gold);color:#fff}
 .tres{display:flex;gap:6px}.tres i{width:11px;height:11px;border-radius:50%;background:#2a1a1a;border:1px solid #7a5a35}.tres i.on{background:var(--gold);box-shadow:0 0 6px var(--gold)}
 @media (max-width:700px) and (orientation:portrait){
   .lordeck{grid-template-columns:1fr;grid-template-rows:42vh minmax(0,1fr)}
@@ -2232,3 +2231,8 @@ body.leve .desafio-in .selo,body.leve .amigo.st-procura .ponto{animation:none}
 /* a caixa cresce com o conteúdo e a tela rola, em vez do conteúdo vazar da moldura */
 .login-tela{align-items:flex-start;justify-content:flex-start}
 .login-box{max-height:none;flex:none;margin:auto}
+
+/* X da linha do deck: tira uma cópia; área de toque maior que o desenho */
+.linha .tirar{position:relative;cursor:pointer}
+.linha .tirar::before{content:"";position:absolute;inset:-10px -8px}
+.linha .tirar:active{transform:scale(.9);filter:brightness(1.3)}

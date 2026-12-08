@@ -863,7 +863,7 @@
     if (!ids.length) return '<p class="muted vazio">Nenhuma carta encontrada.</p>';
     return `<div class="catgrid">${ids.map(id => {
       const n = ui.draft[id] || 0, no = whyNot(id);
-      return `<div class="catcard ${no ? 'travada' : ''} ${n ? 'tem' : ''}">${btn('zoomdeck', img(id), `class="img-btn" data-id="${id}" aria-label="Ler ${esc(C[id].name)} (${n} de 3 no baralho). Arraste para a lista para adicionar"`)}${btn('zoomdeck', 'i', `class="info" data-id="${id}" aria-label="Ler ${esc(C[id].name)}"`)}<span class="tres" aria-hidden="true">${[0, 1, 2].map(i => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span></div>`;
+      return `<div class="catcard ${no ? 'travada' : ''} ${n ? 'tem' : ''}">${btn('zoomdeck', img(id), `class="img-btn" data-id="${id}" aria-label="Ler ${esc(C[id].name)} (${n} de 3 no baralho). Arraste para a lista para adicionar"`)}<span class="tres" aria-hidden="true">${[0, 1, 2].map(i => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span></div>`;
     }).join('')}</div>`;
   }
 
@@ -872,13 +872,13 @@
     const check = E.checkDeck(ui.draft);
     const ids = Object.keys(ui.draft).filter(id => ui.draft[id] > 0)
       .sort((a, b) => (C[b].type === 'campeao') - (C[a].type === 'campeao') || C[a].cost - C[b].cost || C[a].name.localeCompare(C[b].name, 'pt'));
-    const rows = ids.map(id => btn('zoomdeck', `<span class="custo"><b>${C[id].cost}</b></span><span class="nm">${esc(C[id].name)}</span><span class="qtd">x${ui.draft[id]}</span><span class="tirar" aria-hidden="true">✕</span>`, `class="linha ${C[id].type === 'campeao' ? 'camp' : ''}" data-id="${id}" style="--art:url(${IMG_ART[id]})" aria-label="Ler ${esc(C[id].name)}. Arraste para as cartas para tirar uma cópia"`)).join('');
+    const rows = ids.map(id => btn('zoomdeck', `<span class="custo"><b>${C[id].cost}</b></span><span class="nm">${esc(C[id].name)}</span><span class="qtd">x${ui.draft[id]}</span><span class="tirar" title="Tirar uma cópia">✕</span>`, `class="linha ${C[id].type === 'campeao' ? 'camp' : ''}" data-id="${id}" style="--art:url(${IMG_ART[id]})" aria-label="Ler ${esc(C[id].name)}. Toque no X ou arraste para as cartas para tirar uma cópia"`)).join('');
     const regionChips = E.REGIONS.map(r => btn('filter', window.Icones.regiao(r) + r, `class="chip com-ico ${ui.filters.region.includes(r) ? 'on' : ''}" data-g="region" data-v="${r}" aria-pressed="${ui.filters.region.includes(r)}"`)).join('');
     const sh = ui.deckMsg ? `<p class="aviso" role="status">${esc(ui.deckMsg)}</p>` : '';
     return `<div class="lordeck">
       <aside class="lista">
         <input type="text" id="deckname" maxlength="24" placeholder="Nome do baralho..." aria-label="Nome do baralho" value="${esc(ui.draftName)}">
-        <div class="linhas">${rows || '<p class="muted vazio">Arraste as cartas à direita para cá para montar o baralho. Arraste uma linha daqui para as cartas para tirar uma cópia.</p>'}</div>
+        <div class="linhas">${rows || '<p class="muted vazio">Arraste as cartas à direita para cá para montar o baralho. Toque no X de uma linha (ou arraste a linha para as cartas) para tirar uma cópia.</p>'}</div>
         ${sh}
         <div class="contadores"><span title="Campeões"><b>${check.champions}</b>/6 campeões</span><span title="Cartas"><b>${check.total}</b>/30 cartas</span><span title="Regiões"><b>${check.regions.length}</b>/2 regiões</span></div>
         <div class="row">${btn('savedeck', 'Concluído', `class="main grow" ${check.ok ? '' : 'disabled'}`)}${btn('canceldeck', 'Cancelar')}</div>
@@ -2243,7 +2243,7 @@
       if (ui.zoom || ui.settings || target.closest('.overlay')) return null;
       const c = target.closest('.catcard .img-btn'), l = target.closest('.linha');
       if (c) return { kind: 'deckadd', cid: c.dataset.id, uid: 0, el: c.parentNode };
-      if (l) return { kind: 'deckdel', cid: l.dataset.id, uid: 0, el: l };
+      if (l && !target.closest('.tirar')) return { kind: 'deckdel', cid: l.dataset.id, uid: 0, el: l };
       return null;
     }
     if (ui.screen !== 'game' || !state || ui.playing || ui.zoom || state.phase !== 'play' || state.prompt || !myTurn()) return null;
@@ -2482,6 +2482,9 @@
     /* o toque que sobra depois de soltar não conta */
     if (Date.now() - dropped < 250) return;
     if (swallow) { swallow = false; return; }
+    /* montagem: o X vermelho da linha tira uma cópia (o resto da linha amplia a carta) */
+    const tirar = ui.screen === 'deck' && !ui.zoom && ev.target.closest('.linha .tirar');
+    if (tirar) { ev.preventDefault(); handlers.less({ id: tirar.closest('.linha').dataset.id }); render(); return; }
     if (ui.foeOpen && !ev.target.closest('.foehand')) { ui.foeOpen = false; if (!ev.target.closest('[data-act]')) { render(); return; } }
     if (ui.handOpen && !ev.target.closest('.hand') && !ev.target.closest('.overlay')) {
       ui.handOpen = false; ui.handSel = null;
