@@ -21,13 +21,17 @@ faixas=[('abertura-flecha-de-ebano','Abertura: Flecha de Ébano'),('adrien-x-tim
  ('tema-rudiguer','Tema de Rudiguer'),('tema-strivenhart','Tema de Strivenhart'),('you-wanted-this','You Wanted This')]
 music={'menu':'audio/menu.mp3','game':[{'name':n,'src':'audio/%s.mp3'%f} for f,n in faixas]}
 sound=lambda m:js('const SFX_DATA=%s;\nconst MUSIC=%s;\n'%(json.dumps(sfx),json.dumps(m)))
-body=lambda net,m=None:('<div id="app"></div>\n'+js("const BUILD='%s';\nconst VERSAO=%s;\n"%(version,json.dumps({'numero':VERSAO,'fase':FASE,'nome':NOME_VERSAO})))+js(r('assets/cards.js'))+js(r('src/engine.js'))+js(r('src/bot.js'))+net+sound(m)+js(r('src/runas.js'))+js(r('src/icones.js'))+js(r('src/fx.js'))+js(r('src/dialogos.js'))+js(r('src/conta.js'))+js(r('src/chat.js'))+js(r('src/abertura.js'))+js(r('src/ui.js')))
+# site/aplicativos: as cartas são arquivos em docs/cartas/ (index.html leve); a prévia do chat leva tudo embutido
+cartas=json.load(open('assets/cartas.json'))
+marca=''.join(l+'\n' for l in r('assets/cards.js').split('\n') if l.startswith(('const IMG_LOGO','const IMG_ICON','const IMG_BACK')))
+cards_site=('const IMG_FULL=%s;\nconst IMG_ART=%s;\n'%(json.dumps({k:'cartas/%s.jpg?%s'%(k,h) for k,h in cartas.items()}),json.dumps({k:'cartas/%s-a.jpg?%s'%(k,h) for k,h in cartas.items()})))+marca
+body=lambda net,m=None,cards=None:('<div id="app"></div>\n'+js("const BUILD='%s';\nconst VERSAO=%s;\n"%(version,json.dumps({'numero':VERSAO,'fase':FASE,'nome':NOME_VERSAO})))+js(cards or r('assets/cards.js'))+js(r('src/engine.js'))+js(r('src/bot.js'))+net+sound(m)+js(r('src/runas.js'))+js(r('src/icones.js'))+js(r('src/fx.js'))+js(r('src/dialogos.js'))+js(r('src/conta.js'))+js(r('src/chat.js'))+js(r('src/abertura.js'))+js(r('src/ui.js')))
 # a prévia do chat não tem a pasta fontes/: usa o Google Fonts
 local='<meta name="claude:viewport-fit-sides" content="cover">\n'+head.replace('fontes/fontes.css','https://fonts.googleapis.com/css2?family=Marcellus&family=Montserrat:wght@400;600;700&display=swap')+body('')
 net='<script src="peerjs.min.js"></script>\n'+js(r('src/net.js'))
 site=('<!doctype html>\n<html lang="pt-BR">\n<head>\n<meta charset="utf-8">\n'
  '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n'
- '<style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>\n'+head+'</head>\n<body>\n'+body(net,music)+'</body>\n</html>\n')
+ '<style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>\n'+head+'</head>\n<body>\n'+body(net,music,cards_site)+'</body>\n</html>\n')
 os.makedirs('dist',exist_ok=True); os.makedirs('docs',exist_ok=True)
 open('dist/almas-impuras.html','w',encoding='utf-8').write(local)
 open('docs/index.html','w',encoding='utf-8').write(site)

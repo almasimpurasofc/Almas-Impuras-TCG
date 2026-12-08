@@ -4,7 +4,7 @@ TCG do dono do repositório, inspirado em Legends of Runeterra. Responder em por
 
 ## Fluxo de atualização
 1. Alterar `src/` ou `assets/`.
-2. Se mudou imagem: `python3 assets.py` (usa Pillow).
+2. Se mudou imagem: `python3 assets.py` (usa Pillow). Ele grava as cartas em `docs/cartas/<id>.jpg` e `<id>-a.jpg` (+ `assets/cartas.json` com o hash de cada uma): o `index.html` do site e dos aplicativos aponta para esses arquivos (`cards_site` no `build.py`) e a tela os pré-carrega em segundo plano (`preload` em `src/ui.js`, só para o cache); a prévia `dist/` continua com as imagens embutidas.
 3. `node test.js`, depois `python3 build.py`.
 4. Commit incluindo `docs/` (o GitHub Pages publica `main` / `/docs`).
 

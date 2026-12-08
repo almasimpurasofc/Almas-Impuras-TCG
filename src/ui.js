@@ -2394,6 +2394,20 @@
     return true;
   }
   window.UIBack = back;
+  /* as cartas são arquivos (docs/cartas/): carrega todas aos poucos, em segundo plano, para nenhuma aparecer em branco na primeira vez */
+  (function preload() {
+    const urls = Object.values(IMG_ART).concat(Object.values(IMG_FULL)).filter(u => !/^data:/.test(u));
+    if (!urls.length) return;
+    /* só baixa para o cache (sem decodificar: não ocupa memória de imagem) */
+    const get = u => window.fetch ? fetch(u).then(r => r.blob()).catch(() => {}) : new Promise(ok => { const im = new Image(); im.onload = im.onerror = ok; im.src = u; });
+    const idle = window.requestIdleCallback || (f => setTimeout(f, 60));
+    let i = 0;
+    const next = () => idle(() => {
+      const lote = urls.slice(i, i + 4); i += 4;
+      Promise.all(lote.map(get)).then(() => { if (i < urls.length) next(); });
+    });
+    setTimeout(next, 400);
+  })();
   document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && !document.getElementById('abertura')) back(); });
 
   function boot(data) {

@@ -13,6 +13,16 @@ for k,f in MAP.items():
     full[k]=uri(im.resize((600,840),Image.LANCZOS),80)
     art[k]=uri(im.crop((60,215,1440,1225)).resize((300,220),Image.LANCZOS),80)
 open('assets/cards.js','w').write('const IMG_FULL='+json.dumps(full)+';\nconst IMG_ART='+json.dumps(art)+';\n')
+# o site e os aplicativos carregam as cartas como arquivos (docs/cartas/), não dentro do index.html
+import hashlib
+os.makedirs('docs/cartas',exist_ok=True)
+for old in glob.glob('docs/cartas/*.jpg'): os.remove(old)
+lista={}
+for k in MAP:
+    for suf,u in (('',full[k]),('-a',art[k])):
+        b=base64.b64decode(u.split(',',1)[1]); open('docs/cartas/%s%s.jpg'%(k,suf),'wb').write(b)
+    lista[k]=hashlib.sha1(base64.b64decode(full[k].split(',',1)[1])+base64.b64decode(art[k].split(',',1)[1])).hexdigest()[:6]
+open('assets/cartas.json','w').write(json.dumps(lista,sort_keys=True))
 
 from PIL import ImageDraw, ImageFilter
 def png(im):
