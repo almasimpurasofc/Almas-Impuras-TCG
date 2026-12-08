@@ -131,5 +131,74 @@
     setTimeout(() => end([]), 7000);
   }
 
-  root.Net = { code, session, publish, list, available: () => typeof root.Peer === 'function' };
+  /* ---------- amigos ----------
+     Cada jogador tem um código de amigo fixo (6 letras) e, enquanto o jogo está aberto, escuta num ponto com
+     esse nome. Ver se um amigo está online é tentar falar com o ponto dele. Toda conversa é curta:
+     conecta, manda uma mensagem, recebe a resposta e fecha.
+     on: mensagem(m) -> resposta (objeto) ou null; estado(texto) */
+  const amigoId = c => PREFIX + 'amigo-' + c;
+  const codAmigo = () => Array.from({ length: 6 }, () => LETTERS[Math.floor(Math.random() * LETTERS.length)]).join('');
+  function amigos(meu, on) {
+    let peer = null, dead = false, ouvindo = false, again = null;
+    function abrir() {
+      if (dead) return;
+      ouvindo = false;
+      const p = peer = new root.Peer(amigoId(meu));
+      p.on('open', () => { if (dead || p !== peer) return; ouvindo = true; on.estado('on'); });
+      p.on('connection', c => {
+        c.on('data', m => {
+          if (dead || !m || typeof m !== 'object') return;
+          let r = null;
+          try { r = on.mensagem(m); } catch (e) { r = null; }
+          try { c.send(r || { t: 'ok' }); } catch (e) { /* caiu */ }
+          setTimeout(() => { try { c.close(); } catch (e) { /* já fechou */ } }, 1500);
+        });
+      });
+      p.on('disconnected', () => { if (!dead && p === peer && !p.destroyed) setTimeout(() => { if (!dead && p === peer && p.disconnected && !p.destroyed) p.reconnect(); }, 2500); });
+      p.on('error', e => {
+        if (dead || p !== peer) return;
+        if (e.type === 'peer-unavailable') return; /* resposta a um envio: tratada pelo prazo do envio */
+        if (e.type === 'unavailable-id') on.estado('outra'); /* o mesmo jogo aberto em outra aba */
+        else if (!ouvindo) on.estado('erro');
+        else return;
+        clearTimeout(again);
+        again = setTimeout(() => { try { p.destroy(); } catch (x) { /* já fechou */ } abrir(); }, e.type === 'unavailable-id' ? 15000 : 6000);
+      });
+    }
+    /* manda uma mensagem ao amigo; cb(resposta) ou cb(null) se ele não está online */
+    function enviar(cod, msg, cb) {
+      let fim = false;
+      const acabar = r => { if (fim) return; fim = true; clearTimeout(prazo); try { c && c.close(); } catch (e) { /* já fechou */ } if (avulso) setTimeout(() => { try { avulso.destroy(); } catch (e) { /* já fechou */ } }, 300); cb && cb(r); };
+      /* sem o ponto próprio aberto (outra aba), usa um ponto avulso só para esta conversa */
+      const avulso = ouvindo && peer && !peer.disconnected ? null : new root.Peer();
+      const usa = avulso || peer;
+      let c = null;
+      const prazo = setTimeout(() => acabar(null), 7000);
+      const ir = () => {
+        if (fim) return;
+        c = usa.connect(amigoId(cod), { reliable: true });
+        c.on('open', () => { try { c.send(Object.assign({ de: meu }, msg)); } catch (e) { acabar(null); } });
+        c.on('data', r => acabar(r && typeof r === 'object' ? r : {}));
+        c.on('error', () => acabar(null));
+      };
+      if (avulso) {
+        avulso.on('open', ir);
+        avulso.on('error', () => acabar(null));
+      } else {
+        /* o erro "peer-unavailable" chega no ponto, não na conexão: olha o nome no texto do erro */
+        const nao = e => { if (e && e.type === 'peer-unavailable' && String(e.message || '').includes(amigoId(cod))) { usa.off('error', nao); acabar(null); } };
+        usa.on('error', nao);
+        setTimeout(() => usa.off('error', nao), 7500);
+        ir();
+      }
+    }
+    abrir();
+    return {
+      enviar,
+      ouvindo: () => ouvindo,
+      fechar() { dead = true; clearTimeout(again); if (peer) try { peer.destroy(); } catch (e) { /* já fechou */ } }
+    };
+  }
+
+  root.Net = { code, session, publish, list, amigos, codAmigo, available: () => typeof root.Peer === 'function' };
 })(window);
