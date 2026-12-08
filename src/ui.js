@@ -65,7 +65,7 @@
     window.Fx.hasMusic() ? btn('music', `Música: ${window.Fx.musicOff() ? 'desligada' : 'ligada'}`, `aria-pressed="${!window.Fx.musicOff()}"`) : ''}${btn('talk', `Diálogos: ${window.Talk.off() ? 'desligados' : 'ligados'}`, `aria-pressed="${!window.Talk.off()}"`)}`;
   let lastError = null;
 
-  function clearSelection() { ui.attackers = []; ui.blocker = null; ui.blocks = {}; ui.targeting = null; ui.zoom = null; ui.mull = []; ui.error = ''; }
+  function clearSelection() { ui.pick = []; ui.attackers = []; ui.blocker = null; ui.blocks = {}; ui.targeting = null; ui.zoom = null; ui.mull = []; ui.error = ''; }
 
   /* lugar fixo de quem joga: online ou contra o bot; null quando dois dividem o aparelho */
   const solo = () => ui.net ? ui.net.me : ui.bot ? 0 : null;
@@ -634,7 +634,7 @@
     const check = E.checkDeck(ui.draft);
     const ids = Object.keys(ui.draft).filter(id => ui.draft[id] > 0)
       .sort((a, b) => (C[b].type === 'campeao') - (C[a].type === 'campeao') || C[a].cost - C[b].cost || C[a].name.localeCompare(C[b].name, 'pt'));
-    const rows = ids.map(id => btn('less', `<span class="custo">${C[id].cost}</span><span class="nm">${esc(C[id].name)}</span><span class="qtd">${ui.draft[id]}</span>`, `class="linha ${C[id].type === 'campeao' ? 'camp' : ''}" data-id="${id}" style="--art:url(${IMG_ART[id]})" aria-label="Tirar uma ${esc(C[id].name)}"`)).join('');
+    const rows = ids.map(id => btn('less', `<span class="custo"><b>${C[id].cost}</b></span><span class="nm">${esc(C[id].name)}</span><span class="qtd">x${ui.draft[id]}</span><span class="tirar" aria-hidden="true">✕</span>`, `class="linha ${C[id].type === 'campeao' ? 'camp' : ''}" data-id="${id}" style="--art:url(${IMG_ART[id]})" aria-label="Tirar uma ${esc(C[id].name)}"`)).join('');
     const regionChips = E.REGIONS.map(r => btn('filter', r, `class="chip ${ui.filters.region.includes(r) ? 'on' : ''}" data-g="region" data-v="${r}" aria-pressed="${ui.filters.region.includes(r)}"`)).join('');
     const sh = ui.deckMsg ? `<p class="aviso" role="status">${esc(ui.deckMsg)}</p>` : '';
     return `<div class="lordeck">
@@ -807,7 +807,7 @@
     Object.values(foe.blocks).forEach(uid => inLane.add(uid));
     stagedNow().concat(foe.attackers).forEach(uid => inLane.add(uid));
     const units = state.players[p].board.filter(u => !inLane.has(u.uid));
-    let out = units.map(u => unitHTML(u, { cls: unitClass(u), order: (ui.targeting && ui.targeting.chain ? ui.targeting.picked.slice(1).indexOf(u.uid) : ui.attackers.indexOf(u.uid)) + 1 })).join('');
+    let out = units.map(u => unitHTML(u, { cls: unitClass(u) + ((ui.pick || []).includes(u.uid) ? ' escolhida' : ''), order: (ui.targeting && ui.targeting.chain ? ui.targeting.picked.slice(1).indexOf(u.uid) : ui.attackers.indexOf(u.uid)) + 1 })).join('');
     for (let i = units.length; i < 5; i++) out += '<div class="slot"></div>';
     return `<div class="bench ${p === ui.viewer ? 'mine' : ''}">${out}</div>`;
   }
@@ -1648,9 +1648,10 @@
         return;
       }
     }
-    if (false) {
-      const i = ui.attackers.indexOf(uid);
-      if (i >= 0) ui.attackers.splice(i, 1); else ui.attackers.push(uid);
+    if (u.owner === me && !u.stun && !state.combat && !ui.attackers.includes(uid) && E.canAttack(state, me) && E.context(state) === 'main') {
+      ui.pick = ui.pick || [];
+      const i = ui.pick.indexOf(uid);
+      if (i >= 0) ui.pick.splice(i, 1); else ui.pick.push(uid);
       return;
     }
     ui.zoom = { id: u.id, uid, from: 'board' };
@@ -1853,7 +1854,10 @@
       if (state.combat.attacker === ui.viewer || Object.values(E.forcedBlocks(state)).includes(u.uid)) return null;
       return { kind: 'block', uid: u.uid, el };
     }
-    return !state.combat && E.canAttack(state, ui.viewer) ? { kind: 'attack', uid: u.uid, el } : null;
+    if (state.combat || !E.canAttack(state, ui.viewer)) return null;
+    const pick = (ui.pick || []).filter(x => E.findUnit(state, x) && !ui.attackers.includes(x));
+    const group = pick.includes(u.uid) ? pick : [u.uid];
+    return { kind: 'attack', uid: u.uid, group, el };
   }
 
   /* destaca onde dá para soltar */
@@ -1879,9 +1883,22 @@
     const r = drag.el.getBoundingClientRect(), ghost = document.createElement('div');
     ghost.className = 'dragging';
     ghost.appendChild(drag.el.cloneNode(true));
+    /* grupo escolhido: as outras vêm atrás, empilhadas na ordem em que foram tocadas */
+    if (drag.group && drag.group.length > 1) {
+      drag.group.filter(u => u !== drag.uid).forEach((u, k) => {
+        const el = app.querySelector(`.bench.mine .unit[data-uid="${u}"]`);
+        if (!el) return;
+        const c = el.cloneNode(true);
+        c.classList.add('seguidora');
+        c.style.cssText = `position:absolute;inset:0;translate:${(k + 1) * 16}px ${(k + 1) * 10}px;rotate:${(k + 1) * 5}deg;z-index:${-1 - k}`;
+        ghost.appendChild(c);
+        el.style.opacity = '.3';
+      });
+      ghost.style.overflow = 'visible';
+    }
     ghost.style.width = r.width + 'px';
     ghost.style.height = r.height + 'px';
-    ghost.style.overflow = 'hidden';
+    if (!drag.group || drag.group.length < 2) ghost.style.overflow = 'hidden';
     ghost.querySelectorAll('img').forEach(i => { i.style.width = '100%'; i.style.height = '100%'; i.style.maxWidth = 'none'; });
     document.body.appendChild(ghost);
     drag.ghost = ghost;
@@ -1935,6 +1952,15 @@
     }
     const backToBench = y >= mine.getBoundingClientRect().top;
     if (d.kind === 'attack') {
+      const grp = (d.group || [d.uid]).filter(uid => !ui.attackers.includes(uid) || uid === d.uid);
+      if (grp.length > 1) {
+        ui.pick = [];
+        if (backToBench) return;
+        if (!under.closest('.arena,.bench,.hud')) return;
+        ui.attackers = ui.attackers.filter(uid => !grp.includes(uid)).concat(grp);
+        return;
+      }
+      ui.pick = (ui.pick || []).filter(uid => uid !== d.uid);
       const rest = ui.attackers.filter(uid => uid !== d.uid);
       if (!backToBench) {
         if (!under.closest('.arena,.bench,.hud')) return;

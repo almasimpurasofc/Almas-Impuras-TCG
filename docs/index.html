@@ -1444,6 +1444,37 @@ button.okbtn,button.okbtn.main{background:radial-gradient(circle at 40% 30%,#6ea
 }
 .abas{overflow-y:auto;min-height:0}
 @media (max-height:520px){.opcoes h2{font-size:20px;padding-top:6px;padding-bottom:4px}.aba{padding:10px 12px;font-size:13px}.rodape .main{padding:8px 24px;font-size:15px}.simbolo{padding:6px 10px}.simbolo .sim{width:64px;min-height:44px}}
+
+/* ---- montagem no estilo grimório: custo em losango vermelho, faixas com a arte ---- */
+.linhas{gap:7px;padding-right:4px}
+.linha{height:44px;border-radius:3px;padding:0 6px 0 0;gap:10px;border:1px solid #3a1a14;
+  background:linear-gradient(90deg,#14050a 0,#14050af0 22%,#14050a99 55%,#14050a55),var(--art) 70% 30%/cover;
+  box-shadow:inset 0 0 0 1px #00000088,0 2px 6px #000a;overflow:visible;margin-left:14px;width:calc(100% - 14px)}
+.linha:hover{border-color:var(--ouro);filter:brightness(1.12)}
+.linha.camp{border-color:#a87a3c;box-shadow:inset 0 0 14px rgba(211,168,92,.3),0 2px 6px #000a}
+.linha .custo{width:36px;height:36px;margin-left:-16px;border:0;border-radius:0;background:none;position:relative;display:grid;place-items:center}
+.linha .custo::before{content:"";position:absolute;inset:4px;rotate:45deg;background:linear-gradient(135deg,#c8283a,#7a0c18 60%,#4a0710);border:2px solid #f0d08a;box-shadow:0 0 0 1px #2a0508,0 2px 6px #000c}
+.linha .custo b{position:relative;font:700 15px var(--display);color:#fff;text-shadow:0 1px 2px #000}
+.linha .nm{font:400 15px var(--display);letter-spacing:.02em;color:#f1e3cc}
+.linha .qtd{background:none;border:0;padding:0 4px;font:400 15px var(--display);color:var(--ouro2)}
+.linha .tirar{flex:none;width:24px;height:24px;display:grid;place-items:center;font:700 13px var(--body);color:#fff;background:linear-gradient(180deg,#c8283a,#6a0a14);border:1px solid #f0a0a0aa;border-radius:3px;box-shadow:0 1px 3px #000}
+/* custo no catálogo também em losango */
+.catcard .cost,.catcard .custo{border-radius:0;rotate:45deg}
+
+/* correções de texto que saíam do quadro */
+.simbolo .sim{width:104px}
+.vel{font-size:10px;padding:4px 8px;letter-spacing:.02em;white-space:nowrap}
+.box.moldurada.wide{width:min(980px,94vw)}
+.heroes{grid-template-columns:repeat(auto-fill,minmax(min(100%,138px),1fr));width:100%}
+.heroi-op{min-width:0}
+.heroi-op span{overflow-wrap:anywhere;font-size:12px;line-height:1.3}
+
+/* unidades escolhidas para atacar juntas (tocar seleciona, arrastar leva o grupo) */
+.unit.escolhida{transform:translateY(calc(var(--uh,64px) * -.12));box-shadow:0 0 0 2px #7fb2ff,0 0 16px #5a9bff;transition:transform .15s}
+.dragging .seguidora{opacity:.95;box-shadow:0 6px 14px #000c}
+.overlay .box.moldurada{padding:22px 24px}
+.overlay .box.moldurada{max-height:94vh;max-height:94dvh;overflow:auto}
+@media (max-height:520px){.heroes{grid-template-columns:repeat(auto-fill,minmax(min(100%,112px),1fr));gap:6px}.heroi-op span{font-size:10px}.overlay .box.moldurada{padding:14px 18px}}
 </style>
 </head>
 <body>
@@ -5243,7 +5274,7 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
     window.Fx.hasMusic() ? btn('music', `Música: ${window.Fx.musicOff() ? 'desligada' : 'ligada'}`, `aria-pressed="${!window.Fx.musicOff()}"`) : ''}${btn('talk', `Diálogos: ${window.Talk.off() ? 'desligados' : 'ligados'}`, `aria-pressed="${!window.Talk.off()}"`)}`;
   let lastError = null;
 
-  function clearSelection() { ui.attackers = []; ui.blocker = null; ui.blocks = {}; ui.targeting = null; ui.zoom = null; ui.mull = []; ui.error = ''; }
+  function clearSelection() { ui.pick = []; ui.attackers = []; ui.blocker = null; ui.blocks = {}; ui.targeting = null; ui.zoom = null; ui.mull = []; ui.error = ''; }
 
   /* lugar fixo de quem joga: online ou contra o bot; null quando dois dividem o aparelho */
   const solo = () => ui.net ? ui.net.me : ui.bot ? 0 : null;
@@ -5812,7 +5843,7 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
     const check = E.checkDeck(ui.draft);
     const ids = Object.keys(ui.draft).filter(id => ui.draft[id] > 0)
       .sort((a, b) => (C[b].type === 'campeao') - (C[a].type === 'campeao') || C[a].cost - C[b].cost || C[a].name.localeCompare(C[b].name, 'pt'));
-    const rows = ids.map(id => btn('less', `<span class="custo">${C[id].cost}</span><span class="nm">${esc(C[id].name)}</span><span class="qtd">${ui.draft[id]}</span>`, `class="linha ${C[id].type === 'campeao' ? 'camp' : ''}" data-id="${id}" style="--art:url(${IMG_ART[id]})" aria-label="Tirar uma ${esc(C[id].name)}"`)).join('');
+    const rows = ids.map(id => btn('less', `<span class="custo"><b>${C[id].cost}</b></span><span class="nm">${esc(C[id].name)}</span><span class="qtd">x${ui.draft[id]}</span><span class="tirar" aria-hidden="true">✕</span>`, `class="linha ${C[id].type === 'campeao' ? 'camp' : ''}" data-id="${id}" style="--art:url(${IMG_ART[id]})" aria-label="Tirar uma ${esc(C[id].name)}"`)).join('');
     const regionChips = E.REGIONS.map(r => btn('filter', r, `class="chip ${ui.filters.region.includes(r) ? 'on' : ''}" data-g="region" data-v="${r}" aria-pressed="${ui.filters.region.includes(r)}"`)).join('');
     const sh = ui.deckMsg ? `<p class="aviso" role="status">${esc(ui.deckMsg)}</p>` : '';
     return `<div class="lordeck">
@@ -5985,7 +6016,7 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
     Object.values(foe.blocks).forEach(uid => inLane.add(uid));
     stagedNow().concat(foe.attackers).forEach(uid => inLane.add(uid));
     const units = state.players[p].board.filter(u => !inLane.has(u.uid));
-    let out = units.map(u => unitHTML(u, { cls: unitClass(u), order: (ui.targeting && ui.targeting.chain ? ui.targeting.picked.slice(1).indexOf(u.uid) : ui.attackers.indexOf(u.uid)) + 1 })).join('');
+    let out = units.map(u => unitHTML(u, { cls: unitClass(u) + ((ui.pick || []).includes(u.uid) ? ' escolhida' : ''), order: (ui.targeting && ui.targeting.chain ? ui.targeting.picked.slice(1).indexOf(u.uid) : ui.attackers.indexOf(u.uid)) + 1 })).join('');
     for (let i = units.length; i < 5; i++) out += '<div class="slot"></div>';
     return `<div class="bench ${p === ui.viewer ? 'mine' : ''}">${out}</div>`;
   }
@@ -6826,9 +6857,10 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
         return;
       }
     }
-    if (false) {
-      const i = ui.attackers.indexOf(uid);
-      if (i >= 0) ui.attackers.splice(i, 1); else ui.attackers.push(uid);
+    if (u.owner === me && !u.stun && !state.combat && !ui.attackers.includes(uid) && E.canAttack(state, me) && E.context(state) === 'main') {
+      ui.pick = ui.pick || [];
+      const i = ui.pick.indexOf(uid);
+      if (i >= 0) ui.pick.splice(i, 1); else ui.pick.push(uid);
       return;
     }
     ui.zoom = { id: u.id, uid, from: 'board' };
@@ -7031,7 +7063,10 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
       if (state.combat.attacker === ui.viewer || Object.values(E.forcedBlocks(state)).includes(u.uid)) return null;
       return { kind: 'block', uid: u.uid, el };
     }
-    return !state.combat && E.canAttack(state, ui.viewer) ? { kind: 'attack', uid: u.uid, el } : null;
+    if (state.combat || !E.canAttack(state, ui.viewer)) return null;
+    const pick = (ui.pick || []).filter(x => E.findUnit(state, x) && !ui.attackers.includes(x));
+    const group = pick.includes(u.uid) ? pick : [u.uid];
+    return { kind: 'attack', uid: u.uid, group, el };
   }
 
   /* destaca onde dá para soltar */
@@ -7057,9 +7092,22 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
     const r = drag.el.getBoundingClientRect(), ghost = document.createElement('div');
     ghost.className = 'dragging';
     ghost.appendChild(drag.el.cloneNode(true));
+    /* grupo escolhido: as outras vêm atrás, empilhadas na ordem em que foram tocadas */
+    if (drag.group && drag.group.length > 1) {
+      drag.group.filter(u => u !== drag.uid).forEach((u, k) => {
+        const el = app.querySelector(`.bench.mine .unit[data-uid="${u}"]`);
+        if (!el) return;
+        const c = el.cloneNode(true);
+        c.classList.add('seguidora');
+        c.style.cssText = `position:absolute;inset:0;translate:${(k + 1) * 16}px ${(k + 1) * 10}px;rotate:${(k + 1) * 5}deg;z-index:${-1 - k}`;
+        ghost.appendChild(c);
+        el.style.opacity = '.3';
+      });
+      ghost.style.overflow = 'visible';
+    }
     ghost.style.width = r.width + 'px';
     ghost.style.height = r.height + 'px';
-    ghost.style.overflow = 'hidden';
+    if (!drag.group || drag.group.length < 2) ghost.style.overflow = 'hidden';
     ghost.querySelectorAll('img').forEach(i => { i.style.width = '100%'; i.style.height = '100%'; i.style.maxWidth = 'none'; });
     document.body.appendChild(ghost);
     drag.ghost = ghost;
@@ -7113,6 +7161,15 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
     }
     const backToBench = y >= mine.getBoundingClientRect().top;
     if (d.kind === 'attack') {
+      const grp = (d.group || [d.uid]).filter(uid => !ui.attackers.includes(uid) || uid === d.uid);
+      if (grp.length > 1) {
+        ui.pick = [];
+        if (backToBench) return;
+        if (!under.closest('.arena,.bench,.hud')) return;
+        ui.attackers = ui.attackers.filter(uid => !grp.includes(uid)).concat(grp);
+        return;
+      }
+      ui.pick = (ui.pick || []).filter(uid => uid !== d.uid);
       const rest = ui.attackers.filter(uid => uid !== d.uid);
       if (!backToBench) {
         if (!under.closest('.arena,.bench,.hud')) return;
