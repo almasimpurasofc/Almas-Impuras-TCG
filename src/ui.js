@@ -92,7 +92,7 @@
 
   /* lugar fixo de quem joga: online ou contra o bot; null quando dois dividem o aparelho */
   const solo = () => ui.net ? ui.net.me : ui.bot ? 0 : null;
-  function save() { if (state && !ui.net) store.set('save', state.phase === 'over' ? null : { state, seen: ui.seen, bot: ui.bot ? { level: ui.bot.level } : null }); }
+  function save() { if (state && !ui.net && !ui.replayV) store.set('save', state.phase === 'over' ? null : { state, seen: ui.seen, bot: ui.bot ? { level: ui.bot.level } : null, rec: ui.rec || null }); }
 
   function syncViewer() {
     if (solo() !== null) { ui.viewer = solo(); ui.covered = false; return; }
@@ -101,14 +101,16 @@
     if (actor !== ui.viewer) { clearSelection(); ui.viewer = actor; ui.covered = ui.hide; }
   }
 
-  const myTurn = () => !ui.playing && !(ui.net && ui.net.espectador) && (ui.bot ? !!state && E.whoActs(state) === 0 : !ui.net || (state && (state.phase === 'mulligan' && !state.prompt ? !state.players[ui.net.me].mulliganDone : E.whoActs(state) === ui.net.me) && ui.net.status === 'on' && !ui.net.waiting));
+  const myTurn = () => !ui.playing && !ui.replayV && !(ui.net && ui.net.espectador) && (ui.bot ? !!state && E.whoActs(state) === 0 : !ui.net || (state && (state.phase === 'mulligan' && !state.prompt ? !state.players[ui.net.me].mulliganDone : E.whoActs(state) === ui.net.me) && ui.net.status === 'on' && !ui.net.waiting));
 
   function send(action) {
+    if (ui.replayV) return;
     if (ui.net) { sendOnline(action); return; }
     action.player = E.whoActs(state);
-    const before = state.logCount;
+    const before = state.logCount, copia = JSON.parse(JSON.stringify(action));
     const res = E.apply(state, action);
     if (!res.ok) { ui.error = res.error; render(); return; }
+    grava(copia);
     clearSelection();
     ui.seen[action.player] = E.whoActs(state) === action.player ? state.logCount : before;
     syncViewer();
@@ -129,6 +131,7 @@
     ui.screen = 'game';
     ui.viewer = 0;
     ui.covered = ui.hide && !botLevel;
+    novaGravacao(botLevel ? 'bot' : 'local', { nivel: botLevel ? window.Bot.LEVELS[botLevel].name : '', me: 0 });
     save();
   }
 
@@ -149,7 +152,7 @@
 
   function saveRoom() {
     const n = ui.net;
-    if (n && n.me === 0 && state) store.set('room', { v: BUILD, code: n.code, guest: n.guest, decks: n.decks, state, name: n.name, pass: n.pass });
+    if (n && n.me === 0 && state) store.set('room', { v: BUILD, code: n.code, guest: n.guest, decks: n.decks, state, name: n.name, pass: n.pass, rec: ui.rec || null });
   }
 
   /* depois de qualquer mudança vinda da rede: limpa só as seleções que deixaram de valer */
@@ -229,14 +232,20 @@
     ui.screen = 'game'; ui.viewer = 0; ui.covered = false; ui.played = null;
     n.firstDone = false; n.ready = false;
     clearSelection();
+    novaGravacao('online', { me: 0 });
     saveRoom();
     armClock();
     pushState();
   }
 
   function hostApply(action) {
+    const copia = JSON.parse(JSON.stringify(action));
     const res = E.apply(state, action);
-    if (res.ok) { saveRoom(); armClock(); pushState(); }
+    if (res.ok) {
+      grava(copia); saveRoom(); armClock(); pushState();
+      /* fim: o convidado recebe a partida inteira para o histórico e o replay */
+      if (state.phase === 'over' && ui.rec && ui.net) ui.net.session.send({ t: 'replay', init: ui.rec.init, actions: ui.rec.actions });
+    }
     return res;
   }
 
@@ -284,7 +293,7 @@
     const n = ui.net = { me: 0, code: saved ? saved.code : window.Net.code(), status: 'connecting', waiting: false,
       guest: saved ? saved.guest : null, decks: saved ? saved.decks : null, guestName: '', ready: false, peer: null, firstDone: !!saved, clock: null, desafio: desafio || null };
     state = saved ? saved.state : null;
-    if (saved) n.guestName = state.players[1].name;
+    if (saved) { n.guestName = state.players[1].name; ui.rec = saved.rec || null; }
     clearSelection(); ui.notice = ''; ui.screen = state ? 'game' : 'room'; ui.viewer = 0; ui.covered = false;
     n.name = saved && saved.name || (ui.roomName || '').trim().slice(0, 24) || 'Sala de ' + myName();
     n.pass = desafio ? desafio.senha : saved && saved.pass || (ui.roomPass || '').trim().slice(0, 16);
@@ -305,7 +314,7 @@
         if (n.pass && n.guest !== m.token && String(m.pass || '') !== n.pass) return 'Senha incorreta.';
         if (!state && !E.checkDeck(m.deck).ok) return 'O baralho enviado não é válido.';
         n.guest = String(m.token);
-        if (!state) { n.guestName = String(m.name || 'Convidado').slice(0, 18); n.decks = m.deck; n.peer = Object.assign({ name: n.guestName, ready: false }, deckInfo(m.deck)); }
+        if (!state) { n.guestName = String(m.name || 'Convidado').slice(0, 18); n.decks = m.deck; n.peer = Object.assign({ name: n.guestName, ready: false, perfil: perfilLimpo(m.perfil) }, deckInfo(m.deck)); }
         return null;
       },
       welcome: () => { n.sent = ''; n.foe = null; if (state) { armClock(); pushState(); render(); } else { n.ready = false; if (n.peer) n.peer.ready = false; lobbyShare(); render(); } },
@@ -315,7 +324,7 @@
         if (m.t === 'lobby' && !state) {
           try { if (!E.checkDeck(m.deck).ok) return; } catch (e) { return; }
           n.decks = m.deck; n.guestName = String(m.name || 'Convidado').slice(0, 18);
-          n.peer = Object.assign({ name: n.guestName, ready: !!m.ready }, deckInfo(n.decks));
+          n.peer = Object.assign({ name: n.guestName, ready: !!m.ready, perfil: perfilLimpo(m.perfil) }, deckInfo(n.decks));
           lobbyStart(); render(); return;
         }
         if (m.t !== 'action' || !state || !m.action) return;
@@ -364,12 +373,13 @@
     state = null; clearSelection(); ui.notice = ''; ui.screen = 'room'; ui.viewer = 1; ui.covered = false;
     n.session = window.Net.session('guest', code, {
       status: s => { n.status = s; n.sent = ''; if (s !== 'on') { n.waiting = false; n.ready = false; } render(); },
-      helloMsg: () => ({ t: 'hello', v: BUILD, token: token(), name: myName(), deck: ui.decks[0], pass: n.pass }),
+      helloMsg: () => ({ t: 'hello', v: BUILD, token: token(), name: myName(), deck: ui.decks[0], pass: n.pass, perfil: perfilPublico() }),
       message: m => {
         if (m.t === 'rejected') { n.waiting = false; ui.error = String(m.msg); render(); return; }
         if (m.t === 'preview') { gotPreview(m); return; }
+        if (m.t === 'replay' && m.init && m.init.players && Array.isArray(m.actions)) { ui.rec = { init: m.init, actions: m.actions, modo: 'online', me: 1 }; fimDePartida(); if (!ui.playing) render(); return; }
         if (m.t === 'chat') { window.Chat.receive(m.text, state ? state.players[0].name : n.peer ? n.peer.name : 'Amigo'); return; }
-        if (m.t === 'lobby' && !state) { n.peer = { name: String(m.name || 'Anfitrião').slice(0, 18), deckName: String(m.deckName || ''), regions: String(m.regions || ''), ready: !!m.ready }; render(); return; }
+        if (m.t === 'lobby' && !state) { n.peer = { name: String(m.name || 'Anfitrião').slice(0, 18), deckName: String(m.deckName || ''), regions: String(m.regions || ''), ready: !!m.ready, perfil: perfilLimpo(m.perfil) }; render(); return; }
         if (m.t !== 'state') return;
         n.clock = m.clock ? { end: Date.now() + (+m.clock.left || 0), total: +m.clock.total || 35 } : null;
         const changed = !state || state.logCount !== m.state.logCount || n.waiting;
@@ -422,7 +432,7 @@
   function lobbyShare() {
     const n = ui.net;
     if (!n || state || n.status !== 'on') return;
-    n.session.send(Object.assign({ t: 'lobby', name: myName(), ready: n.ready }, deckInfo(ui.decks[0]), n.me === 1 ? { deck: ui.decks[0] } : {}));
+    n.session.send(Object.assign({ t: 'lobby', name: myName(), ready: n.ready, perfil: perfilPublico() }, deckInfo(ui.decks[0]), n.me === 1 ? { deck: ui.decks[0] } : {}));
   }
   function lobbyStart() {
     const n = ui.net;
@@ -449,7 +459,7 @@
     const meu = `<div class="assento ${on && n.ready ? 'pronto' : ''}"><span class="rotulo">Você${n.me === 0 ? ' · anfitrião' : ''}</span>
       ${nameField(0, 'Seu nome')}${slot(0, 'Seu deck')}<span class="lstate">${on && n.ready ? '✦ Pronto' : 'Escolhendo o baralho'}</span></div>`;
     const dele = peer
-      ? `<div class="assento ${peer.ready ? 'pronto' : ''}"><span class="rotulo">Oponente${n.me === 1 ? ' · anfitrião' : ''}</span><b class="lname">${esc(peer.name)}</b>
+      ? `<div class="assento ${peer.ready ? 'pronto' : ''}"><span class="rotulo">Oponente${n.me === 1 ? ' · anfitrião' : ''}</span><div class="oponente-perfil">${peer.perfil ? `<span class="av" style="background-image:url(${avatarImg(peer.perfil.avatar)})"></span>` : ''}<b class="lname">${esc(peer.name)}</b>${peer.perfil ? btn('verperfilop', 'Ver perfil', 'class="sec"') : ''}</div>
           <div class="dslot"><span class="capa verso" style="background-image:url(${IMG_BACK})"></span><div class="grow"><span class="muted">Deck do oponente</span><b>${esc(peer.deckName)}</b><div class="muted">${esc(peer.regions)}${peer.regions ? ' · 30 cartas' : ''}</div></div></div>
           <span class="lstate">${peer.ready ? '✦ Pronto' : 'Escolhendo o baralho…'}</span></div>`
       : `<div class="assento vaga" aria-live="polite"><span class="rotulo">Oponente</span><div class="vazia"><span class="silhueta">${icon('user')}</span>
@@ -655,7 +665,7 @@
     const who = window.Conta.user() ? window.Conta.label() : myName();
     const pend = ui.amigos ? amigosPendentes() + (ui.desafioIn ? 1 : 0) : 0;
     const topo = `${ui.redeAmigos ? btn('amigos', `${icon('amigos')}<span class="badge" ${pend ? '' : 'hidden'}>${pend}</span>`, 'class="icobtn amigosbtn" aria-label="Amigos"') : ''}${window.Fx.playlist().length ? btn('musica', icon('note'), 'class="icobtn" aria-label="Músicas"') : ''}${btn('settings', icon('gear'), 'class="icobtn" aria-label="Configurações"')}${btn('conta', `${icon('user')}<span class="contanome">${esc(who)}</span>`, 'class="icobtn conta" aria-label="Conta"')}`;
-    return `<main class="lor ${withLogo ? 'com-logo' : 'sem-logo'}">${withLogo ? `<img class="logo-canto" src="${IMG_LOGO}" alt="Almas Impuras">` : ''}<nav class="lateral" aria-label="Menu">${nav}</nav><div class="topo">${topo}</div><section class="painel ${panelCls}">${body}</section></main>`;
+    return `<main class="lor ${withLogo ? 'com-logo' : 'sem-logo'}">${ui.screen === 'home' ? perfilBadge() : ''}<nav class="lateral" aria-label="Menu">${nav}</nav><div class="topo">${topo}</div><section class="painel ${panelCls}">${body}</section></main>`;
   }
 
   function home() {
@@ -667,7 +677,7 @@
       body = `<div class="duas"><div class="coluna">${saved ? btn('continue', 'Continuar partida salva', 'class="main"') : ''}${list}</div><div class="detalhe">${detalheJogar()}</div></div>`;
     } else {
       body = `<div class="heroi"><span class="muted">${ui.hero === 'random' ? 'Campeão sorteado' : 'Seu campeão'}</span><h2>${esc(C[h[0]].name)}</h2>
-        <div class="row">${btn('pickhero', 'Escolher campeão')}${btn('rules', 'Regras')}${btn('notas', `Notas de atualização${notasNovas() ? '<i class="novidade" aria-label="novidade"></i>' : ''}`)}</div></div>`;
+        <div class="row">${btn('rules', 'Regras')}${btn('notas', `Notas de atualização${notasNovas() ? '<i class="novidade" aria-label="novidade"></i>' : ''}`)}</div></div>`;
     }
     return shell(body, tab, tab, tab === 'inicio');
   }
@@ -675,7 +685,8 @@
   /* notas de atualização (a mais nova primeiro); o ponto dourado some depois de lidas */
   const NOTAS = [
     ['Alpha 0.1.2', [
-      ['Amigos', ['Novo ícone de amigos no alto da tela inicial: cada jogador tem um código de amigo de 6 letras.', 'Adicione pelo código; o amigo aceita ou recusa o pedido.', 'Veja quem está Online, Offline ou Em partida.', 'Desafiar: o amigo vê quem o desafia e escolhe Aceitar ou Recusar; aceitando, os dois vão para uma sala fechada.'', 'Adicionar pelo e-mail: cadastre o seu em Amigos e seus amigos o encontram digitando o mesmo e-mail.']],
+      ['Perfil', ['Seu perfil no canto superior esquerdo da tela inicial (no lugar do logotipo).', 'Foto de perfil com qualquer arte do jogo, separada do campeão da tela inicial (que agora se escolhe no perfil).', 'Carta favorita e deck favorito.', 'Histórico das partidas: contra quem, vitória ou derrota, campeões e replay das 12 mais recentes.', 'Maestria dos campeões: Comum, Incomum, Sagrado, Lendário, Divino e Profano. Vitória dá 100 pontos, derrota 20 (contra o bot e online).', 'Amigos e oponentes da sala veem seu perfil; o histórico pode ser ocultado.']],
+      ['Amigos', ['Novo ícone de amigos no alto da tela inicial: cada jogador tem um código de amigo de 6 letras.', 'Adicione pelo código; o amigo aceita ou recusa o pedido.', 'Veja quem está Online, Offline ou Em partida.', 'Desafiar: o amigo vê quem o desafia e escolhe Aceitar ou Recusar; aceitando, os dois vão para uma sala fechada.', 'Adicionar pelo e-mail: cadastre o seu em Amigos e seus amigos o encontram digitando o mesmo e-mail.']],
       ['Assistir', ['Partidas em andamento aparecem em Procurar salas com o botão Assistir.', 'Assista o seu amigo: com ele Em partida online, toque em Assistir na lista de amigos.', 'Quem cria a sala escolhe se permite espectadores e vê quantos estão assistindo.']],
       ['Opções organizadas', ['As abas Geral, Vídeo, Áudio e Partida agora têm seções.', 'Windows: escolha entre Tela cheia, Tela cheia em janela e Janela, e a resolução da janela.', 'F11 entra e sai da tela cheia; Esc fica só para voltar.']],
       ['Desempenho', ['As cartas agora são arquivos separados: o jogo abre mais rápido e usa menos memória.']],
@@ -1026,6 +1037,7 @@
     if (!main) {
       if (ui.playing) label = state.combat ? 'Combate' : 'Efeito';
       else if (state.phase === 'over') return '';
+      else if (ui.replayV) label = 'Replay';
       else if (ui.net && ui.net.espectador) label = 'Assistindo';
       else if (!myTurn()) label = ui.bot ? 'Turno do bot' : 'Turno do oponente';
       else if (ask) label = 'Selecionar alvo';
@@ -1251,7 +1263,7 @@
   }
 
   function mulligan() {
-    const after = ui.mullAfter, who = after ? after.p : ui.viewer, ver = ui.net && ui.net.espectador;
+    const after = ui.mullAfter, who = after ? after.p : ui.viewer, ver = ui.net && ui.net.espectador || !!ui.replayV;
     const pl = state.players[who], foe = state.players[1 - who];
     /* logo depois da troca: as novas ocupam o lugar das que voltaram ao baralho */
     let shown = pl.hand;
@@ -1557,7 +1569,8 @@
     const body = `<div class="fim-info"><div class="fim-almas">${almas}</div>
       <details class="fim-log"><summary>Últimos acontecimentos</summary><div class="news">${state.log.slice(-8).map(l => `<div>${esc(l.text)}</div>`).join('')}</div></details>
       ${ui.net && ui.net.me === 1 && !ui.net.espectador ? '<p class="muted">Só quem criou a sala pode começar outra partida.</p>' : ''}
-      <div class="row center">${ui.net && (ui.net.me === 1 || ui.net.espectador) ? '' : btn('start', 'Jogar de novo', 'class="main"')}${btn('home', 'Início')}</div></div>`;
+      ${ganhoHTML()}
+      ${ui.replayV ? '' : `<div class="row center">${ui.net && (ui.net.me === 1 || ui.net.espectador) ? '' : btn('start', 'Jogar de novo', 'class="main"')}${btn('home', 'Início')}</div>`}</div>`;
     return window.Fx.endHTML(mood, esc(text), body, false);
   }
 
@@ -1681,7 +1694,7 @@
   const stuck = () => !!state && state.autoPass === 'wait' && state.phase === 'play' && !state.prompt && E.context(state) === 'main' && (!ui.net || E.whoActs(state) === ui.net.me) && !E.canDoAnything(state, E.whoActs(state));
   function idleWatch() {
     clearTimeout(ui.idleT);
-    if (ui.screen !== 'game' || ui.playing || ui.covered || !stuck()) return;
+    if (ui.screen !== 'game' || ui.playing || ui.covered || ui.replayV || !stuck()) return;
     const p = E.whoActs(state), seq = state.seq;
     if (solo() !== null && p !== solo()) return;
     ui.idleT = setTimeout(() => { if (state && state.seq === seq && !ui.playing && stuck()) send({ type: 'ok' }); }, 1800);
@@ -1789,7 +1802,7 @@
     const hand0 = app.querySelector('.hand');
     const scroll = hand0 ? hand0.scrollLeft : 0;
     let out = '';
-    const lor = ui.screen === 'home' || ui.screen === 'room' || ui.screen === 'rooms';
+    const lor = ui.screen === 'home' || ui.screen === 'room' || ui.screen === 'rooms' || ui.screen === 'perfil';
     document.body.classList.toggle('lor', lor);
     if (lor) paintFundo();
     if (ui.splash && ui.screen !== 'game') { app.innerHTML = splash(); window.Fx.music('menu'); return; }
@@ -1797,9 +1810,11 @@
     else if (ui.screen === 'deck') out = deckScreen();
     else if (ui.screen === 'room') out = roomScreen();
     else if (ui.screen === 'rooms') out = roomsScreen();
+    else if (ui.screen === 'perfil') out = perfilScreen();
     else {
       /* partida nova: carregamento, VS e entrada na arena antes da troca de cartas */
       if (state.phase === 'mulligan' && state.round === 0 && ui.introKey !== state.seed) { ui.introKey = state.seed; ui.intro = { stage: 'load', t0: Date.now(), art: [0, 1].map(vsArt) }; ui.dealtSet = new Set(); ui.dealing = new Set(); clearTimeout(ui.introT); ui.introT = setTimeout(introTick, 1000); }
+      if (state.phase === 'over') fimDePartida();
       if (ui.intro && state.phase === 'over') ui.intro = null;
       if (ui.intro && ui.intro.stage !== 'arena') out = introView();
       else if (ui.covered && state.phase !== 'over') out = cover();
@@ -1822,6 +1837,7 @@
         if (decision && !ui.peek) out += prompt();
       }
       if (ui.logOpen) out += logView();
+      out += replayBar();
       if (ui.quit) out += overlay(`<h2>Sair da partida?</h2><p class="muted">${!ui.net ? 'Ela fica salva neste aparelho para continuar depois.' : ui.net.espectador ? 'Você para de assistir.' : ui.net.me === 0 ? 'Você pode voltar à sala pela tela inicial.' : `Para voltar, entre de novo com o código ${ui.net.code}.`}</p><div class="row center">${btn('home', 'Sair', 'class="main"')}${btn('stay', 'Voltar ao jogo')}</div>`);
     }
     if (ui.presets !== null) out += presetsView();
@@ -1833,7 +1849,7 @@
     if (ui.musicOpen && window.Fx.playlist().length) out += musicView();
     if (ui.zoom) out += zoom();
     if (ui.rules) out += rules();
-    if (ui.screen === 'home' && ui.heroPick) out += heroView();
+    if ((ui.screen === 'home' || ui.screen === 'perfil') && ui.heroPick) out += heroView();
     if (ui.screen === 'home' && ui.notas) out += notasView();
     if (ui.screen === 'home' && ui.coverFor) out += coverView();
     if (ui.contaOpen) out += contaView();
@@ -2029,7 +2045,7 @@
     continue: () => {
       const saved = savedGame();
       if (!saved) return;
-      state = saved.state; ui.seen = saved.seen || [0, 0]; ui.bot = saved.bot && window.Bot.LEVELS[saved.bot.level] ? { level: saved.bot.level } : null; ui.botTries = {};
+      state = saved.state; ui.rec = saved.rec || null; ui.seen = saved.seen || [0, 0]; ui.bot = saved.bot && window.Bot.LEVELS[saved.bot.level] ? { level: saved.bot.level } : null; ui.botTries = {};
       clearSelection(); ui.introKey = state.seed; ui.intro = null; ui.screen = 'game'; ui.viewer = ui.bot ? 0 : E.whoActs(state); ui.covered = ui.hide && !ui.bot;
     },
     home: () => { clearTimeout(ui.introT); ui.intro = null; leaveNet(); ui.screen = 'home'; ui.quit = false; clearSelection(); },
@@ -2485,6 +2501,221 @@
   });
   window.Conta.subscribe(() => { if (ui.screen === 'home' && !ui.playing) render(); });
 
+  /* ---------- perfil: foto, carta e deck favoritos, histórico com replay e maestria ----------
+     Tudo fica neste aparelho (store 'perfil', 'historico', 'maestria'). O perfil público (perfilPublico)
+     vai aos amigos que pedem e ao oponente na sala de espera. */
+  const MAESTRIA = [['Comum', 0], ['Incomum', 200], ['Sagrado', 600], ['Lendário', 1200], ['Divino', 2200], ['Profano', 3600]];
+  const PONTOS = { vitoria: 100, empate: 40, derrota: 20 };
+  const nivelDe = pts => { let i = 0; while (i + 1 < MAESTRIA.length && pts >= MAESTRIA[i + 1][1]) i++; return i; };
+  const CAMPEOES = () => E.deckable().filter(id => C[id].type === 'campeao');
+  Object.assign(ui, { perfil: Object.assign({ avatar: null, carta: null, deck: null, ocultar: false }, store.get('perfil', {}) || {}), perfilTab: 'resumo', perfilDe: null, perfilPick: null, replayV: null, ganho: null });
+  const salvaPerfil = () => store.set('perfil', ui.perfil);
+  const historico = () => store.get('historico', []) || [];
+  const maestria = () => store.get('maestria', {}) || {};
+  const meuAvatar = () => (ui.perfil.avatar && IMG_ART[ui.perfil.avatar]) ? ui.perfil.avatar : heroNow()[0];
+  const avatarImg = id => IMG_ART[id] || IMG_ART.baldric;
+  const maestriaTotal = m => Object.values(m || {}).reduce((t, p) => t + nivelDe(+p || 0), 0);
+  function deckFav() {
+    const k = ui.perfil.deck || '';
+    const d = k.startsWith('lib:') ? ui.lib.find(x => 'lib:' + x.id === k) : k.startsWith('preset:') ? E.PRESETS.find(x => 'preset:' + x.id === k) : null;
+    return d ? { nome: d.name, regioes: E.regionsOf(d.cards).join(' e '), capa: coverOf(k, d.cards), code: E.deckCode(d.cards, d.name) } : null;
+  }
+  const resumoPartida = h => ({ id: h.id, data: h.data, modo: h.modo, nivel: h.nivel || '', op: h.op, opAvatar: h.opAvatar || null, res: h.res, rodadas: h.rodadas, campeoes: h.campeoes || [], opCampeoes: h.opCampeoes || [], replay: !!h.init });
+  function perfilPublico() {
+    const hs = historico();
+    return {
+      nome: myName(), avatar: meuAvatar(), heroi: heroNow()[0], carta: ui.perfil.carta && C[ui.perfil.carta] ? ui.perfil.carta : null, deck: deckFav(),
+      maestria: maestria(), partidas: hs.length, vitorias: hs.filter(h => h.res === 'vitoria').length,
+      historico: ui.perfil.ocultar ? null : hs.slice(0, 15).map(resumoPartida)
+    };
+  }
+  /* o que chega de outro aparelho: só ids que existem aqui e textos curtos */
+  function perfilLimpo(p) {
+    if (!p || typeof p !== 'object') return null;
+    const id = x => typeof x === 'string' && C[x] ? x : null, txt = (x, n) => String(x || '').slice(0, n);
+    const m = {};
+    for (const [k, v] of Object.entries(p.maestria || {})) if (C[k]) m[k] = Math.max(0, Math.min(1e6, +v || 0));
+    const d = p.deck && typeof p.deck === 'object' ? { nome: txt(p.deck.nome, 30), regioes: txt(p.deck.regioes, 40), capa: id(p.deck.capa), code: txt(p.deck.code, 400) } : null;
+    const hist = Array.isArray(p.historico) ? p.historico.slice(0, 15).map(h => ({ data: +h.data || 0, modo: txt(h.modo, 10), nivel: txt(h.nivel, 12), op: txt(h.op, 18), opAvatar: id(h.opAvatar), res: ['vitoria', 'derrota', 'empate'].includes(h.res) ? h.res : 'derrota', rodadas: +h.rodadas || 0, campeoes: (h.campeoes || []).map(id).filter(Boolean).slice(0, 6), opCampeoes: (h.opCampeoes || []).map(id).filter(Boolean).slice(0, 6) })) : null;
+    return { nome: txt(p.nome, 18) || 'Jogador', avatar: id(p.avatar), heroi: id(p.heroi), carta: id(p.carta), deck: d, maestria: m, partidas: +p.partidas || 0, vitorias: +p.vitorias || 0, historico: hist };
+  }
+
+  /* ---------- gravação da partida: estado inicial + jogadas (o motor é determinístico) ---------- */
+  const novaGravacao = (modo, extra) => { ui.rec = Object.assign({ init: JSON.parse(JSON.stringify(state)), actions: [], modo }, extra || {}); };
+  const grava = a => { if (ui.rec && !ui.rec.fim) ui.rec.actions.push(JSON.parse(JSON.stringify(a))); };
+  const champsDe = (st, p) => [...new Set(st.players[p].deck.concat(st.players[p].hand).map(c => c.id))].filter(id => id && C[id] && C[id].type === 'campeao' && !LEVEL_UP.has(id));
+  function fimDePartida() {
+    const r = ui.rec;
+    if (!r || r.fim || !state || state.phase !== 'over' || ui.replayV || !r.init || r.init.seed !== state.seed) return;
+    r.fim = true;
+    const me = r.me === 1 ? 1 : 0, w = state.winner;
+    const res = w === 'draw' ? 'empate' : w === me ? 'vitoria' : 'derrota';
+    const campeoes = champsDe(r.init, me), opCampeoes = champsDe(r.init, 1 - me);
+    const opPerfil = ui.net && ui.net.peer && ui.net.peer.perfil;
+    const h = { id: Date.now(), data: Date.now(), modo: r.modo, nivel: r.nivel || '', eu: r.init.players[me].name, op: r.init.players[1 - me].name, opAvatar: opPerfil ? opPerfil.avatar : r.modo === 'bot' ? opCampeoes[0] || null : null,
+      res, rodadas: state.round, campeoes, opCampeoes, me, init: r.init, actions: r.actions };
+    /* guarda as 30 últimas; só as 12 mais novas mantêm o replay (cabe no armazenamento) */
+    const hs = [h].concat(historico()).slice(0, 30).map((x, i) => i < 12 ? x : Object.assign({}, x, { init: undefined, actions: undefined }));
+    store.set('historico', hs);
+    if (store.get('historico', []).length !== hs.length) store.set('historico', hs.map((x, i) => i < 4 ? x : Object.assign({}, x, { init: undefined, actions: undefined })));
+    /* maestria: só contra o bot e online (no modo local os dois jogam no mesmo aparelho) */
+    ui.ganho = null;
+    if (r.modo !== 'local' && campeoes.length) {
+      const m = maestria(), pts = PONTOS[res], sobe = [];
+      for (const id of campeoes) { const antes = nivelDe(m[id] || 0); m[id] = (m[id] || 0) + pts; if (nivelDe(m[id]) > antes) sobe.push(id); }
+      store.set('maestria', m);
+      ui.ganho = { pts, campeoes, sobe };
+    }
+  }
+  const ganhoHTML = () => {
+    const g = ui.ganho;
+    if (!g || !state || state.phase !== 'over' || ui.replayV) return '';
+    const m = maestria();
+    return `<div class="ganho-maestria">${g.campeoes.map(id => `<span class="${g.sobe.includes(id) ? 'subiu' : ''}"><img src="${avatarImg(id)}" alt=""><b>+${g.pts}</b><small>${esc(C[id].name.split(',')[0])} · ${MAESTRIA[nivelDe(m[id] || 0)][0]}${g.sobe.includes(id) ? ' ✦' : ''}</small></span>`).join('')}</div>`;
+  };
+
+  /* ---------- replay ---------- */
+  function abreReplay(id) {
+    const h = historico().find(x => x.id === +id);
+    if (!h || !h.init) return;
+    leaveNet();
+    ui.rec = null; ui.bot = null; ui.covered = false;
+    ui.replayV = { h, i: 0, tocando: true, vel: 1 };
+    state = JSON.parse(JSON.stringify(h.init));
+    ui.introKey = state.seed; ui.intro = null; ui.played = null; ui.dealtSet = new Set(); ui.dealing = new Set();
+    ui.viewer = h.me === 1 ? 1 : 0; ui.screen = 'game';
+    clearSelection();
+    replayTick();
+  }
+  function replayIr(n) {
+    const v = ui.replayV;
+    if (!v) return;
+    n = Math.max(0, Math.min(v.h.actions.length, n));
+    state = JSON.parse(JSON.stringify(v.h.init));
+    for (let i = 0; i < n; i++) E.apply(state, JSON.parse(JSON.stringify(v.h.actions[i])));
+    v.i = n; ui.played = state.replayN || 0; ui.introKey = state.seed; ui.mullAfter = null;
+    clearSelection(); render();
+  }
+  function replayPasso() {
+    const v = ui.replayV;
+    if (!v || v.i >= v.h.actions.length) { if (v) v.tocando = false; render(); return; }
+    E.apply(state, JSON.parse(JSON.stringify(v.h.actions[v.i])));
+    v.i++; ui.mullAfter = null;
+    clearSelection(); render();
+  }
+  function replayTick() {
+    const v = ui.replayV;
+    clearTimeout(ui.replayT);
+    if (!v) return;
+    if (v.tocando && !ui.playing && !ui.intro) replayPasso();
+    ui.replayT = setTimeout(replayTick, ui.playing ? 250 : 1100 / v.vel);
+  }
+  function sairReplay() {
+    clearTimeout(ui.replayT);
+    ui.replayV = null; state = null; ui.playing = null;
+    ui.screen = 'perfil'; ui.perfilTab = 'historico'; ui.perfilDe = null;
+  }
+  const replayBar = () => {
+    const v = ui.replayV;
+    if (!v) return '';
+    const n = v.h.actions.length;
+    return `<div class="replay-bar" role="toolbar" aria-label="Replay"><span class="rotulo">${icon('olho')} Replay · ${esc(v.h.eu)} × ${esc(v.h.op)}</span>
+      ${btn('rpinicio', '⏮', 'aria-label="Do começo"')}${btn('rpvolta', '◀', 'aria-label="Jogada anterior"')}${btn('rptoca', v.tocando ? '⏸' : '▶', `class="main" aria-label="${v.tocando ? 'Pausar' : 'Tocar'}"`)}${btn('rpavanca', '▶▶', 'aria-label="Próxima jogada"')}
+      ${btn('rpvel', v.vel + '×', 'aria-label="Velocidade"')}<span class="muted">${v.i}/${n}</span>${btn('rpsair', 'Sair', 'class="perigo"')}</div>`;
+  };
+
+  /* ---------- telas do perfil ---------- */
+  const PTABS = [['resumo', 'Resumo', 'user'], ['historico', 'Histórico', 'hist'], ['maestria', 'Maestria', 'crown']];
+  const MODO_NOME = { bot: 'Contra o bot', online: 'Online', local: 'Local' };
+  const dataCurta = t => { try { return new Date(t).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) + ' ' + new Date(t).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } };
+  function perfilBadge() {
+    const m = maestria();
+    return btn('perfil', `<span class="av" style="background-image:url(${avatarImg(meuAvatar())})"></span><span class="pnome"><b>${esc(myName())}</b><small>${icon('crown')} Maestria ${maestriaTotal(m)}</small></span>`, 'class="perfil-badge" aria-label="Seu perfil"');
+  }
+  function perfilScreen() {
+    const outro = ui.perfilDe, p = outro || perfilPublico(), tab = ui.perfilTab;
+    const tabs = PTABS.map(([k, t, ic]) => btn('ptab', `${icon(ic)}<span>${t}</span>`, `class="${tab === k ? 'on' : ''}" data-v="${k}" aria-current="${tab === k}"`)).join('');
+    let corpo = '';
+    if (tab === 'resumo') {
+      const carta = p.carta ? `<img src="${IMG_FULL[p.carta]}" alt="${esc(C[p.carta].name)}">` : '<span class="vazio">Nenhuma carta</span>';
+      const deck = p.deck ? `<span class="capa" style="background-image:url(${avatarImg(p.deck.capa)})"></span><b>${esc(p.deck.nome)}</b><small>${esc(p.deck.regioes)}</small>` : '<span class="vazio">Nenhum deck</span>';
+      const hero = p.heroi ? `<span class="capa" style="background-image:url(${avatarImg(p.heroi)})"></span><b>${esc(C[p.heroi].name.split(',')[0])}</b>` : '';
+      corpo = `<div class="presumo"><div class="pcol">
+          <h2 class="pnomeg">${esc(p.nome)}</h2>
+          <div class="avatar-grande" style="background-image:url(${avatarImg(p.avatar)})"></div>
+          ${outro ? '' : btn('pickavatar', `${icon('capa')} Trocar foto`)}
+          <div class="pbox fav"><h4>Deck favorito</h4><div class="favdeck">${deck}</div>${outro ? (p.deck && p.deck.code ? btn('copiadeckfav', `${icon('copy')} ${ui.copied ? 'Copiado' : 'Copiar código'}`) : '') : btn('pickdeck', 'Escolher')}</div>
+        </div>
+        <div class="pcol direita">
+          <div class="pstats"><div class="pbox num"><h4>Partidas</h4><b>${p.partidas}</b></div><div class="pbox num"><h4>Vitórias</h4><b>${p.vitorias}</b></div><div class="pbox num"><h4>Maestria total</h4><b>${maestriaTotal(p.maestria)}</b></div></div>
+          <div class="pduas"><div class="pbox fav cartafav"><h4>Carta favorita</h4><div class="cfav">${carta}</div>${outro ? '' : btn('pickcarta', 'Escolher')}</div>
+          <div class="pbox fav"><h4>Campeão da tela inicial</h4><div class="favdeck">${hero || '<span class="vazio">Sorteado</span>'}</div>${outro ? '' : btn('pickhero', 'Escolher campeão')}
+          ${outro ? '' : `<div class="opt-linha"><span>Ocultar meu histórico</span>${btn('ocultarhist', ui.perfil.ocultar ? 'Oculto' : 'Visível', `class="chave ${ui.perfil.ocultar ? 'on' : ''}" role="switch" aria-checked="${ui.perfil.ocultar}"`)}</div><small class="muted">Amigos e oponentes veem seu perfil; o histórico só se estiver visível.</small>`}</div></div>
+        </div></div>`;
+    } else if (tab === 'historico') {
+      const hs = outro ? p.historico : historico().map(h => Object.assign(resumoPartida(h), { id: h.id }));
+      if (!hs) corpo = `<div class="pvazio">${icon('lock')}<p>${esc(p.nome)} ocultou o histórico.</p></div>`;
+      else if (!hs.length) corpo = `<div class="pvazio"><p>Nenhuma partida ainda.</p></div>`;
+      else corpo = `<div class="phist">${hs.map(h => `<div class="partida ${h.res}">
+          <span class="resultado">${h.res === 'vitoria' ? 'Vitória' : h.res === 'empate' ? 'Empate' : 'Derrota'}</span>
+          <div class="lados"><span class="mini">${h.campeoes.map(id => `<img src="${avatarImg(id)}" alt="${esc(C[id].name)}">`).join('')}</span><span class="vs">×</span>
+          <span class="av" style="background-image:url(${avatarImg(h.opAvatar || h.opCampeoes[0])})"></span><span class="grow"><b>${esc(h.op)}</b><small>${MODO_NOME[h.modo] || ''}${h.nivel ? ' · ' + esc(h.nivel) : ''} · ${h.rodadas} rodada${h.rodadas === 1 ? '' : 's'} · ${dataCurta(h.data)}</small></span>
+          <span class="mini">${h.opCampeoes.map(id => `<img src="${avatarImg(id)}" alt="${esc(C[id].name)}">`).join('')}</span></div>
+          ${!outro && h.replay ? btn('replay', `▶ Replay`, `data-id="${h.id}"`) : ''}</div>`).join('')}</div>`;
+    } else {
+      const m = p.maestria || {};
+      const ids = CAMPEOES().sort((a, b) => (m[b] || 0) - (m[a] || 0) || C[a].name.localeCompare(C[b].name));
+      corpo = `<div class="pmaestria">${ids.map(id => {
+        const pts = m[id] || 0, n = nivelDe(pts), prox = MAESTRIA[n + 1], ini = MAESTRIA[n][1];
+        const pct = prox ? Math.round((pts - ini) / (prox[1] - ini) * 100) : 100;
+        return `<div class="mcamp nv${n}"><div class="mart" style="background-image:url(${avatarImg(id)})"><span class="mnome">${esc(C[id].name.split(',')[0])}</span><span class="mselo">${MAESTRIA[n][0]}</span></div>
+          <div class="mbarra"><i style="width:${pct}%"></i></div><small>${pts.toLocaleString('pt-BR')} PM${prox ? ` · ${prox[0]} em ${(prox[1] - pts).toLocaleString('pt-BR')}` : ' · nível máximo'}</small></div>`;
+      }).join('')}</div><p class="muted centro-txt">Pontos de Maestria (PM) a cada partida contra o bot ou online, para os campeões do seu deck: vitória ${PONTOS.vitoria}, empate ${PONTOS.empate}, derrota ${PONTOS.derrota}. Níveis: ${MAESTRIA.map(x => x[0]).join(', ')}.</p>`;
+    }
+    const body = `<div class="perfil-tela"><nav class="ptabs" aria-label="Perfil">${tabs}</nav><div class="pcorpo">${corpo}</div>${btn('fechaperfil', '✕', 'class="pfechar" aria-label="Fechar perfil"')}</div>`;
+    return `<main class="lor perfil-main">${body}</main>` + (ui.perfilPick ? perfilPickView() : '');
+  }
+  function perfilPickView() {
+    const k = ui.perfilPick;
+    if (k === 'avatar') {
+      const ids = Object.keys(IMG_ART).filter(id => C[id]).sort((a, b) => (C[b].type === 'campeao') - (C[a].type === 'campeao') || C[a].name.localeCompare(C[b].name));
+      return overlay(`<h2>Foto de perfil</h2><div class="avgrid">${ids.map(id => btn('setavatar', `<span style="background-image:url(${IMG_ART[id]})"></span>`, `class="${meuAvatar() === id ? 'on' : ''}" data-id="${id}" aria-label="${esc(C[id].name)}"`)).join('')}</div>
+        <div class="row center">${btn('setavatar', 'Usar o campeão da tela inicial', 'data-id=""')}${btn('closepick', 'Fechar')}</div>`, 'tela', 'wide moldurada');
+    }
+    if (k === 'carta') {
+      const ids = Object.keys(C).filter(id => IMG_FULL[id] && !/_tf$/.test(id)).sort((a, b) => C[a].cost - C[b].cost || C[a].name.localeCompare(C[b].name));
+      return overlay(`<h2>Carta favorita</h2><div class="deckgrid">${ids.map(id => btn('setcarta', img(id), `class="img-btn ${ui.perfil.carta === id ? 'on' : ''}" data-id="${id}"`)).join('')}</div>
+        <div class="row center">${ui.perfil.carta ? btn('setcarta', 'Nenhuma', 'data-id=""') : ''}${btn('closepick', 'Fechar')}</div>`, 'tela', 'wide moldurada');
+    }
+    const decks = ui.lib.map(l => ['lib:' + l.id, l]).concat(E.PRESETS.map(p => ['preset:' + p.id, p]));
+    return overlay(`<h2>Deck favorito</h2><div class="favlista">${decks.map(([key, d]) => btn('setdeckfav', `${capa(d.cards, key)}<span class="grow"><b>${esc(d.name)}</b><small class="muted">${E.regionsOf(d.cards).join(' e ')}</small></span>`, `class="${ui.perfil.deck === key ? 'on' : ''}" data-id="${esc(key)}"`)).join('')}</div>
+      <div class="row center">${ui.perfil.deck ? btn('setdeckfav', 'Nenhum', 'data-id=""') : ''}${btn('closepick', 'Fechar')}</div>`, 'tela', 'wide moldurada');
+  }
+  function verPerfil(p) { ui.perfilDe = perfilLimpo(p); if (!ui.perfilDe) return; ui.perfilTab = 'resumo'; ui.perfilDeVolta = { screen: ui.screen }; ui.amigosOpen = false; ui.screen = 'perfil'; }
+
+  Object.assign(handlers, {
+    perfil: () => { ui.perfilDe = null; ui.perfilTab = 'resumo'; ui.perfilDeVolta = null; ui.screen = 'perfil'; ui.settings = false; },
+    ptab: d => { ui.perfilTab = d.v; },
+    fechaperfil: () => { const v = ui.perfilDeVolta; ui.perfilDe = null; ui.perfilPick = null; ui.screen = v && v.screen === 'room' && ui.net ? 'room' : 'home'; ui.perfilDeVolta = null; },
+    pickavatar: () => { ui.perfilPick = 'avatar'; },
+    pickcarta: () => { ui.perfilPick = 'carta'; },
+    pickdeck: () => { ui.perfilPick = 'deck'; },
+    closepick: () => { ui.perfilPick = null; },
+    setavatar: d => { ui.perfil.avatar = d.id && IMG_ART[d.id] ? d.id : null; salvaPerfil(); ui.perfilPick = null; },
+    setcarta: d => { ui.perfil.carta = d.id && C[d.id] ? d.id : null; salvaPerfil(); ui.perfilPick = null; },
+    setdeckfav: d => { ui.perfil.deck = d.id || null; salvaPerfil(); ui.perfilPick = null; },
+    ocultarhist: () => { ui.perfil.ocultar = !ui.perfil.ocultar; salvaPerfil(); },
+    copiadeckfav: () => { const d = ui.perfilDe && ui.perfilDe.deck; if (d && d.code) navigator.clipboard?.writeText(d.code).then(() => { ui.copied = true; render(); }, () => {}); },
+    replay: d => abreReplay(d.id),
+    rpinicio: () => { ui.replayV.tocando = false; replayIr(0); },
+    rpvolta: () => { ui.replayV.tocando = false; replayIr(ui.replayV.i - 1); },
+    rpavanca: () => { ui.replayV.tocando = false; if (ui.playing) ui.playing.skip = true; replayPasso(); },
+    rptoca: () => { const v = ui.replayV; if (v.i >= v.h.actions.length) replayIr(0); v.tocando = !v.tocando; },
+    rpvel: () => { const v = ui.replayV; v.vel = v.vel === 1 ? 2 : v.vel === 2 ? 4 : 1; },
+    rpsair: () => sairReplay(),
+    verperfilop: () => { const p = ui.net && ui.net.peer && ui.net.peer.perfil; if (p) verPerfil(p); }
+  });
+
   /* ---------- amigos ----------
      Sem servidor: cada jogador escuta no seu código de amigo (Net.amigos). A lista fica neste aparelho
      (store 'amigos': {cod, nome, estado: 'amigo' | 'enviado' | 'recebido'}); online é quem respondeu na última sondagem. */
@@ -2532,6 +2763,8 @@
         if (m.ok) n.desafio.estado = 'aceito';
         else desafioFalhou(`${n.desafio.nome} recusou o desafio.`);
       }
+    } else if (m.t === 'perfil') {
+      r = a && a.estado === 'amigo' ? { t: 'perfil', p: perfilPublico() } : { t: 'perfil', erro: 'Só amigos veem o perfil.' };
     } else if (m.t === 'quem') {
       /* alguém me procurou pelo e-mail: respondo com o meu código */
       r = { t: 'quem', cod: meuCod };
@@ -2632,7 +2865,7 @@
       let acoes;
       if (ui.amigoDel === a.cod) acoes = `<span class="muted">Remover?</span>${btn('amigorem', 'Sim', `data-cod="${a.cod}"`)}${btn('amigodelno', 'Não')}`;
       else if (a.estado === 'recebido') acoes = `${btn('amigosim', 'Aceitar', `class="main" data-cod="${a.cod}"`)}${btn('amigonao', 'Recusar', `data-cod="${a.cod}"`)}`;
-      else acoes = `${a.estado === 'amigo' && o && o.on && o.sala && o.v === BUILD && !ocupado() ? btn('assistiramigo', `${icon('olho')} Assistir`, `data-cod="${a.cod}"`) : ''}${a.estado === 'amigo' && !(o && o.ocupado) ? btn('desafiar', `${icon('jogar')} Desafiar`, `class="main" data-cod="${a.cod}" ${pode ? '' : 'disabled'}`) : ''}${btn('amigodel', icon('lixo'), `class="icobtn mini" data-cod="${a.cod}" aria-label="Remover ${esc(a.nome)}"`)}`;
+      else acoes = `${a.estado === 'amigo' && o && o.on && o.sala && o.v === BUILD && !ocupado() ? btn('assistiramigo', `${icon('olho')} Assistir`, `data-cod="${a.cod}"`) : ''}${a.estado === 'amigo' && !(o && o.ocupado) ? btn('desafiar', `${icon('jogar')} Desafiar`, `class="main" data-cod="${a.cod}" ${pode ? '' : 'disabled'}`) : ''}${a.estado === 'amigo' && o && o.on ? btn('perfilamigo', icon('user'), `class="icobtn mini" data-cod="${a.cod}" aria-label="Perfil de ${esc(a.nome)}"`) : ''}${btn('amigodel', icon('lixo'), `class="icobtn mini" data-cod="${a.cod}" aria-label="Remover ${esc(a.nome)}"`)}`;
       return `<div class="amigo st-${k}"><span class="ponto" aria-hidden="true"></span><div class="grow"><b>${esc(a.nome)}</b><small>${esc(txt)} · <span class="cod">${a.email ? esc(a.email) : a.cod}</span></small></div><div class="row">${acoes}</div></div>`;
     }).join('');
     const rede = !ui.redeAmigos ? 'Os amigos precisam de internet.' : ui.redeAmigosEstado === 'outra' ? 'O jogo está aberto em outra aba ou janela: os amigos veem você online por lá.' : ui.redeAmigosEstado === 'erro' ? 'Sem conexão agora. Tentando de novo…' : '';
@@ -2699,6 +2932,14 @@
     amigodelno: () => { ui.amigoDel = null; },
     amigorem: d => { const a = amigoDe(d.cod); ui.amigoDel = null; if (!a) return; tiraAmigo(a.cod); envia(a.cod, { t: a.estado === 'recebido' ? 'recusado' : 'removido' }); },
     desafiar: d => desafiar(d.cod),
+    perfilamigo: d => {
+      const a = amigoDe(d.cod);
+      if (!a) return;
+      envia(a.cod, { t: 'perfil' }, r => {
+        if (!r || !r.p) { ui.amigoAviso = r && r.erro ? String(r.erro) : `${a.nome} não está online.`; redraw(); return; }
+        verPerfil(r.p); redraw();
+      });
+    },
     salvaemail: () => {
       const e = ui.emailCampo.trim();
       ui.emailAberto = true;
@@ -2731,9 +2972,10 @@
 
   /* Voltar (botão do Android ou Esc no computador): fecha o que estiver aberto, um passo de cada vez.
      Devolve false quando não há nada a fechar na tela inicial (o aplicativo então vai para segundo plano). */
-  const OPEN = [['amigoAviso', ''], ['amigosOpen', false], ['notas', false], ['zoom', null], ['foeOpen', false], ['handOpen', false], ['leaveAsk', null], ['delAsk', null], ['settings', false], ['contaOpen', false],
+  const OPEN = [['perfilPick', null], ['amigoAviso', ''], ['amigosOpen', false], ['notas', false], ['zoom', null], ['foeOpen', false], ['handOpen', false], ['leaveAsk', null], ['delAsk', null], ['settings', false], ['contaOpen', false],
     ['musicOpen', false], ['histOpen', false], ['logOpen', false], ['rules', false], ['heroPick', false], ['coverFor', false], ['libOpen', null], ['showFilters', false], ['quit', false]];
   function back() {
+    if (ui.replayV && !OPEN.some(([k]) => ui[k])) { sairReplay(); render(); return true; }
     if (ui.playing || ui.intro) return true;
     const open = OPEN.find(([k]) => ui[k]);
     if (ui.desafioIn) handlers.desafionao();
@@ -2742,6 +2984,7 @@
     else if (ui.screen === 'game') { if (!state || state.prompt || ui.targeting) return true; ui.quit = true; }
     else if (ui.screen === 'deck') handlers.canceldeck();
     else if (ui.screen === 'rooms') ui.screen = 'home';
+    else if (ui.screen === 'perfil') handlers.fechaperfil();
     else if (ui.screen === 'room') ui.leaveAsk = 'jogar';
     else if (ui.tab !== 'inicio') { ui.tab = 'inicio'; ui.mode = null; }
     else return false;
