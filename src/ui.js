@@ -901,12 +901,13 @@
 
   function hand() {
     const me = ui.viewer;
-    const cards = state.players[me].hand.map(c => {
+    const list = state.players[me].hand;
+    const cards = list.map((c, i) => {
       const ok = myTurn() && E.canPlay(state, me, c.uid).ok;
       const cost = E.costOf(c);
-      return `<div class="hcard ${ok ? 'on' : 'off'} ${elClass(c.id)} ${C[c.id].fleeting ? 'fugaz' : ''}">${btn('hand', img(c.id), `class="img-btn" data-uid="${c.uid}"`)}<span class="cost ${cost < C[c.id].cost ? 'low' : ''}">${cost}</span></div>`;
+      return `<div class="hcard ${ok ? 'on' : 'off'} ${elClass(c.id)} ${C[c.id].fleeting ? 'fugaz' : ''}" style="--i:${i}">${btn('hand', img(c.id), `class="img-btn" data-uid="${c.uid}"`)}<span class="cost ${cost < C[c.id].cost ? 'low' : ''}">${cost}</span></div>`;
     }).join('');
-    return `<div class="hand" aria-label="Sua mão">${cards || '<span class="muted">Mão vazia.</span>'}</div>`;
+    return `<div class="hand" style="--n:${list.length}" aria-label="Sua mão">${cards || '<span class="muted">Mão vazia.</span>'}</div>`;
   }
 
   /* a mão do oponente: só a ponta das costas das cartas aparecendo no alto da mesa, dá para contar */

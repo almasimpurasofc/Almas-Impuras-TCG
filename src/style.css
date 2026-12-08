@@ -991,3 +991,42 @@ input[type=email],input[type=password]{width:100%;font:600 15px var(--body);back
 .topo .icobtn{padding:clamp(8px,1.6vh,14px) clamp(10px,2vh,18px)}
 .topo .ico,.topo .icobtn .ico{width:clamp(22px,4.2vh,34px);height:clamp(22px,4.2vh,34px)}
 .topo .icobtn{font-size:clamp(13px,2.4vh,18px)}
+
+/* ---- como no Legends of Runeterra: minha mão em leque no canto de baixo à direita,
+   a do oponente no canto de cima à esquerda; o campo fica livre em cima e embaixo ---- */
+@media (orientation:landscape) and (min-width:600px){
+  .mesa{position:relative;
+    --uh:clamp(56px,min(calc((var(--bh) - 40px) / 3.95),calc((var(--bw) - 60px) / 7.6)),230px);
+    --hc:clamp(72px,calc(var(--uh) * 1.02),240px);
+    grid-template-rows:calc(var(--uh) + 10px) minmax(0,1fr) calc(var(--uh) + 10px);
+    grid-template-areas:"inimigo banco-i topo" "inimigo arena acoes" "meu banco-m ."}
+  /* minha mão */
+  .mesa>.hand{--step:min(calc(var(--hc) * .4),calc((44vw - var(--hc)) / max(1,var(--n) - 1)));
+    position:absolute;right:calc(var(--uh) * .15);bottom:0;height:0;width:calc(var(--hc) + (var(--n) - 1) * var(--step));
+    display:block;margin:0;padding:0;overflow:visible;z-index:7}
+  .mesa .hcard{position:absolute;left:calc(var(--i) * var(--step));bottom:calc(var(--hc) * -.8);width:var(--hc);margin:0;
+    transform-origin:50% 130%;transform:rotate(calc((var(--i) - (var(--n) - 1) / 2) * 4deg));transition:transform .18s,bottom .18s}
+  .mesa .hcard:first-child{margin:0}
+  .mesa .hcard.on:hover,.mesa .hcard.off:hover,.mesa .hcard.erguida,.mesa .hcard:focus-within{bottom:calc(var(--hc) * .05);transform:rotate(0) scale(1.25);transform-origin:50% 100%;z-index:9}
+  .mesa>.hand>.muted{position:absolute;right:0;bottom:8px;white-space:nowrap}
+  .mesa>.bench.mine{margin-right:calc(var(--hc) * 1.1)}
+  /* mão do oponente: costas no alto, sobre o painel dele */
+  .mesa>.foehand{position:absolute;left:calc(var(--uh) * .1);top:0;justify-content:flex-start;width:calc(var(--uh) * 1.5);height:calc(var(--uh) * .3);z-index:4}
+  .mesa>.foehand.aberta{height:calc(var(--uh) * .85)}
+  .mesa>.foehand i{width:calc(var(--uh) * .46);height:calc(var(--uh) * .64);margin-left:calc(var(--uh) * -.26)}
+  .mesa>.hud:not(.mine){padding-top:calc(var(--uh) * .34)}
+  .mesa>.bench:not(.mine){padding-top:3px}
+  /* ações no meio, na altura da linha central */
+  .mesa>.actions{align-self:center}
+}
+@media (orientation:landscape) and (min-width:600px){
+  .mesa{grid-template-rows:calc(var(--uh) + 10px) minmax(0,1fr) minmax(0,1fr) calc(var(--uh) + 10px);
+    grid-template-areas:"inimigo banco-i topo" "inimigo arena acoes" "meu arena acoes" "meu banco-m ."}
+  .mesa>.hand,.mesa>.foehand{grid-area:auto}
+  .mesa .hcard{bottom:calc(var(--hc) * -.66)}
+}
+@media (orientation:landscape) and (min-width:600px){
+  .mesa>.bench.mine,.mesa>.bench:not(.mine){margin-right:calc(var(--hc) * 1.1)}
+  .mesa>.arena{padding-right:calc(var(--hc) * 1.1 + 3px)}
+  .mesa>.arena .ticker{right:calc(var(--hc) * 1.1)}
+}
