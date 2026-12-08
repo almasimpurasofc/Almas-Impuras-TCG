@@ -1039,10 +1039,16 @@
   const sideOf = (p, cls) => {
     const pl = state.players[p], me = p === (solo() === null ? 0 : solo());
     const face = me ? `<img src="arte/${heroNow()[0]}-p.jpg" alt="">` : '';
-    return `<div class="lado ${cls}"><div class="faixa"><span class="retrato">${face}</span><h3>${esc(pl.name)}</h3>
+    const art = ui.intro && ui.intro.art && ui.intro.art[p];
+    return `<div class="lado ${cls}" ${art ? `style="--arte:url(arte/${art}.jpg)"` : ''}><div class="faixa"><span class="retrato">${face}</span><h3>${esc(pl.name)}</h3>
       <div class="champs">${champsOf(p).map(id => `<img src="${IMG_FULL[id]}" alt="${esc(C[id].short)}">`).join('')}</div>
       <div class="regs">${regionsFor(p).map(r => `<span>${esc(r)}</span>`).join('')}</div></div></div>`;
   };
+  /* arte de fundo do VS: um campeão do deck de cada jogador, sorteado quando há mais de um */
+  function vsArt(p) {
+    const ids = champsOf(p).filter(id => HEROES.some(h => h[0] === id));
+    return ids.length ? ids[Math.floor(Math.random() * ids.length)] : null;
+  }
   function introView() {
     const it = ui.intro, age = Math.max(0, Math.round((Date.now() - it.t0) / 1000));
     if (it.stage === 'load') {
@@ -1409,7 +1415,7 @@
     else if (ui.screen === 'rooms') out = roomsScreen();
     else {
       /* partida nova: carregamento, VS e entrada na arena antes da troca de cartas */
-      if (state.phase === 'mulligan' && state.round === 0 && ui.introKey !== state.seed) { ui.introKey = state.seed; ui.intro = { stage: 'load', t0: Date.now() }; clearTimeout(ui.introT); ui.introT = setTimeout(introTick, 1000); }
+      if (state.phase === 'mulligan' && state.round === 0 && ui.introKey !== state.seed) { ui.introKey = state.seed; ui.intro = { stage: 'load', t0: Date.now(), art: [0, 1].map(vsArt) }; clearTimeout(ui.introT); ui.introT = setTimeout(introTick, 1000); }
       if (ui.intro && state.phase === 'over') ui.intro = null;
       if (ui.intro && ui.intro.stage !== 'arena') out = introView();
       else if (ui.covered && state.phase !== 'over') out = cover();
