@@ -2069,3 +2069,21 @@ body.leve .desafio-in .selo,body.leve .amigo.st-procura .ponto{animation:none}
 .infosala.desafio-sala .rotulo{display:flex;align-items:center;gap:6px}
 .infosala.desafio-sala .rotulo svg{width:18px;height:18px}
 .desafio-in .row{margin-top:4px;gap:12px}
+.amigos-box .addamigo input{text-transform:none;letter-spacing:.04em}
+.amigos-box .meuemail{margin:0 0 10px;padding:8px 12px;border-radius:9px;background:rgba(0,0,0,.2);border:1px solid rgba(214,171,92,.18)}
+.amigos-box .meuemail summary{cursor:pointer;font-size:14px;color:#e9d7b0}
+.amigos-box .meuemail .row{display:flex;gap:8px;margin:8px 0 6px}
+.amigos-box .meuemail input{flex:1;min-width:0}
+.amigos-box .meuemail small{display:block;font-size:12px;line-height:1.35}
+/* assistir */
+.assistir-espera{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:40px 20px}
+.assistir-espera .selo{display:grid;place-items:center;width:72px;height:72px;border-radius:50%;color:#f3d58c;background:radial-gradient(circle,#5a0f17,#220508);border:2px solid #d6ab5c}
+.assistir-espera .selo svg{width:40px;height:40px}
+.assistir-espera b{font:400 26px var(--title,serif);color:#f3d58c}
+.assistindo{color:#f3d58c;white-space:nowrap}
+.assistindo svg{width:1em;height:1em;vertical-align:-2px}
+.plateia-op{margin-top:10px;gap:10px;align-items:center}
+.plateia-op .chip svg{width:16px;height:16px;vertical-align:-3px}
+.amigo .row button svg{width:15px;height:15px;vertical-align:-2px}
+.selo-assistir{position:absolute;top:4px;left:50%;transform:translateX(-50%);z-index:30;display:flex;align-items:center;gap:6px;padding:3px 12px;border-radius:99px;font:600 12px/1.4 var(--body);color:#f3d58c;background:rgba(20,4,8,.82);border:1px solid rgba(214,171,92,.55);pointer-events:none;white-space:nowrap}
+.selo-assistir svg{width:15px;height:15px}

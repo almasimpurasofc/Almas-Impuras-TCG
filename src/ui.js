@@ -67,6 +67,7 @@
     jogar: '<path d="M2.5 2.5l4 .6 9.2 9.2-3.4 3.4-9.2-9.2zM21.5 2.5l-4 .6-9.2 9.2 3.4 3.4 9.2-9.2z"/><path d="M12.6 17.8l5.2-5.2 1.5 1.5-5.2 5.2zM11.4 17.8 6.2 12.6l-1.5 1.5 5.2 5.2z"/><path d="M16.7 18.6l1.9-1.9 2.6 2.6-1.9 1.9zM7.3 18.6l-1.9-1.9-2.6 2.6 1.9 1.9z"/>',
     note: '<path d="M7.3 2.5C5 5.7 5.2 10.6 8.4 13.9V17.5H6.5v3.6h11v-3.6h-1.9v-3.6c3.2-3.3 3.4-8.2 1.1-11.4l-2 1.1c1.4 2.4 1.3 5.6-.7 7.8V4.4h-4v6.9c-2-2.2-2.1-5.4-.7-7.8z"/><path d="M11 6v9M13 6v9" stroke="#1a0509" stroke-width=".9"/><path d="M8.4 17.5h7.2v1.2H8.4z" fill="#1a0509" fill-opacity=".6"/>',
     gear: '<path fill-rule="evenodd" d="M10.4 1.5h3.2l.5 2.6 1.9.8 2.2-1.5 2.3 2.3-1.5 2.2.8 1.9 2.6.5v3.2l-2.6.5-.8 1.9 1.5 2.2-2.3 2.3-2.2-1.5-1.9.8-.5 2.6h-3.2l-.5-2.6-1.9-.8-2.2 1.5-2.3-2.3 1.5-2.2-.8-1.9-2.6-.5v-3.2l2.6-.5.8-1.9-1.5-2.2 2.3-2.3 2.2 1.5 1.9-.8zM12 7.6a4.4 4.4 0 100 8.8 4.4 4.4 0 000-8.8z"/><path d="M12 9.6l2.1 2.4-2.1 2.4-2.1-2.4z"/>',
+    olho: '<path d="M12 4.5C6.6 4.5 2.6 8.4 1 12c1.6 3.6 5.6 7.5 11 7.5s9.4-3.9 11-7.5c-1.6-3.6-5.6-7.5-11-7.5zm0 12.3a4.8 4.8 0 110-9.6 4.8 4.8 0 010 9.6z"/><circle cx="12" cy="12" r="2.6"/>',
     amigos: '<g opacity=".55"><circle cx="16.6" cy="7" r="3.4"/><path d="M11.4 13.6c1.3-1.4 3.1-2.2 5.2-2.2 3.9 0 6.9 2.9 6.9 6.8v1.3h-6.2c-.4-2.4-2.2-4.6-5.9-5.9z"/></g><circle cx="8.6" cy="8.2" r="4"/><path d="M.6 20.9c0-4.5 3.6-7.8 8-7.8s8 3.3 8 7.8v1.2H.6z"/><path d="M8.6 15.2l1.1 2.2 2.4.3-1.7 1.7.4 2.4-2.2-1.1-2.2 1.1.4-2.4-1.7-1.7 2.4-.3z" fill="#1a0509"/>',
     user: '<path d="M12 1.8c-4.4 0-7.2 3.3-7.2 7.6v6.3l2.2 3.4h10l2.2-3.4V9.4c0-4.3-2.8-7.6-7.2-7.6z"/><path d="M7.4 10.1h9.2v1.7H7.4zM11.15 11.8h1.7v5h-1.7z" fill="#1a0509"/><path d="M12 1.8c1.8-1.2 4.2-1.2 5.6.3-1.6 0-3 .5-4 1.6z"/><path d="M6 21.5h12v1.5H6z"/>',
     hist: '<path d="M2.5 4.6c3.3-1.2 6.4-1 9 1v15.2c-2.6-1.6-5.7-1.8-9-.6zM21.5 4.6c-3.3-1.2-6.4-1-9 1v15.2c2.6-1.6 5.7-1.8 9-.6z"/><path d="M4.5 8.2c1.9-.4 3.6-.3 5.1.4M4.5 11.2c1.9-.4 3.6-.3 5.1.4M4.5 14.2c1.9-.4 3.6-.3 5.1.4M19.5 8.2c-1.9-.4-3.6-.3-5.1.4M19.5 11.2c-1.9-.4-3.6-.3-5.1.4" stroke="#1a0509" stroke-width="1" fill="none" stroke-linecap="round"/>',
@@ -100,7 +101,7 @@
     if (actor !== ui.viewer) { clearSelection(); ui.viewer = actor; ui.covered = ui.hide; }
   }
 
-  const myTurn = () => !ui.playing && (ui.bot ? !!state && E.whoActs(state) === 0 : !ui.net || (state && (state.phase === 'mulligan' && !state.prompt ? !state.players[ui.net.me].mulliganDone : E.whoActs(state) === ui.net.me) && ui.net.status === 'on' && !ui.net.waiting));
+  const myTurn = () => !ui.playing && !(ui.net && ui.net.espectador) && (ui.bot ? !!state && E.whoActs(state) === 0 : !ui.net || (state && (state.phase === 'mulligan' && !state.prompt ? !state.players[ui.net.me].mulliganDone : E.whoActs(state) === ui.net.me) && ui.net.status === 'on' && !ui.net.waiting));
 
   function send(action) {
     if (ui.net) { sendOnline(action); return; }
@@ -163,8 +164,19 @@
 
   const pushState = () => {
     const n = ui.net;
-    if (state) n.session.send({ t: 'state', state: E.viewFor(state, 1), clock: n.clock ? { left: n.clock.end - Date.now(), total: n.clock.total } : null });
+    if (!state) return;
+    const clock = n.clock ? { left: n.clock.end - Date.now(), total: n.clock.total } : null;
+    n.session.send({ t: 'state', state: E.viewFor(state, 1), clock });
+    for (const w of n.session.watchers()) sendWatch(w);
   };
+  /* espectador: vê a mesa pelo lado escolhido (a mão daquele jogador; a do outro, de costas) */
+  function sendWatch(c) {
+    const n = ui.net;
+    if (!n || n.me !== 0) return;
+    if (!state) { n.session.sendTo(c, { t: 'espera', host: myName(), guest: n.peer ? n.guestName : '' }); return; }
+    n.session.sendTo(c, { t: 'state', state: E.viewFor(state, c.watch.lado === 1 ? 1 : 0), clock: n.clock ? { left: n.clock.end - Date.now(), total: n.clock.total } : null });
+  }
+  const plateia = () => ui.net && ui.net.me === 0 && ui.net.session ? ui.net.session.watchers().length : 0;
 
   /* ---------- tempo de cada vez (só online; quem hospeda a sala decide) ----------
      Troca da mão inicial: 50 s para os dois ao mesmo tempo. Primeira vez da partida: 45 s; depois, 35 s.
@@ -277,7 +289,14 @@
     n.name = saved && saved.name || (ui.roomName || '').trim().slice(0, 24) || 'Sala de ' + myName();
     n.pass = desafio ? desafio.senha : saved && saved.pass || (ui.roomPass || '').trim().slice(0, 16);
     if (desafio) n.name = 'Desafio de ' + myName();
-    n.pub = window.Net.publish(BUILD, () => ui.net === n && !state && !n.peer && !n.desafio ? { code: n.code, name: n.name, host: myName(), lock: !!n.pass } : null);
+    n.assistir = store.get('assistir', true);
+    n.pub = window.Net.publish(BUILD, () => {
+      if (ui.net !== n || n.desafio) return null;
+      if (!state && !n.peer) return { code: n.code, name: n.name, host: myName(), lock: !!n.pass };
+      /* partida em andamento: aparece para quem quiser assistir */
+      if (state && n.assistir && state.phase !== 'over' && n.status === 'on') return { code: n.code, name: n.name, host: `${myName()} × ${n.guestName}`, lock: !!n.pass, jogo: true };
+      return null;
+    });
     n.session = window.Net.session('host', n.code, {
       status: s => { n.status = s; n.sent = ''; if (s !== 'on') { clearTimeout(n.clockTimer); n.clock = null; n.ready = false; if (n.peer) n.peer.ready = false; } render(); },
       hello: m => {
@@ -304,7 +323,37 @@
         if (res.ok) refresh(E.whoActs(state) === 0);
         else { n.session.send({ t: 'rejected', msg: res.error }); pushState(); }
       },
-      refused: () => {}
+      refused: () => {},
+      watch: m => {
+        if (m.v !== BUILD) return 'As versões do jogo são diferentes. Atualize o jogo para assistir.';
+        if (!n.assistir) return 'Esta sala não aceita espectadores.';
+        if (n.pass && String(m.pass || '') !== n.pass) return 'Senha incorreta.';
+        return null;
+      },
+      watched: c => { sendWatch(c); if (ui.screen !== 'game' || !ui.playing) render(); },
+      unwatched: () => { if (!ui.playing) render(); }
+    });
+    render();
+  }
+
+  /* assistir: entra na sala como espectador, sem jogar (lado: de quem é a mão que aparece) */
+  function watchRoom(code, pass, lado, quem) {
+    leaveNet();
+    const n = ui.net = { me: lado === 1 ? 1 : 0, code, pass: pass || '', status: 'connecting', waiting: false, ready: false, peer: null, clock: null, espectador: true, quem: quem || '' };
+    state = null; clearSelection(); ui.notice = ''; ui.screen = 'room'; ui.viewer = n.me; ui.covered = false;
+    ui.amigosOpen = false; ui.settings = false;
+    n.session = window.Net.session('guest', code, {
+      status: s => { n.status = s; if (!ui.playing) render(); },
+      helloMsg: () => ({ t: 'hello', watch: true, v: BUILD, name: myName(), pass: n.pass, lado: n.me }),
+      message: m => {
+        if (m.t === 'espera') { n.peer = { host: String(m.host || ''), guest: String(m.guest || '') }; if (!state) render(); return; }
+        if (m.t !== 'state' || !m.state) return;
+        n.clock = m.clock ? { end: Date.now() + (+m.clock.left || 0), total: +m.clock.total || 35 } : null;
+        const changed = !state || state.logCount !== m.state.logCount;
+        state = m.state; ui.screen = 'game';
+        refresh(changed);
+      },
+      refused: msg => { leaveNet(); ui.screen = 'home'; ui.amigoAviso = msg; render(); }
     });
     render();
   }
@@ -388,6 +437,13 @@
 
   /* sala: os dois lugares lado a lado; a vaga do oponente fica aberta até ele entrar */
   function lobby() {
+    if (ui.net.espectador) {
+      const n = ui.net, pr = n.peer;
+      return `<div class="barra"><h3>Assistir</h3>${btn('home', `${icon('back')} Sair`)}</div>
+        <div class="assistir-espera"><span class="selo" aria-hidden="true">${icon('olho')}</span>
+        <b>${pr ? `${esc(pr.host)}${pr.guest ? ' × ' + esc(pr.guest) : ''}` : n.quem ? esc(n.quem) : 'Sala ' + esc(n.code)}</b>
+        <p class="muted">${n.status !== 'on' ? esc(STATUS[n.status] || 'Conectando…') : 'A partida ainda não começou. Ela aparece aqui assim que os dois estiverem prontos'}<span class="reticencias"></span></p></div>`;
+    }
     const n = ui.net, on = n.status === 'on' && !state, peer = on ? (n.peer || { name: '…', deckName: '…', regions: '', ready: false }) : null;
     const unread = window.Chat.unread();
     const meu = `<div class="assento ${on && n.ready ? 'pronto' : ''}"><span class="rotulo">Você${n.me === 0 ? ' · anfitrião' : ''}</span>
@@ -413,6 +469,7 @@
       ${ui.notice ? `<p role="alert" class="banner">${esc(ui.notice)}</p>` : ''}${info}
       <div class="assentos">${meu}<div class="vs-mini" aria-hidden="true">VS</div>${dele}</div>
       <div class="lobacoes">${acoes}</div>
+      ${n.me === 0 ? `<div class="row center plateia-op">${btn('assistirok', `${icon('olho')} ${n.assistir ? 'Espectadores permitidos' : 'Sem espectadores'}`, `class="chip ${n.assistir ? 'on' : ''}" aria-pressed="${!!n.assistir}"`)}${plateia() ? `<span class="muted">${plateia()} assistindo</span>` : ''}</div>` : ''}
       <p class="muted centro-txt">${on ? 'A partida começa quando os dois marcarem pronto. Trocar o baralho tira o seu pronto.' : 'Deixe esta tela aberta. Você já pode escolher e ajustar o seu deck.'}</p>`;
   }
 
@@ -423,8 +480,8 @@
     window.Net.list(BUILD, rooms => { ui.roomsBusy = false; ui.rooms = rooms; if (ui.screen === 'rooms') render(); });
   }
   function roomsScreen() {
-    const rows = (ui.rooms || []).map(r => `<div class="salacard"><span class="selo">${icon(r.lock ? 'lock' : 'open')}</span><div class="grow"><b>${esc(r.name)}</b><div class="muted">${icon('crown')} ${esc(r.host)} · ${r.lock ? 'com senha' : 'aberta'}</div></div>
-      <div class="row">${r.lock ? `<input type="password" class="grow" data-pass="${esc(r.code)}" placeholder="Senha" aria-label="Senha de ${esc(r.name)}" autocomplete="off" value="${esc(ui.passes[r.code] || '')}">` : ''}${btn('joinlisted', 'Entrar', `class="main" data-code="${esc(r.code)}"`)}</div></div>`).join('');
+    const rows = (ui.rooms || []).map(r => `<div class="salacard"><span class="selo">${icon(r.lock ? 'lock' : 'open')}</span><div class="grow"><b>${esc(r.name)}</b><div class="muted">${icon(r.jogo ? 'olho' : 'crown')} ${esc(r.host)} · ${r.jogo ? 'em partida' : r.lock ? 'com senha' : 'aberta'}${r.jogo && r.lock ? ' · com senha' : ''}</div></div>
+      <div class="row">${r.lock ? `<input type="password" class="grow" data-pass="${esc(r.code)}" placeholder="Senha" aria-label="Senha de ${esc(r.name)}" autocomplete="off" value="${esc(ui.passes[r.code] || '')}">` : ''}${r.jogo ? btn('watchlisted', `${icon('olho')} Assistir`, `class="main" data-code="${esc(r.code)}"`) : btn('joinlisted', 'Entrar', `class="main" data-code="${esc(r.code)}"`)}</div></div>`).join('');
     const body = `<div class="barra"><h3>Salas abertas</h3><div class="row">${btn('refreshrooms', 'Atualizar')}${btn('tab', `${icon('back')} Voltar`, 'data-v="jogar"')}</div></div>
       ${ui.notice ? `<p role="alert" class="banner">${esc(ui.notice)}</p>` : ''}
       <div class="salas">${ui.roomsBusy || ui.rooms === null ? '<p class="muted procurando" role="status">Procurando salas…</p>' : rows || `<div class="semsalas"><p>Nenhuma sala aberta agora.</p><p class="muted">Crie a sua ou entre com um código.</p>${btn('tab', 'Criar uma sala', 'data-v="jogar" class="main"')}</div>`}</div>`;
@@ -618,7 +675,8 @@
   /* notas de atualização (a mais nova primeiro); o ponto dourado some depois de lidas */
   const NOTAS = [
     ['Alpha 0.1.2', [
-      ['Amigos', ['Novo ícone de amigos no alto da tela inicial: cada jogador tem um código de amigo de 6 letras.', 'Adicione pelo código; o amigo aceita ou recusa o pedido.', 'Veja quem está Online, Offline ou Em partida.', 'Desafiar: o amigo vê quem o desafia e escolhe Aceitar ou Recusar; aceitando, os dois vão para uma sala fechada.']],
+      ['Amigos', ['Novo ícone de amigos no alto da tela inicial: cada jogador tem um código de amigo de 6 letras.', 'Adicione pelo código; o amigo aceita ou recusa o pedido.', 'Veja quem está Online, Offline ou Em partida.', 'Desafiar: o amigo vê quem o desafia e escolhe Aceitar ou Recusar; aceitando, os dois vão para uma sala fechada.'', 'Adicionar pelo e-mail: cadastre o seu em Amigos e seus amigos o encontram digitando o mesmo e-mail.']],
+      ['Assistir', ['Partidas em andamento aparecem em Procurar salas com o botão Assistir.', 'Assista o seu amigo: com ele Em partida online, toque em Assistir na lista de amigos.', 'Quem cria a sala escolhe se permite espectadores e vê quantos estão assistindo.']],
       ['Opções organizadas', ['As abas Geral, Vídeo, Áudio e Partida agora têm seções.', 'Windows: escolha entre Tela cheia, Tela cheia em janela e Janela, e a resolução da janela.', 'F11 entra e sai da tela cheia; Esc fica só para voltar.']],
       ['Desempenho', ['As cartas agora são arquivos separados: o jogo abre mais rápido e usa menos memória.']],
       ['Cartas', ['Transfiguração Divina: arte com o texto corrigido e a velocidade Lenta.']]
@@ -968,6 +1026,7 @@
     if (!main) {
       if (ui.playing) label = state.combat ? 'Combate' : 'Efeito';
       else if (state.phase === 'over') return '';
+      else if (ui.net && ui.net.espectador) label = 'Assistindo';
       else if (!myTurn()) label = ui.bot ? 'Turno do bot' : 'Turno do oponente';
       else if (ask) label = 'Selecionar alvo';
       else label = 'Aguarde';
@@ -1081,8 +1140,8 @@
     const me = ui.viewer, foe = 1 - me;
     const unread = ui.net ? window.Chat.unread() : 0;
     return `<div class="mesa ${state.phase === 'mulligan' ? 'mulling' : ''}"><div class="top"><img src="${IMG_ICON}" alt="" width="30" height="30"><h2>Rodada ${state.round} · vez de ${esc(state.players[ui.net ? E.whoActs(state) : me].name)}</h2>${clockBar()}
-      ${ui.net ? btn('chat', `${icon('chat')}<span class="badge" ${unread ? '' : 'hidden'}>${unread}</span>`, 'class="icobtn chatbtn" aria-label="Conversa"') : ''}${window.Fx.playlist().length ? btn('musica', icon('note'), 'class="icobtn" aria-label="Músicas"') : ''}${btn('hist', icon('hist'), `class="icobtn ${ui.histOpen ? 'on' : ''}" aria-label="Cartas jogadas" aria-pressed="${!!ui.histOpen}"`)}${btn('settings', icon('gear'), 'class="icobtn" aria-label="Configurações"')}</div>
-      ${ui.histOpen ? histPanel() : ''}${foeFan(foe)}${hud(foe)}${bench(foe)}${arena()}${bench(me)}${hud(me)}${hand()}<div class="lado-acao">${recursos(foe)}${actions()}${recursos(me)}</div></div>`;
+      ${ui.net && !ui.net.espectador ? btn('chat', `${icon('chat')}<span class="badge" ${unread ? '' : 'hidden'}>${unread}</span>`, 'class="icobtn chatbtn" aria-label="Conversa"') : ''}${window.Fx.playlist().length ? btn('musica', icon('note'), 'class="icobtn" aria-label="Músicas"') : ''}${btn('hist', icon('hist'), `class="icobtn ${ui.histOpen ? 'on' : ''}" aria-label="Cartas jogadas" aria-pressed="${!!ui.histOpen}"`)}${btn('settings', icon('gear'), 'class="icobtn" aria-label="Configurações"')}</div>
+      ${ui.net && ui.net.espectador ? `<div class="selo-assistir" role="status">${icon('olho')} Assistindo · ${esc(state.players[0].name)} × ${esc(state.players[1].name)}</div>` : plateia() ? `<div class="selo-assistir" role="status" aria-label="${plateia()} assistindo">${icon('olho')} ${plateia()}</div>` : ''}${ui.histOpen ? histPanel() : ''}${foeFan(foe)}${hud(foe)}${bench(foe)}${arena()}${bench(me)}${hud(me)}${hand()}<div class="lado-acao">${recursos(foe)}${actions()}${recursos(me)}</div></div>`;
   }
 
   /* opções: cada assunto na sua aba, cada ajuste na sua linha */
@@ -1192,7 +1251,7 @@
   }
 
   function mulligan() {
-    const after = ui.mullAfter, who = after ? after.p : ui.viewer;
+    const after = ui.mullAfter, who = after ? after.p : ui.viewer, ver = ui.net && ui.net.espectador;
     const pl = state.players[who], foe = state.players[1 - who];
     /* logo depois da troca: as novas ocupam o lugar das que voltaram ao baralho */
     let shown = pl.hand;
@@ -1209,13 +1268,13 @@
     const cards = shown.map((c, i) => {
       const out = !after && ui.mull.includes(c.uid);
       return `<div class="mcard ${out ? 'out' : ''} ${out && ui.mullBusy || ui.dealing.has(c.uid) ? 'saindo' : ''} ${deal ? 'deal' : ''}" style="--i:${i}">${btn('zoomid', img(c.id), `class="img-btn" data-id="${c.id}" data-uid="${c.uid}" aria-label="Ler ${esc(C[c.id].name)}"`)}
-        ${btn('mulltoggle', out ? 'Substituir ✓' : 'Substituir', `class="troca ${out ? 'on' : ''}" data-uid="${c.uid}" aria-pressed="${out}"`)}</div>`;
+        ${ver ? '' : btn('mulltoggle', out ? 'Substituir ✓' : 'Substituir', `class="troca ${out ? 'on' : ''}" data-uid="${c.uid}" aria-pressed="${out}"`)}</div>`;
     }).join('');
     const backs = Array.from({ length: foe.hand.length }, () => `<i style="background-image:url(${IMG_BACK})"></i>`).join('');
     return overlay(`<div class="mulltela"><div class="mfoe" aria-label="Mão de ${esc(foe.name)}: ${foe.hand.length} cartas">${backs}</div>
-      <h2>Mão inicial</h2><p class="sub">${esc(pl.name)}: escolha cartas para substituir. Toque na carta para ler.</p>${clockBar()}
+      <h2>Mão inicial</h2><p class="sub">${ver ? `${esc(pl.name)} está escolhendo as cartas para substituir.` : `${esc(pl.name)}: escolha cartas para substituir. Toque na carta para ler.`}</p>${clockBar()}
       <div class="mrow">${cards}</div></div>
-      ${after ? '' : btn('mulligan', ui.mull.length ? `Trocar ${ui.mull.length}` : 'OK', 'class="main okbtn"')}`, 'mulligano');
+      ${after || ver ? '' : btn('mulligan', ui.mull.length ? `Trocar ${ui.mull.length}` : 'OK', 'class="main okbtn"')}`, 'mulligano');
   }
 
   /* ---------- carregamento, VS e entrada na arena ---------- */
@@ -1487,7 +1546,7 @@
 
   /* título e clima do fim: quem joga sozinho na tela vê "Você venceu!" (luz) ou "Você perdeu!" (trevas) */
   function endTitle() {
-    const w = state.winner, me = solo();
+    const w = state.winner, me = ui.net && ui.net.espectador ? null : solo();
     if (w === 'draw') return { text: 'Empate!', mood: 'empate' };
     if (me !== null) return w === me ? { text: 'Você venceu!', mood: 'vitoria' } : { text: 'Você perdeu!', mood: 'derrota' };
     return { text: 'Vitória de ' + state.players[w].name + '!', mood: 'vitoria' };
@@ -1497,8 +1556,8 @@
     const almas = state.players.map((p, i) => `<div class="fim-alma ${w === i ? 'venc' : w === 'draw' ? '' : 'perd'}"><i class="orbe-mini ${i === ui.viewer ? 'luz' : 'trevas'}"></i><span>${esc(p.name)}</span><b>${Math.max(0, p.alma)}</b></div>`).join('<span class="fim-vs">×</span>');
     const body = `<div class="fim-info"><div class="fim-almas">${almas}</div>
       <details class="fim-log"><summary>Últimos acontecimentos</summary><div class="news">${state.log.slice(-8).map(l => `<div>${esc(l.text)}</div>`).join('')}</div></details>
-      ${ui.net && ui.net.me === 1 ? '<p class="muted">Só quem criou a sala pode começar outra partida.</p>' : ''}
-      <div class="row center">${ui.net && ui.net.me === 1 ? '' : btn('start', 'Jogar de novo', 'class="main"')}${btn('home', 'Início')}</div></div>`;
+      ${ui.net && ui.net.me === 1 && !ui.net.espectador ? '<p class="muted">Só quem criou a sala pode começar outra partida.</p>' : ''}
+      <div class="row center">${ui.net && (ui.net.me === 1 || ui.net.espectador) ? '' : btn('start', 'Jogar de novo', 'class="main"')}${btn('home', 'Início')}</div></div>`;
     return window.Fx.endHTML(mood, esc(text), body, false);
   }
 
@@ -1763,7 +1822,7 @@
         if (decision && !ui.peek) out += prompt();
       }
       if (ui.logOpen) out += logView();
-      if (ui.quit) out += overlay(`<h2>Sair da partida?</h2><p class="muted">${!ui.net ? 'Ela fica salva neste aparelho para continuar depois.' : ui.net.me === 0 ? 'Você pode voltar à sala pela tela inicial.' : `Para voltar, entre de novo com o código ${ui.net.code}.`}</p><div class="row center">${btn('home', 'Sair', 'class="main"')}${btn('stay', 'Voltar ao jogo')}</div>`);
+      if (ui.quit) out += overlay(`<h2>Sair da partida?</h2><p class="muted">${!ui.net ? 'Ela fica salva neste aparelho para continuar depois.' : ui.net.espectador ? 'Você para de assistir.' : ui.net.me === 0 ? 'Você pode voltar à sala pela tela inicial.' : `Para voltar, entre de novo com o código ${ui.net.code}.`}</p><div class="row center">${btn('home', 'Sair', 'class="main"')}${btn('stay', 'Voltar ao jogo')}</div>`);
     }
     if (ui.presets !== null) out += presetsView();
     if (ui.libOpen !== null) out += libView();
@@ -1937,6 +1996,8 @@
     findrooms: () => { ui.screen = 'rooms'; ui.notice = ''; loadRooms(); },
     refreshrooms: () => loadRooms(),
     joinlisted: d => { joinRoom(d.code, ui.passes[d.code] || ''); },
+    watchlisted: d => { watchRoom(d.code, ui.passes[d.code] || '', 0); },
+    assistirok: () => { const n = ui.net; if (!n || n.me !== 0) return; n.assistir = !n.assistir; store.set('assistir', n.assistir); if (!n.assistir) for (const w of n.session.watchers()) { n.session.sendTo(w, { t: 'refuse', msg: 'O anfitrião fechou a sala para espectadores.' }); } },
     reopen: () => { const r = savedRoom(); if (r) openRoom(r); },
     join: () => {
       const code = ui.joinCode.trim().toUpperCase();
@@ -2349,6 +2410,7 @@
   app.addEventListener('keydown', ev => {
     if (ev.key === 'Enter' && ev.target.id === 'code') { handlers.join(); render(); return; }
     if (ev.key === 'Enter' && ev.target.id === 'codamigo') { handlers.addamigo(); render(); return; }
+    if (ev.key === 'Enter' && ev.target.id === 'emailamigo') { handlers.salvaemail(); render(); return; }
     if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.matches('div[data-act]')) { ev.preventDefault(); ev.target.click(); }
   });
   app.addEventListener('scroll', ev => {
@@ -2371,7 +2433,8 @@
     if (t.id === 'name0' || t.id === 'name1') { ui.names[+t.id.slice(-1)] = t.value; store.set('names', ui.names); if (ui.net && !state) { clearTimeout(ui.nameT); ui.nameT = setTimeout(lobbyShare, 400); } }
     if (t.id === 'code') ui.joinCode = t.value;
     if (t.id === 'roomname') ui.roomName = t.value;
-    if (t.id === 'codamigo') { ui.codAmigo = t.value.toUpperCase(); ui.amigoErr = ''; }
+    if (t.id === 'codamigo') { ui.codAmigo = t.value.includes('@') ? t.value : t.value.toUpperCase(); if (t.value !== ui.codAmigo) t.value = ui.codAmigo; ui.amigoErr = ''; }
+    if (t.id === 'emailamigo') ui.emailCampo = t.value;
     if (t.id === 'roompass') ui.roomPass = t.value;
     if (t.dataset && t.dataset.pass) ui.passes[t.dataset.pass] = t.value;
     if (t.id === 'hide') { ui.hide = t.checked; store.set('hide', ui.hide); }
@@ -2433,9 +2496,10 @@
   const tiraAmigo = cod => { ui.amigos = ui.amigos.filter(a => a.cod !== cod); delete ui.amigoOn[cod]; salvaAmigos(); };
   /* em partida ou numa sala: os amigos veem "Em partida" e os desafios são recusados sozinhos */
   const ocupado = () => !!(ui.net || (state && ui.screen === 'game'));
-  const eu = () => ({ nome: myName(), v: BUILD, ocupado: ocupado() });
+  const emJogoOnline = () => !!(ui.net && state && !ui.net.espectador && ui.net.status === 'on' && state.phase !== 'over');
+  const eu = () => ({ nome: myName(), v: BUILD, ocupado: ocupado(), sala: emJogoOnline() });
   const redraw = () => { if (ui.screen !== 'game' && !ui.playing) render(); };
-  const vivo = (cod, r) => { ui.amigoOn[cod] = r ? { on: true, ocupado: !!r.ocupado, v: r.v, t: Date.now() } : { on: false, t: Date.now() }; };
+  const vivo = (cod, r) => { ui.amigoOn[cod] = r ? { on: true, ocupado: !!r.ocupado, sala: !!r.sala, v: r.v, t: Date.now() } : { on: false, t: Date.now() }; };
   const nomeDe = (a, nome) => { if (nome && a.nome !== nome) { a.nome = String(nome).slice(0, 18); salvaAmigos(); } };
 
   function amigoMsg(m) {
@@ -2468,6 +2532,13 @@
         if (m.ok) n.desafio.estado = 'aceito';
         else desafioFalhou(`${n.desafio.nome} recusou o desafio.`);
       }
+    } else if (m.t === 'quem') {
+      /* alguém me procurou pelo e-mail: respondo com o meu código */
+      r = { t: 'quem', cod: meuCod };
+    } else if (m.t === 'assistir') {
+      if (!a || a.estado !== 'amigo') r = { t: 'assistir', erro: 'Só amigos podem assistir.' };
+      else if (!emJogoOnline()) r = { t: 'assistir', erro: `${myName()} não está numa partida online agora.` };
+      else r = { t: 'assistir', sala: ui.net.code, senha: ui.net.pass || '', lado: ui.net.me };
     } else if (m.t === 'cancela') {
       if (ui.desafioIn && ui.desafioIn.cod === de) { ui.desafioIn = null; ui.amigoAviso = `${a ? a.nome : 'Seu amigo'} cancelou o desafio.`; }
     }
@@ -2476,6 +2547,20 @@
   }
 
   if (AMG && meuCod) ui.redeAmigos = AMG.amigos(meuCod, { mensagem: amigoMsg, estado: s => { ui.redeAmigosEstado = s; if (ui.amigosOpen) redraw(); } });
+  /* e-mail: só o resumo (SHA-256) vira o endereço; o e-mail em si nunca sai do aparelho */
+  async function resumoEmail(e) {
+    const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('almas-impuras|' + String(e).trim().toLowerCase()));
+    return 'e-' + [...new Uint8Array(b)].slice(0, 12).map(x => x.toString(16).padStart(2, '0')).join('');
+  }
+  const emailOk = e => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(e).trim());
+  ui.meuEmail = store.get('amigoemail', '') || '';
+  ui.emailCampo = ui.meuEmail;
+  function ligaEmail() {
+    if (!ui.redeAmigos || !window.crypto || !crypto.subtle) return;
+    if (!emailOk(ui.meuEmail)) { ui.redeAmigos.apelido(null); return; }
+    resumoEmail(ui.meuEmail).then(h => ui.redeAmigos.apelido(h), () => {});
+  }
+  ligaEmail();
   const envia = (cod, msg, cb) => { if (ui.redeAmigos) ui.redeAmigos.enviar(cod, Object.assign(eu(), msg), cb); else if (cb) cb(null); };
 
   /* sondagem: a cada 10 s com a lista aberta, a cada 45 s com ela fechada (e nunca durante a partida) */
@@ -2536,7 +2621,7 @@
     if (!o) return ['procura', 'Procurando…'];
     if (!o.on) return ['off', 'Offline'];
     if (o.v && o.v !== BUILD) return ['on', 'Online · outra versão'];
-    return o.ocupado ? ['ocupado', 'Em partida'] : ['on', 'Online'];
+    return o.ocupado ? ['ocupado', o.sala ? 'Em partida online' : 'Em partida'] : ['on', 'Online'];
   };
   const amigosPendentes = () => ui.amigos.filter(a => a.estado === 'recebido').length;
   function amigosView() {
@@ -2547,13 +2632,16 @@
       let acoes;
       if (ui.amigoDel === a.cod) acoes = `<span class="muted">Remover?</span>${btn('amigorem', 'Sim', `data-cod="${a.cod}"`)}${btn('amigodelno', 'Não')}`;
       else if (a.estado === 'recebido') acoes = `${btn('amigosim', 'Aceitar', `class="main" data-cod="${a.cod}"`)}${btn('amigonao', 'Recusar', `data-cod="${a.cod}"`)}`;
-      else acoes = `${a.estado === 'amigo' ? btn('desafiar', `${icon('jogar')} Desafiar`, `class="main" data-cod="${a.cod}" ${pode ? '' : 'disabled'}`) : ''}${btn('amigodel', icon('lixo'), `class="icobtn mini" data-cod="${a.cod}" aria-label="Remover ${esc(a.nome)}"`)}`;
-      return `<div class="amigo st-${k}"><span class="ponto" aria-hidden="true"></span><div class="grow"><b>${esc(a.nome)}</b><small>${esc(txt)} · <span class="cod">${a.cod}</span></small></div><div class="row">${acoes}</div></div>`;
+      else acoes = `${a.estado === 'amigo' && o && o.on && o.sala && o.v === BUILD && !ocupado() ? btn('assistiramigo', `${icon('olho')} Assistir`, `data-cod="${a.cod}"`) : ''}${a.estado === 'amigo' && !(o && o.ocupado) ? btn('desafiar', `${icon('jogar')} Desafiar`, `class="main" data-cod="${a.cod}" ${pode ? '' : 'disabled'}`) : ''}${btn('amigodel', icon('lixo'), `class="icobtn mini" data-cod="${a.cod}" aria-label="Remover ${esc(a.nome)}"`)}`;
+      return `<div class="amigo st-${k}"><span class="ponto" aria-hidden="true"></span><div class="grow"><b>${esc(a.nome)}</b><small>${esc(txt)} · <span class="cod">${a.email ? esc(a.email) : a.cod}</span></small></div><div class="row">${acoes}</div></div>`;
     }).join('');
     const rede = !ui.redeAmigos ? 'Os amigos precisam de internet.' : ui.redeAmigosEstado === 'outra' ? 'O jogo está aberto em outra aba ou janela: os amigos veem você online por lá.' : ui.redeAmigosEstado === 'erro' ? 'Sem conexão agora. Tentando de novo…' : '';
     return overlay(`<h2>Amigos</h2>
       <div class="meucod"><div><span class="rotulo">Seu código de amigo</span><div class="code" aria-label="Seu código">${esc(meuCod || '—')}</div></div>${btn('copiacod', `${icon('copy')} ${ui.copiedCod ? 'Copiado' : 'Copiar'}`)}</div>
-      <div class="row addamigo"><input type="text" id="codamigo" maxlength="6" placeholder="Código do amigo" aria-label="Código do amigo" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(ui.codAmigo)}">${btn('addamigo', 'Adicionar', 'class="main"')}</div>
+      <details class="meuemail" ${ui.emailAberto ? 'open' : ''}><summary>${ui.meuEmail ? `Amigos também acham você por <b>${esc(ui.meuEmail)}</b>` : 'Deixar os amigos acharem você pelo e-mail'}</summary>
+        <div class="row"><input type="email" id="emailamigo" placeholder="seu@email.com" aria-label="Seu e-mail" autocomplete="email" spellcheck="false" value="${esc(ui.emailCampo)}">${btn('salvaemail', 'Salvar', 'class="main"')}${ui.meuEmail ? btn('tiraemail', 'Remover') : ''}</div>
+        <small class="muted">O e-mail fica só neste aparelho; na rede vai apenas um código feito a partir dele. Seus amigos precisam digitar o mesmo e-mail, e você precisa estar com o jogo aberto.</small></details>
+      <div class="row addamigo"><input type="text" id="codamigo" maxlength="80" placeholder="Código ou e-mail do amigo" aria-label="Código ou e-mail do amigo" autocomplete="off" autocapitalize="none" spellcheck="false" value="${esc(ui.codAmigo)}">${btn('addamigo', ui.buscaEmail ? 'Procurando…' : 'Adicionar', `class="main" ${ui.buscaEmail ? 'disabled' : ''}`)}</div>
       ${ui.amigoErr ? `<p role="alert" class="banner">${esc(ui.amigoErr)}</p>` : ''}${rede ? `<p class="muted" role="status">${esc(rede)}</p>` : ''}
       <div class="amigos-lista">${linhas || '<p class="muted centro-txt">Nenhum amigo ainda. Troque códigos com quem você quer desafiar.</p>'}</div>
       <div class="row center">${btn('closeamigos', 'Fechar', 'class="main"')}</div>`, 'tela', 'moldurada amigos-box');
@@ -2571,8 +2659,26 @@
     closeamigos: () => { ui.amigosOpen = false; ui.amigoDel = null; },
     copiacod: () => { navigator.clipboard?.writeText(meuCod).then(() => { ui.copiedCod = true; render(); setTimeout(() => { ui.copiedCod = false; if (ui.amigosOpen) render(); }, 2000); }, () => {}); },
     addamigo: () => {
-      const cod = ui.codAmigo.trim().toUpperCase();
+      const txt = ui.codAmigo.trim();
       ui.amigoErr = '';
+      if (txt.includes('@')) {
+        if (!emailOk(txt)) { ui.amigoErr = 'Esse e-mail não parece válido.'; return; }
+        if (emailOk(ui.meuEmail) && txt.toLowerCase() === ui.meuEmail.toLowerCase()) { ui.amigoErr = 'Este é o seu próprio e-mail.'; return; }
+        if (!window.crypto || !crypto.subtle) { ui.amigoErr = 'Este aparelho não consegue procurar por e-mail. Use o código.'; return; }
+        ui.buscaEmail = true;
+        resumoEmail(txt).then(h => envia(h, { t: 'quem' }, r => {
+          ui.buscaEmail = false;
+          const cod = r && String(r.cod || '').toUpperCase();
+          if (!cod || !/^[A-Z0-9]{6}$/.test(cod)) { ui.amigoErr = 'Ninguém com esse e-mail está com o jogo aberto agora. Seu amigo precisa cadastrar o e-mail em Amigos e estar online; ou use o código dele.'; redraw(); return; }
+          ui.codAmigo = cod;
+          handlers.addamigo();
+          const a = amigoDe(cod);
+          if (a) { a.email = txt.toLowerCase(); salvaAmigos(); }
+          redraw();
+        }), () => { ui.buscaEmail = false; redraw(); });
+        return;
+      }
+      const cod = txt.toUpperCase();
       if (!/^[A-Z0-9]{6}$/.test(cod)) { ui.amigoErr = 'O código de amigo tem 6 letras e números.'; return; }
       if (cod === meuCod) { ui.amigoErr = 'Este é o seu próprio código.'; return; }
       const a = amigoDe(cod);
@@ -2593,6 +2699,23 @@
     amigodelno: () => { ui.amigoDel = null; },
     amigorem: d => { const a = amigoDe(d.cod); ui.amigoDel = null; if (!a) return; tiraAmigo(a.cod); envia(a.cod, { t: a.estado === 'recebido' ? 'recusado' : 'removido' }); },
     desafiar: d => desafiar(d.cod),
+    salvaemail: () => {
+      const e = ui.emailCampo.trim();
+      ui.emailAberto = true;
+      if (!emailOk(e)) { ui.amigoErr = 'Esse e-mail não parece válido.'; return; }
+      ui.meuEmail = e.toLowerCase(); ui.emailCampo = ui.meuEmail; store.set('amigoemail', ui.meuEmail); ui.amigoErr = ''; ui.emailAberto = false;
+      ligaEmail();
+    },
+    tiraemail: () => { ui.meuEmail = ''; ui.emailCampo = ''; store.set('amigoemail', ''); ligaEmail(); },
+    assistiramigo: d => {
+      const a = amigoDe(d.cod);
+      if (!a || ocupado()) return;
+      envia(a.cod, { t: 'assistir' }, r => {
+        if (!r) { ui.amigoAviso = `${a.nome} não está online.`; redraw(); return; }
+        if (r.erro || !r.sala) { ui.amigoAviso = String(r.erro || `${a.nome} não está numa partida online.`); redraw(); return; }
+        watchRoom(String(r.sala).toUpperCase().slice(0, 5), String(r.senha || '').slice(0, 16), r.lado === 1 ? 1 : 0, a.nome);
+      });
+    },
     desafiosim: () => {
       const d = ui.desafioIn;
       ui.desafioIn = null;

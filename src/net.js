@@ -6,9 +6,11 @@
   const LETTERS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
   const code = () => Array.from({ length: 5 }, () => LETTERS[Math.floor(Math.random() * LETTERS.length)]).join('');
 
-  /* on: status(texto), hello(msg) -> erro ou null, welcome(), helloMsg(), message(msg), refused(texto) */
+  /* on: status(texto), hello(msg) -> erro ou null, welcome(), helloMsg(), message(msg), refused(texto)
+     Espectadores (só no anfitrião): hello com watch; on.watch(msg) -> erro ou null, on.watched(conexão), on.unwatched() */
   function session(role, room, on) {
     let peer = null, conn = null, dead = false, last = 0, again = null;
+    const watchers = new Set();
     const status = s => { if (!dead) on.status(s); };
     const later = (fn, ms) => { clearTimeout(again); again = setTimeout(() => { if (!dead) fn(); }, ms); };
     const raw = (c, m) => { try { c.send(m); } catch (e) { /* conexão caiu: o pulso percebe */ } };
@@ -24,6 +26,14 @@
     function listen(c) {
       c.on('data', m => {
         if (dead || !m || typeof m !== 'object') return;
+        if (role === 'host' && m.t === 'hello' && m.watch) {
+          const error = on.watch ? on.watch(m) : 'Esta sala não aceita espectadores.';
+          if (error) { raw(c, { t: 'refuse', msg: error }); setTimeout(() => c.close(), 1500); return; }
+          c.watch = m; c.last = Date.now(); watchers.add(c);
+          if (on.watched) on.watched(c);
+          return;
+        }
+        if (watchers.has(c)) { c.last = Date.now(); return; }
         if (role === 'host' && m.t === 'hello') {
           const error = on.hello(m);
           if (error) { raw(c, { t: 'refuse', msg: error }); return; }
@@ -41,7 +51,7 @@
         if (m.t === 'refuse') { on.refused(String(m.msg)); return; }
         on.message(m);
       });
-      c.on('close', () => { if (!dead && c === conn) drop(); });
+      c.on('close', () => { if (watchers.delete(c) && on.unwatched) on.unwatched(); if (!dead && c === conn) drop(); });
     }
 
     function connect() {
@@ -70,6 +80,10 @@
     }
 
     const beat = setInterval(() => {
+      for (const w of watchers) {
+        if (Date.now() - w.last > 20000) { watchers.delete(w); try { w.close(); } catch (e) { /* já fechou */ } if (on.unwatched) on.unwatched(); }
+        else raw(w, { t: 'ping' });
+      }
       if (!conn) return;
       if (Date.now() - last > 20000) drop();
       else raw(conn, { t: 'ping' });
@@ -78,6 +92,8 @@
     open();
     return {
       send: m => { if (conn) raw(conn, m); },
+      watchers: () => [...watchers],
+      sendTo: (c, m) => raw(c, m),
       close() { dead = true; clearInterval(beat); clearTimeout(again); if (peer) peer.destroy(); }
     };
   }
@@ -85,7 +101,7 @@
   /* ---------- lista de salas ----------
      Não há servidor: o primeiro aparelho que abre uma sala vira o "quadro de avisos" (um ponto com nome fixo)
      e guarda as salas que os outros anunciam. Se ele sair, o próximo anfitrião assume em poucos segundos. */
-  const clean = r => ({ code: String(r.code || '').slice(0, 5), name: String(r.name || 'Sala').slice(0, 24), host: String(r.host || 'Jogador').slice(0, 18), lock: !!r.lock });
+  const clean = r => ({ code: String(r.code || '').slice(0, 5), name: String(r.name || 'Sala').slice(0, 24), host: String(r.host || 'Jogador').slice(0, 18), lock: !!r.lock, jogo: !!r.jogo });
 
   function publish(build, getInfo) {
     const ID = PREFIX + 'quadro-' + build, rooms = new Map();
@@ -139,13 +155,8 @@
   const amigoId = c => PREFIX + 'amigo-' + c;
   const codAmigo = () => Array.from({ length: 6 }, () => LETTERS[Math.floor(Math.random() * LETTERS.length)]).join('');
   function amigos(meu, on) {
-    let peer = null, dead = false, ouvindo = false, again = null;
-    function abrir() {
-      if (dead) return;
-      ouvindo = false;
-      const p = peer = new root.Peer(amigoId(meu));
-      p.on('open', () => { if (dead || p !== peer) return; ouvindo = true; on.estado('on'); });
-      p.on('connection', c => {
+    let peer = null, dead = false, ouvindo = false, again = null, alias = null, aliasCod = null;
+    const atende = p => p.on('connection', c => {
         c.on('data', m => {
           if (dead || !m || typeof m !== 'object') return;
           let r = null;
@@ -154,6 +165,12 @@
           setTimeout(() => { try { c.close(); } catch (e) { /* já fechou */ } }, 1500);
         });
       });
+    function abrir() {
+      if (dead) return;
+      ouvindo = false;
+      const p = peer = new root.Peer(amigoId(meu));
+      p.on('open', () => { if (dead || p !== peer) return; ouvindo = true; on.estado('on'); });
+      atende(p);
       p.on('disconnected', () => { if (!dead && p === peer && !p.destroyed) setTimeout(() => { if (!dead && p === peer && p.disconnected && !p.destroyed) p.reconnect(); }, 2500); });
       p.on('error', e => {
         if (dead || p !== peer) return;
@@ -192,11 +209,25 @@
         ir();
       }
     }
+    /* um segundo endereço, feito do e-mail (só o resumo do e-mail, nunca o e-mail): quem sabe o e-mail acha o código */
+    function apelido(cod) {
+      if (alias) { try { alias.destroy(); } catch (e) { /* já fechou */ } alias = null; }
+      aliasCod = cod;
+      if (!cod || dead) return;
+      const p = alias = new root.Peer(amigoId(cod));
+      atende(p);
+      p.on('disconnected', () => { if (!dead && p === alias && !p.destroyed) setTimeout(() => { if (p === alias && p.disconnected && !p.destroyed) p.reconnect(); }, 2500); });
+      p.on('error', e => {
+        if (dead || p !== alias || e.type === 'peer-unavailable') return;
+        setTimeout(() => { if (p === alias && !dead) { try { p.destroy(); } catch (x) { /* já fechou */ } alias = null; apelido(aliasCod); } }, e.type === 'unavailable-id' ? 20000 : 6000);
+      });
+    }
     abrir();
     return {
       enviar,
+      apelido,
       ouvindo: () => ouvindo,
-      fechar() { dead = true; clearTimeout(again); if (peer) try { peer.destroy(); } catch (e) { /* já fechou */ } }
+      fechar() { dead = true; clearTimeout(again); for (const x of [peer, alias]) if (x) try { x.destroy(); } catch (e) { /* já fechou */ } }
     };
   }
 
