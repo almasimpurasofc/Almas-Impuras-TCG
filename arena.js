@@ -22,7 +22,7 @@ for (let g = 0; g < N; g++) {
   // posição 0/1 alternam entre A e B; os decks também alternam
   const lv = flip ? [LB, LA] : [LA, LB];
   const decks = deckSwap ? [B.cards, A.cards] : [A.cards, B.cards];
-  const OA = JSON.parse(process.env.OA || '{}'), OB = JSON.parse(process.env.OB || '{}'), base = { atk: 'simples', order: 'custo', trade: 0 };
+  const OA = JSON.parse(process.env.OA || '{}'), OB = JSON.parse(process.env.OB || '{}'), base = { atk: 'simples', order: 'valor', trade: 0 };
   const s = play(g + 100, lv, decks, flip ? [Object.assign({}, base, OB), Object.assign({}, base, OA)] : [Object.assign({}, base, OA), Object.assign({}, base, OB)]);
   const aSeat = flip ? 1 : 0;
   if (s.winner === 'draw') d++; else if (s.winner === aSeat) wa++; else wb++;

@@ -173,16 +173,22 @@
   const costOf = card => Math.max(0, def(card).cost - card.discount);
   const name = (s, p) => s.players[p].name;
   const allUnits = s => s.players[0].board.concat(s.players[1].board);
-  const findUnit = (s, uid) => allUnits(s).find(u => u.uid === uid) || null;
+  const findUnit = (s, uid) => {
+    for (const pl of s.players) for (const u of pl.board) if (u.uid === uid) return u;
+    return null;
+  };
 
   /* histórico das cartas jogadas (para a lista lateral da mesa) */
+  /* s.sim: estado das simulações dos bots (sem histórico, registro nem roteiro de animação; as regras são as mesmas) */
   function noteHist(s, p, id) {
+    if (s.sim) return;
     if (!s.hist) s.hist = [];
     s.hist.push({ round: s.round, p, id });
     if (s.hist.length > 80) s.hist.shift();
   }
 
   function log(s, text) {
+    if (s.sim) { s.logCount++; return; }
     s.log.push({ n: s.logCount++, round: s.round, text });
     if (s.log.length > 250) s.log.shift();
   }
@@ -388,13 +394,15 @@
 
   /* Com o campeão em campo, as cópias na mão viram a magia dele; sem ele, voltam a ser o campeão. */
   const CHAMPION_SPELL = { baldric: 'criar_mun', timur: 'espada_escudo', amalia: 'resiliencia', marko: 'transfiguracao' };
+  const CHAMPION_BASES = Object.keys(CHAMPION_SPELL);
   function syncChampionSpells(s) {
     for (const pl of s.players) {
-      for (const [base, spell] of Object.entries(CHAMPION_SPELL)) {
-        const isIt = id => id === base || id === LEVEL[base];
-        const onBoard = pl.board.some(u => isIt(u.id));
+      for (const base of CHAMPION_BASES) {
+        const spell = CHAMPION_SPELL[base], up = LEVEL[base];
+        let onBoard = false;
+        for (const u of pl.board) if (u.id === base || u.id === up) { onBoard = true; break; }
         for (const c of pl.hand) {
-          if (onBoard && isIt(c.id)) { c.id = spell; c.discount = 0; }
+          if (onBoard && (c.id === base || c.id === up)) { c.id = spell; c.discount = 0; }
           else if (!onBoard && c.id === spell) { c.id = championId(pl, base); c.discount = 0; }
         }
       }
@@ -581,8 +589,9 @@
 
   /* Roteiro para a tela animar na ordem: golpes e subidas de nível do combate, e efeitos que
      salvam uma unidade (Baldric, Resiliência, Escudo), com o campo daquele momento. Não influencia as regras. */
-  const snap = s => JSON.parse(JSON.stringify({ units: s.players.map(p => p.board), alma: s.players.map(p => p.alma), combat: s.combat }));
+  const snap = s => s.sim ? null : JSON.parse(JSON.stringify({ units: s.players.map(p => p.board), alma: s.players.map(p => p.alma), combat: s.combat }));
   function record(s, frame) {
+    if (s.sim) return;
     s.replayN = (s.replayN || 0) + 1;
     (s.replay || (s.replay = [])).push(Object.assign({ n: s.replayN }, frame));
   }

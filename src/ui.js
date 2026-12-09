@@ -759,6 +759,10 @@
 
   /* notas de atualização (a mais nova primeiro); o ponto dourado some depois de lidas */
   const NOTAS = [
+    ['Alpha 0.1.5', [
+      ['Bots mais fortes', ['Os bots aprenderam a avaliar a mesa com milhares de partidas: em vez de uma conta feita à mão, cada posição recebe a chance real de vitória (vida das Almas, campo, mão, baralho, campeões, Elusivo, ameaça de ataque letal e muito mais).', 'Sagrado, Lendário, Divino e Profano agora pensam em paralelo, usando todos os núcleos do processador: no mesmo tempo de "pensando", simulam várias vezes mais futuros (o Divino passa de 60 mil por jogada no PC).', 'A tela não trava mais enquanto o bot pensa.', 'O Divino novo vence o antigo em cerca de 2 de cada 3 partidas, com o mesmo tempo para pensar.']],
+      ['Jogadas mais espertas', ['Os bots agora usam equipamentos (Machado do Colosso, Espadas Luminosas) na unidade que mais aproveita; antes podiam ficar com eles na mão a partida toda.', 'Poção de Cura pode ir numa unidade valiosa ferida, não só na Alma.', 'Sem desperdício: Poção de Mana com a reserva cheia, Comprar Equipamento sem equipamento no baralho e Transfiguração sem o Marko em campo ficam na mão.', 'Incomum joga a carta de mais valor (não só a mais cara).']]
+    ]],
     ['Alpha 0.1.4', [
       ['Cartas na mesa', ['A carta ampliada continua aberta quando a vez passa ou algo acontece na mesa; ela só fecha quando você toca fora dela.', 'Segure o dedo (ou o botão do mouse) numa unidade em campo para ampliá-la, mesmo enquanto escolhe atacantes ou bloqueios.', 'Efeitos com alvo (como Amalia, Filipe, Timur e Faelin): a carta que vai agir se ergue para você ver, e o alvo escolhido fica marcado com a carta no centro, como uma magia, até você tocar em Confirmar alvo. Tocar em outro troca o alvo.']],
       ['Músicas', ['Novos temas de batalha: Tema do Timur, Tema de Kairos e Tema de Kanzai.', 'O menu agora tem a sua própria lista de músicas: começa numa faixa sorteada e você escolhe pelo tocador.', 'O tocador mostra a lista de onde você está (menu ou partida). Antes, na tela inicial, ele mostrava as músicas da partida e parecia tocar sem emitir som.', 'Windows: mexer na barra de tempo da música não volta mais ao início.', 'A música do menu continua tocando durante o carregamento e a abertura da partida; a música da arena começa só ao entrar na mesa.', 'Músicas novas de vitória (fanfarra de trompetes e tímpanos) e de derrota (orquestra fúnebre com sino); a música da arena abaixa enquanto elas tocam.']],
@@ -1927,15 +1931,68 @@
   }
 
   /* o bot pensa em fatias (não trava a tela) e joga depois do tempo mínimo da dificuldade */
+  /* busca em paralelo (raiz): workers com o motor e o bot (o mesmo código das tags #src-engine e #src-bot);
+     cada um monta a própria árvore no mesmo tempo e a tela soma as visitas da raiz (Bot.merge). A tela não
+     trava enquanto o bot pensa. Sem Worker (ou se algo falhar), o bot pensa na própria tela, em fatias. */
+  let botPoolList = null;
+  function botPool() {
+    if (botPoolList) return botPoolList;
+    botPoolList = [];
+    try {
+      const code = ['src-engine', 'src-bot'].map(id => document.getElementById(id));
+      if (typeof Worker === 'undefined' || code.some(x => !x)) return botPoolList;
+      const src = code.map(x => x.textContent).join('\n;\n') + '\n;self.onmessage = e => { const d = e.data; let r;'
+        + ' try { r = self.Bot.chooseSync(d.state, d.p, d.level, { stats: true, budget: d.budget }); } catch (err) { r = { error: String(err) }; }'
+        + ' postMessage({ id: d.id, r }); };';
+      const url = URL.createObjectURL(new Blob([src], { type: 'text/javascript' }));
+      const n = Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 2) - 1));
+      for (let i = 0; i < n; i++) botPoolList.push(new Worker(url));
+    } catch (e) { botPoolList = []; }
+    return botPoolList;
+  }
+  /* pergunta aos workers; cb(jogada) ou cb(null) se não houver worker, se falharem ou se demorarem demais */
+  let botAskN = 0;
+  function botAsk(level, lv, cb) {
+    const pool = botPool();
+    if (!pool.length || !lv.budget) { cb(null); return; }
+    const use = lv.mcts ? pool : pool.slice(0, 1), id = ++botAskN, res = [], t0 = Date.now();
+    let left = use.length, done = false;
+    const end = ok => {
+      if (done) return; done = true; clearTimeout(guard);
+      const valid = res.filter(r => r && (r.stats || r.move));
+      /* para conferir (console): quantos workers responderam e quantas simulações fizeram */
+      window.__botUltimo = { workers: valid.length, iters: valid.reduce((t, r) => t + (r.iters || 0), 0), ms: Date.now() - t0 };
+      cb(ok && valid.length ? window.Bot.merge(valid) : null);
+    };
+    const guard = setTimeout(() => end(false), lv.budget + 6000);
+    const view = Object.assign({}, state, { replay: [], log: [], hist: [] });
+    for (const w of use) {
+      w.onmessage = e => { if (!e.data || e.data.id !== id) return; res.push(e.data.r); if (--left === 0) end(true); };
+      w.onerror = () => { if (--left === 0) end(true); };
+      try { w.postMessage({ id, state: view, p: 1, level, budget: lv.budget }); } catch (err) { end(false); return; }
+    }
+  }
+
   function botWatch() {
     clearTimeout(ui.botT);
     if (!ui.bot || ui.screen !== 'game' || !state || state.phase === 'over' || ui.playing || E.whoActs(state) !== 1) return;
-    const seq = state.seq, lv = window.Bot.LEVELS[ui.bot.level], t0 = Date.now();
+    const seq = state.seq, lv = window.Bot.LEVELS[window.Bot.levelKey(ui.bot.level)], t0 = Date.now();
     const tries = ui.botTries[seq] = (ui.botTries[seq] || 0) + 1;
     const alive = () => state && ui.bot && state.seq === seq && ui.screen === 'game' && !ui.playing;
     const act = a => { if (alive()) { send(a); if (state && state.seq === seq && ui.bot) { clearTimeout(ui.botT); ui.botT = setTimeout(botWatch, 60); } } };
     if (tries > 2) { act({ type: 'ok' }); return; }
     if (tries > 1) { ui.botT = setTimeout(() => act(window.Bot.basic(state, 1)), 300); return; }
+    const level = window.Bot.levelKey(ui.bot.level);
+    if (lv.budget && !(state.phase === 'mulligan')) {
+      botAsk(level, lv, move => {
+        if (!alive()) return;
+        if (move) { ui.botT = setTimeout(() => act(move), Math.max(0, lv.min - (Date.now() - t0))); return; }
+        thinkHere();
+      });
+      return;
+    }
+    thinkHere();
+    function thinkHere() {
     let gen;
     try { gen = window.Bot.think(state, 1, ui.bot.level); } catch (e) { act({ type: 'ok' }); return; }
     const step = () => {
@@ -1947,6 +2004,7 @@
       ui.botT = setTimeout(() => act(move), Math.max(0, lv.min - (Date.now() - t0)));
     };
     ui.botT = setTimeout(step, 40);
+    }
   }
 
   function endScene() {

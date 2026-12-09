@@ -1,11 +1,14 @@
 /* Almas Impuras - jogadores automáticos (bots) em seis dificuldades (Comum, Incomum, Sagrado, Lendário, Divino, Profano).
-   Só decide jogadas: quem aplica é a tela (ou o simulador). Sem DOM, funciona também no Node.
+   Só decide jogadas: quem aplica é a tela (ou o simulador). Sem DOM, funciona também no Node e em Web Workers.
 
-   facil    : joga quase ao acaso, erra de propósito.
-   mediano  : regras simples (jogar a carta mais cara, atacar com o que é seguro, bloquear quando compensa).
-   dificil  : avalia cada jogada olhando a mesa depois dela e simula o combate seguinte.
-   divino   : testa as jogadas com simulações até o fim da rodada, sem saber a mão do oponente (embaralha o que não vê).
-   profano  : como o divino, mas enxerga a mão do oponente, pensa por mais tempo e simula duas rodadas. */
+   Comum    : joga quase ao acaso, erra de propósito.
+   Incomum  : regras simples (basic): joga a carta de mais valor, ataca com o que é seguro, bloqueia quando compensa.
+   Sagrado  : testa as melhores jogadas simulando até o fim da rodada em vários futuros sorteados.
+   Lendário, Divino, Profano: árvore MCTS com informação oculta (mcts), com mais tempo a cada nível; o Profano
+              enxerga a mão do oponente.
+   A nota de cada mesa vem da avaliação aprendida (learned: regressão logística sobre feats, ajustada com
+   milhares de partidas por aprende.js). Na tela, os níveis com busca pensam em Web Workers (botPool em src/ui.js):
+   cada worker monta a sua árvore e as raízes são somadas (merge). */
 (function (root) {
   'use strict';
   const E = root.Engine || require('./engine.js');
@@ -16,9 +19,9 @@
   const LEVELS = {
     comum:    { name: 'Comum', desc: 'Iniciante: joga quase ao acaso e erra de propósito. Bom para aprender as regras.', min: 500, budget: 0 },
     incomum:  { name: 'Incomum', desc: 'Aprendiz: segue o básico, joga a carta mais cara e ataca quando parece seguro.', min: 800, budget: 0 },
-    sagrado:  { name: 'Sagrado', desc: 'Veterano: testa cada jogada na mesa antes de fazê-la e quase não desperdiça cartas.', min: 1100, budget: 900, rounds: 0, samples: 3, top: 6 },
-    lendario: { name: 'Lendário', desc: 'Estrategista: lê o efeito de cada carta, compara grupos de ataque e bloqueios e monta combos.', min: 1500, budget: 2000, rounds: 0, samples: 8, top: 12, mcts: true },
-    divino:   { name: 'Divino', desc: 'Mestre: monta uma árvore com as jogadas dos dois lados em muitos futuros possíveis e pune cada erro.', min: 1900, budget: 3500, rounds: 0, samples: 14, top: 16, mcts: true },
+    sagrado:  { name: 'Sagrado', desc: 'Veterano: testa as melhores jogadas em vários futuros possíveis antes de decidir e quase não desperdiça cartas.', min: 1100, budget: 900, rounds: 0, samples: 8, top: 6 },
+    lendario: { name: 'Lendário', desc: 'Estrategista: avalia a mesa com o que aprendeu em milhares de partidas, compara grupos de ataque e bloqueios e monta combos.', min: 1500, budget: 2000, rounds: 0, samples: 8, top: 12, mcts: true },
+    divino:   { name: 'Divino', desc: 'Mestre: imagina as respostas dos dois lados em dezenas de milhares de futuros possíveis antes de cada jogada e pune cada erro.', min: 1900, budget: 3500, rounds: 0, samples: 14, top: 16, mcts: true },
     profano:  { name: 'Profano', desc: 'Implacável: enxerga a sua mão e pensa mais fundo que qualquer outro. Só para quem domina o jogo.', min: 2300, budget: 4500, rounds: 0, samples: 18, top: 20, peek: true, mcts: true }
   };
   if (typeof process !== 'undefined' && process.env && process.env.LV) for (const [k, v] of Object.entries(JSON.parse(process.env.LV))) Object.assign(LEVELS[k], v);
@@ -26,10 +29,10 @@
   const ALIAS = { facil: 'comum', mediano: 'incomum', dificil: 'sagrado' };
   const levelKey = k => LEVELS[k] ? k : ALIAS[k] || 'incomum';
 
-  const OPT = { atk: 'simples', order: 'custo', trade: 0 };
-  const F = Object.assign({ uv2: 1, ev2: 1, halving: 1, settle: 1, moreBlocks: 1, atkSets: 1, bestBlock: 0, mcts: 1 }, typeof process !== 'undefined' && process.env && process.env.BOTF ? JSON.parse(process.env.BOTF) : {});
+  const OPT = { atk: 'simples', order: 'valor', trade: 0, block: 'padrao' };
+  const F = Object.assign({ roll: 'rodada', learned: 12, ev3: 0, uv2: 1, ev2: 1, halving: 1, settle: 1, moreBlocks: 1, atkSets: 1, bestBlock: 0, mcts: 1 }, typeof process !== 'undefined' && process.env && process.env.BOTF ? JSON.parse(process.env.BOTF) : {});
   /* pesos da avaliação (ajustados por partidas bot contra bot: node treino.js) */
-  const W = Object.assign({ pw: 1.12, hp: 1.1, par: 0.35, champ: 3.5, up: 2.8, soul: 3.5, low: 1.6, hand: 1.1, foeHand: 1.95, lethal: 5, token: 1.05, lvl: 3, kw: 1 },
+  const W = Object.assign({ pw: 1.12, hp: 1.1, par: 0.35, champ: 3.5, up: 2.8, soul: 3.5, low: 1.6, hand: 1.1, foeHand: 1.95, lethal: 5, token: 1.05, lvl: 3, kw: 1, res: 0.5, prog: 2 },
     typeof process !== 'undefined' && process.env && process.env.BOTW ? JSON.parse(process.env.BOTW) : {});
   const isTimur = u => u.id === 'timur' || u.id === 'timur_up';
   /* o peso de cada palavra-chave: o bot lê as da carta e as ganhas por efeito */
@@ -50,9 +53,19 @@
   const rnd = n => Math.floor(Math.random() * n);
   const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
+  /* cópia profunda rápida (sem passar por JSON); a cópia é "de simulação": o motor não grava registro,
+     histórico nem o roteiro das animações nela */
+  function deep(v) {
+    if (v === null || typeof v !== 'object') return v;
+    if (Array.isArray(v)) { const n = v.length, o = new Array(n); for (let i = 0; i < n; i++) o[i] = deep(v[i]); return o; }
+    const o = {};
+    for (const k in v) { const x = v[k]; if (x !== undefined) o[k] = deep(x); }
+    return o;
+  }
   function clone(s) {
-    const c = JSON.parse(JSON.stringify(s, (k, v) => (k === 'replay' || k === 'log' ? undefined : v)));
-    c.replay = []; c.log = [];
+    const c = {};
+    for (const k in s) if (k !== 'replay' && k !== 'log' && k !== 'hist' && k !== 'toDeck' && s[k] !== undefined) c[k] = deep(s[k]);
+    c.replay = []; c.log = []; c.hist = []; c.toDeck = []; c.sim = true;
     return c;
   }
 
@@ -69,6 +82,7 @@
   /* ---------- avaliação ---------- */
   function evaluate(s, p, knowHand) {
     if (s.phase === 'over') return s.winner === 'draw' ? 0 : s.winner === p ? 100000 : -100000;
+    if (F.learned) return learned(s, p) * F.learned;
     const me = s.players[p], op = s.players[1 - p];
     const soul = a => a + (a < 7 ? (7 - a) * W.low : 0);
     let v = (soul(me.alma) - soul(op.alma)) * W.soul;
@@ -78,17 +92,85 @@
     const handV = h => h.reduce((t, c) => t + 1 + Math.min(cardValue(c), 9) * 0.12, 0);
     v += handV(me.hand) * W.hand - (knowHand ? handV(op.hand) * W.hand : Math.min(op.hand.length, 6) * W.foeHand);
     /* ameaça de vitória: força em campo contra a Alma do outro */
-    const force = pl => pl.board.filter(u => !u.stun).reduce((t, u) => t + E.power(u), 0);
-    const mine = force(me), theirs = force(op);
+    const force = F.ev3 ? through : pl => pl.board.filter(u => !u.stun).reduce((t, u) => t + E.power(u), 0);
+    const mine = force(me, op), theirs = force(op, me);
     if (mine >= op.alma) v += W.lethal + (s.attackToken === p ? 6 : 0);
     else v += Math.max(0, mine - op.alma / 2) * 0.4;
     if (theirs >= me.alma) v -= W.lethal + (s.attackToken === 1 - p ? 6 : 0);
     v += ((me.leveled || []).length - (op.leveled || []).length) * W.lvl;
     for (const u of me.board) if (u.id === 'amalia') v += (u.kills || 0) * 2.2;
+    if (F.ev3) v += progress(me) - progress(op) + ((me.noReserve ? 0 : me.spellMana || 0) - (op.noReserve ? 0 : op.spellMana || 0)) * W.res;
     if (s.attackToken === p) v += W.token;
     if (me.deck.length <= 2) v -= 8;
     if (op.deck.length <= 2) v += 5;
     return v;
+  }
+
+  /* dano que passa se atacar com tudo: o oponente bloqueia os mais fortes (um bloqueador por atacante; Elusivo só
+     por Elusivo) e o Atropelar ainda passa o excesso */
+  function through(pl, foe) {
+    const atk = pl.board.filter(u => !u.stun && !u.lock && E.power(u) > 0).sort((a, b) => E.power(b) - E.power(a));
+    const blk = foe.board.filter(u => !u.stun);
+    let nb = blk.length, nbEl = blk.filter(u => E.hasKw(u, 'elusivo')).length, dmg = 0;
+    const maxHp = blk.reduce((m, u) => Math.max(m, E.health(u) + (u.barrier || 0)), 0);
+    for (const u of atk) {
+      const pw = E.power(u) * (E.hasKw(u, 'ataque_duplo') ? 2 : 1), el = E.hasKw(u, 'elusivo');
+      if (el ? nbEl > 0 : nb > 0) { if (el) nbEl--; nb--; if (E.hasKw(u, 'atropelar')) dmg += Math.max(0, pw - maxHp); }
+      else dmg += pw;
+    }
+    return dmg;
+  }
+  /* quanto falta para os campeões em campo subirem de nível (subir vale muito) */
+  function progress(pl) {
+    let v = 0;
+    for (const u of pl.board) {
+      if (u.id === 'baldric') v += (u.seen || 0) / 3;
+      else if (u.id === 'amalia') v += (u.kills || 0) / 2;
+      else if (u.id === 'timur') v += ['espada', 'escudo'].filter(e => (u.equip || []).includes(e)).length / 2;
+      else if (u.id === 'marko') v += Math.min(E.MARKO_SPELLS, pl.markoSpells || 0) / E.MARKO_SPELLS;
+    }
+    return v * W.prog;
+  }
+
+  /* ---------- avaliação aprendida (F.learned) ----------
+     Regressão logística ajustada com posições de partidas entre bots (características em feats, pesos em LW):
+     dá o logit da chance de vencer de p. Treinar de novo: gerar posições e ajustar (ver CLAUDE.md, "Bots"). */
+  const KWL = ['elusivo', 'atropelar', 'ataque_rapido', 'ataque_duplo', 'oculto', 'desafiador', 'escudo_feitico', 'furia', 'temporal', 'roubo_de_vida'];
+  const SIDE_K = ['alma', 'low', 'dead', 'pw', 'hp', 'n', 'mn', 'champ', 'up', 'lvl', 'hand', 'handU', 'handV', 'deck', 'deckOut', 'res', 'stun', 'eq', 'thr', 'lethal'];
+  function throughL(pl, foe) {
+    const atk = pl.board.filter(u => !u.stun && !u.lock && E.power(u) > 0).sort((a, b) => E.power(b) - E.power(a));
+    const blk = foe.board.filter(u => !u.stun);
+    let nb = blk.length, nbEl = blk.filter(u => E.hasKw(u, 'elusivo')).length, dmg = 0;
+    for (const u of atk) {
+      const pw = E.power(u) * (E.hasKw(u, 'ataque_duplo') ? 2 : 1), el = E.hasKw(u, 'elusivo');
+      if (el ? nbEl > 0 : nb > 0) { if (el) nbEl--; nb--; } else dmg += pw;
+    }
+    return dmg;
+  }
+  function sideF(s, p) {
+    const pl = s.players[p], op = s.players[1 - p], b = pl.board;
+    let pw = 0, hp = 0, mn = 0, champ = 0, up = 0, stun = 0, eq = 0;
+    for (const u of b) { const a = E.power(u), h = E.health(u); pw += a; hp += h + (u.barrier || 0); mn += Math.min(a, h); if (C[u.id].type === 'campeao') champ++; if (u.id.endsWith('_up')) up++; if (u.stun) stun++; eq += (u.equip || []).length; }
+    const kw = KWL.map(k => b.filter(u => E.hasKw(u, k)).reduce((t, u) => t + Math.max(1, E.power(u)) / 3, 0));
+    const thr = throughL(pl, op);
+    return { alma: pl.alma, low: Math.max(0, 8 - pl.alma), dead: pl.alma <= 4 ? 1 : 0, pw, hp, n: b.length, mn, champ, up, lvl: (pl.leveled || []).length,
+      hand: pl.hand.length, handU: pl.hand.filter(c => C[c.id].type !== 'magia').length, handV: pl.hand.reduce((t, c) => t + Math.min(9, E.costOf(c)), 0),
+      deck: Math.min(pl.deck.length, 6), deckOut: pl.deck.length <= 2 ? 1 : 0, res: pl.noReserve ? 0 : (pl.spellMana || 0), stun, eq, thr, lethal: thr >= op.alma ? 1 : 0, kw };
+  }
+  function feats(s, p) {
+    const a = sideF(s, p), o = sideF(s, 1 - p), v = [];
+    for (const k of SIDE_K) v.push(a[k], o[k]);
+    for (let i = 0; i < KWL.length; i++) v.push(a.kw[i] - o.kw[i]);
+    const tok = s.attackToken === p ? 1 : 0;
+    v.push(tok, tok * a.lethal, (1 - tok) * o.lethal, Math.min(s.round, 15) / 15);
+    return v;
+  }
+  let LW = [0.06973, -0.06801, -0.09644, 0.09322, -0.0199, 0.05225, 0.04191, -0.0428, 0.08883, -0.09124, 0.09279, -0.0833, 0.04086, -0.03813, 0.44371, -0.47023, -0.03626, 0.05902, 0.53328, -0.51699, -0.01595, 0.0196, 0.29067, -0.29171, -0.02265, 0.02206, 1.92464, -1.88349, 0.0, 0.0, 0.01832, -0.01956, -0.73167, 0.95025, 0.2638, -0.2756, 0.02349, -0.02344, -0.12091, 0.14847, 0.60282, 0.05796, -0.15641, 0.27508, 0.11495, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0459, 0.75859, -0.74179, 0.02337], LB = -0.31299;
+  function learned(s, p) {
+    const f = feats(s, p);
+    let z = LB;
+    for (let i = 0; i < f.length; i++) z += LW[i] * f[i];
+    return z;
   }
 
   /* ---------- jogadas simples (usadas pelo mediano e dentro das simulações) ---------- */
@@ -118,7 +200,7 @@
       return { type: 'answer', choice: 'yes' };
     }
     if (s.phase === 'mulligan') return { type: 'mulligan', uids: me.hand.filter(c => C[c.id].cost > 3).map(c => c.uid) };
-    if (E.context(s) === 'block') return { type: 'block', blocks: blockPlans(s, p)[0] };
+    if (E.context(s) === 'block') return { type: 'block', blocks: OPT.block === 'padrao' ? blockPlans(s, p)[0] : blockPlans(s, p, OPT.block)[0] };
     if (s.added) return { type: 'ok' };
     const plays = [];
     for (const card of me.hand) {
@@ -141,6 +223,13 @@
     const me = s.players[p], op = s.players[1 - p];
     const pool = me.board.filter(x => E.power(x) > 0 && !x.lock && !x.stun);
     if (OPT.atk === 'simples') return pool.filter(x => !op.board.length || E.health(x) + x.barrier > 1 || E.power(x) >= 2 || x.id === 'sold_panko').map(x => x.uid);
+    if (OPT.atk === 'todos') return pool.map(x => x.uid);
+    if (OPT.atk === 'massa') {
+      /* ataca com todos se os bloqueadores não dão conta de tudo; senão só quem não morre "de graça" */
+      const blockers = op.board.filter(b => !b.stun).length;
+      if (pool.length > blockers) return pool.map(x => x.uid);
+      return pool.filter(x => { const hp = E.health(x) + x.barrier; return !op.board.some(b => !b.stun && E.power(b) >= hp && E.health(b) + b.barrier > E.power(x)); }).map(x => x.uid);
+    }
     const defenders = op.board.filter(b => !b.stun);
     const lethal = pool.reduce((t, x) => t + E.power(x), 0) >= op.alma;
     return pool.filter(x => {
@@ -165,7 +254,22 @@
     const me = s.players[p], op = s.players[1 - p], id = card.id;
     let target, replace;
     if (k.replace) replace = best(me.board.filter(u => k.replace.includes(u.uid)), u => -unitValue(u)).uid;
-    if (id === 'pocao') { if (me.alma >= 19) return null; target = 'alma'; }
+    if (id === 'pocao') {
+      /* cura 2: na Alma, ou numa unidade valiosa ferida que voltaria a aguentar um golpe */
+      const hurt = best(me.board.filter(u => k.targets && k.targets.includes(u.uid) && u.damage >= 2), unitValue);
+      if (hurt && (me.alma >= 12 || unitValue(hurt) > 7)) target = hurt.uid;
+      else if (me.alma >= 19) return null;
+      else target = 'alma';
+    }
+    else if (id === 'pocao_mana') { if (me.noReserve || (me.spellMana || 0) >= 2) return null; }
+    else if (id === 'comprar_equip') { if (!me.deck.some(c => C[c.id].type === 'equipamento')) return null; }
+    else if (id === 'transfiguracao') { if (!me.board.some(u => u.id === 'marko' || u.id === 'marko_up')) return null; }
+    else if (id === 'machado' || id === 'espadas') {
+      /* equipamento de ataque: na unidade que mais aproveita (forte, viva, que pode atacar) */
+      const x = best(me.board.filter(u => k.targets.includes(u.uid) && !u.stun), u => E.power(u) + E.health(u) * 0.6 + (C[u.id].type === 'campeao' ? 2 : 0) - (id === 'machado' && E.hasKw(u, 'atropelar') ? 3 : 0) - (id === 'espadas' && E.hasKw(u, 'ataque_duplo') ? 4 : 0));
+      if (!x) return null;
+      target = x.uid;
+    }
     else if (id === 'espada' || id === 'escudo') {
       const t = me.board.find(u => isTimur(u) && k.targets.includes(u.uid));
       if (!t) return null;
@@ -204,7 +308,7 @@
   }
 
   /* planos de bloqueio: do mais cauteloso ao mais agressivo; o primeiro é o "padrão" */
-  function blockPlans(s, p) {
+  function blockPlans(s, p, only) {
     const me = s.players[p], forced = E.forcedBlocks(s), lanes = s.combat.lanes;
     const free = me.board.filter(b => !b.stun && !Object.values(forced).includes(b.uid));
     const plans = [];
@@ -228,7 +332,7 @@
       }
       return blocks;
     };
-    for (const mode of ['padrao', 'seguro', 'tudo']) plans.push(make(mode));
+    for (const mode of only ? [only] : ['padrao', 'seguro', 'tudo']) plans.push(make(mode));
     plans.push(Object.assign({}, forced));
     const seen = new Set();
     return plans.filter(b => { const k = JSON.stringify(b); if (seen.has(k)) return false; seen.add(k); return true; });
@@ -255,7 +359,7 @@
 
   /* alvos com sentido: carta que ajuda vai só em aliado, carta que fere só em inimigo (ou na Alma dele).
      Sem isso a busca às vezes "achava" bom dar Ritmo Acelerado a uma unidade do oponente. */
-  const AJUDA = ['ritmo', 'escudo_roch'], FERE = ['mun_fogo', 'mun_incap', 'mun_veneno'];
+  const AJUDA = ['ritmo', 'escudo_roch', 'machado', 'espadas', 'espada', 'escudo', 'pocao'], FERE = ['mun_fogo', 'mun_incap', 'mun_veneno'];
   function sane(s, p, id, target) {
     if (target === undefined || Array.isArray(target)) return true;
     if (target === 'alma') return !FERE.includes(id);
@@ -430,7 +534,10 @@
 
   function rollout(c, rounds, policy) {
     const stop = c.round + 1 + (rounds || 0), pol = blockAware(policy === 'smart' ? smart : basic);
+    /* F.roll 'calmo': para assim que a mesa fica parada (sem combate, pilha nem pergunta); a avaliação faz o resto */
+    const quiet = F.roll === 'calmo';
     for (let i = 0; i < 90 && c.phase === 'play' && c.round < stop; i++) {
+      if (quiet && i > 0 && !c.combat && !c.stack.length && !c.prompt && !c.added) break;
       const who = E.whoActs(c);
       if (who === null || who === undefined) break;
       const a = pol(c, who);
@@ -443,9 +550,12 @@
   const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
 
   /* escolhe a jogada (gerador: devolve o controle de vez em quando para a tela não travar) */
-  function* think(s, p, level) {
+  /* opts.stats: em vez da jogada, devolve as visitas de cada jogada da raiz (para somar as árvores de vários
+     workers: busca em paralelo pela raiz); opts.budget troca o tempo do nível */
+  function* think(s, p, level, opts) {
     level = levelKey(level);
-    const lv = LEVELS[level];
+    const lv = opts && opts.budget ? Object.assign({}, LEVELS[level], { budget: opts.budget }) : LEVELS[level];
+    if (opts && opts.stats) { const r = yield* think(s, p, level, Object.assign({}, opts, { stats: false, raw: true })); return r && r.stats ? r : { stats: null, move: r }; }
     if (s.phase === 'mulligan') return mulligan(s, p, level);
     const cands = candidates(s, p, lv);
     if (!cands.length) return { type: 'ok' };
@@ -480,7 +590,7 @@
     /* a jogada "padrão" das regras simples sempre entra na disputa */
     const std = basic(s, p), stdKey = JSON.stringify(std);
     if (!top.some(x => JSON.stringify(x.a) === stdKey)) { const f = scored.find(x => JSON.stringify(x.a) === stdKey); if (f) top.push(f); }
-    if (lv.mcts && F.mcts) return yield* mcts(s, p, lv, top, peek, t0);
+    if (lv.mcts && F.mcts) return yield* mcts(s, p, lv, top, peek, t0, opts && opts.raw);
 
     /* as mesmas "versões possíveis do que não vejo" valem para todas as jogadas: compara maçã com maçã */
     const worlds = [];
@@ -531,7 +641,7 @@
   }
   const MC = Object.assign({ c: 0.7, scale: 12, depth: 8, wide: 10, prior: 6 },
     typeof process !== 'undefined' && process.env && process.env.BOTMC ? JSON.parse(process.env.BOTMC) : {});
-  function* mcts(s, p, lv, top, peek, t0) {
+  function* mcts(s, p, lv, top, peek, t0, raw) {
     const base = evaluate(s, p, peek), reward = v => 1 / (1 + Math.exp(-(v - base) / MC.scale));
     const mk = who => ({ who, n: 0, w: 0, kids: new Map(), avail: new Map() });
     const root = mk(null);
@@ -578,6 +688,7 @@
       if (lv.iters && it >= lv.iters) break;
     }
     /* a jogada mais visitada (a mais robusta) */
+    if (raw) return { stats: [...root.kids.values()].map(ch => ({ a: ch.a, n: ch.n, w: ch.w })), iters: it };
     let bestCh = null;
     for (const ch of root.kids.values()) if (!bestCh || ch.n > bestCh.n || (ch.n === bestCh.n && ch.w > bestCh.w)) bestCh = ch;
     return bestCh ? bestCh.a : top[0].a;
@@ -599,15 +710,28 @@
     return { type: 'mulligan', uids };
   }
 
+  /* soma as raízes de várias árvores (uma por worker) e escolhe a jogada mais visitada */
+  function merge(results) {
+    const acc = new Map();
+    for (const r of results) {
+      if (!r) continue;
+      if (!r.stats) { if (r.move) return r.move; continue; }
+      for (const x of r.stats) { const k = keyOf(x.a), o = acc.get(k) || { a: x.a, n: 0, w: 0 }; o.n += x.n; o.w += x.w; acc.set(k, o); }
+    }
+    let b = null;
+    for (const o of acc.values()) if (!b || o.n > b.n || (o.n === b.n && o.w > b.w)) b = o;
+    return b ? b.a : { type: 'ok' };
+  }
+
   /* roda o gerador até o fim (Node, testes) */
-  function chooseSync(s, p, level) {
-    const g = think(s, p, level);
+  function chooseSync(s, p, level, opts) {
+    const g = think(s, p, level, opts);
     let r;
     do { r = g.next(); } while (!r.done);
     return r.value;
   }
 
-  const api = { W, OPT, LEVELS, ALIAS, levelKey, think, chooseSync, basic, smart, evaluate, clone };
+  const api = { W, OPT, F, MC, LEVELS, ALIAS, levelKey, think, chooseSync, merge, candidatesOf: (s, p) => candidates(s, p, {}), feats, setLearned: (w, b) => { LW = w; LB = b; }, basic, smart, evaluate, clone };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Bot = api;
 })(typeof window !== 'undefined' ? window : globalThis);
