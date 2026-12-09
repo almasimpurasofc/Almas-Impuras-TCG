@@ -1,0 +1,20 @@
+[
+ {"id":"timur","nome":"Timur De Lest","custo":4,"ataque":4,"vida":4,"tipo":"campeao","campeao":true,"elemento":"Eletricidade","regiao":"Panko",
+  "texto":"<p class=\"chave\">Ataque Rápido</p><p>Ao me invocar, crie em seu deck 1 <i>Escudo da Ignorância</i> e 1 <i>Espada da Honra</i>. No início da rodada, você pode conceder <b>Barreira 1</b> para uma criatura ou campeão aliado.</p><p><b>Subir de Nível:</b> Estou equipado com <i>Escudo da Ignorância</i> e <i>Espada da Honra</i>.</p>",
+  "frase":"A coragem alimenta as guerras, mas é o medo que as faz nascer."},
+ {"id":"sold_panko","nome":"Soldados de Panko","custo":1,"ataque":2,"vida":1,"tipo":"criatura","elemento":"Neutro","regiao":"Panko",
+  "texto":"<p>Ao atacar, cause 1 de dano aos Pontos de Alma do inimigo.</p>","frase":"Somos movidos pela honra, só cairemos lutando!"},
+ {"id":"ritmo","nome":"Ritmo Acelerado","custo":4,"tipo":"magia","velocidade":"Rápida","elemento":"Eletricidade","regiao":"Fordoho",
+  "texto":"<p>Escolha uma criatura ou campeão e conceda <b>Ataque Duplo</b> a ela.</p>"},
+ {"id":"machado","nome":"Machado do Colosso","custo":3,"ataque":"+1","vida":"+0","tipo":"equipamento","elemento":"Terra","regiao":"Panko",
+  "texto":"<p class=\"chave\">Atropelar</p>","frase":"Controlar a si mesmo é a verdadeira força.","autor":"Victor Reynard"},
+ {"id":"amalia","nome":"Amalia Gowen, a Princesa de Crimson","custo":5,"ataque":4,"vida":4,"tipo":"campeao","campeao":true,"elemento":"Terra","regiao":"Crimson",
+  "texto":"<p class=\"chave\">Atropelar</p><p>Ao me invocar, escolha uma criatura ou campeão inimigo, eu inicio um ataque contra ele e recebo <b>Barreira 2</b> até o fim desse ataque.</p><p><b>Subir de Nível:</b> Eu abati 2 criaturas ou campeões inimigos.</p>",
+  "frase":"O poder define quem merece governar."},
+ {"id":"faelin","nome":"Faelin Arwen","custo":2,"ataque":1,"vida":3,"tipo":"criatura","elemento":"Ar","regiao":"Panko",
+  "texto":"<p class=\"chave\">Elusivo</p><p>Todo início de rodada, eu causo 1 de dano a qualquer coisa.</p>","frase":"As palavras têm a leveza do vento e a força da tempestade."},
+ {"id":"corrente","nome":"Corrente de Trovões","custo":7,"tipo":"magia","velocidade":"Lenta","elemento":"Eletricidade","regiao":"Fordoho",
+  "texto":"<p>Escolha uma criatura ou campeão aliado e até 3 inimigos. Eles se golpeiam, um por vez, na ordem que você escolher.</p>","frase":"Posso cair aqui, mas levarei ao menos um de vocês junto."},
+ {"id":"pocao","nome":"Poção de Cura","custo":1,"tipo":"equipamento","elemento":"Neutro",
+  "texto":"<p class=\"chave\">Consumível</p><p>Cure uma criatura, um campeão ou seus Pontos de Alma em 2.</p>"}
+]

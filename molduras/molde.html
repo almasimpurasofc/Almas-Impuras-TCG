@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Almas Impuras - molde de carta</title>
+<!-- Molduras próprias das cartas (estilo grimório), uma por elemento, com variante de campeão.
+     `node molduras/molduras.js` abre esta página no Chromium e grava os PNGs (1500 x 2100).
+     A carta é descrita por window.CARTA (ver `montar`); sem arte nem texto, sai só a moldura,
+     com a janela da arte transparente. -->
+<link rel="stylesheet" href="../docs/fontes/fontes.css">
+<script src="../src/runas.js"></script>
+<script src="../src/icones.js"></script>
+<style>
+  html, body { margin: 0; background: transparent; }
+  #carta { width: 1500px; height: 2100px; position: relative; overflow: hidden; }
+  #carta svg { position: absolute; inset: 0; }
+  /* caixa de texto: HTML por cima do SVG, para quebrar linhas e encolher sozinho */
+  #texto { position: absolute; left: 175px; right: 175px; top: 1405px; height: 400px; display: flex; flex-direction: column;
+    justify-content: safe center; align-items: center; text-align: center; color: #2b170b; font-family: Montserrat, sans-serif;
+    font-weight: 500; line-height: 1.22; }
+  #texto.magia { height: 500px; }
+  #texto p { margin: 0 0 .45em; }
+  #texto p:last-child { margin-bottom: 0; }
+  #texto b { font-family: Marcellus, serif; font-weight: 400; color: #7d1712; letter-spacing: .02em; }
+  #texto .chave { font-family: Marcellus, serif; color: #7d1712; font-size: 1.12em; letter-spacing: .03em; }
+  #texto .frase { font-style: italic; color: #5a3d22; font-weight: 400; }
+  #texto .frase .autor { display: block; font-style: normal; font-size: .82em; margin-top: .2em; color: #6e4b2a; }
+  #nome { position: absolute; left: 330px; right: 330px; top: 92px; height: 120px; display: flex; align-items: center; justify-content: center;
+    font-family: Marcellus, serif; color: #fbe9c0; text-align: center; line-height: 1; white-space: nowrap;
+    text-shadow: 0 3px 0 #2a0608, 0 0 14px rgba(0,0,0,.7); letter-spacing: .02em; }
+</style>
+</head>
+<body>
+<div id="carta"></div>
+<script>
+'use strict';
+/* cores de cada elemento: c = cor principal, l = clara, d = escura, motivo = desenho na borda */
+const EL = {
+  Fogo:         { c: '#d8461f', l: '#ffc07a', d: '#2c0904', runa: 'fogo' },
+  'Água':       { c: '#1f63c4', l: '#9cd0ff', d: '#04122b', runa: 'agua' },
+  Terra:        { c: '#5f852b', l: '#d2e98a', d: '#121b05', runa: 'terra' },
+  Ar:           { c: '#3aa39a', l: '#b6fff3', d: '#06211f', runa: 'ar' },
+  Eletricidade: { c: '#1d9fd0', l: '#bff4ff', d: '#031d29', runa: 'eletricidade' },
+  Luz:          { c: '#d2a536', l: '#fff3c0', d: '#2a1c04', runa: 'luz' },
+  Trevas:       { c: '#6c34ad', l: '#d6b6ff', d: '#10051d', runa: 'trevas' },
+  'Criação':    { c: '#2e9c72', l: '#c9ffe3', d: '#051b12', runa: 'criacao' },
+  Neutro:       { c: '#76707e', l: '#e2dde6', d: '#121015', runa: null }
+};
+const TIPOS = { campeao: 'Campeão', criatura: 'Criatura', magia: 'Magia', equipamento: 'Equipamento' };
+const W = 1500, H = 2100;
+/* o zero da Marcellus parece um O: os zeros saem na Montserrat */
+const zero = v => String(v).replace(/0/g, '<tspan font-family="Montserrat" font-weight="600" font-size=".9em">0</tspan>');
+
+/* sorteio fixo por elemento, para o desenho da borda sair sempre igual */
+function rng(seed) { let x = 0; for (const ch of seed) x = (x * 31 + ch.charCodeAt(0)) >>> 0; return () => { x ^= x << 13; x >>>= 0; x ^= x >> 17; x ^= x << 5; x >>>= 0; return x / 4294967296; }; }
+const f = n => Math.round(n * 10) / 10;
+
+/* desenho de cada elemento na faixa da borda (o que cai sob a arte e o texto fica escondido) */
+function motivo(nome, e) {
+  const r = rng(nome), out = [];
+  const lados = [[20, 70], [W - 70, W - 20]];
+  if (nome === 'Eletricidade') {
+    const raio = (x, y, dx, dy, n) => { let d = 'M' + f(x) + ' ' + f(y); for (let i = 0; i < n; i++) { x += dx + (r() - .5) * 46; y += dy + (r() - .5) * 46; d += 'L' + f(x) + ' ' + f(y); } return d; };
+    for (let i = 0; i < 14; i++) { const [a, b] = lados[i % 2]; out.push('<path d="' + raio(a + r() * (b - a), 260 + r() * 1500, 0, 34, 5) + '" stroke="' + e.l + '" stroke-width="' + f(3 + r() * 4) + '" fill="none" stroke-linejoin="bevel"/>'); }
+    for (let i = 0; i < 10; i++) out.push('<path d="' + raio(200 + r() * 1100, 1890 + r() * 120, (r() - .5) * 80, 8, 6) + '" stroke="' + e.l + '" stroke-width="' + f(3 + r() * 3) + '" fill="none"/>');
+  } else if (nome === 'Fogo') {
+    const chama = (x, y, h, w) => 'M' + f(x - w) + ' ' + f(y) + 'C' + f(x - w) + ' ' + f(y - h * .5) + ' ' + f(x + w * .2) + ' ' + f(y - h * .6) + ' ' + f(x) + ' ' + f(y - h)
+      + 'C' + f(x + w * .6) + ' ' + f(y - h * .55) + ' ' + f(x + w) + ' ' + f(y - h * .4) + ' ' + f(x + w) + ' ' + f(y) + 'Z';
+    for (let x = 30; x < W; x += 46 + r() * 40) out.push('<path d="' + chama(x, H - 10, 90 + r() * 170, 22 + r() * 18) + '" fill="' + (r() < .5 ? e.c : e.l) + '" opacity="' + f(.35 + r() * .45) + '"/>');
+    for (let i = 0; i < 22; i++) { const [a, b] = lados[i % 2], y = 300 + r() * 1500; out.push('<path d="' + chama(a + r() * (b - a), y, 60 + r() * 90, 10 + r() * 10) + '" fill="' + e.c + '" opacity="' + f(.3 + r() * .4) + '"/>'); }
+    for (let i = 0; i < 40; i++) out.push('<circle cx="' + f(r() * W) + '" cy="' + f(200 + r() * 1880) + '" r="' + f(2 + r() * 5) + '" fill="' + e.l + '" opacity="' + f(.4 + r() * .5) + '"/>');
+  } else if (nome === 'Água') {
+    for (let y = 120; y < H; y += 38) { let d = 'M0 ' + y; const fase = r() * 80; for (let x = 0; x <= W; x += 80) d += 'Q' + f(x + 40) + ' ' + f(y + (((x + fase) / 80) % 2 < 1 ? -16 : 16)) + ' ' + f(x + 80) + ' ' + y; out.push('<path d="' + d + '" stroke="' + (y % 76 ? e.l : e.c) + '" stroke-width="4" fill="none" opacity=".55"/>'); }
+    for (let i = 0; i < 30; i++) out.push('<circle cx="' + f(r() * W) + '" cy="' + f(r() * H) + '" r="' + f(4 + r() * 9) + '" fill="none" stroke="' + e.l + '" stroke-width="2.5" opacity=".6"/>');
+  } else if (nome === 'Ar') {
+    const espiral = (x, y, s, sx) => 'M' + f(x) + ' ' + f(y) + 'c' + f(sx * s * .9) + ' 0 ' + f(sx * s * 1.1) + ' ' + f(-s * .9) + ' ' + f(sx * s * .4) + ' ' + f(-s * .9) + 's' + f(-sx * s * .5) + ' ' + f(s * .5) + ' ' + f(-sx * s * .05) + ' ' + f(s * .55);
+    for (let i = 0; i < 30; i++) { const [a, b] = lados[i % 2]; const x = a + r() * (b - a) - 30, y = 200 + r() * 1700; out.push('<path d="M' + f(x - 120) + ' ' + f(y) + 'H' + f(x) + espiral(x, y, 40 + r() * 30, 1).slice(String('M' + f(x) + ' ' + f(y)).length) + '" stroke="' + e.l + '" stroke-width="4" fill="none" stroke-linecap="round" opacity=".7"/>'); }
+    for (let i = 0; i < 12; i++) { const x = 150 + r() * 1200, y = 1900 + r() * 150; out.push('<path d="M' + f(x - 180) + ' ' + f(y) + 'H' + f(x) + espiral(x, y, 30 + r() * 20, 1).slice(String('M' + f(x) + ' ' + f(y)).length) + '" stroke="' + e.l + '" stroke-width="4" fill="none" stroke-linecap="round" opacity=".7"/>'); }
+  } else if (nome === 'Terra') {
+    const racha = (x, y, ang, len, w, k) => { if (k > 4 || len < 18) return; const x2 = x + Math.cos(ang) * len, y2 = y + Math.sin(ang) * len; out.push('<path d="M' + f(x) + ' ' + f(y) + 'L' + f(x2) + ' ' + f(y2) + '" stroke="' + e.l + '" stroke-width="' + f(w) + '" stroke-linecap="round" opacity=".65"/>'); racha(x2, y2, ang + (r() - .5) * .9, len * .8, w * .8, k + 1); if (r() < .45) racha(x2, y2, ang + (r() < .5 ? -1 : 1) * (.6 + r() * .5), len * .6, w * .6, k + 1); };
+    for (let i = 0; i < 18; i++) { const esq = i % 2 === 0; racha(esq ? 0 : W, 250 + r() * 1650, (esq ? 0 : Math.PI) + (r() - .5) * .8, 50 + r() * 40, 7, 0); }
+    for (let i = 0; i < 9; i++) racha(100 + r() * 1300, H, -Math.PI / 2 + (r() - .5) * 1.2, 50 + r() * 40, 7, 0);
+    for (let i = 0; i < 26; i++) { const x = r() * W, y = 200 + r() * 1880, s = 8 + r() * 12; out.push('<path d="M' + f(x) + ' ' + f(y - s) + 'L' + f(x + s * .8) + ' ' + f(y) + 'L' + f(x) + ' ' + f(y + s * .7) + 'L' + f(x - s) + ' ' + f(y + s * .1) + 'Z" fill="' + e.c + '" opacity=".7"/>'); }
+  } else if (nome === 'Trevas') {
+    for (let i = 0; i < 26; i++) { const [a, b] = lados[i % 2], x = a + r() * (b - a), y = 200 + r() * 1800, h = 160 + r() * 220, s = (r() - .5) * 120; out.push('<path d="M' + f(x) + ' ' + f(y) + 'c' + f(s) + ' ' + f(-h * .3) + ' ' + f(-s) + ' ' + f(-h * .6) + ' ' + f(s * .4) + ' ' + f(-h) + '" stroke="' + (r() < .5 ? e.c : e.l) + '" stroke-width="' + f(5 + r() * 10) + '" fill="none" stroke-linecap="round" opacity="' + f(.25 + r() * .35) + '"/>'); }
+    for (let i = 0; i < 14; i++) { const x = 100 + r() * 1300, y = H - r() * 60, h = 120 + r() * 160, s = (r() - .5) * 120; out.push('<path d="M' + f(x) + ' ' + f(y) + 'c' + f(s) + ' ' + f(-h * .3) + ' ' + f(-s) + ' ' + f(-h * .6) + ' ' + f(s * .4) + ' ' + f(-h) + '" stroke="' + e.c + '" stroke-width="' + f(8 + r() * 10) + '" fill="none" stroke-linecap="round" opacity=".4"/>'); }
+    for (let i = 0; i < 30; i++) { const x = r() * W, y = r() * H, s = 3 + r() * 6; out.push('<path d="M' + f(x) + ' ' + f(y - s) + 'L' + f(x + s * .3) + ' ' + f(y - s * .3) + 'L' + f(x + s) + ' ' + f(y) + 'L' + f(x + s * .3) + ' ' + f(y + s * .3) + 'L' + f(x) + ' ' + f(y + s) + 'L' + f(x - s * .3) + ' ' + f(y + s * .3) + 'L' + f(x - s) + ' ' + f(y) + 'L' + f(x - s * .3) + ' ' + f(y - s * .3) + 'Z" fill="' + e.l + '" opacity=".8"/>'); }
+  } else if (nome === 'Luz') {
+    for (let i = 0; i < 48; i++) { const a = -Math.PI / 2 + (i / 48 - .5) * Math.PI * 1.9, w = .012 + r() * .02; out.push('<path d="M750 140L' + f(750 + Math.cos(a - w) * 2600) + ' ' + f(140 + Math.sin(a - w) * 2600) + 'L' + f(750 + Math.cos(a + w) * 2600) + ' ' + f(140 + Math.sin(a + w) * 2600) + 'Z" fill="' + e.l + '" opacity="' + f(.15 + r() * .25) + '"/>'); }
+    for (let i = 0; i < 26; i++) { const x = r() * W, y = r() * H, s = 6 + r() * 10; out.push('<path d="M' + f(x) + ' ' + f(y - s) + 'L' + f(x + s * .25) + ' ' + f(y - s * .25) + 'L' + f(x + s) + ' ' + f(y) + 'L' + f(x + s * .25) + ' ' + f(y + s * .25) + 'L' + f(x) + ' ' + f(y + s) + 'L' + f(x - s * .25) + ' ' + f(y + s * .25) + 'L' + f(x - s) + ' ' + f(y) + 'L' + f(x - s * .25) + ' ' + f(y - s * .25) + 'Z" fill="#fff8de" opacity=".85"/>'); }
+  } else if (nome === 'Criação') {
+    const folha = (x, y, s, a) => '<path transform="translate(' + f(x) + ' ' + f(y) + ') rotate(' + f(a) + ')" d="M0 0C' + f(s * .4) + ' ' + f(-s * .35) + ' ' + f(s * .9) + ' ' + f(-s * .3) + ' ' + f(s * 1.2) + ' 0C' + f(s * .9) + ' ' + f(s * .3) + ' ' + f(s * .4) + ' ' + f(s * .35) + ' 0 0Z" fill="' + e.c + '" opacity=".75"/>';
+    for (const [x0] of lados) { let d = 'M' + (x0 + 25) + ' ' + H; for (let y = H; y > 150; y -= 120) d += 'Q' + f(x0 + 25 + (r() - .5) * 60) + ' ' + f(y - 60) + ' ' + f(x0 + 25) + ' ' + f(y - 120); out.push('<path d="' + d + '" stroke="' + e.l + '" stroke-width="5" fill="none" opacity=".55"/>'); for (let y = H - 60; y > 200; y -= 70 + r() * 50) out.push(folha(x0 + 25, y, 40 + r() * 25, (r() < .5 ? -40 : 220) + (r() - .5) * 40)); }
+    for (let x = 120; x < W - 100; x += 70 + r() * 50) out.push(folha(x, H - 30 - r() * 120, 36 + r() * 20, -90 + (r() - .5) * 120));
+    for (let i = 0; i < 30; i++) { const x = r() * W, y = r() * H, s = 5 + r() * 9; out.push('<path d="M' + f(x) + ' ' + f(y - s) + 'L' + f(x + s * .25) + ' ' + f(y - s * .25) + 'L' + f(x + s) + ' ' + f(y) + 'L' + f(x + s * .25) + ' ' + f(y + s * .25) + 'L' + f(x) + ' ' + f(y + s) + 'L' + f(x - s * .25) + ' ' + f(y + s * .25) + 'L' + f(x - s) + ' ' + f(y) + 'L' + f(x - s * .25) + ' ' + f(y - s * .25) + 'Z" fill="' + e.l + '" opacity=".8"/>'); }
+  } else {
+    /* Neutro: placas de ferro com rebites */
+    for (const [a, b] of lados) for (let y = 260; y < H - 200; y += 120) out.push('<circle cx="' + f((a + b) / 2) + '" cy="' + y + '" r="9" fill="' + e.l + '" opacity=".45"/><circle cx="' + f((a + b) / 2 - 2) + '" cy="' + (y - 2) + '" r="4" fill="#fff" opacity=".35"/>');
+    for (let x = 140; x < W - 100; x += 120) out.push('<circle cx="' + x + '" cy="' + (H - 40) + '" r="9" fill="' + e.l + '" opacity=".45"/>');
+    for (let y = 250; y < H; y += 240) out.push('<path d="M0 ' + y + 'H' + W + '" stroke="#000" stroke-width="3" opacity=".35"/>');
+  }
+  return out.join('');
+}
+
+/* filigrana dourada de canto (desenhada para o canto de cima à esquerda; os outros são espelhos) */
+const FILIGRANA = '<path d="M34 250C34 120 120 34 250 34" fill="none" stroke="url(#ouro)" stroke-width="10"/>'
+  + '<path d="M58 210C60 120 120 60 210 58" fill="none" stroke="url(#ouro)" stroke-width="5"/>'
+  + '<path d="M60 60c40-6 74 12 82 44-30-14-58-12-70 10-10-30-30-40-12-54z" fill="url(#ouro)"/>'
+  + '<path d="M150 70c38 4 66 26 70 60-18-20-42-26-60-14 4-20 0-34-10-46zM70 150c4 38 26 66 60 70-20-18-26-42-14-60-20 4-34 0-46-10z" fill="url(#ouro)"/>'
+  + '<circle cx="96" cy="96" r="15" fill="#2a0608" stroke="url(#ouro)" stroke-width="6"/><circle cx="96" cy="96" r="7" fill="url(#joia)"/>'
+  + '<path d="M250 34c18 0 30 8 40 22-14-4-26-2-36 6zM34 250c0 18 8 30 22 40-4-14-2-26 6-36z" fill="url(#ouro)"/>';
+
+/* espada (ataque) e escudo (vida) */
+const ESPADA = 'M0 -92 L13 -70 L13 30 L44 30 L44 44 L13 44 L13 64 Q13 76 22 82 L-22 82 Q-13 76 -13 64 L-13 44 L-44 44 L-44 30 L-13 30 L-13 -70 Z';
+const MEDALHA = 'M0 -94A94 94 0 1 1 0 94A94 94 0 1 1 0 -94Z';
+const ESCUDO = 'M0 -96 C40 -80 70 -78 96 -82 C98 -10 80 60 0 100 C-80 60 -98 -10 -96 -82 C-70 -78 -40 -80 0 -96 Z';
+
+/*
+ * Monta a carta. c = {
+ *   elemento, campeao (bool), tipo ('campeao'|'criatura'|'magia'|'equipamento'), velocidade ('Rápida'|'Lenta'|'Foco'),
+ *   nome, custo, ataque, vida, regiao, texto (HTML), frase, autor, arte (url), foco ('50% 30%'), so ('moldura' = sem textos)
+ * }
+ */
+function montar(c) {
+  const e = EL[c.elemento] || EL.Neutro, camp = !!c.campeao, magia = c.tipo === 'magia', so = c.so === 'moldura';
+  const temNumeros = !magia && (so || c.ataque != null || c.vida != null);
+  const ouroA = camp ? ['#fff6d2', '#f0c766', '#b07a26', '#5e3a0e'] : ['#ffeec0', '#d9a94e', '#9a6a2a', '#4a2d0e'];
+  const placa = camp ? ['#c4923e', '#7a5418', '#3a2406'] : ['#2b1214', '#150709', '#0a0304'];
+  const forca = camp ? .22 : .34;
+  /* janela da arte: retângulo com cantos chanfrados */
+  const AX = 78, AY = 120, AW = W - 2 * AX, AH = 1220, ch = 40;
+  const janela = 'M' + (AX + ch) + ' ' + AY + 'H' + (AX + AW - ch) + 'L' + (AX + AW) + ' ' + (AY + ch) + 'V' + (AY + AH - ch) + 'L' + (AX + AW - ch) + ' ' + (AY + AH) + 'H' + (AX + ch) + 'L' + AX + ' ' + (AY + AH - ch) + 'V' + (AY + ch) + 'Z';
+  const TB = magia ? { x: 120, y: 1300, w: 1260, h: 650 } : { x: 120, y: 1300, w: 1260, h: 545 };
+  const runa = e.runa && window.RUNAS ? RUNAS[e.runa] : null;
+  const mana = window.RUNAS && RUNAS.mana;
+  const crista = c.regiao && window.Icones ? Icones.regiao(c.regiao) : '';
+
+  let s = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" xmlns="http://www.w3.org/2000/svg"><defs>'
+    + '<linearGradient id="ouro" x1="0" y1="0" x2="0" y2="1">' + ouroA.map((k, i) => '<stop offset="' + [0, .35, .7, 1][i] + '" stop-color="' + k + '"/>').join('') + '</linearGradient>'
+    + '<linearGradient id="ouroH" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="' + ouroA[3] + '"/><stop offset=".5" stop-color="' + ouroA[0] + '"/><stop offset="1" stop-color="' + ouroA[3] + '"/></linearGradient>'
+    + '<radialGradient id="joia" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="' + e.l + '"/><stop offset=".5" stop-color="' + e.c + '"/><stop offset="1" stop-color="' + e.d + '"/></radialGradient>'
+    + '<linearGradient id="placa" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + placa[0] + '"/><stop offset=".5" stop-color="' + placa[1] + '"/><stop offset="1" stop-color="' + placa[2] + '"/></linearGradient>'
+    + '<linearGradient id="tinta" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + e.c + '" stop-opacity="' + forca + '"/><stop offset=".45" stop-color="' + e.d + '" stop-opacity="' + forca * .5 + '"/><stop offset="1" stop-color="' + e.c + '" stop-opacity="' + forca * 1.2 + '"/></linearGradient>'
+    + '<radialGradient id="pergaminho" cx=".5" cy=".45" r=".7"><stop offset="0" stop-color="#f6e9c8"/><stop offset=".65" stop-color="#e6d0a0"/><stop offset="1" stop-color="#b8935a"/></radialGradient>'
+    + '<linearGradient id="couro" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7c1a1e"/><stop offset=".5" stop-color="#4e0c10"/><stop offset="1" stop-color="#2a0507"/></linearGradient>'
+    + '<linearGradient id="vermelho" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d8443a"/><stop offset=".55" stop-color="#8e1418"/><stop offset="1" stop-color="#3e0508"/></linearGradient>'
+    + '<linearGradient id="bronze" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3c36a"/><stop offset=".55" stop-color="#b06a1c"/><stop offset="1" stop-color="#4a2306"/></linearGradient>'
+    + '<filter id="sombra" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#000" flood-opacity=".65"/></filter>'
+    + '<filter id="grao" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="7"/><feColorMatrix values="0 0 0 0 .3  0 0 0 0 .18  0 0 0 0 .06  0 0 0 .55 0"/><feComposite in2="SourceGraphic" operator="in"/></filter>'
+    + '<filter id="manchas" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".012" numOctaves="3" seed="3"/><feColorMatrix values="0 0 0 0 .45  0 0 0 0 .28  0 0 0 0 .1  0 0 0 .5 -.12"/><feComposite in2="SourceGraphic" operator="in"/></filter>'
+    + '<mask id="buraco"><rect width="' + W + '" height="' + H + '" fill="#fff"/><path d="' + janela + '" fill="#000"/></mask>'
+    + '<clipPath id="cjanela"><path d="' + janela + '"/></clipPath>'
+    + '<clipPath id="ccarta"><rect width="' + W + '" height="' + H + '" rx="64"/></clipPath>'
+    + (runa ? '<mask id="mruna"><image href="' + runa + '" x="0" y="0" width="100" height="100"/></mask>' : '')
+    + (mana ? '<mask id="mmana"><image href="' + mana + '" x="-100" y="-100" width="200" height="200"/></mask>' : '')
+    + '</defs><g clip-path="url(#ccarta)">';
+
+  /* arte (por baixo de tudo) */
+  if (c.arte) s += '<g clip-path="url(#cjanela)"><image href="' + c.arte + '" x="' + AX + '" y="' + AY + '" width="' + AW + '" height="' + AH + '" preserveAspectRatio="xMidYMid slice"/></g>';
+
+  /* placa da moldura com o motivo do elemento, com a janela da arte vazada */
+  s += '<g mask="url(#buraco)">'
+    + '<rect width="' + W + '" height="' + H + '" fill="url(#placa)"/>'
+    + '<rect width="' + W + '" height="' + H + '" fill="url(#tinta)"/>'
+    + '<g opacity="' + (camp ? .75 : .9) + '">' + motivo(c.elemento in EL ? c.elemento : 'Neutro', e) + '</g>'
+    + '<rect width="' + W + '" height="' + H + '" fill="#000" filter="url(#grao)" opacity=".5"/>'
+    + '</g>';
+  /* bordas: aro de ouro por fora, filete do elemento por dentro */
+  s += '<rect x="10" y="10" width="' + (W - 20) + '" height="' + (H - 20) + '" rx="56" fill="none" stroke="url(#ouro)" stroke-width="16"/>'
+    + '<rect x="30" y="30" width="' + (W - 60) + '" height="' + (H - 60) + '" rx="42" fill="none" stroke="#1a0608" stroke-width="6"/>'
+    + '<rect x="38" y="38" width="' + (W - 76) + '" height="' + (H - 76) + '" rx="36" fill="none" stroke="' + e.c + '" stroke-width="4" opacity=".9"/>';
+  /* contorno da janela da arte */
+  s += '<path d="' + janela + '" fill="none" stroke="#120405" stroke-width="22"/>'
+    + '<path d="' + janela + '" fill="none" stroke="url(#ouro)" stroke-width="12"/>'
+    + '<path d="' + janela + '" fill="none" stroke="' + e.l + '" stroke-width="3" transform="translate(' + (AX + AW / 2) + ' ' + (AY + AH / 2) + ') scale(' + f((AW - 26) / AW * 1000) / 1000 + ' ' + f((AH - 26) / AH * 1000) / 1000 + ') translate(' + -(AX + AW / 2) + ' ' + -(AY + AH / 2) + ')" opacity=".9"/>';
+  /* filigranas dos cantos */
+  for (const [sx, sy] of [[1, 1], [-1, 1], [1, -1], [-1, -1]])
+    s += '<g transform="translate(' + (sx < 0 ? W : 0) + ' ' + (sy < 0 ? H : 0) + ') scale(' + sx + ' ' + sy + ')" filter="url(#sombra)">' + FILIGRANA + '</g>';
+
+  /* caixa de texto: pergaminho com moldura de ouro e o filete do elemento */
+  const tb = (x, y, w, h, r) => 'M' + (x + r) + ' ' + y + 'H' + (x + w - r) + 'Q' + (x + w) + ' ' + y + ' ' + (x + w) + ' ' + (y + r) + 'V' + (y + h - r) + 'Q' + (x + w) + ' ' + (y + h) + ' ' + (x + w - r) + ' ' + (y + h) + 'H' + (x + r) + 'Q' + x + ' ' + (y + h) + ' ' + x + ' ' + (y + h - r) + 'V' + (y + r) + 'Q' + x + ' ' + y + ' ' + (x + r) + ' ' + y + 'Z';
+  const caixa = tb(TB.x, TB.y, TB.w, TB.h, 30);
+  s += '<g filter="url(#sombra)"><path d="' + caixa + '" fill="url(#pergaminho)"/></g>'
+    + '<path d="' + caixa + '" fill="#000" filter="url(#manchas)"/>'
+    + '<path d="' + caixa + '" fill="#000" filter="url(#grao)" opacity=".35"/>';
+  if (runa) s += '<g transform="translate(' + (W / 2 - 230) + ' ' + (TB.y + TB.h / 2 - 230) + ') scale(4.6)" opacity=".1"><rect width="100" height="100" fill="' + e.d + '" mask="url(#mruna)"/></g>';
+  s += '<path d="' + caixa + '" fill="none" stroke="url(#ouro)" stroke-width="12"/>'
+    + '<path d="' + tb(TB.x + 16, TB.y + 16, TB.w - 32, TB.h - 32, 18) + '" fill="none" stroke="' + e.c + '" stroke-width="4" opacity=".85"/>';
+  /* cantos da caixa: pequenos losangos dourados */
+  for (const [x, y] of [[TB.x, TB.y], [TB.x + TB.w, TB.y], [TB.x, TB.y + TB.h], [TB.x + TB.w, TB.y + TB.h]])
+    s += '<path d="M' + x + ' ' + (y - 26) + 'L' + (x + 26) + ' ' + y + 'L' + x + ' ' + (y + 26) + 'L' + (x - 26) + ' ' + y + 'Z" fill="url(#ouro)" stroke="#2a0608" stroke-width="4"/><circle cx="' + x + '" cy="' + y + '" r="8" fill="url(#joia)"/>';
+
+  /* gema do elemento no alto da caixa de texto, com o nome do elemento numa fita */
+  const gy = TB.y;
+  s += '<g filter="url(#sombra)">'
+    + '<path d="M' + (W / 2 - 360) + ' ' + (gy - 28) + 'H' + (W / 2 + 360) + 'L' + (W / 2 + 392) + ' ' + gy + 'L' + (W / 2 + 360) + ' ' + (gy + 28) + 'H' + (W / 2 - 360) + 'L' + (W / 2 - 392) + ' ' + gy + 'Z" fill="url(#couro)" stroke="url(#ouro)" stroke-width="6"/>'
+    + '<circle cx="' + W / 2 + '" cy="' + gy + '" r="78" fill="#14040a" stroke="url(#ouro)" stroke-width="12"/>'
+    + '<circle cx="' + W / 2 + '" cy="' + gy + '" r="64" fill="url(#joia)"/>'
+    + '<circle cx="' + W / 2 + '" cy="' + gy + '" r="64" fill="none" stroke="#fff0c0" stroke-opacity=".35" stroke-width="3"/>'
+    + (runa ? '<g transform="translate(' + (W / 2 - 48) + ' ' + (gy - 48) + ') scale(.96)"><rect width="100" height="100" fill="#fffaf0" mask="url(#mruna)"/></g>'
+      : '<g transform="translate(' + (W / 2) + ' ' + gy + ')"><path d="M0 -40 34 0 0 40 -34 0Z" fill="none" stroke="#fffaf0" stroke-width="7" stroke-linejoin="round"/><path d="M0 -18 15 0 0 18 -15 0Z" fill="#fffaf0"/></g>')
+    + '<ellipse cx="' + (W / 2 - 18) + '" cy="' + (gy - 30) + '" rx="26" ry="14" fill="#fff" opacity=".25"/>'
+    + '</g>';
+  if (!so) {
+    const rot = (c.elemento || 'Neutro').toUpperCase();
+    s += '<text x="' + (W / 2 - 230) + '" y="' + (gy + 10) + '" text-anchor="middle" font-family="Marcellus" font-size="' + (rot.length > 9 ? 26 : 30) + '" letter-spacing="' + (rot.length > 9 ? 2 : 4) + '" fill="#f6dc9c">' + rot + '</text>';
+    if (c.regiao) s += '<text x="' + (W / 2 + 230) + '" y="' + (gy + 10) + '" text-anchor="middle" font-family="Marcellus" font-size="30" letter-spacing="4" fill="#f6dc9c">' + c.regiao.toUpperCase() + '</text>';
+  }
+
+  /* faixa do nome: couro com pontas e aro de ouro, pendendo sobre a arte */
+  const ny = 150, nh = 120;
+  const fita = 'M' + 150 + ' ' + (ny - nh / 2) + 'H' + (W - 150) + 'L' + (W - 100) + ' ' + ny + 'L' + (W - 150) + ' ' + (ny + nh / 2) + 'H' + 150 + 'L' + 100 + ' ' + ny + 'Z';
+  s += '<g filter="url(#sombra)"><path d="' + fita + '" fill="url(#couro)"/></g>'
+    + '<path d="' + fita + '" fill="#000" filter="url(#grao)" opacity=".4"/>'
+    + '<path d="' + fita + '" fill="none" stroke="url(#ouro)" stroke-width="10"/>'
+    + '<path d="M170 ' + (ny - nh / 2 + 14) + 'H' + (W - 170) + 'M170 ' + (ny + nh / 2 - 14) + 'H' + (W - 170) + '" stroke="' + e.c + '" stroke-width="3" opacity=".8"/>';
+  if (camp) /* coroa sobre a faixa do campeão */
+    s += '<g transform="translate(' + W / 2 + ' ' + (ny - nh / 2 - 6) + ')" filter="url(#sombra)"><path d="M-110 6 L-96 -40 L-56 -12 L-28 -62 L0 -22 L28 -62 L56 -12 L96 -40 L110 6 Z" fill="url(#ouro)" stroke="#2a0608" stroke-width="5" stroke-linejoin="round"/>'
+      + '<circle cx="0" cy="-30" r="12" fill="url(#joia)" stroke="#2a0608" stroke-width="3"/><circle cx="-56" cy="-22" r="8" fill="url(#joia)"/><circle cx="56" cy="-22" r="8" fill="url(#joia)"/></g>';
+
+  /* custo: medalhão em losango com a runa de mana gravada */
+  const cx = 150, cy = 150;
+  s += '<g filter="url(#sombra)" transform="translate(' + cx + ' ' + cy + ')">'
+    + '<path d="M0 -118 118 0 0 118 -118 0Z" fill="#14040a" stroke="url(#ouro)" stroke-width="14" stroke-linejoin="round"/>'
+    + '<path d="M0 -98 98 0 0 98 -98 0Z" fill="url(#vermelho)"/>'
+    + '<path d="M0 -98 98 0 0 98 -98 0Z" fill="none" stroke="#ffd98a" stroke-opacity=".5" stroke-width="3"/>'
+    + (mana ? '<g opacity=".22"><rect x="-100" y="-100" width="200" height="200" fill="#ffe7b0" mask="url(#mmana)"/></g>' : '')
+    + '<path d="M-60 -38 0 -98 60 -38" fill="#fff" opacity=".12"/>'
+    + '</g>';
+  if (!so && c.custo != null) s += '<text x="' + cx + '" y="' + (cy + 36) + '" text-anchor="middle" font-family="Marcellus" font-size="112" fill="#fff4dc" stroke="#2a0406" stroke-width="10" paint-order="stroke">' + zero(c.custo) + '</text>';
+
+  /* brasão da região, à direita da faixa do nome */
+  if (so || crista) s += '<g transform="translate(' + (W - 150) + ' ' + cy + ')" filter="url(#sombra)"><circle r="96" fill="#14040a" stroke="url(#ouro)" stroke-width="12"/><circle r="82" fill="url(#couro)"/></g>';
+  if (crista) s += '<g transform="translate(' + (W - 150 - 64) + ' ' + (cy - 64) + ') scale(2)">' + crista.replace('<svg', '<svg width="64" height="64"') + '</g>';
+
+  /* números: espada (ataque) e escudo (vida) */
+  if (temNumeros && c.tipo !== 'magia') {
+    const num = (x, y, path, grad, v, marca) => '<g transform="translate(' + x + ' ' + y + ')" filter="url(#sombra)"><path d="' + path + '" transform="scale(1.32)" fill="#14040a" stroke="url(#ouro)" stroke-width="10" stroke-linejoin="round"/>'
+      + '<path d="' + path + '" transform="scale(1.12)" fill="url(#' + grad + ')"/>' + (marca ? '<path d="' + marca + '" transform="rotate(45) scale(.95)" fill="#2a0e02" opacity=".35"/><path d="' + marca + '" transform="rotate(-45) scale(.95)" fill="#2a0e02" opacity=".35"/>' : '') + '<path d="' + path + '" transform="scale(1.12)" fill="none" stroke="#fff0c0" stroke-opacity=".4" stroke-width="3"/></g>'
+      + (!so && v != null ? '<text x="' + x + '" y="' + (y + 40) + '" text-anchor="middle" font-family="Marcellus" font-size="' + (String(v).length > 2 ? 84 : 112) + '" fill="#fff4dc" stroke="#2a0406" stroke-width="10" paint-order="stroke">' + zero(v) + '</text>' : '');
+    s += num(200, 1960, MEDALHA, 'bronze', c.ataque, ESPADA) + num(W - 200, 1960, ESCUDO, 'vermelho', c.vida);
+  }
+
+  /* tipo da carta numa placa de couro, embaixo no centro */
+  const ty = magia ? 2010 : 1930;
+  s += '<g filter="url(#sombra)"><path d="M' + (W / 2 - 300) + ' ' + (ty - 44) + 'H' + (W / 2 + 300) + 'L' + (W / 2 + 340) + ' ' + ty + 'L' + (W / 2 + 300) + ' ' + (ty + 44) + 'H' + (W / 2 - 300) + 'L' + (W / 2 - 340) + ' ' + ty + 'Z" fill="url(#couro)" stroke="url(#ouro)" stroke-width="8"/></g>';
+  if (!so) {
+    const tipo = (TIPOS[c.tipo] || 'Criatura') + (magia && c.velocidade ? ' · ' + c.velocidade : '');
+    s += '<text x="' + W / 2 + '" y="' + (ty + 18) + '" text-anchor="middle" font-family="Marcellus" font-size="54" letter-spacing="6" fill="#fbe9c0">' + tipo.toUpperCase() + '</text>';
+    if (!magia) s += '<text x="' + W / 2 + '" y="2050" text-anchor="middle" font-family="Montserrat" font-size="24" fill="#e8d4a8" opacity=".75">© 2026 Almas Impuras · Yuri Andrade Silva</text>';
+    else s += '<text x="' + W / 2 + '" y="2078" text-anchor="middle" font-family="Montserrat" font-size="20" fill="#e8d4a8" opacity=".7">© 2026 Almas Impuras · Yuri Andrade Silva</text>';
+  }
+  s += '</g></svg>';
+
+  const div = document.getElementById('carta');
+  div.innerHTML = s;
+  if (!so) {
+    const n = document.createElement('div'); n.id = 'nome'; n.textContent = c.nome || ''; div.appendChild(n);
+    caber(n, 84, 40, true);
+    const t = document.createElement('div'); t.id = 'texto'; if (magia) t.className = 'magia';
+    t.innerHTML = (c.texto || '') + (c.frase ? '<p class="frase">' + c.frase + (c.autor ? '<span class="autor">— ' + c.autor + '</span>' : '') + '</p>' : '');
+    div.appendChild(t); caber(t, 58, 30);
+  }
+}
+/* diminui a fonte até o conteúdo caber */
+function caber(el, max, min, linha) {
+  for (let fs = max; fs >= min; fs -= 2) {
+    el.style.fontSize = fs + 'px';
+    if (linha ? el.scrollWidth <= el.clientWidth : el.scrollHeight <= el.clientHeight) return;
+  }
+}
+window.montar = montar;
+if (window.CARTA) montar(window.CARTA);
+</script>
+</body>
+</html>
