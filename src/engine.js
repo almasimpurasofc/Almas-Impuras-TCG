@@ -820,7 +820,7 @@
       /* Faelin pode mirar as Almas também; a do oponente vem primeiro (é a escolha quando o tempo acaba) */
       const targets = (op.kind === 'faelin' ? ['foe_alma'] : []).concat(list.map(x => x.uid), op.kind === 'faelin' ? ['alma'] : []);
       if (!targets.length) return;
-      s.prompt = { type: 'target', kind: op.kind, player: u.owner, source: u.uid, targets, optional: op.kind === 'barrier' || op.kind === 'desafio' };
+      s.prompt = { type: 'target', kind: op.kind, player: u.owner, source: u.uid, targets, optional: op.kind === 'barrier' || op.kind === 'desafio' || op.kind === 'taunt' };
     },
 
     /* Corrente de Trovões: o aliado e um inimigo se golpeiam ao mesmo tempo */

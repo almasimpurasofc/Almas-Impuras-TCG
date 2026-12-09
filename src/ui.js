@@ -36,7 +36,7 @@
     login: window.Conta.configured() ? 'verificando' : null, loginDesde: 0,
     filters: { region: [], element: [], cost: [], type: [] }, showFilters: false, q: '', deckMsg: '', dealt: '',
     fit: store.get('fit', 'auto'), leve: store.get('desempenho', 'auto'),
-    tapete: store.get('tapete', 'classico'), tapeteOpen: false, tapeteVer: null,
+    tapete: store.get('tapete', 'classico'), tapeteInimigo: store.get('tapeteinimigo', true), tapeteOpen: false, tapeteVer: null,
     musicOpen: false, playing: null, played: null, peek: false, peekKey: '', lastViewer: 0, shown: null
   };
 
@@ -546,47 +546,67 @@
       `<i style="left:${(i * 47 + 13) % 100}%;--d:${7 + (i * 7) % 9}s;--a:${-((i * 3) % 12)}s;--s:${3 + (i * 5) % 6}px;--x:${(i % 2 ? 1 : -1) * (10 + (i * 13) % 50)}px"></i>`).join('');
   }
   /* Tapetes de Duelo (em teste): papel de parede da mesa, como os playmats.
-     [id, nome, arte (docs/arte/<arte>.jpg), cor do brilho, enquadramento, frase curta] */
+     [id, nome, arte (docs/arte/<arte>.jpg), cor do brilho, enquadramento, frase curta, enquadramento na meia mesa] */
   const TAPETES = [
-    ['classico', 'Mesa clássica', null, '#d3a85c', 'center', 'O couro carmesim de sempre.'],
-    ['espadas', 'Lâminas Cruzadas', 'espadas', '#f1e6d2', 'center 45%', 'Duas espadas, um só juramento.'],
-    ['sold_valandur', 'Estandartes de Valandur', 'sold_valandur', '#e3343c', '68% 40%', 'Somos poucos... Mas somos Valandur!'],
-    ['amalia', 'Exército de Crimson', 'amalia', '#ff5f7e', 'center 35%', 'A flecha que abre a guerra.'],
-    ['amalia_up', 'Coroa de Crimson', 'amalia_up', '#ffb35c', 'center 30%', 'O poder define quem merece governar.'],
-    ['baldric', 'Promessa de Baldric', 'baldric', '#c9506a', '30% 35%', 'Mais uma pra pilha.'],
-    ['baldric_up', 'Pétalas de Valandur', 'baldric_up', '#ffc27a', 'center 30%', 'Uma profecia, não uma promessa.'],
-    ['timur', 'Ruínas de Panko', 'timur', '#ffd98a', 'center 30%', 'O medo faz nascer as guerras.'],
-    ['timur_up', 'Tempestade de Panko', 'timur_up', '#fff0b0', 'center 35%', 'Soldados eternos sob o trovão.'],
-    ['sold_panko', 'Batalhão de Panko', 'sold_panko', '#9fc27a', 'center 40%', 'A linha de escudos não recua.'],
-    ['marko', 'Avatar de Garia', 'marko', '#ff6a3d', 'center 30%', 'A força bruta de Garia.'],
-    ['transfiguracao', 'Chamas Divinas', 'transfiguracao', '#ff8a2a', 'center 45%', 'O fogo que transfigura.'],
-    ['corrente', 'Desfiladeiro', 'corrente', '#ffd27a', 'center 55%', 'A corrente nunca solta.'],
-    ['machado', 'Floresta de Fordoho', 'machado', '#9be07a', 'center 60%', 'O machado à espera do colosso.'],
-    ['ritmo', 'Templo Celeste', 'ritmo', '#7ab8ff', 'center 40%', 'Mais rápido que o raio.'],
-    ['aleatorio', 'Aleatório', null, '#d3a85c', 'center', 'Um tapete diferente a cada partida.']
+    ['classico', 'Mesa clássica', null, '#d3a85c', 'center', 'O couro carmesim de sempre.', 'center'],
+    ['espadas', 'Lâminas Cruzadas', 'espadas', '#f1e6d2', 'center 45%', 'Duas espadas, um só juramento.', 'center 50%'],
+    ['sold_valandur', 'Estandartes de Valandur', 'sold_valandur', '#e3343c', '68% 40%', 'Somos poucos... Mas somos Valandur!', '70% 18%'],
+    ['amalia', 'Exército de Crimson', 'amalia', '#ff5f7e', 'center 35%', 'A flecha que abre a guerra.', 'center 30%'],
+    ['amalia_up', 'Coroa de Crimson', 'amalia_up', '#ffb35c', 'center 30%', 'O poder define quem merece governar.', 'center 25%'],
+    ['baldric', 'Promessa de Baldric', 'baldric', '#c9506a', '30% 35%', 'Mais uma pra pilha.', '30% 30%'],
+    ['baldric_up', 'Pétalas de Valandur', 'baldric_up', '#ffc27a', 'center 30%', 'Uma profecia, não uma promessa.', 'center 30%'],
+    ['timur', 'Ruínas de Panko', 'timur', '#ffd98a', 'center 30%', 'O medo faz nascer as guerras.', 'center 16%'],
+    ['timur_up', 'Tempestade de Panko', 'timur_up', '#fff0b0', 'center 35%', 'Soldados eternos sob o trovão.', 'center 8%'],
+    ['sold_panko', 'Batalhão de Panko', 'sold_panko', '#9fc27a', 'center 40%', 'A linha de escudos não recua.', 'center 40%'],
+    ['marko', 'Avatar de Garia', 'marko', '#ff6a3d', 'center 30%', 'A força bruta de Garia.', 'center 35%'],
+    ['transfiguracao', 'Chamas Divinas', 'transfiguracao', '#ff8a2a', 'center 45%', 'O fogo que transfigura.', 'center 45%'],
+    ['corrente', 'Desfiladeiro', 'corrente', '#ffd27a', 'center 55%', 'A corrente nunca solta.', 'center 55%'],
+    ['machado', 'Floresta de Fordoho', 'machado', '#9be07a', 'center 60%', 'O machado à espera do colosso.', 'center 60%'],
+    ['ritmo', 'Templo Celeste', 'ritmo', '#7ab8ff', 'center 40%', 'Mais rápido que o raio.', 'center 22%'],
+    ['aleatorio', 'Aleatório', null, '#d3a85c', 'center', 'Um tapete diferente a cada partida.', 'center']
   ];
   const tapeteDe = id => TAPETES.find(t => t[0] === id) || TAPETES[0];
   const comArte = TAPETES.filter(t => t[2]);
-  /* o aleatório sorteia pela semente da partida: o mesmo tapete do começo ao fim */
-  const tapeteAgora = () => {
-    if (ui.tapete !== 'aleatorio') return tapeteDe(ui.tapete);
+  /* o aleatório sorteia pela semente da partida e pelo lado: o mesmo tapete do começo ao fim, e os dois aparelhos
+     sorteiam igual para cada jogador */
+  const tapeteResolve = (id, lado) => {
+    if (id !== 'aleatorio') return tapeteDe(id);
     const n = state && state.seed != null ? Math.abs(Math.floor(+state.seed || 0)) : 0;
-    return comArte[n % comArte.length];
+    return comArte[(n + (lado || 0) * 7) % comArte.length];
+  };
+  const tapeteAgora = () => tapeteResolve(ui.tapete, ui.viewer);
+  /* "Ver tapete inimigo": online, a metade de cima da mesa mostra o tapete do oponente (vem no perfil da sala) */
+  const tapeteInimigo = () => {
+    const n = ui.net;
+    if (!ui.tapeteInimigo || !n || n.espectador || !state) return null;
+    const id = n.peer && n.peer.perfil && n.peer.perfil.tapete;
+    return id ? tapeteResolve(id, 1 - ui.viewer) : null;
   };
   const tapete = document.createElement('div');
   tapete.id = 'tapete'; tapete.setAttribute('aria-hidden', 'true');
-  tapete.innerHTML = '<div class="arte"></div><div class="veu"></div><div class="brilho"></div><div class="moldura"><i></i><i></i></div>';
+  tapete.innerHTML = '<div class="arte"></div><div class="arte cima"></div><div class="veu"></div><div class="brilho"></div><div class="divisa"></div><div class="moldura"><i></i><i></i></div>';
   document.body.insertBefore(tapete, app);
   let tapeteKey = '';
   function paintTapete() {
-    const t = document.body.classList.contains('jogo') ? tapeteAgora() : TAPETES[0];
-    document.body.classList.toggle('com-tapete', !!t[2]);
-    if (!t[2] || tapeteKey === t[0]) return;
-    tapeteKey = t[0];
-    const arte = tapete.querySelector('.arte');
-    arte.style.setProperty('--img', `url(arte/${t[2]}.jpg)`);
-    arte.style.setProperty('--pos', t[4]);
-    tapete.style.setProperty('--cor', t[3]);
+    const jogo = document.body.classList.contains('jogo');
+    const t = jogo ? tapeteAgora() : TAPETES[0], f = jogo ? tapeteInimigo() : null;
+    /* mesma arte dos dois lados (ou nenhuma): a mesa não se divide */
+    const dividido = !!(f && (f[2] || t[2]) && f[2] !== t[2]);
+    document.body.classList.toggle('com-tapete', !!(t[2] || dividido));
+    document.body.classList.toggle('tapete-dividido', dividido);
+    const key = t[0] + '|' + (dividido ? f[0] : '');
+    if (!(t[2] || dividido) || tapeteKey === key) return;
+    tapeteKey = key;
+    const pinta = (el, x) => {
+      el.classList.toggle('sem-arte', !x[2]);
+      el.style.setProperty('--img', x[2] ? `url(arte/${x[2]}.jpg)` : 'none');
+      el.style.setProperty('--pos', x[4]);
+      el.style.setProperty('--foco', x[6] || x[4]);
+    };
+    pinta(tapete.querySelector('.arte:not(.cima)'), t);
+    if (dividido) pinta(tapete.querySelector('.arte.cima'), f);
+    tapete.style.setProperty('--cor', (t[2] ? t : f)[3]);
+    tapete.style.setProperty('--cor-cima', f ? f[3] : t[3]);
   }
 
   /* a arte acompanha o ponteiro (ou o dedo) de leve, como nos papéis de parede vivos */
@@ -739,16 +759,16 @@
   /* notas de atualização (a mais nova primeiro); o ponto dourado some depois de lidas */
   const NOTAS = [
     ['Alpha 0.1.4', [
-      ['Músicas', ['Novos temas de batalha: Tema do Timur, Tema de Kairos e Tema de Kanzai.', 'O menu agora tem a sua própria lista de músicas: começa numa faixa sorteada e você escolhe pelo tocador.', 'O tocador mostra a lista de onde você está (menu ou partida). Antes, na tela inicial, ele mostrava as músicas da partida e parecia tocar sem emitir som.', 'Windows: mexer na barra de tempo da música não volta mais ao início.']],
+      ['Músicas', ['Novos temas de batalha: Tema do Timur, Tema de Kairos e Tema de Kanzai.', 'O menu agora tem a sua própria lista de músicas: começa numa faixa sorteada e você escolhe pelo tocador.', 'O tocador mostra a lista de onde você está (menu ou partida). Antes, na tela inicial, ele mostrava as músicas da partida e parecia tocar sem emitir som.', 'Windows: mexer na barra de tempo da música não volta mais ao início.', 'A música do menu continua tocando durante o carregamento e a abertura da partida; a música da arena começa só ao entrar na mesa.']],
       ['Sons e dados', ['Efeitos sonoros novos: dado, embaralhar, início de rodada, decisão, jogada inválida, dano na Alma, cura, trovão, choque, terremoto, flecha, fusão, subida de nível e vitória.', 'Equipar (Espada, Machado) tem som próprio.', 'Os dados agora são arremessados de verdade: quicam cada vez mais baixo, perdem o giro a cada batida, balançam antes de parar e o vencedor ganha um anel de luz.']],
       ['Mão', ['Mudou de ideia? Arraste a carta de volta para cima das outras na mão e ela não é jogada (vale com a mão aberta ou fechada).', 'A sua mão e a do oponente agora deslizam suavemente ao abrir e ao fechar, em vez de pularem para o centro.']],
       ['Bots', ['Lendário, Divino e Profano agora pensam com uma árvore de jogadas (MCTS): imaginam as respostas do oponente várias jogadas à frente, em muitos futuros possíveis.', 'Os bots não usam mais cartas de ajuda (como Ritmo Acelerado) em unidades suas, nem munições e a flecha do Faelin nas próprias unidades.', 'Os bots preveem truques no meio do combate (como Ritmo Acelerado) antes de decidir bloquear.', 'Com o seu campo vazio, o bot ataca com todas as unidades.']],
-      ['Combate', ['Recolher como no LoR: arrastando uma unidade, passe por cima de outras aliadas para juntá-las; todas vão juntas ao ataque ou de volta ao banco.', 'Marko: escolha quem desafiar arrastando o inimigo para a casa em frente a ele, ainda no posicionamento do ataque (online, o oponente vê na hora).']],
+      ['Combate', ['Recolher como no LoR: arrastando uma unidade, passe por cima de outras aliadas para juntá-las; todas vão juntas ao ataque ou de volta ao banco.', 'Marko: escolha quem desafiar arrastando o inimigo para a casa em frente a ele, ainda no posicionamento do ataque (online, o oponente vê na hora).', 'Bloquear agora é só arrastando, como no LoR: tocar numa unidade durante o bloqueio amplia a carta.', 'Marko: nova animação de subida de nível, com as correntes se enrolando nele e ele quebrando uma e depois a outra, com sons novos.', 'Marko: animações dele queimando uma runa de mana do oponente a cada rodada e destruindo para sempre a reserva de mana (a reserva fica em brasa).']],
       ['Magias', ['As magias agora saem do centro da mesa: o círculo com a arte da carta aparece e lança o efeito no alvo.', 'Munições saem desse círculo; com Baldric em campo, ele mesmo dispara a munição contra o alvo.', 'Poções, Criar Munição, Comprar Equipamento e Escudo Rochoso também ganharam animações próprias.']],
-      ['Tapetes de Duelo (teste)', ['Novo: escolha um tapete de duelo para a mesa, com a arte de uma carta ao fundo (Jogar › Tapete de duelo, ou Opções › Vídeo › Mesa).', '15 tapetes, mais a Mesa clássica e o Aleatório (um diferente a cada partida).', 'É uma opção em teste: pode mudar nas próximas versões.']],
-      ['Cartas', ['Nova carta de Garia: Bárbaros do Deserto (1 de mana, 2/1, Fúria).', 'Fúria mudou: a unidade recebe +1/+1 enquanto ataca. No fim do combate o bônus some sem matar a unidade.', 'Bênção de Lúmen foi tirada do jogo (decks salvos com ela perdem a carta).', 'Soldados de Valandur com arte nova.', 'Artes de fundo em alta resolução para várias cartas (abertura e tela inicial).']],
+      ['Tapetes de Duelo (teste)', ['Novo: escolha um tapete de duelo para a mesa, com a arte de uma carta ao fundo (Jogar › Tapete de duelo, ou Opções › Vídeo › Mesa).', '15 tapetes, mais a Mesa clássica e o Aleatório (um diferente a cada partida).', 'Ver tapete inimigo: online, a mesa se divide ao meio, com o seu tapete embaixo e o do oponente em cima (enquadrados para mostrar o rosto de cada arte). Tapetes iguais não dividem a mesa. Liga e desliga na escolha do tapete ou em Opções › Vídeo › Mesa.', 'É uma opção em teste: pode mudar nas próximas versões.']],
+      ['Cartas', ['Nova carta de Garia: Bárbaros do Deserto (1 de mana, 2/1, Fúria).', 'Fúria mudou: a unidade recebe +1/+1 enquanto ataca. No fim do combate o bônus some sem matar a unidade.', 'Bênção de Lúmen foi tirada do jogo (decks salvos com ela perdem a carta).', 'Soldados de Valandur com arte nova.', 'Carlos Martel: obrigar um inimigo a bloqueá-lo agora é opcional (dá para escolher Não usar), e a carta tem arte nova.', 'Artes de fundo em alta resolução para várias cartas (abertura e tela inicial).']],
       ['Desempenho', ['Arrastar cartas e unidades no celular ficou muito mais leve: animações que redesenhavam a mesa inteira a cada quadro foram corrigidas.', 'Todas as animações contínuas (brilhos, auras das palavras-chave, ficha de ataque, botão de ação, relógio) foram refeitas para não redesenhar a mesa: menos uso do processador e da bateria.', 'Enquanto o bot pensa, a tela não trava.']],
-      ['Correções', ['Windows: a resolução 1920 × 1080 (Full HD) aparece na lista, mesmo com a escala do Windows em 125% ou 150%.', 'Celular: agora dá para arrastar o inimigo até a casa de desafio do Marko.', 'Equipamentos (Espada e Escudo do Timur) aparecem como ícones pequenos no canto da carta, sem cobrir a arte.', 'Mão: ao abrir a mão no celular, a carta não fica mais erguida tapando a mesa.', 'Montagem: o X tira uma cópia da carta; o botão "i" do catálogo foi removido.', 'Poções (região Neutra) entram em qualquer deck, mesmo com duas regiões.']]
+      ['Correções', ['PC: a tela não mostra mais barras de rolagem quando treme ao acertar a Alma.', 'Windows: a resolução 1920 × 1080 (Full HD) aparece na lista, mesmo com a escala do Windows em 125% ou 150%.', 'Celular: agora dá para arrastar o inimigo até a casa de desafio do Marko.', 'Equipamentos (Espada e Escudo do Timur) aparecem como ícones pequenos no canto da carta, sem cobrir a arte.', 'Mão: ao abrir a mão no celular, a carta não fica mais erguida tapando a mesa.', 'Montagem: o X tira uma cópia da carta; o botão "i" do catálogo foi removido.', 'Poções (região Neutra) entram em qualquer deck, mesmo com duas regiões.']]
     ]],
     ['Alpha 0.1.3', [
       ['Correção de bug emergencial', ['Nos aplicativos (Android e Windows), o jogo ficava preso para sempre na tela "Fazendo login..." logo depois da abertura e não chegava à tela inicial. Agora o login termina normalmente.', 'Proteção extra: se o login demorar, o jogo segue depois de alguns segundos e avisa que o progresso fica salvo só no aparelho.', 'A tela de login não sai mais da moldura em celulares: em telas baixas ela se divide em duas colunas.']],
@@ -1097,8 +1117,9 @@
     const holds = state.attackToken === p, used = holds && state.tokenUsed && !pl.rally;
     const label = used ? 'Ataque usado' : holds ? 'Ficha de ataque' : 'Ataque extra';
     const token = holds || pl.rally ? `<span class="token ${used ? 'used' : ''}" role="img" aria-label="${label}">${window.Fx.tokenIcon(holds ? 'both' : 'axe')}<small>${label}</small></span>` : '';
-    const mana = `<div class="rec-linha" aria-label="Mana ${pl.mana} de ${pl.maxMana}">${gems(pl.mana, pl.maxMana, 'azul')}</div>`;
-    const res = `<div class="rec-linha" aria-label="Reserva ${pl.spellMana}">${gems(pl.spellMana, E.RULES.maxSpellMana, 'roxa')}</div>`;
+    const mana = `<div class="rec-linha mana" aria-label="Mana ${pl.mana} de ${pl.maxMana}">${gems(pl.mana, pl.maxMana, 'azul')}</div>`;
+    /* reserva queimada pelo Marko nível 2: as runas ficam carbonizadas até o fim da partida */
+    const res = `<div class="rec-linha reserva ${pl.noReserve ? 'queimada' : ''}" aria-label="${pl.noReserve ? 'Reserva destruída pelo Marko' : 'Reserva ' + pl.spellMana}" ${pl.noReserve ? 'title="Reserva destruída pelo Marko"' : ''}>${gems(pl.spellMana, E.RULES.maxSpellMana, 'roxa')}</div>`;
     return `<div class="recursos ${mine ? 'meus' : 'deles'}">${mine ? '' : res + mana}<span class="tokenslot" data-slot="${p}">${token}</span>${mine ? mana + res : ''}</div>`;
   }
 
@@ -1240,7 +1261,7 @@
       hint = {
         barrier: 'Timur: toque num aliado para dar Barreira 1.',
         stun: 'Timur: toque num inimigo para paralisar até a próxima rodada.',
-        taunt: 'Carlos Martel: toque no inimigo que será obrigado a bloqueá-lo.',
+        taunt: 'Carlos Martel: se quiser, toque no inimigo que será obrigado a bloqueá-lo (ou Não usar).',
         filipe: 'Filipe: toque no inimigo que vai sofrer 2 de dano.',
         amalia: 'Amalia: toque na criatura inimiga que ela vai atacar.',
         faelin: 'Faelin: toque numa unidade ou numa Alma para causar 1 de dano.',
@@ -1264,7 +1285,7 @@
       buttons = btn('cancel', 'Cancelar');
     } else if (ctx === 'block') {
       const n = Object.keys(blocksNow()).length;
-      hint = Object.keys(E.forcedBlocks(state)).length && !ui.blocker ? 'Há um bloqueio obrigatório já marcado. Marque os outros e confirme.' : ui.blocker ? 'Toque no espaço destacado embaixo do atacante.' : 'Defenda: toque numa unidade sua para bloquear. Toque de novo no bloqueador para tirar.';
+      hint = Object.keys(E.forcedBlocks(state)).length ? 'Há um bloqueio obrigatório já marcado. Arraste outras unidades até os atacantes e confirme.' : 'Defenda: arraste uma unidade sua até o espaço em frente ao atacante. Arraste de volta ao banco para tirar.';
       buttons = btn('block', n ? `Confirmar ${n} bloqueio${n > 1 ? 's' : ''}` : 'Não bloquear', 'class="main"');
     } else if (ctx === 'combat') {
       hint = state.added ? 'Confirme para o oponente poder responder.' : 'Você pode usar magias rápidas antes do combate.';
@@ -1365,6 +1386,7 @@
         + sec('Mesa') + line('Proporção da mesa', 'A mesa inteira cabe sem rolar. 16:9 serve à maioria dos celulares; em telas 16:10 sobram faixas nas laterais.',
           `<div class="row" role="group" aria-label="Proporção da tela">${[['auto', 'Automática'], ['16:9', '16:9'], ['16:10', '16:10']].map(([v, l]) => btn('fit', l, `class="chip ${ui.fit === v ? 'on' : ''}" data-v="${v}" aria-pressed="${ui.fit === v}"`)).join('')}</div>`)
         + line('Tapete de duelo <em class="selo-teste">Teste</em>', `Arte ao fundo da mesa durante a partida. Opção em teste. Agora: ${esc(tapeteDe(ui.tapete)[1])}.`, btn('tapetes', 'Escolher'))
+        + line('Ver tapete inimigo <em class="selo-teste">Teste</em>', 'Online, a mesa se divide: a sua metade com o seu tapete e a de cima com o do oponente (com a mesma arte, não divide).', sw('tapeteinimigo', ui.tapeteInimigo))
         + sec('Desempenho') + line('Modo desempenho', `Para celulares mais fracos: tira desfoques, brilhos que piscam sem parar e partículas. As cartas e as animações de jogada continuam. ${ui.leve === 'auto' ? (fraco() ? 'Neste aparelho, o automático está ligado.' : 'Neste aparelho, o automático está desligado.') : ''}`,
           `<div class="row" role="group" aria-label="Modo desempenho">${[['auto', 'Automático'], ['on', 'Ligado'], ['off', 'Desligado']].map(([v, l]) => btn('desempenho', l, `class="chip ${ui.leve === v ? 'on' : ''}" data-v="${v}" aria-pressed="${ui.leve === v}"`)).join('')}</div>`)
         + (ui.screenNote ? `<p class="muted" role="status">${ui.screenNote}</p>` : '');
@@ -1391,7 +1413,7 @@
     return overlay(`<div class="tapetes"><h2>Tapetes de Duelo <em class="selo-teste">Teste</em></h2>
       <p class="tp-aviso" role="note"><b>Opção em teste.</b> Os tapetes deixam a mesa com a arte de uma carta ao fundo. Eles ainda podem mudar ou sair nas próximas versões; se algo ficar difícil de ver, volte para a Mesa clássica.</p>
       ${previa}<div class="tp-grade" role="group" aria-label="Tapetes">${grade}</div>
-      <div class="rodape">${btn('tapetes', 'Fechar')}${btn('usartapete', ui.tapete === ver[0] ? 'Em uso' : 'Usar este tapete', `class="main" data-v="${ver[0]}" ${ui.tapete === ver[0] ? 'disabled' : ''}`)}</div></div>`, 'tela', 'moldurada tp-caixa');
+      <div class="rodape"><span class="tp-inimigo">${btn('tapeteinimigo', ui.tapeteInimigo ? 'Ligado' : 'Desligado', `class="chave ${ui.tapeteInimigo ? 'on' : ''}" role="switch" aria-checked="${ui.tapeteInimigo}"`)}<span><b>Ver tapete inimigo</b><small>Online: a metade de cima da mesa mostra o tapete do oponente.</small></span></span>${btn('tapetes', 'Fechar')}${btn('usartapete', ui.tapete === ver[0] ? 'Em uso' : 'Usar este tapete', `class="main" data-v="${ver[0]}" ${ui.tapete === ver[0] ? 'disabled' : ''}`)}</div></div>`, 'tela', 'moldurada tp-caixa');
   }
 
   /* o tocador: barra de tempo, pausa, repetir, anterior/seguinte e a lista */
@@ -1729,7 +1751,7 @@
       ${sim('<span class="kw-txt">Consumível</span>', 'Consumível', 'Usado uma vez. Outros equipamentos ficam na unidade até ela sair do campo.')}</div>`;
     else if (tab === 'equip') body = lista(['Equipar é como invocar: fora de combate, e a vez passa para o oponente.', 'Uma unidade leva um equipamento; só Espada e Escudo vão juntos.', 'Se a unidade for abatida, os equipamentos voltam para a mão. O Escudo usado para salvá-la é destruído.', 'Poções somem ao usar. Poção de Cura e Poção de Mana não são equipáveis e não passam a vez.']);
     else body = `<h3>Deck de Baldric e Amalia</h3>${lista(['Troca Rápida vale quando um atacante vai acertar uma unidade sua. Basta Isabel estar em campo, no combate ou não.', 'Poção de Cura é usada fora de combate, sem passar a vez, em aliados ou na sua Alma (máximo 20).', 'Ava, Arthon, Criar Munição e Baldric nível 2 deixam você escolher a Munição. Baldric nível 1 cria uma sorteada.', 'Helena já entra equipada; se for abatida, as Espadas Luminosas voltam para a mão.', 'Comprar Equipamento compra um equipamento do baralho; se não houver, não compra nada.', 'Incapacitante acumula (+1 de mana por uso) e dura até o próximo ataque do lado da unidade.', 'Soldados de Valandur ganham +1/+1 só com um Eldrac aliado em campo (Baldric, Isabel ou Isabel e Amanda). Se perderem o bônus já feridos, podem cair.', 'Reduções de ataque e o bônus de Amalia nível 2 são permanentes.', 'Amalia: ao ser invocada, escolhe uma criatura ou campeão inimigo e o puxa com as correntes: começa um ataque só com ela, e o alvo é obrigado a bloqueá-la. O combate segue as regras normais (o oponente pode responder com magias rápidas; palavras-chave como Ataque Rápido e Atropelar valem) e não gasta a ficha de ataque. A Barreira 2 dura só esse ataque. Os abates dela contam em qualquer momento (2 para subir de nível).', 'Amalia nível 2 entra com Barreira 3 ao subir de nível. Resiliência vale para qualquer unidade com Barreira, inclusive campeões.', 'Munição Alquímica Flamejante: 1 de dano em unidade ou Alma de qualquer lado; o excesso de dano em unidade vai para a Alma inimiga de quem conjurou.', 'Baldric conta criaturas abatidas dos dois lados enquanto está em campo. Ao subir de nível, todas as cópias sobem.', 'Com o campeão em campo, as outras cópias na mão viram a magia dele: Baldric, Criar Munição Alquímica; Amalia, Resiliência; Timur, Espada da Honra e Escudo da Ignorância; Marko, Transfiguração Divina.', 'Com o campo cheio, escolha uma unidade sua para dar lugar à nova.'])}
-      <h3>Deck do Timur</h3>${lista(['Espada e Escudo (magia do Timur) é lenta: compra do baralho o equipamento escolhido; se não houver, cria um na mão.', 'Paralisar (Timur nível 2) é obrigatório e só em inimigos. A Barreira 1 é opcional.', 'Luxan dá uma ficha de ataque se você não tiver uma pronta; o oponente não perde a dele.', 'Frederick: o +0/+1 é concedido quando ele ataca ou bloqueia, ao aliado que está à direita dele no combate (a próxima faixa ocupada do lado dele). É permanente e acumula. Receber o dano no lugar de um aliado vale em qualquer combate.', 'Faelin: no início de cada rodada, escolhe uma unidade ou uma Alma (de qualquer lado) para causar 1 de dano. Se o tempo acabar, acerta a Alma inimiga.', 'Machado do Colosso: equipamento comum (+1/+0 e Atropelar); volta para a mão se a unidade cair.', 'Oculto vale contra magias dos dois lados, incluindo Resiliência e Troca Rápida.', 'Lobo Atroz entra já atacando, ao lado de Filipe. Sem espaço, é destruído e não conta como criatura abatida.', 'Carlos: a escolha vale na rodada; o bloqueio é obrigatório se a unidade puder bloquear.', 'Ritmo Acelerado dá Ataque Duplo para sempre.', 'Corrente de Trovões: golpes simultâneos, um inimigo por vez, até o aliado cair.'])}
+      <h3>Deck do Timur</h3>${lista(['Espada e Escudo (magia do Timur) é lenta: compra do baralho o equipamento escolhido; se não houver, cria um na mão.', 'Paralisar (Timur nível 2) é obrigatório e só em inimigos. A Barreira 1 é opcional.', 'Luxan dá uma ficha de ataque se você não tiver uma pronta; o oponente não perde a dele.', 'Frederick: o +0/+1 é concedido quando ele ataca ou bloqueia, ao aliado que está à direita dele no combate (a próxima faixa ocupada do lado dele). É permanente e acumula. Receber o dano no lugar de um aliado vale em qualquer combate.', 'Faelin: no início de cada rodada, escolhe uma unidade ou uma Alma (de qualquer lado) para causar 1 de dano. Se o tempo acabar, acerta a Alma inimiga.', 'Machado do Colosso: equipamento comum (+1/+0 e Atropelar); volta para a mão se a unidade cair.', 'Oculto vale contra magias dos dois lados, incluindo Resiliência e Troca Rápida.', 'Lobo Atroz entra já atacando, ao lado de Filipe. Sem espaço, é destruído e não conta como criatura abatida.', 'Carlos: a escolha é opcional e vale na rodada; o bloqueio é obrigatório se a unidade puder bloquear.', 'Ritmo Acelerado dá Ataque Duplo para sempre.', 'Corrente de Trovões: golpes simultâneos, um inimigo por vez, até o aliado cair.'])}
       <h3>Marko (Garia, ainda sem deck pronto)</h3>${lista(['Marko nível 1: no início de cada rodada, o adversário começa com 1 de mana a menos (só naquela rodada).', 'Sobe de nível depois de ver 3 magias conjuradas, suas ou do inimigo, enquanto está em campo. Poções não contam.', 'Marko nível 2: ao subir de nível (ou ao ser jogado já no nível 2), a reserva de mana do adversário é destruída e não volta mais pelo resto da partida, mesmo que Marko saia do campo. O -1 de mana do nível 1 deixa de valer.', 'Desafiador: ao atacar, escolhe um inimigo que é obrigado a bloqueá-lo (opcional).', 'Escudo de Feitiço: anula a primeira magia ou efeito do inimigo que o mire (incluindo a Faelin e a Corrente de Trovões) e some. Efeitos sem alvo não o quebram.', 'Com Marko em campo, as cópias na mão viram Transfiguração Divina (magia lenta): +2/+2, Atropelar, Barreira 2 e imune a magias de custo 3 ou menor (dos dois lados) até o fim da rodada; ele troca de arte enquanto dura. No fim da rodada volta ao normal sem cair por perder os +2 de vida (fica com pelo menos 1).'])}`;
     const abas = RULE_TABS.map(([k, l]) => btn('ruletab', l, `class="aba ${tab === k ? 'on' : ''}" data-v="${k}" aria-current="${tab === k}"`)).join('');
     return overlay(`<div class="opcoes regras"><h2>Regras</h2><nav class="abas" aria-label="Capítulos">${abas}</nav>
@@ -2104,7 +2126,8 @@
     idleWatch();
     botWatch();
     if (ui.overNow) { ui.overNow = false; endScene(); }
-    window.Fx.music(ui.screen === 'game' ? 'game' : 'menu');
+    /* a música do menu segue no carregamento e no VS; a da arena só começa quando a arena aparece */
+    window.Fx.music(ui.screen === 'game' && !(ui.intro && ui.intro.stage !== 'arena') ? 'game' : 'menu');
     if (ui.error && ui.error !== lastError) window.Fx.error();
     lastError = ui.error;
     if (ui.net) sharePreview();
@@ -2137,19 +2160,7 @@
       if (ui.targeting.targets.includes(uid)) send(ui.targeting.replace ? { type: 'play', card: ui.targeting.card, replace: uid } : { type: 'play', card: ui.targeting.card, target: uid });
       return;
     }
-    if (E.context(state) === 'block') {
-      const forced = E.forcedBlocks(state);
-      if (Object.values(forced).includes(uid)) { ui.error = 'Este bloqueio é obrigatório (Carlos Martel).'; return; }
-      if (u.stun && u.owner === me) { ui.error = 'Unidade paralisada não bloqueia.'; return; }
-      const lane = Object.keys(ui.blocks).find(i => ui.blocks[i] === uid);
-      if (lane !== undefined) { delete ui.blocks[lane]; return; }
-      if (u.owner === me) {
-        const free = state.combat.lanes.map((l, i) => i).filter(i => !ui.blocks[i] && !forced[i] && E.canBlock(state, uid, state.combat.lanes[i].a));
-        if (free.length === 1) { ui.blocks[free[0]] = uid; ui.blocker = null; }
-        else ui.blocker = ui.blocker === uid ? null : uid;
-        return;
-      }
-    }
+    /* bloquear é só arrastando (como no LoR): tocar numa unidade no bloqueio a amplia */
     if (u.owner === me && !u.stun && !state.combat && !ui.attackers.includes(uid) && E.canAttack(state, me) && E.context(state) === 'main') {
       ui.pick = ui.pick || [];
       const i = ui.pick.indexOf(uid);
@@ -2249,7 +2260,8 @@
     musica: () => { ui.musicOpen = !ui.musicOpen; ui.settings = false; },
     tapetes: () => { ui.tapeteOpen = !ui.tapeteOpen; ui.tapeteVer = null; ui.settings = false; },
     vertapete: d => { ui.tapeteVer = d.v; },
-    usartapete: d => { if (!TAPETES.some(t => t[0] === d.v)) return; ui.tapete = d.v; store.set('tapete', d.v); ui.tapeteOpen = false; ui.tapeteVer = null; },
+    tapeteinimigo: () => { ui.tapeteInimigo = !ui.tapeteInimigo; store.set('tapeteinimigo', ui.tapeteInimigo); },
+    usartapete: d => { if (!TAPETES.some(t => t[0] === d.v)) return; ui.tapete = d.v; store.set('tapete', d.v); ui.tapeteOpen = false; ui.tapeteVer = null; lobbyShare(); },
     prevtrack: () => window.Fx.pickTrack(window.Fx.trackIndex() - 1),
     nexttrack: () => window.Fx.pickTrack(window.Fx.trackIndex() + 1),
     picktrack: d => window.Fx.pickTrack(+d.i),
@@ -2826,7 +2838,7 @@
   function perfilPublico() {
     const hs = historico();
     return {
-      nome: myName(), avatar: meuAvatar(), heroi: heroNow()[0], carta: ui.perfil.carta && C[ui.perfil.carta] ? ui.perfil.carta : null, deck: deckFav(),
+      nome: myName(), avatar: meuAvatar(), heroi: heroNow()[0], tapete: ui.tapete, carta: ui.perfil.carta && C[ui.perfil.carta] ? ui.perfil.carta : null, deck: deckFav(),
       maestria: maestria(), partidas: hs.length, vitorias: hs.filter(h => h.res === 'vitoria').length,
       historico: ui.perfil.ocultar ? null : hs.slice(0, 15).map(resumoPartida)
     };
@@ -2839,7 +2851,7 @@
     for (const [k, v] of Object.entries(p.maestria || {})) if (C[k]) m[k] = Math.max(0, Math.min(1e6, +v || 0));
     const d = p.deck && typeof p.deck === 'object' ? { nome: txt(p.deck.nome, 30), regioes: txt(p.deck.regioes, 40), capa: id(p.deck.capa), code: txt(p.deck.code, 400) } : null;
     const hist = Array.isArray(p.historico) ? p.historico.slice(0, 15).map(h => ({ data: +h.data || 0, modo: txt(h.modo, 10), nivel: txt(h.nivel, 12), op: txt(h.op, 18), opAvatar: id(h.opAvatar), res: ['vitoria', 'derrota', 'empate'].includes(h.res) ? h.res : 'derrota', rodadas: +h.rodadas || 0, campeoes: (h.campeoes || []).map(id).filter(Boolean).slice(0, 6), opCampeoes: (h.opCampeoes || []).map(id).filter(Boolean).slice(0, 6) })) : null;
-    return { nome: txt(p.nome, 18) || 'Jogador', avatar: id(p.avatar), heroi: id(p.heroi), carta: id(p.carta), deck: d, maestria: m, partidas: +p.partidas || 0, vitorias: +p.vitorias || 0, historico: hist };
+    return { tapete: TAPETES.some(t => t[0] === p.tapete) ? p.tapete : null, nome: txt(p.nome, 18) || 'Jogador', avatar: id(p.avatar), heroi: id(p.heroi), carta: id(p.carta), deck: d, maestria: m, partidas: +p.partidas || 0, vitorias: +p.vitorias || 0, historico: hist };
   }
 
   /* ---------- gravação da partida: estado inicial + jogadas (o motor é determinístico) ---------- */

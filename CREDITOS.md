@@ -24,3 +24,7 @@ Efeitos sonoros em `assets/sfx/n_*.mp3` (domínio público, CC0 1.0):
 - Qat, "unsheath_sword.wav" (`n_equipar`, equipar): https://freesound.org/s/107589/
 
 Cortados, misturados e com volume igualado para o jogo.
+- georgesavic, "Chain rattling" (`n_corrente`, correntes do Marko): https://freesound.org/s/593458/
+- AardsReal, "Basic Metal Clang Free"; funkysandwich, "metal_chain_drop2"; Qvantor, "Metal Impact" (`n_quebra`, corrente quebrando): https://freesound.org/s/842171/ · https://freesound.org/s/871034/ · https://freesound.org/s/879267/
+- Za-Games, "Fire Burst Flash" (`n_queima`, mana queimada): https://freesound.org/s/539972/
+- qubodup, "Fire Trap" (`n_queima2`, reserva queimada): https://freesound.org/s/739487/

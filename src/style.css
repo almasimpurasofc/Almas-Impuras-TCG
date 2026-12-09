@@ -2398,3 +2398,38 @@ body.com-tapete .mesa .bench{background:rgba(10,4,8,.3);border-radius:12px;box-s
   .tapetes .rodape{grid-column:1/-1}.tapetes .rodape button{padding:7px 16px}
   .overlay .box.moldurada.tp-caixa{overflow:hidden}
 }
+
+/* a tela tremendo (Alma atingida) não pode criar barras de rolagem */
+html.tremendo,html.tremendo body{overflow:hidden!important}
+
+/* Marko: correntes que enrolam a carta e quebram (subida de nível) */
+.mk-chains{position:absolute;inset:0;width:100%;height:100%;overflow:visible;z-index:4;opacity:0;will-change:clip-path}
+.mk-elo-sombra{fill:none;stroke:#000;stroke-opacity:.55;stroke-width:7.5;stroke-dasharray:8 5;stroke-linecap:round;transform:translate(1.2px,2px)}
+.mk-elo-a{fill:none;stroke:#9aa0aa;stroke-width:5.2;stroke-dasharray:8 5;stroke-linecap:round}
+.mk-elo-b{fill:none;stroke:#2c2f36;stroke-width:2.2;stroke-dasharray:4 9;stroke-dashoffset:-6.5;stroke-linecap:round}
+.mk-furia{position:absolute;inset:-18% -24%;border-radius:50%;z-index:-1;opacity:0;background:radial-gradient(closest-side,#ff5a1acc,#c4150a77 45%,transparent 75%);pointer-events:none}
+.mk-elo{position:absolute;width:14px;height:9px;border-radius:50%;border:3px solid #a7adb7;box-shadow:inset 0 0 0 1px #2c2f36,0 1px 2px #000a;opacity:0;z-index:5}
+.mk-faisca{position:absolute;width:7px;height:7px;border-radius:50%;background:radial-gradient(circle,#fff,#ffb347 45%,#ff5a1a00 70%);opacity:0;z-index:5}
+.mk-brasa{position:absolute;width:6px;height:6px;border-radius:50%;background:radial-gradient(circle,#ffe0a0,#ff5a1a 60%,transparent 72%);opacity:0;z-index:5}
+.hero-marko .lv-back{box-shadow:0 0 34px 8px #ff6a2a,0 0 80px 14px #c4150a88}
+
+/* Marko queimando a mana: runa que some na chama e a reserva carbonizada */
+.fx-runa-queima{position:fixed;z-index:60;pointer-events:none;border-radius:50%;background:radial-gradient(circle,#bfe6ff,#3d8bff 45%,transparent 70%)}
+.fx-chama{position:fixed;z-index:61;pointer-events:none;width:var(--s);height:calc(var(--s) * 1.5);border-radius:50% 50% 45% 45% / 60% 60% 40% 40%;
+  background:radial-gradient(ellipse 50% 60% at 50% 70%,#fff6c8,#ffb347 30%,#ff5a1a 55%,#c4150a88 70%,transparent 75%)}
+.recursos .rec-linha.reserva.queimada:not(.queimando) .gems i{background:linear-gradient(180deg,#ff8a4a 0,#7a2a12 30%,#2a0f08 70%,#120604)!important}
+.recursos .rec-linha.reserva.queimada .gems{filter:drop-shadow(0 0 2px #ff3b1a66)}
+.rec-linha.reserva.queimada:not(.queimando) .gems .gn{color:#ff7a4a;text-decoration:line-through}
+
+/* tapete dividido ("Ver tapete inimigo"): o do oponente em cima, o meu embaixo, cada um no seu enquadramento de meia mesa */
+#tapete .arte.cima,#tapete .divisa{display:none}
+#tapete .arte.sem-arte{background:radial-gradient(60% 60% at 50% 50%,#2b3f7a22,transparent 70%),radial-gradient(120% 90% at 50% 40%,#2a0d18,#0d0408)}
+body.tapete-dividido #tapete .arte{top:calc(50% - 14px);background-position:var(--foco,center)}
+body.tapete-dividido #tapete .arte.cima{display:block;top:0;bottom:auto;height:calc(50% + 14px);
+  -webkit-mask:linear-gradient(180deg,#000 calc(100% - 28px),transparent);mask:linear-gradient(180deg,#000 calc(100% - 28px),transparent)}
+body.tapete-dividido #tapete .brilho{background:radial-gradient(42% 22% at 50% 30%,color-mix(in srgb,var(--cor-cima) 14%,transparent),transparent 72%),radial-gradient(42% 22% at 50% 70%,color-mix(in srgb,var(--cor) 14%,transparent),transparent 72%)}
+body.tapete-dividido #tapete .divisa{display:block;position:absolute;left:0;right:0;top:50%;height:2px;margin-top:-1px;
+  background:linear-gradient(90deg,transparent,#d3a85c66 15%,#f2d48aaa 50%,#d3a85c66 85%,transparent);box-shadow:0 0 12px #d3a85c55}
+.tp-inimigo{display:flex;align-items:center;gap:10px;margin-right:auto;text-align:left}
+.tp-inimigo small{display:block;color:var(--muted);font-size:12px}
+@media (max-height:520px){.tp-inimigo small{display:none}}

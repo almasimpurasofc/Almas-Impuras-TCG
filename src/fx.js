@@ -160,6 +160,11 @@
     rise: t => chord(t, [330, 440, 554, 740, 988], 0.1, 0.7, { type: 'triangle', vol: 0.11 }),
     level: t => { if (files.n_nivel) { file(t, 'n_nivel', 0.8); return; } chord(t, [523, 659, 784, 1047, 1319], 0.12, 0.5, { type: 'triangle', vol: 0.14 }); chord(t + 0.7, [523, 784, 1047], 0, 1.1, { vol: 0.09 }); hiss(t, 1, 300, { to: 6000, vol: 0.07 }); },
     equip: t => files.n_equipar ? file(t, 'n_equipar', 0.85) : SOUND.play(t),
+    /* correntes do Marko: chacoalham ao enrolar e estalam ao quebrar; chamas que queimam a mana */
+    chain: t => { if (files.n_corrente) { file(t, 'n_corrente', 0.85); return; } for (let i = 0; i < 9; i++) tone(t + i * 0.07, 2400 + Math.random() * 1600, 0.05, { to: 1500, type: 'square', vol: 0.03 }); },
+    snap: t => { if (files.n_quebra) { file(t, 'n_quebra', 0.9); return; } tone(t, 1800, 0.18, { to: 400, type: 'square', vol: 0.08 }); hiss(t, 0.3, 3000, { to: 800, vol: 0.15 }); },
+    burn: t => { if (files.n_queima) { file(t, 'n_queima', 0.8); return; } hiss(t, 0.6, 600, { to: 2400, vol: 0.18 }); },
+    burnbig: t => { if (files.n_queima2) { file(t, 'n_queima2', 0.85); return; } hiss(t, 1.1, 400, { to: 3000, vol: 0.22 }); tone(t, 90, 0.8, { to: 40, vol: 0.25 }); },
     win: t => files.n_vitoria ? file(t, 'n_vitoria', 0.8) : chord(t, [523, 659, 784, 1047], 0.15, 0.6, { type: 'triangle', vol: 0.14 }),
     lose: t => chord(t, [392, 330, 262, 196], 0.2, 0.6, { type: 'triangle', vol: 0.12 })
   };
@@ -322,6 +327,7 @@
   const HERO = {
     baldric: { time: 6400, sounds: [['slash', 0.5], ['death', 0.95], ['soul', 2.4], ['level', 3.5], ['crow', 3.9]], start: heroBaldric },
     amalia: { time: 6600, sounds: [['slash', 0.5], ['quake', 0.55], ['slash', 0.85], ['quake', 0.9], ['slash', 1.2], ['quake', 1.25], ['slash', 1.55], ['barrier', 2], ['barrier', 2.15], ['level', 2.7]], start: heroAmalia },
+    marko: { time: 7200, sounds: [['chain', 0.25], ['chain', 1.15], ['quake', 2.1], ['snap', 2.75], ['quake', 3.5], ['snap', 4.05], ['burnbig', 4.1], ['level', 4.5]], start: heroMarko },
     timur: { time: 6400, sounds: [['thunder', 0.2], ['zap', 0.5], ['zap', 0.9], ['thunder', 1.5], ['level', 2.5], ['zap', 3.2], ['zap', 4], ['crackle', 3.5], ['crackle', 4.6]], start: heroTimur }
   };
 
@@ -417,6 +423,74 @@
       });
     });
     k.pop(3700);
+  }
+
+  /* Marko: duas correntes vêm enrolando a carta, ele força, quebra uma e depois a outra e sobe em chamas */
+  function heroMarko(el) {
+    const k = toolkit(el);
+    if (calm()) return calmEnd(k);
+    el.style.animationDuration = '7.2s';
+    const NS = 'http://www.w3.org/2000/svg';
+    /* cada corrente dá duas voltas: as passadas da frente aparecem; a volta por trás fica escondida pela carta.
+       Uma corrente por <svg>: o recorte (clip-path) e a opacidade animam no elemento HTML, sem máscara */
+    const PASSES = [[[-26, 16, 126, 52], [-26, 78, 126, 114]], [[126, 28, -26, 64], [126, 90, -26, 126]]];
+    const node = (name, attrs, parent) => { const n = document.createElementNS(NS, name); for (const a in attrs) n.setAttribute(a, attrs[a]); parent.appendChild(n); return n; };
+    const chains = PASSES.map((passes, i) => {
+      const svg = node('svg', { class: 'mk-chains ' + (i ? 'da-direita' : 'da-esquerda'), viewBox: '0 0 100 140', preserveAspectRatio: 'none' }, k.fx);
+      const d = passes.map(p => 'M' + p[0] + ' ' + p[1] + ' L' + p[2] + ' ' + p[3]).join(' ');
+      node('path', { d, class: 'mk-elo-sombra' }, svg);
+      node('path', { d, class: 'mk-elo-a' }, svg);
+      node('path', { d, class: 'mk-elo-b' }, svg);
+      return { g: svg, passes, from: i ? 'inset(-30% -30% -30% 100%)' : 'inset(-30% 100% -30% -30%)' };
+    });
+    const glow = k.piece('mk-furia');
+    /* a corrente chega enrolando: o desenho corre de uma ponta à outra, e ela aperta a carta */
+    const wrap = (c, ms) => k.at(ms, () => {
+      k.go(c.g, [{ clipPath: c.from, opacity: 1 }, { clipPath: 'inset(-30% -30% -30% -30%)', opacity: 1 }], { duration: 820, easing: 'cubic-bezier(.45,.05,.3,1)' });
+      k.at(760, () => { k.shake(4, 200); k.go(c.g, [{ transform: 'scale(1.04)' }, { transform: 'scale(1)' }], { duration: 260, fill: 'none', composite: 'add' }); });
+    });
+    wrap(chains[0], 250); wrap(chains[1], 1150);
+    /* ele força as correntes: brasa por trás da carta e tremor crescente */
+    const strain = (ms, px, n) => { for (let i = 0; i < n; i++) k.at(ms + i * 110, () => k.shake(px + i * .6, 110)); };
+    k.at(2050, () => k.go(glow, [{ opacity: 0 }, { opacity: .55, offset: .5 }, { opacity: .3 }], { duration: 700 }));
+    strain(2100, 3, 6);
+    /* a corrente quebra: os elos se soltam e voam, com faíscas */
+    const pt = (x, y) => ({ left: x + '%', top: (y / 140 * 100) + '%' });
+    const snap = (c, big) => {
+      c.g.getAnimations().forEach(x => x.cancel()); c.g.style.opacity = 0;
+      c.passes.forEach(p => {
+        for (let j = 0; j <= 7; j++) {
+          const t = j / 7, x = p[0] + (p[2] - p[0]) * t, y = p[1] + (p[3] - p[1]) * t;
+          const elo = k.piece('mk-elo', Object.assign({ '--r': rnd(0, 180) + 'deg' }, pt(x, y)));
+          const dx = (x - 50) * rnd(2.2, 4) + rnd(-40, 40), dy = rnd(-120, -30);
+          k.go(elo, [{ transform: 'translate(-50%,-50%) rotate(var(--r))', opacity: 1 },
+            { transform: 'translate(calc(-50% + ' + dx * .6 + 'px),calc(-50% + ' + dy + 'px)) rotate(' + rnd(-360, 360) + 'deg)', opacity: 1, offset: .45 },
+            { transform: 'translate(calc(-50% + ' + dx + 'px),calc(-50% + ' + (dy + rnd(220, 320)) + 'px)) rotate(' + rnd(-720, 720) + 'deg)', opacity: 0 }],
+          { duration: rnd(900, 1300), easing: 'cubic-bezier(.2,.6,.4,1)' }).onfinish = () => elo.remove();
+        }
+      });
+      for (let i = 0; i < (big ? 22 : 12); i++) {
+        const sp = k.piece('mk-faisca', pt(rnd(10, 90), rnd(20, 120))), a = rnd(0, Math.PI * 2), d = rnd(40, big ? 200 : 120);
+        k.go(sp, [{ transform: 'translate(-50%,-50%) scale(1)', opacity: 1 }, { transform: 'translate(calc(-50% + ' + Math.cos(a) * d + 'px),calc(-50% + ' + Math.sin(a) * d + 'px)) scale(.2)', opacity: 0 }], { duration: rnd(400, 800) }).onfinish = () => sp.remove();
+      }
+      k.shake(big ? 12 : 9, big ? 420 : 320);
+      k.flash('radial-gradient(circle,#ffd7a8cc,#ff6a2a55 45%,transparent 72%)', big ? 1 : .75, big ? 700 : 450);
+    };
+    k.at(2750, () => snap(chains[0]));
+    strain(3200, 4, 7);
+    k.at(3300, () => k.go(glow, [{ opacity: .3 }, { opacity: .85 }], { duration: 700 }));
+    k.at(4050, () => {
+      snap(chains[1], true);
+      k.go(glow, [{ opacity: .85 }, { opacity: 1, transform: 'scale(1.25)', offset: .3 }, { opacity: 0, transform: 'scale(1.5)' }], { duration: 1400 });
+      for (let i = 0; i < 26; i++) {
+        const b = k.piece('mk-brasa', { left: rnd(-10, 110) + '%', top: rnd(70, 110) + '%' });
+        k.go(b, [{ transform: 'translateY(0) scale(1)', opacity: 0 }, { opacity: 1, offset: .15 }, { transform: 'translateY(' + -rnd(120, 280) + 'px) translateX(' + rnd(-30, 30) + 'px) scale(.3)', opacity: 0 }],
+          { duration: rnd(1300, 2200), delay: rnd(0, 900), easing: 'ease-out' }).onfinish = () => b.remove();
+      }
+    });
+    k.flip(4250, 1000);
+    k.at(4700, () => k.flash('radial-gradient(circle,#fff,#ff9a4a66 50%,transparent 75%)', .9, 700));
+    k.pop(4800);
   }
 
   function heroAmalia(el) {
@@ -758,7 +832,16 @@
     el.style.top = (r.top + r.height * 0.4) + 'px';
     put(el, null, 1200);
   }
-  const shake = el => el.animate([0, -6, 5, -4, 3, 0].map(x => ({ transform: 'translateX(' + x + 'px)' })), { duration: 380 });
+  /* tremer a tela inteira empurrava #app 6 px para fora e o navegador mostrava barras de rolagem (PC):
+     enquanto treme, a página não rola */
+  let tremendo = 0;
+  const shake = el => {
+    const tela = el.id === 'app' || !!el.querySelector?.('.mesa');
+    if (tela) { tremendo++; document.documentElement.classList.add('tremendo'); }
+    const a = el.animate([0, -6, 5, -4, 3, 0].map(x => ({ transform: 'translateX(' + x + 'px)' })), { duration: 380 });
+    if (tela) { const fim = () => { if (--tremendo <= 0) { tremendo = 0; document.documentElement.classList.remove('tremendo'); } }; a.onfinish = fim; a.oncancel = fim; }
+    return a;
+  };
 
   /* início de rodada: texto grande no meio, some em 1,5 s */
   function bigBanner(text) {
@@ -1188,6 +1271,50 @@
     }
     return pause(ms);
   }
+  /* Marko queima a mana do inimigo: uma chama sai dele até a runa (nível 1: 1 runa nesta rodada)
+     ou até a reserva inteira, que fica queimada para sempre (nível 2) */
+  const calmo = () => !!(showing || waiting.length || document.querySelector('.fx-spell, .levelup'));
+  async function burnMana(app, state, p, viewer, kind, wait) {
+    if (wait) await pause(wait);
+    while (calmo()) await pause(120);
+    const foe = state.players[1 - p], marko = foe.board.find(u => /^marko/.test(u.id));
+    const side = p === viewer || (viewer === null && p === 0) ? 'meus' : 'deles';
+    const row = app.querySelector('.recursos.' + side + ' .rec-linha.' + (kind === 'reserve' ? 'reserva' : 'mana'));
+    if (!row || !row.isConnected) return;
+    const from = marko && app.querySelector('.unit[data-uid="' + marko.uid + '"]');
+    const gemsEl = [...row.querySelectorAll('.gems i')];
+    const alvo = kind === 'reserve' ? gemsEl : [gemsEl[state.players[p].mana] || gemsEl[gemsEl.length - 1]].filter(Boolean);
+    if (!alvo.length) return;
+    if (kind === 'reserve') row.classList.add('queimando');
+    const rowC = center(row.getBoundingClientRect());
+    if (from) {
+      from.animate([{ transform: 'none' }, { transform: 'scale(1.08)', offset: .4 }, { transform: 'none' }], { duration: 520 });
+      puff(center(from.getBoundingClientRect()), SPARK.fogo, 10, 50, 'up');
+      play('burn');
+      await comet(center(from.getBoundingClientRect()), rowC, SPARK.fogo, 620, kind === 'reserve' ? 30 : 22, 70);
+    }
+    if (!row.isConnected) return;
+    play(kind === 'reserve' ? 'burnbig' : 'burn');
+    alvo.forEach((g, i) => setTimeout(() => {
+      const r = g.getBoundingClientRect(), c = center(r);
+      /* a runa ainda acesa por um instante, engolida pela chama e virando cinza */
+      const ghost = make('fx-runa-queima');
+      ghost.style.cssText = 'left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px';
+      put(ghost, null, 1100);
+      ghost.animate([{ opacity: 1, transform: 'scale(1)' }, { opacity: 1, transform: 'scale(1.35)', offset: .25 }, { opacity: 0, transform: 'scale(.4) translateY(-10px)' }], { duration: 900, easing: 'ease-out' });
+      const fl = make('fx-chama');
+      fl.style.cssText = 'left:' + c.x + 'px;top:' + (c.y + r.height * .3) + 'px;--s:' + Math.max(26, r.width * 2.4) + 'px';
+      put(fl, null, 1000);
+      fl.animate([{ opacity: 0, transform: 'translate(-50%,-80%) scale(.3,.2)' }, { opacity: 1, transform: 'translate(-50%,-80%) scale(1,1.15)', offset: .3 }, { opacity: 0, transform: 'translate(-50%,-110%) scale(.6,1.4)' }], { duration: 950, easing: 'ease-out' });
+      puff(c, SPARK.fogo, kind === 'reserve' ? 6 : 12, 40, 'up', 5);
+      if (kind === 'reserve' && i === alvo.length - 1) floater(row, 'Reserva destruída', 'bad');
+      if (kind !== 'reserve') floater(g, '−1', 'bad');
+    }, i * 140));
+    row.animate([0, -4, 4, -3, 2, 0].map(x => ({ transform: 'translateX(' + x + 'px)' })), { duration: 420, delay: alvo.length * 140 });
+    await pause(alvo.length * 140 + 900);
+    row.classList.remove('queimando');
+  }
+
   /* o círculo da magia (a mesma arte da pilha) surge no centro da arena com um círculo de runas girando */
   const RUNE_RING = '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2 4"/><circle cx="50" cy="50" r="40" fill="none" stroke="currentColor" stroke-width="1"/>'
     + [0, 60, 120, 180, 240, 300].map(a => '<path d="M50 6 53 12 50 18 47 12Z" fill="currentColor" transform="rotate(' + a + ' 50 50)"/>').join('') + '</svg>';
@@ -1627,7 +1754,13 @@
     for (const uid of flying) { const el = app.querySelector('.hcard [data-uid="' + uid + '"]'); if (el) el.parentNode.style.visibility = 'hidden'; }
     hands[viewer] = new Set(mine.map(c => c.uid));
 
+    /* Marko: nível 1 queima 1 runa do inimigo no começo da rodada; nível 2 queima a reserva para sempre */
+    if (old && !quiet) state.players.forEach((pl, p) => {
+      if (pl.noReserve && !old.noRes[p]) burnMana(app, state, p, viewer, 'reserve', 300);
+      else if (state.round > old.round && state.players[1 - p].board.some(u => u.id === 'marko')) burnMana(app, state, p, viewer, 'mana', 1900);
+    });
     mem = {
+      noRes: state.players.map(p => !!p.noReserve),
       key, round: state.round, log: state.logCount, viewer, actor: E.whoActs(state), combat: !!state.combat, units, hands,
       token: state.attackToken, rally: state.players.map(p => !!p.rally), decks: state.players.map(p => p.deck.length),
       alma: state.players.map(p => p.alma), toDeckN: state.toDeckN || 0, grave: state.players.map(p => p.graveyard.length), count: state.players.map(p => p.hand.length)
@@ -1698,5 +1831,5 @@
   /* alguns navegadores deixam tocar sem toque (site já visitado, atalho na tela inicial) */
   startMusic();
 
-  root.Fx = { dropAt, pousa, sound: (n, d) => play(n, d), setVolume, volume, dealIn, dealOut, chains, corner, clock, seek, pauseMusic, toggleRepeat, tokenIcon, playlist: () => LIST_().map(x => x.name), trackIndex: () => GI[track], pickTrack, onTrack: fn => { onTrack = fn; }, update, reset, table, strike, effect, showLevel, victory, endHTML: (mood, title, body, anim) => endHTML(mood, title, body, anim).replace('<b class="titulo"></b>', '<b class="titulo">' + title + '</b>'), cast, howl, arrow, fuse, calm, pull, shuffle: shuffleScene, dice: diceScene, toggle, music, error: () => play('error'), muted: () => muted, musicOff: () => noMusic, hasMusic: () => !!MUSIC };
+  root.Fx = { dropAt, pousa, sound: (n, d) => play(n, d), setVolume, volume, dealIn, dealOut, chains, corner, clock, seek, pauseMusic, toggleRepeat, tokenIcon, playlist: () => LIST_().map(x => x.name), trackIndex: () => GI[track], pickTrack, onTrack: fn => { onTrack = fn; }, update, reset, table, strike, effect, showLevel, victory, endHTML: (mood, title, body, anim) => endHTML(mood, title, body, anim).replace('<b class="titulo"></b>', '<b class="titulo">' + title + '</b>'), cast, howl, arrow, fuse, calm, pull, shuffle: shuffleScene, dice: diceScene, burn: burnMana, toggle, music, error: () => play('error'), muted: () => muted, musicOff: () => noMusic, hasMusic: () => !!MUSIC };
 })(typeof window !== 'undefined' ? window : globalThis);
