@@ -7,7 +7,7 @@ r=lambda p:open(p,encoding='utf-8').read()
 js=lambda t:'<script>\n'+t+'</script>\n'
 # quem tem versão diferente de regras ou cartas não pode jogar junto
 # versão do jogo (subir a cada atualização publicada; a primeira é a Alpha 0.1.0)
-VERSAO='0.1.4'; FASE='Alpha'
+VERSAO='0.1.5'; FASE='Alpha'
 # REVISAO: correção publicada sem mudar o número; entra no BUILD para os apps instalados oferecerem o arquivo novo
 REVISAO=0
 NOME_VERSAO='%s %s'%(FASE,VERSAO)
@@ -22,7 +22,7 @@ sfx={os.path.splitext(os.path.basename(f))[0]:base64.b64encode(open(f,'rb').read
 faixas=[('abertura-flecha-de-ebano','Abertura: Flecha de Ébano'),('adrien-x-timur','Adrien x Timur (guerra)'),('batalha-lavoisier','Batalha contra Lavoisier'),
  ('lord-of-ashes','Lord of Ashes: Batalha Final no Continente Voador'),('tema-minerva','Tema de Minerva'),('tema-naim','Tema de Naim'),
  ('tema-rudiguer','Tema de Rudiguer'),('tema-strivenhart','Tema de Strivenhart'),('you-wanted-this','You Wanted This')]
-faixas+=[('tema-timur','Tema do Timur'),('tema-kairos','Tema de Kairos')]
+faixas+=[('tema-timur','Tema do Timur'),('tema-kairos','Tema de Kairos'),('tema-kanzai','Tema de Kanzai')]
 # menu: começa numa faixa sorteada e o jogador escolhe pelo tocador
 menu=[('menu-firelink-shrine','Firelink Shrine'),('menu-gwyn-lord-of-cinder','Gwyn, Lord of Cinder'),('menu-main-menu','Main Menu')]
 music={'menu':[{'name':n,'src':'audio/%s.mp3'%f} for f,n in menu],'game':[{'name':n,'src':'audio/%s.mp3'%f} for f,n in faixas]}

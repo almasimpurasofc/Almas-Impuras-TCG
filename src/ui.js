@@ -689,6 +689,11 @@
 
   /* notas de atualização (a mais nova primeiro); o ponto dourado some depois de lidas */
   const NOTAS = [
+    ['Alpha 0.1.5', [
+      ['Músicas', ['Novo tema de batalha: Tema de Kanzai.']],
+      ['Mão', ['Mudou de ideia? Arraste a carta de volta para cima das outras na mão e ela não é jogada (vale com a mão aberta ou fechada).', 'A sua mão e a do oponente agora deslizam suavemente ao abrir e ao fechar, em vez de pularem para o centro.']],
+      ['Correções', ['Celular: agora dá para arrastar o inimigo até a casa de desafio do Marko.', 'Equipamentos (Espada e Escudo do Timur) aparecem como ícones pequenos no canto da carta, sem cobrir a arte.']]
+    ]],
     ['Alpha 0.1.4', [
       ['Músicas', ['Novos temas de batalha: Tema do Timur e Tema de Kairos.', 'O menu agora tem a sua própria lista de músicas: começa numa faixa sorteada e você escolhe pelo tocador.', 'O tocador mostra a lista de onde você está (menu ou partida). Antes, na tela inicial, ele mostrava as músicas da partida e parecia tocar sem emitir som.', 'Windows: mexer na barra de tempo da música não volta mais ao início.']],
       ['Bots', ['Lendário, Divino e Profano agora pensam com uma árvore de jogadas (MCTS): imaginam as respostas do oponente várias jogadas à frente, em muitos futuros possíveis.', 'Os bots não usam mais cartas de ajuda (como Ritmo Acelerado) em unidades suas, nem munições e a flecha do Faelin nas próprias unidades.', 'Os bots preveem truques no meio do combate (como Ritmo Acelerado) antes de decidir bloquear.', 'Com o seu campo vazio, o bot ataca com todas as unidades.']],
@@ -965,6 +970,10 @@
     const f = Math.min(1, lp[0] / lp[1]);
     return `<span class="lvl ${f >= 1 ? 'pronto' : ''}" style="--p:${f}" title="Subir de nível: ${Math.min(lp[0], lp[1])}/${lp[1]}"><i class="v">${LVL_SVG}</i><i class="c">${LVL_SVG}</i><b>${Math.min(lp[0], lp[1])}/${lp[1]}</b></span>`;
   }
+  const EQ_SVG = {
+    espada: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.5 2 21 3.5 12.6 12l1.6 1.6-1.4 1.4-1.3-1.3-3 3 .9 2.5-1.4 1.4-1.9-2.5L3.9 20l-1-1 1.9-2.1-2.5-1.9 1.4-1.4 2.5.9 3-3L7.9 10.2 9.3 8.8l1.6 1.6z"/></svg>',
+    escudo: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2 20 5v6c0 5-3.4 9.3-8 11-4.6-1.7-8-6-8-11V5zm0 2.2L6 6.4V11c0 3.9 2.5 7.3 6 8.8z"/></svg>'
+  };
   function unitHTML(u, opts) {
     const d = C[u.id], p = E.power(u), h = E.health(u);
     const pc = p > d.power ? 'up' : p < d.power ? 'down' : '';
@@ -972,15 +981,17 @@
     const tags = [];
     if (u.stun) tags.push('<span class="stun" title="Paralisado">Paral.</span>');
     if (u.taunt && state.players.some(p => p.board.some(x => x.uid === u.taunt))) tags.push('<span title="Obrigado a bloquear Carlos Martel">Obrig.</span>');
-    if (hasEquip(u, 'espada')) tags.push(`<span class="eq">Espada${u.honor ? ' +' + u.honor : ''}</span>`);
-    if (hasEquip(u, 'escudo')) tags.push('<span class="eq">Escudo</span>');
+    /* equipamentos: ícones pequenos no canto (texto cobria a arte nas cartas pequenas) */
+    const eqs = [];
+    if (hasEquip(u, 'espada')) eqs.push(`<i class="eq" title="Espada da Honra${u.honor ? ' +' + u.honor : ''}">${EQ_SVG.espada}${u.honor ? `<b>+${u.honor}</b>` : ''}</i>`);
+    if (hasEquip(u, 'escudo')) eqs.push(`<i class="eq" title="Escudo da Ignorância">${EQ_SVG.escudo}</i>`);
     if (u.lock) tags.push(`<span>Incap. ${u.lock.n || u.lock.next}</span>`);
     if (opts.order) tags.push(`<span>${opts.order}º</span>`);
     const kws = keywordsOf(u);
     const fresh = !(ui.knownUnits || (ui.knownUnits = new Set())).has(u.uid + (opts.lane ? 'L' : ''));
     ui.knownUnits.add(u.uid + (opts.lane ? 'L' : ''));
     return `<div class="unit ${fresh ? 'novo' : ''} ${elClass(u.id)} ${opts.cls || ''} ${u.stun ? 'paralisado' : ''} ${kws.map(k => 'kw-' + k).join(' ')}" data-kws="${kws.join(' ')}" data-act="unit" data-uid="${u.uid}" tabindex="0" role="button" aria-label="${esc(d.short)}, ataque ${p}, vida ${h}${kws.map(k => ', ' + KEYWORDS[k][0]).join('')}">
-      <img src="${IMG_ART[skinOf(u)]}" alt="">${kws.map(k => `<span class="aura a-${k}" aria-hidden="true"><i></i></span>`).join('')}${u.stun ? BOLTS : ''}<div class="kws">${kws.map(k => keywordIcon(k, u)).join('')}</div><div class="tag">${tags.join('')}</div>
+      <img src="${IMG_ART[skinOf(u)]}" alt="">${kws.map(k => `<span class="aura a-${k}" aria-hidden="true"><i></i></span>`).join('')}${u.stun ? BOLTS : ''}<div class="kws">${kws.map(k => keywordIcon(k, u)).join('')}</div><div class="tag">${tags.join('')}</div>${eqs.length ? `<span class="eqs">${eqs.join('')}</span>` : ''}
       ${lvlBadge(u)}<div class="stat p ${pc}">${p}</div><div class="stat h ${hc}">${Math.max(0, h)}</div></div>`;
   }
 
@@ -1881,12 +1892,43 @@
     }
     while (cur) { const next = cur.nextSibling; parent.removeChild(cur); cur = next; }
   }
+  /* mão (minha ou do oponente) abrindo ou fechando: as cartas deslizam e crescem do lugar antigo (FLIP),
+     em vez de pularem para o centro */
+  function maoFlip() {
+    if (ui.screen !== 'game' || !state) return null;
+    const runs = [];
+    for (const [sel, open, key] of [['.hand', ui.handOpen, '.hcard'], ['.foehand', ui.foeOpen, 'i']]) {
+      const box = app.querySelector('.mesa>' + sel);
+      if (!box || box.classList.contains('aberta') === !!open) continue;
+      runs.push({ sel, key, before: [...box.querySelectorAll(':scope>' + key)].map(e => e.getBoundingClientRect()) });
+    }
+    if (!runs.length) return null;
+    return () => {
+      for (const r of runs) {
+        const box = app.querySelector('.mesa>' + r.sel);
+        if (!box) continue;
+        const els = [...box.querySelectorAll(':scope>' + r.key)];
+        els.forEach(e => { e.style.transition = 'none'; });
+        els.forEach((e, i) => {
+          const a = r.before[i], b = e.getBoundingClientRect();
+          if (!a || !b.width) return;
+          const dx = a.left + a.width / 2 - (b.left + b.width / 2), dy = a.top + a.height / 2 - (b.top + b.height / 2), k = a.width / b.width;
+          if (Math.abs(dx) + Math.abs(dy) < 2 && Math.abs(k - 1) < .02) return;
+          e.animate([{ translate: `${dx}px ${dy}px`, scale: String(k) }, { translate: '0 0', scale: '1' }],
+            { duration: 260, delay: i * 12, easing: 'cubic-bezier(.2,.8,.25,1)', fill: 'backwards' });
+        });
+        requestAnimationFrame(() => els.forEach(e => { e.style.transition = ''; }));
+      }
+    };
+  }
   /* na primeira vez a tela é montada do zero */
   function paint(html) {
     if (!app.firstChild) { app.innerHTML = html; return; }
     tpl.innerHTML = html;
+    const flip = maoFlip();
     try { kids(app, tpl.content); }
     catch (e) { app.innerHTML = html; }
+    if (flip) flip();
     /* conferência usada nos testes automáticos: a tela tem de sair igual à montada do zero */
     if (window.__confereTela) {
       tpl.innerHTML = html;
@@ -2405,6 +2447,15 @@
     drag = null;
   }
 
+  /* área de segurança: soltar a carta sobre a mão (aberta ou fechada) a devolve, sem jogar */
+  function naMao(hand, el, x, y) {
+    const cards = [...hand.querySelectorAll('.hcard')].filter(c => c !== el);
+    if (!cards.length) return y > window.innerHeight - 40;
+    const rs = cards.map(c => c.getBoundingClientRect()), m = hand.classList.contains('aberta') ? 24 : 16;
+    const l = Math.min(...rs.map(r => r.left)) - m, r = Math.max(...rs.map(r => r.right)) + m, t = Math.min(...rs.map(r => r.top)) - m;
+    return x >= l && x <= r && y >= t;
+  }
+
   /* devolve true se a jogada já foi desenhada */
   function release(d, x, y) {
     const under = document.elementFromPoint(x, y), hand = app.querySelector('.hand');
@@ -2415,7 +2466,7 @@
     ui.error = '';
     if (d.kind === 'retract') { const lim = mine ? mine.getBoundingClientRect().top : window.innerHeight * 0.7; if (y > lim - 10 || under.closest('.hand')) handlers.retract(); return; }
     if (d.kind === 'card') {
-      if (y > hand.getBoundingClientRect().top - 30 && under.closest('.hand')) return;
+      if (naMao(hand, d.el, x, y)) return;
       ui.handOpen = false; ui.handSel = null;
       const check = E.canPlay(state, me, d.uid);
       if (!check.ok) { ui.error = check.reason; return; }
