@@ -27,7 +27,7 @@
       for (const u of p.units) {
         const old = before.get(u.uid);
         if (!old) out.push(u.id === 'fusao' ? ['fusion', i] : ['play', u.id]);
-        else if (u.equip > old.equip) out.push(['play', u.id]);
+        else if (u.equip > old.equip) out.push(['equip', u.id]);
         else if (u.damage > old.damage) out.push(['hit', u.id]);
         else if (u.barrier < old.barrier) out.push(['barrier', u.id]);
         else if (u.barrier > old.barrier || u.damage < old.damage) out.push(['heal', u.id]);
@@ -126,27 +126,27 @@
   const chord = (t, notes, step, dur, opt) => notes.forEach((f, i) => tone(t + i * step, f, dur, opt));
 
   const SOUND = {
-    begin: t => file(t, 'rolldie'),
-    shuffle: t => file(t, 'shuffle'),
+    begin: t => file(t, 'n_dado', 0.9),
+    shuffle: t => file(t, 'n_embaralha', 0.85),
     play: t => vary(t, ['n_play', 'n_play2']),
     spell: t => file(t, 'n_spell', 0.85),
     draw: t => vary(t, ['n_draw1', 'n_draw2', 'n_draw3']),
     attack: t => vary(t, ['n_attack1', 'n_attack2', 'n_attack3']),
-    round: t => file(t, 'untap'),
+    round: t => file(t, 'n_rodada', 0.7),
     pass: t => file(t, 'passturn'),
     turn: t => file(t, 'suavez'),
-    prompt: t => file(t, 'cuckoo'),
-    error: t => file(t, 'error'),
-    fusion: t => { hiss(t, 1.6, 200, { to: 5000, vol: 0.1 }); chord(t + 1.5, [523, 659, 784, 1047], 0.09, 0.9, { vol: 0.13 }); tone(t + 1.5, 120, 0.7, { to: 40, vol: 0.35 }); },
+    prompt: t => file(t, 'n_aviso', 0.8),
+    error: t => file(t, 'n_erro', 0.75),
+    fusion: t => { if (files.n_fusao) { file(t, 'n_fusao', 0.85); return; } hiss(t, 1.6, 200, { to: 5000, vol: 0.1 }); chord(t + 1.5, [523, 659, 784, 1047], 0.09, 0.9, { vol: 0.13 }); tone(t + 1.5, 120, 0.7, { to: 40, vol: 0.35 }); },
     hit: t => vary(t, ['n_hit1', 'n_hit2', 'n_hit3']),
     barrier: t => chord(t, [1900, 2550], 0.02, 0.2, { type: 'triangle', vol: 0.09 }),
     death: t => { tone(t, 300, 0.55, { to: 55, type: 'sawtooth', vol: 0.09 }); hiss(t, 0.4, 700, { to: 120, type: 'lowpass', vol: 0.2 }); },
-    soul: t => { tone(t, 90, 0.45, { to: 40, vol: 0.4 }); tone(t, 620, 0.25, { to: 310, type: 'triangle', vol: 0.08 }); },
-    heal: t => chord(t, [660, 880], 0.09, 0.25, { vol: 0.08 }),
+    soul: t => { if (files.n_alma) { file(t, 'n_alma', 0.75); return; } tone(t, 90, 0.45, { to: 40, vol: 0.4 }); tone(t, 620, 0.25, { to: 310, type: 'triangle', vol: 0.08 }); },
+    heal: t => files.n_cura ? file(t, 'n_cura', 0.75) : chord(t, [660, 880], 0.09, 0.25, { vol: 0.08 }),
     slash: t => vary(t, ['n_slash1', 'n_slash2']),
-    thunder: t => { hiss(t, 1, 700, { to: 70, type: 'lowpass', vol: 0.32 }); tone(t, 80, 0.9, { to: 32, vol: 0.32 }); },
-    zap: t => { hiss(t, 0.16, 5200, { to: 1400, vol: 0.16 }); tone(t, 1900, 0.11, { to: 260, type: 'sawtooth', vol: 0.05 }); },
-    quake: t => { tone(t, 110, 0.5, { to: 40, type: 'triangle', vol: 0.3 }); hiss(t, 0.35, 500, { to: 120, type: 'lowpass', vol: 0.25 }); },
+    thunder: t => { if (files.n_trovao) { file(t, 'n_trovao', 0.8); return; } hiss(t, 1, 700, { to: 70, type: 'lowpass', vol: 0.32 }); tone(t, 80, 0.9, { to: 32, vol: 0.32 }); },
+    zap: t => { if (files.n_choque) { vary(t, ['n_choque'], 0.7); return; } hiss(t, 0.16, 5200, { to: 1400, vol: 0.16 }); tone(t, 1900, 0.11, { to: 260, type: 'sawtooth', vol: 0.05 }); },
+    quake: t => { if (files.n_terremoto) { file(t, 'n_terremoto', 0.8); return; } tone(t, 110, 0.5, { to: 40, type: 'triangle', vol: 0.3 }); hiss(t, 0.35, 500, { to: 120, type: 'lowpass', vol: 0.25 }); },
     /* grasnado de corvo: voz áspera que cai de tom, três vezes */
     /* gralhas grasnando (gravação real, CC0); sem o arquivo, um grasnado gerado */
     crow: t => { if (files.n_corvos) { file(t, 'n_corvos', 0.75); return; } for (const k of [0, 0.27, 0.5]) { const f = 560 + Math.random() * 120; tone(t + k, f, 0.2, { to: f * 0.55, type: 'sawtooth', vol: 0.07 }); hiss(t + k, 0.19, 1500, { to: 800, vol: 0.13 }); } },
@@ -156,10 +156,11 @@
     /* uivo de lobo de verdade (gravação real, CC0); sem o arquivo, o uivo gerado */
     howl: t => { if (files.n_uivo) { file(t, 'n_uivo', 0.8); return; } const at = ctx.currentTime + t, o = ctx.createOscillator(), lfo = ctx.createOscillator(), lg = ctx.createGain(), g = ctx.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(260, at); o.frequency.exponentialRampToValueAtTime(560, at + 0.55); o.frequency.setValueAtTime(560, at + 1.0); o.frequency.exponentialRampToValueAtTime(330, at + 1.7); lfo.frequency.value = 6; lg.gain.value = 12; lfo.connect(lg); lg.connect(o.frequency); g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(0.16, at + 0.3); g.gain.setValueAtTime(0.16, at + 1.1); g.gain.exponentialRampToValueAtTime(0.0001, at + 1.8); o.connect(g); g.connect(master()); o.start(at); lfo.start(at); o.stop(at + 1.85); lfo.stop(at + 1.85); hiss(t, 1.6, 900, { to: 600, vol: 0.03 }); },
     /* flecha: assobio rápido e batida seca */
-    arrow: t => { hiss(t, 0.3, 2400, { to: 6000, vol: 0.09 }); tone(t + 0.36, 220, 0.09, { to: 90, type: 'square', vol: 0.1 }); },
+    arrow: t => { if (files.n_flecha) { file(t, 'n_flecha', 0.85); return; } hiss(t, 0.3, 2400, { to: 6000, vol: 0.09 }); tone(t + 0.36, 220, 0.09, { to: 90, type: 'square', vol: 0.1 }); },
     rise: t => chord(t, [330, 440, 554, 740, 988], 0.1, 0.7, { type: 'triangle', vol: 0.11 }),
-    level: t => { chord(t, [523, 659, 784, 1047, 1319], 0.12, 0.5, { type: 'triangle', vol: 0.14 }); chord(t + 0.7, [523, 784, 1047], 0, 1.1, { vol: 0.09 }); hiss(t, 1, 300, { to: 6000, vol: 0.07 }); },
-    win: t => chord(t, [523, 659, 784, 1047], 0.15, 0.6, { type: 'triangle', vol: 0.14 }),
+    level: t => { if (files.n_nivel) { file(t, 'n_nivel', 0.8); return; } chord(t, [523, 659, 784, 1047, 1319], 0.12, 0.5, { type: 'triangle', vol: 0.14 }); chord(t + 0.7, [523, 784, 1047], 0, 1.1, { vol: 0.09 }); hiss(t, 1, 300, { to: 6000, vol: 0.07 }); },
+    equip: t => files.n_equipar ? file(t, 'n_equipar', 0.85) : SOUND.play(t),
+    win: t => files.n_vitoria ? file(t, 'n_vitoria', 0.8) : chord(t, [523, 659, 784, 1047], 0.15, 0.6, { type: 'triangle', vol: 0.14 }),
     lose: t => chord(t, [392, 330, 262, 196], 0.2, 0.6, { type: 'triangle', vol: 0.12 })
   };
 
@@ -310,7 +311,7 @@
       scene({
         kind: 'cornerlv', label: name + (up ? ' subiu de nível' : ' avança'), time: up ? 4200 : 2600, done,
         html: '<span class="cn-card">' + picture('cn-front', id) + (up ? picture('cn-back', LEVEL[id]) : '') + '</span><span class="cn-info"><b>' + escape(name) + (up ? ' NÍVEL 2' : ' NÍVEL 1') + '</b><i class="cn-bar"><u style="--from:' + (from / max) + ';--to:' + Math.min(1, to / max) + '"></u></i><small>' + escape(who) + ' · ' + Math.min(to, max) + '/' + max + '</small></span>',
-        sounds: up ? [['rise', 1.6]] : [['soul', 0.1]],
+        sounds: up ? [['level', 1.6]] : [['soul', 0.1]],
         start: el => { if (up) setTimeout(() => el.classList.add('sobe'), 1700); }
       });
     });
@@ -319,9 +320,9 @@
   /* Subida de nível: cada herói tem a sua cena. Baldric cai e renasce; Amalia golpeia e ergue a Barreira; Timur chama raios. */
   const rnd = (a, b) => a + Math.random() * (b - a);
   const HERO = {
-    baldric: { time: 6400, sounds: [['slash', 0.5], ['death', 0.95], ['soul', 2.4], ['rise', 3.5], ['crow', 3.9]], start: heroBaldric },
-    amalia: { time: 6600, sounds: [['slash', 0.5], ['quake', 0.55], ['slash', 0.85], ['quake', 0.9], ['slash', 1.2], ['quake', 1.25], ['slash', 1.55], ['barrier', 2], ['barrier', 2.15], ['rise', 2.7]], start: heroAmalia },
-    timur: { time: 6400, sounds: [['thunder', 0.2], ['zap', 0.5], ['zap', 0.9], ['thunder', 1.5], ['rise', 2.5], ['zap', 3.2], ['zap', 4], ['crackle', 3.5], ['crackle', 4.6]], start: heroTimur }
+    baldric: { time: 6400, sounds: [['slash', 0.5], ['death', 0.95], ['soul', 2.4], ['level', 3.5], ['crow', 3.9]], start: heroBaldric },
+    amalia: { time: 6600, sounds: [['slash', 0.5], ['quake', 0.55], ['slash', 0.85], ['quake', 0.9], ['slash', 1.2], ['quake', 1.25], ['slash', 1.55], ['barrier', 2], ['barrier', 2.15], ['level', 2.7]], start: heroAmalia },
+    timur: { time: 6400, sounds: [['thunder', 0.2], ['zap', 0.5], ['zap', 0.9], ['thunder', 1.5], ['level', 2.5], ['zap', 3.2], ['zap', 4], ['crackle', 3.5], ['crackle', 4.6]], start: heroTimur }
   };
 
   /* ajudantes das cenas: tudo some junto com a cena */
@@ -613,11 +614,58 @@
     }).join('');
     return '<span class="ico ' + (light ? 'luz' : 'trevas') + '">' + faces + '</span>';
   }
+  /* arremesso de um d20 com física simples: parábolas com gravidade, quiques que perdem energia,
+     giro que freia a cada batida, achatamento no impacto e uma balançada antes de parar na face 0.
+     Devolve a duração (ms) e os instantes das batidas. */
+  function throwDie(lado, mine, dust) {
+    const die = lado.querySelector('.d20'), ico = die.querySelector('.ico'), shadow = lado.querySelector('.sombra');
+    const vw = root.innerWidth / 100, vh = root.innerHeight / 100, sx = mine ? -1 : 1, r = (a, b) => a + Math.random() * (b - a);
+    const start = { x: sx * r(34, 42) * vw, y: -sx * r(18, 26) * vh }, H0 = r(15, 20) * vh, E = r(.28, .36);
+    /* arcos: o 1º começa no ar (lançado da mão), os outros são quiques cada vez mais baixos */
+    const full0 = r(.62, .7), arcs = [{ H: H0, d: full0 * .75, u0: .25 }];
+    for (let k = 1; k < 4; k++) arcs.push({ H: H0 * Math.pow(E, k), d: full0 * Math.sqrt(Math.pow(E, k)), u0: 0 });
+    let t = 0;
+    arcs.forEach(a => { a.t0 = t; t += a.d; a.t1 = t; });
+    const land = arcs.map(a => a.t1), rollEnd = t + r(.22, .3), T = rollEnd + .32;
+    const spin = { x: r(620, 820) * (Math.random() < .5 ? -1 : 1), y: r(900, 1200) * sx, z: r(120, 260) * (Math.random() < .5 ? -1 : 1) };
+    /* quanto do giro já foi gasto: cada trecho gasta uma parte, rápido no começo de cada um (a batida freia) */
+    const W = [.46, .24, .12, .06, .12], segs = arcs.map(a => [a.t0, a.t1]).concat([[t, rollEnd]]);
+    const used = tt => { let p = 0; segs.forEach(([a, b], i) => { if (tt >= b) p += W[i]; else if (tt > a) { const u = (tt - a) / (b - a); p += W[i] * (1 - Math.pow(1 - u, 1.6)); } }); return Math.min(1, p); };
+    const height = tt => { for (const a of arcs) if (tt >= a.t0 && tt <= a.t1) { const u = a.u0 + (1 - a.u0) * (tt - a.t0) / a.d; return 4 * a.H * u * (1 - u); } return 0; };
+    const ground = tt => { const q = 1 - Math.pow(1 - Math.min(1, tt / rollEnd), 2.4); return { x: start.x * (1 - q), y: start.y * (1 - q) }; };
+    const squash = tt => land.reduce((m, tl, i) => m + (.12 / (i + 1)) * Math.exp(-Math.pow((tt - tl) / .035, 2)), 0);
+    const times = [];
+    for (let i = 0; i <= 90; i++) times.push(T * i / 90);
+    land.forEach(tl => times.push(tl - .02, tl, tl + .02));
+    times.sort((a, b) => a - b);
+    const kd = [], ki = [], ks = [];
+    for (const tt of times) {
+      const g = ground(tt), h = height(tt), sq = squash(tt), near = 1 + h / (70 * vh), far = tt < .3 ? .75 + .25 * tt / .3 : 1;
+      const off = Math.min(1, tt / T);
+      kd.push({ offset: off, transform: 'translate(' + g.x.toFixed(1) + 'px,' + (g.y - h).toFixed(1) + 'px) scale(' + (near * far * (1 - sq * .35)).toFixed(3) + ')' });
+      const left = 1 - used(tt), rock = tt > rollEnd ? Math.sin((tt - rollEnd) / .32 * Math.PI * 2.5) * 7 * (1 - (tt - rollEnd) / .32) : 0;
+      ki.push({ offset: off, transform: 'scale(var(--z)) rotateX(' + (spin.x * left + rock).toFixed(1) + 'deg) rotateY(' + (spin.y * left).toFixed(1) + 'deg) rotateZ(' + (spin.z * left + rock * .4).toFixed(1) + 'deg)' });
+      const k = h / H0;
+      ks.push({ offset: off, transform: 'translate(' + g.x.toFixed(1) + 'px,' + g.y.toFixed(1) + 'px) scale(' + (1 - k * .55).toFixed(3) + ')', opacity: (1 - k * .75).toFixed(3) });
+    }
+    const ms = T * 1000;
+    die.animate(kd, { duration: ms, fill: 'both' });
+    ico.animate(ki, { duration: ms, fill: 'both' });
+    shadow.animate(ks, { duration: ms, fill: 'both' });
+    if (dust) land.slice(0, 2).forEach((tl, i) => setTimeout(() => {
+      if (!lado.isConnected) return;
+      const g = ground(tl), p = document.createElement('i');
+      p.className = 'poeira'; p.style.transform = 'translate(' + g.x + 'px,' + g.y + 'px)';
+      lado.appendChild(p);
+      p.animate([{ scale: '.3', opacity: .8 - i * .3 }, { scale: String(1.6 - i * .4), opacity: 0 }], { duration: 500, easing: 'ease-out' }).onfinish = () => p.remove();
+    }, tl * 1000));
+    return { ms, land: land.map(x => x * 1000) };
+  }
   function diceScene(rolls, names, winner, viewer) {
     const quiet = calm(), me = viewer === null || viewer === undefined ? 0 : viewer;
     const die = i => '<span class="dado-lado ' + (i === me ? 'meu' : 'dele') + '"><span class="sombra"></span><span class="d20 d3">' + d20html(i === me) + '</span><span class="dado-nome">' + escape(names[i]) + '</span></span>';
     scene({
-      kind: 'dado', sound: 'begin', time: quiet ? 2600 : rolls.length * 2200 + 900, label: names[winner] + ' começa com a ficha de ataque',
+      kind: 'dado', sound: quiet ? 'begin' : '', time: quiet ? 2600 : rolls.length * 2500 + 1000, label: names[winner] + ' começa com a ficha de ataque',
       html: '<span class="lv-title">Quem começa?</span><span class="dados mesa-rpg">' + die(0) + die(1) + '</span><span class="lv-who" role="status">Rolando os dados…</span>',
       start(el) {
         const dice = el.querySelectorAll('.d20'), text = el.querySelector('.lv-who');
@@ -627,19 +675,23 @@
           const settle = () => {
             if (!el.isConnected) return;
             clearInterval(spin);
-            dice.forEach((d, i) => { d.classList.remove('rolando'); d.querySelector('b').textContent = values[i]; d.classList.toggle('venceu', last && i === winner); });
+            dice.forEach((d, i) => {
+              d.classList.remove('rolando'); d.querySelector('b').textContent = values[i];
+              d.classList.toggle('venceu', last && i === winner); d.classList.toggle('perdeu', last && i !== winner);
+              d.classList.remove('revela'); void d.offsetWidth; d.classList.add('revela');
+            });
             text.textContent = last ? names[winner] + ' começa com a ficha de ataque!' : 'Empate! Rolando de novo…';
-            if (!last) setTimeout(() => roll(n + 1), 900);
+            if (last) play('heal'); else setTimeout(() => roll(n + 1), 1000);
           };
           let spin = 0;
           if (quiet) { rolls.length - 1 > n ? roll(n + 1) : settle(); return; }
-          if (n) play('begin');
-          text.textContent = 'Rolando os dados…';
-          /* os dados são jogados de cada lado da mesa, quicam rolando e param */
-          dice.forEach(d => { d.classList.remove('venceu'); d.classList.remove('rolando'); d.parentNode.classList.remove('jogado'); void d.offsetWidth; d.classList.add('rolando'); d.parentNode.classList.add('jogado'); });
-          spin = setInterval(() => dice.forEach(d => { d.querySelector('b').textContent = 1 + Math.floor(Math.random() * 20); }), 80);
-          setTimeout(() => play('hit'), 450); setTimeout(() => play('hit'), 800);
-          setTimeout(settle, 1500);
+          text.textContent = n ? 'Empate! Rolando de novo…' : 'Rolando os dados…';
+          dice.forEach(d => { d.classList.remove('venceu', 'perdeu', 'revela'); d.classList.add('rolando'); });
+          const runs = [...dice].map((d, i) => throwDie(d.parentNode, i === me, true));
+          /* o som do dado começa na primeira batida na mesa */
+          setTimeout(() => play('begin'), Math.min(...runs.map(r => r.land[0])) - 30);
+          spin = setInterval(() => dice.forEach(d => { d.querySelector('b').textContent = 1 + Math.floor(Math.random() * 20); }), 70);
+          setTimeout(settle, Math.max(...runs.map(r => r.ms)) + 40);
         };
         setTimeout(() => roll(0), 0);
       }
@@ -1583,5 +1635,5 @@
   /* alguns navegadores deixam tocar sem toque (site já visitado, atalho na tela inicial) */
   startMusic();
 
-  root.Fx = { dropAt, pousa, sound: (n, d) => play(n, d), setVolume, volume, dealIn, dealOut, chains, corner, clock, seek, pauseMusic, toggleRepeat, tokenIcon, playlist: () => LIST_().map(x => x.name), trackIndex: () => GI[track], pickTrack, onTrack: fn => { onTrack = fn; }, update, reset, table, strike, effect, showLevel, victory, endHTML: (mood, title, body, anim) => endHTML(mood, title, body, anim).replace('<b class="titulo"></b>', '<b class="titulo">' + title + '</b>'), cast, howl, arrow, fuse, calm, pull, shuffle: shuffleScene, toggle, music, error: () => play('error'), muted: () => muted, musicOff: () => noMusic, hasMusic: () => !!MUSIC };
+  root.Fx = { dropAt, pousa, sound: (n, d) => play(n, d), setVolume, volume, dealIn, dealOut, chains, corner, clock, seek, pauseMusic, toggleRepeat, tokenIcon, playlist: () => LIST_().map(x => x.name), trackIndex: () => GI[track], pickTrack, onTrack: fn => { onTrack = fn; }, update, reset, table, strike, effect, showLevel, victory, endHTML: (mood, title, body, anim) => endHTML(mood, title, body, anim).replace('<b class="titulo"></b>', '<b class="titulo">' + title + '</b>'), cast, howl, arrow, fuse, calm, pull, shuffle: shuffleScene, dice: diceScene, toggle, music, error: () => play('error'), muted: () => muted, musicOff: () => noMusic, hasMusic: () => !!MUSIC };
 })(typeof window !== 'undefined' ? window : globalThis);

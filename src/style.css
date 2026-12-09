@@ -1883,14 +1883,6 @@ button.okbtn::after{content:"";position:absolute;inset:18%;z-index:-1;background
   background:radial-gradient(ellipse at 50% 40%,#5a1420,#2a0810 70%);border:2px solid #a87a3c;box-shadow:inset 0 0 0 6px #12040899,inset 0 0 0 7px #d3a85c55,inset 0 0 40px #000c,0 14px 40px #000c}
 .dado-lado{position:relative}
 .dado-lado .sombra{position:absolute;left:50%;top:calc(clamp(110px,26vh,170px) * .82);width:60%;height:14px;translate:-50% 0;border-radius:50%;background:radial-gradient(#000a,transparent 70%)}
-.dado-lado.jogado .d20{animation:arremesso-e 1.5s cubic-bezier(.25,.6,.35,1) both}
-.dado-lado.dele.jogado .d20{animation-name:arremesso-d}
-.dado-lado.jogado .sombra{animation:sombra-quica 1.5s cubic-bezier(.25,.6,.35,1) both}
-@keyframes arremesso-e{0%{transform:translate(-40vw,30vh) scale(.5)}30%{transform:translate(-8vw,-14vh) scale(1.15)}48%{transform:translate(-2vw,0) scale(1)}62%{transform:translate(1vw,-5vh) scale(1.05)}76%{transform:translate(2vw,0)}86%{transform:translate(1vw,-1.2vh)}100%{transform:none}}
-@keyframes arremesso-d{0%{transform:translate(40vw,-30vh) scale(.5)}30%{transform:translate(8vw,-14vh) scale(1.15)}48%{transform:translate(2vw,0) scale(1)}62%{transform:translate(-1vw,-5vh) scale(1.05)}76%{transform:translate(-2vw,0)}86%{transform:translate(-1vw,-1.2vh)}100%{transform:none}}
-@keyframes sombra-quica{0%{opacity:0;scale:.3}30%{opacity:.4;scale:.6}48%{opacity:1;scale:1}62%{opacity:.6;scale:.8}76%{opacity:1;scale:1}86%{scale:.95}100%{opacity:1;scale:1}}
-.d20.d3.rolando .ico{animation:tomba-rpg 1.5s cubic-bezier(.2,.6,.3,1) both}
-@keyframes tomba-rpg{from{transform:scale(var(--z)) rotateX(900deg) rotateY(1260deg) rotateZ(240deg)}to{transform:scale(var(--z)) rotateX(0) rotateY(0) rotateZ(0)}}
 .ico .fc{box-shadow:inset 0 0 0 1px #d3a85c}
 .ico.luz .fc{background:linear-gradient(160deg,#fffaf0,#f1dca0 55%,#b98a3e)}
 .ico.trevas .fc{background:linear-gradient(160deg,#5a3a80,#241038 60%,#0a0412)}
@@ -1898,7 +1890,16 @@ button.okbtn::after{content:"";position:absolute;inset:18%;z-index:-1;background
 .ico.trevas .fc::after{background:linear-gradient(#e6dcf2,#7a5aa0)}
 .ico .fc b,.ico .fc em{font-family:var(--display)!important}
 .d20.d3.venceu{filter:drop-shadow(0 0 16px #ffcf6a)}
-@media (prefers-reduced-motion:reduce){.dado-lado.jogado .d20,.dado-lado.jogado .sombra,.d20.d3.rolando .ico{animation:none}}
+.dado .d20.d3 .ico{animation:none}
+.d20.d3.perdeu{opacity:.62;transition:opacity .6s .4s}
+/* resultado: o número salta na face e um anel de luz se abre no vencedor */
+.d20.d3.revela .fc:first-child b{animation:dado-num .5s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes dado-num{0%{scale:.4;opacity:.3}100%{scale:1;opacity:1}}
+.d20.d3.venceu::after{content:"";position:absolute;left:50%;top:50%;width:100%;aspect-ratio:1;border-radius:50%;translate:-50% -50%;border:3px solid #ffd77a;box-shadow:0 0 18px #ffcf6a,inset 0 0 12px #ffcf6a;pointer-events:none;animation:dado-anel .8s ease-out both}
+@keyframes dado-anel{from{scale:.5;opacity:1}to{scale:1.9;opacity:0}}
+.dado-lado .poeira{position:absolute;left:50%;top:calc(clamp(110px,26vh,170px) * .82);width:110px;height:26px;margin:-13px 0 0 -55px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(ellipse,#d9b07a66,#a87a3c33 45%,transparent 70%)}
+
 .dado{background:radial-gradient(ellipse at 50% 50%,#2a0810e6,#0a0306f2)}
 
 /* ---- números de ataque e vida um pouco mais altos (a moldura tapava a base) ---- */
