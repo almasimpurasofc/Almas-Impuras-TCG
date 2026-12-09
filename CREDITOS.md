@@ -25,6 +25,3 @@ Efeitos sonoros em `assets/sfx/n_*.mp3` (domínio público, CC0 1.0):
 - Qat, "unsheath_sword.wav" (`n_equipar`, equipar): https://freesound.org/s/107589/
 
 Cortados, misturados e com volume igualado para o jogo.
-
-CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/):
-- SoundFlakes, "Tyrael - Sword Breaks The Stone Door" (`n_quebra`, correntes do Marko se partindo na subida de nível; recortado e com fade): https://freesound.org/s/492241/

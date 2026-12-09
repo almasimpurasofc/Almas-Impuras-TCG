@@ -147,7 +147,6 @@
     thunder: t => { if (files.n_trovao) { file(t, 'n_trovao', 0.8); return; } hiss(t, 1, 700, { to: 70, type: 'lowpass', vol: 0.32 }); tone(t, 80, 0.9, { to: 32, vol: 0.32 }); },
     /* correntes chacoalhando e o cadeado estourando (subida de nível) */
     correntes: t => { if (files.n_correntes) { file(t, 'n_correntes', 0.9); return; } SOUND.chain(t); SOUND.chain(t + 0.5); SOUND.hit(t + 1); },
-    quebra: t => { if (files.n_quebra) { file(t, 'n_quebra', 0.95); return; } SOUND.glass(t + 0.55); },
     chainfall: t => { if (files.n_correntes_caem) { file(t, 'n_correntes_caem', 0.85); return; } SOUND.chain(t); },
     chain: t => { for (let i = 0; i < 6; i++) tone(t + i * 0.045 + Math.random() * 0.02, 1700 + Math.random() * 1600, 0.05, { to: 900, type: 'square', vol: 0.035 }); hiss(t, 0.28, 3800, { to: 2200, vol: 0.06 }); },
     glass: t => { hiss(t, 0.5, 6000, { to: 1800, vol: 0.14 }); for (let i = 0; i < 5; i++) tone(t + i * 0.03, 2400 + Math.random() * 2400, 0.12, { to: 1200, type: 'triangle', vol: 0.05 }); tone(t, 140, 0.35, { to: 50, vol: 0.3 }); },
@@ -533,7 +532,7 @@
   function chainsScene(id) {
     const elos = n => Array.from({ length: n }, (_, i) => '<i class="elo" style="--i:' + i + '">' + ELO + '</i>').join('');
     scene({
-      kind: 'levelup libertacao', time: 2200, label: 'Correntes se partem', sounds: id === 'marko' ? [['correntes', 0], ['quebra', 0.5]] : [['correntes', 0], ['glass', 1.08]],
+      kind: 'levelup libertacao', time: 2200, label: 'Correntes se partem', sounds: [['correntes', 0], ['glass', 1.08]],
       html: '<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8e0d0"/><stop offset=".5" stop-color="#8a8070"/><stop offset="1" stop-color="#3a3228"/></linearGradient></defs></svg>'
         + '<span class="lv-stage lib-stage">' + picture('lib-card', id) + '<span class="corrente c1">' + elos(9) + '</span><span class="corrente c2">' + elos(9) + '</span><span class="cadeado">' + CADEADO + '</span><span class="lib-flash"></span></span>',
       start: el => {
