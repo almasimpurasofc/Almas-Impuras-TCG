@@ -1463,7 +1463,7 @@
 
   const Engine = {
     viewFor,
-    RULES, CARDS, MUNITIONS, DEFAULT_DECK, PRESETS, REGIONS, LEVEL, regionsOf, deckCode, fromCode, cardHash, forcedBlocks, hasToken, deckable, checkDeck, createGame, apply, whoActs, context, idleActions, canDoAnything,
+    RULES, CARDS, MUNITIONS, DEFAULT_DECK, PRESETS, REGIONS, LEVEL, CHAMPION_SPELL, regionsOf, deckCode, fromCode, cardHash, forcedBlocks, hasToken, deckable, checkDeck, createGame, apply, whoActs, context, idleActions, canDoAnything,
     canPlay, canAttack, canBlock, lockCost, power, health, maxHealth, costOf, findUnit, isUnitCard, hasKw, MARKO_SPELLS,
     _internal: { makeUnit, makeCard, run, autoAdvance, giveBarrier }
   };

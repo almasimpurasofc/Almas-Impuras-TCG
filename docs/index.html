@@ -2452,13 +2452,62 @@ body.tapete-dividido #tapete .divisa{display:block;position:absolute;left:0;righ
 .unit.alvo.escolhido,.alma.escolhido .orb{outline:3px solid #ff5a4a;outline-offset:2px;box-shadow:0 0 0 1px #1a0408,0 0 16px #ff5a4acc}
 .centro.efeito .feitico{width:calc(var(--uh) * .9);height:calc(var(--uh) * .9);animation:efeito-centro .3s cubic-bezier(.3,.8,.4,1.2) both}
 @keyframes efeito-centro{from{transform:scale(.4);opacity:0}}
+
+/* carta ampliada: termos com explicação ao passar o dedo ou o mouse (como no LoR) */
+.zoomtela img.bigcard{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;touch-action:pan-x}
+.dicatermo{position:fixed;inset:0;pointer-events:none;z-index:9000;opacity:0;transition:opacity .12s}
+.dicatermo.on{opacity:1}
+.dt-luz{position:fixed;border-radius:6px;background:rgba(255,226,150,.14);box-shadow:0 0 0 2px rgba(243,213,140,.85),0 0 16px rgba(243,213,140,.55)}
+.dt-caixa{position:fixed;left:0;top:0;width:max-content;max-width:min(300px,82vw);padding:10px 14px 11px;border-radius:9px;text-align:center;
+  background:linear-gradient(180deg,#30101a,#15060b);border:1px solid #c9a35a;box-shadow:0 10px 26px rgba(0,0,0,.75),inset 0 0 0 1px rgba(255,220,150,.08);
+  color:#f1e3c8;font:13.5px/1.38 var(--body)}
+.dt-caixa b{display:flex;align-items:center;justify-content:center;gap:7px;font:400 17px/1.2 var(--display);color:#f3d58c;letter-spacing:.02em}
+.dt-caixa p{margin:5px 0 0}
+.dt-caixa .kw{width:22px;height:22px;flex:none}
+.dt-caixa.carta{padding:8px 8px 9px}
+.dt-caixa.carta img{display:block;width:min(190px,28vh);aspect-ratio:5/7;border-radius:8px;margin:0 auto 6px}
+.dt-caixa.carta b{font-size:15px;max-width:190px;margin:0 auto}
+
+/* maestria do campeão abaixo da carta ampliada, na montagem */
+.zmaestria{width:min(100%,380px);margin:8px auto 2px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.zm-linha{display:flex;align-items:center;gap:10px}
+.zm-linha b{font:400 17px var(--display);letter-spacing:.06em;text-transform:uppercase;color:#f6e7c8}
+.zmaestria .mselo{padding:1px 11px;border-radius:99px;font:600 11px/1.6 var(--body);letter-spacing:.08em;text-transform:uppercase;background:#2a1f1a;border:1px solid currentColor;color:#b9b0a4}
+.zm-barra{display:flex;align-items:center;gap:8px;width:100%;font-size:11.5px;color:#c9b9a6}
+.zm-barra .mbarra{flex:1;height:9px;border-radius:99px;background:rgba(0,0,0,.55);border:1px solid rgba(214,171,92,.4);overflow:hidden}
+.zm-barra .mbarra i{display:block;height:100%;background:linear-gradient(90deg,#b8862f,#f3d58c)}
+.zmaestria small{font-size:11.5px;color:#c9b9a6}
+.zmaestria.nv1 .mselo{color:#7fe08a}.zmaestria.nv2 .mselo{color:#9cc6ff}.zmaestria.nv3 .mselo{color:#ffb46b}
+.zmaestria.nv4 .mselo{color:#ffe9a8;background:#4a3510}.zmaestria.nv5 .mselo{color:#ff6f8c;background:#2a0410}
+
+/* arte em tela cheia (campeões e magias de campeão) */
+.ver-arte{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:5;display:flex;align-items:center;gap:7px;
+  padding:9px 15px 9px 11px;border-radius:99px;border:1px solid #c9a35a;background:linear-gradient(#3a1219,#1a070c);color:#f3d58c;font:400 15px var(--display);box-shadow:0 6px 18px rgba(0,0,0,.6)}
+.ver-arte svg{width:22px;height:22px}
+.ver-arte[hidden]{display:none}
+.arte-tela{position:fixed;inset:0;z-index:8000;background:#000;animation:arte-entra .35s ease-out}
+.arte-tela img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 30%}
+.arte-tela::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(rgba(0,0,0,.55),transparent 22%,transparent 70%,rgba(0,0,0,.6))}
+.at-topo{position:absolute;z-index:1;left:0;right:0;top:max(14px,env(safe-area-inset-top));display:flex;flex-direction:column;align-items:center;text-shadow:0 2px 8px #000}
+.at-topo small{font:600 11px var(--body);letter-spacing:.22em;text-transform:uppercase;color:#e8d3a6}
+.at-topo b{font:400 clamp(22px,3.4vw,38px) var(--display);letter-spacing:.08em;text-transform:uppercase;color:#fff4dc}
+.at-topo b::after{content:"";display:block;width:60%;height:1px;margin:4px auto 0;background:linear-gradient(90deg,transparent,#d9a94e,transparent)}
+.at-topo .at-nivel{margin-top:3px;letter-spacing:.14em;color:#f3d58c}
+.at-frase{position:absolute;z-index:1;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);margin:0;width:min(620px,86vw);padding:12px 22px;
+  border:1px solid rgba(201,163,90,.7);border-radius:8px;background:rgba(14,5,8,.78);text-align:center;color:#f1e3c8;font:italic 14px/1.4 var(--body)}
+.at-frase p{margin:0}.at-frase p::before{content:"“"}.at-frase p::after{content:"”"}
+.at-frase cite{display:block;margin-top:3px;font:normal 12px var(--body);color:#c9b9a6}
+.at-fechar{position:absolute;z-index:2;top:max(14px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));width:44px;height:44px;border-radius:50%;
+  border:1px solid #c9a35a;background:rgba(20,6,10,.75);color:#f3d58c;font-size:18px}
+@keyframes arte-entra{from{opacity:0;transform:scale(1.04)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.arte-tela{animation:none}}
 </style>
 </head>
 <body>
 <div id="app"></div>
 <script>
-const BUILD='ebf781a2';
-const VERSAO={"numero": "0.1.5", "fase": "Alpha", "nome": "Alpha 0.1.5"};
+const BUILD='c793af75';
+const VERSAO={"numero": "0.1.6", "fase": "Alpha", "nome": "Alpha 0.1.6"};
 </script>
 <script>
 const IMG_FULL={"alfred": "cartas/alfred.jpg?df81fd", "amalia": "cartas/amalia.jpg?3ee613", "amalia_up": "cartas/amalia_up.jpg?bd58c3", "amanda": "cartas/amanda.jpg?5abbc3", "arthon": "cartas/arthon.jpg?f760a3", "ava": "cartas/ava.jpg?4f1952", "baldric": "cartas/baldric.jpg?cc5258", "baldric_up": "cartas/baldric_up.jpg?d74220", "barbaros_deserto": "cartas/barbaros_deserto.jpg?240f7d", "carlos": "cartas/carlos.jpg?aa3798", "comprar_equip": "cartas/comprar_equip.jpg?fdcabf", "corrente": "cartas/corrente.jpg?2da521", "criar_mun": "cartas/criar_mun.jpg?6282c7", "escudo": "cartas/escudo.jpg?d297c0", "escudo_roch": "cartas/escudo_roch.jpg?fc25d2", "espada": "cartas/espada.jpg?d58e53", "espada_escudo": "cartas/espada_escudo.jpg?4a7ab1", "espadas": "cartas/espadas.jpg?284fd1", "faelin": "cartas/faelin.jpg?9a63bf", "filipe": "cartas/filipe.jpg?4cd126", "frederick": "cartas/frederick.jpg?c27908", "fusao": "cartas/fusao.jpg?1fb30e", "gorrion": "cartas/gorrion.jpg?165594", "helena": "cartas/helena.jpg?c3a25b", "isabel": "cartas/isabel.jpg?7f6faf", "lobo": "cartas/lobo.jpg?63dbf2", "luxan": "cartas/luxan.jpg?cc8f1d", "machado": "cartas/machado.jpg?b28ac5", "marko": "cartas/marko.jpg?013c87", "marko_tf": "cartas/marko_tf.jpg?9082b2", "marko_up": "cartas/marko_up.jpg?523bd0", "marko_up_tf": "cartas/marko_up_tf.jpg?7c13fe", "mun_fogo": "cartas/mun_fogo.jpg?d70b8d", "mun_incap": "cartas/mun_incap.jpg?b06c6c", "mun_veneno": "cartas/mun_veneno.jpg?2c129f", "pocao": "cartas/pocao.jpg?27ff81", "pocao_mana": "cartas/pocao_mana.jpg?957d24", "resiliencia": "cartas/resiliencia.jpg?01dc0c", "ritmo": "cartas/ritmo.jpg?96dab0", "sold_crimson": "cartas/sold_crimson.jpg?4c666a", "sold_panko": "cartas/sold_panko.jpg?37947c", "sold_valandur": "cartas/sold_valandur.jpg?b7cdfa", "timur": "cartas/timur.jpg?ba7495", "timur_up": "cartas/timur_up.jpg?c5d7a3", "transfiguracao": "cartas/transfiguracao.jpg?72c79a", "troca": "cartas/troca.jpg?32c61f", "victor": "cartas/victor.jpg?a54dd4"};
@@ -3933,7 +3982,7 @@ const IMG_BACK="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBAUEB
 
   const Engine = {
     viewFor,
-    RULES, CARDS, MUNITIONS, DEFAULT_DECK, PRESETS, REGIONS, LEVEL, regionsOf, deckCode, fromCode, cardHash, forcedBlocks, hasToken, deckable, checkDeck, createGame, apply, whoActs, context, idleActions, canDoAnything,
+    RULES, CARDS, MUNITIONS, DEFAULT_DECK, PRESETS, REGIONS, LEVEL, CHAMPION_SPELL, regionsOf, deckCode, fromCode, cardHash, forcedBlocks, hasToken, deckable, checkDeck, createGame, apply, whoActs, context, idleActions, canDoAnything,
     canPlay, canAttack, canBlock, lockCost, power, health, maxHealth, costOf, findUnit, isUnitCard, hasKw, MARKO_SPELLS,
     _internal: { makeUnit, makeCard, run, autoAdvance, giveBarrier }
   };
@@ -4945,6 +4994,55 @@ const MUSIC={"menu": [{"name": "Firelink Shrine", "src": "audio/menu-firelink-sh
   }
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
+<script>
+/* Onde cada palavra-chave e carta citada aparece nas cartas (gerado por termos.py; não editar à mão).
+   [chave, x, y, largura, altura] em % da carta. */
+window.TERMOS = {
+  alfred: [["k:municao", 46.27, 66.05, 39.67, 3.71]],
+  amalia: [["k:atropelar", 40.53, 61.48, 18.8, 3.38], ["k:barreira", 49.27, 69.33, 15.6, 3.0], ["k:subir", 16.07, 74.76, 27.73, 3.0]],
+  amalia_up: [["k:barreira", 50.73, 61.24, 14.47, 2.81], ["k:atropelar", 31.67, 61.33, 17.4, 3.19], ["k:barreira", 71.0, 68.57, 15.27, 3.14], ["k:barreira", 46.6, 73.24, 14.53, 2.81]],
+  amanda: [["c:isabel", 67.2, 70.86, 22.67, 3.05], ["c:isabel", 11.2, 73.24, 39.27, 2.71], ["c:fusao", 33.0, 75.62, 51.27, 2.71]],
+  arthon: [["k:municao", 63.73, 63.19, 18.4, 3.71], ["k:municao", 12.13, 66.05, 21.6, 3.67], ["k:municao", 64.93, 69.05, 18.4, 3.57], ["k:municao", 17.07, 71.76, 21.67, 3.67]],
+  ava: [["k:municao", 34.87, 67.48, 39.73, 3.71], ["c:pocao", 51.33, 70.33, 30.47, 3.71]],
+  baldric: [["k:municao", 13.33, 64.43, 39.73, 3.71], ["k:subir", 10.93, 70.48, 31.27, 3.24]],
+  baldric_up: [["k:municao", 70.47, 61.48, 16.73, 3.43], ["k:municao", 15.67, 64.05, 19.67, 3.38]],
+  barbaros_deserto: [["k:furia", 44.33, 67.38, 11.4, 3.24]],
+  carlos: [["k:ataque_rapido", 26.33, 62.05, 30.8, 3.62], ["k:oculto", 59.13, 62.19, 14.4, 3.0], ["k:ficha", 17.0, 68.0, 31.47, 3.52]],
+  comprar_equip: [["k:rapida", 42.27, 70.48, 15.67, 3.76]],
+  corrente: [["k:lenta", 43.73, 61.71, 12.53, 2.95]],
+  criar_mun: [["k:municao", 34.33, 67.9, 39.67, 3.71], ["c:baldric", 26.67, 76.9, 58.4, 3.52], ["c:baldric", 25.8, 79.9, 20.73, 2.95]],
+  escudo_roch: [["k:rapida", 42.33, 69.05, 15.33, 3.76], ["k:barreira", 56.4, 75.43, 17.47, 3.0]],
+  espada: [["c:escudo", 42.27, 74.62, 44.73, 3.67]],
+  espada_escudo: [["k:lenta", 43.6, 62.9, 12.93, 3.0], ["c:escudo", 33.67, 66.05, 44.13, 3.67], ["c:espada", 32.27, 68.9, 35.73, 3.67], ["c:timur", 27.27, 72.19, 29.33, 3.1]],
+  espadas: [["k:ataque_duplo", 34.8, 66.05, 30.2, 3.67], ["c:helena", 73.6, 75.48, 15.07, 3.1], ["c:helena", 42.87, 78.48, 14.73, 3.52]],
+  faelin: [["k:elusivo", 42.13, 64.29, 15.87, 3.29]],
+  filipe: [["c:lobo", 50.6, 70.33, 22.4, 3.1]],
+  gorrion: [["k:atropelar", 39.4, 63.0, 21.07, 3.67]],
+  helena: [["c:espadas", 16.47, 67.48, 40.73, 3.67]],
+  isabel: [["c:troca", 72.87, 62.29, 11.27, 2.9], ["c:troca", 11.6, 64.95, 14.53, 3.52], ["c:amanda", 14.27, 67.71, 30.13, 3.0], ["c:fusao", 30.8, 70.48, 59.0, 3.0]],
+  luxan: [["k:ficha", 78.6, 64.62, 10.6, 3.1], ["k:ficha", 38.87, 67.48, 22.2, 3.67]],
+  machado: [["k:atropelar", 39.4, 67.48, 21.13, 3.67], ["c:victor", 44.33, 76.9, 30.6, 3.67]],
+  marko: [["k:desafiador", 23.33, 62.05, 20.0, 2.9], ["k:escudo_feitico", 45.0, 62.05, 31.87, 3.43], ["k:subir", 17.2, 69.9, 26.27, 2.9]],
+  marko_tf: [["k:desafiador", 23.33, 62.05, 20.0, 2.9], ["k:escudo_feitico", 45.0, 62.05, 31.87, 3.43], ["k:subir", 17.2, 69.9, 26.27, 2.9]],
+  marko_up: [["k:desafiador", 18.13, 62.86, 23.73, 3.29], ["k:escudo_feitico", 44.13, 62.86, 37.93, 3.9], ["k:reserva", 72.4, 66.9, 15.07, 2.48], ["k:reserva", 22.67, 69.14, 18.67, 3.1]],
+  marko_up_tf: [["k:desafiador", 18.13, 62.86, 23.73, 3.29], ["k:escudo_feitico", 44.13, 62.86, 37.93, 3.9], ["k:reserva", 72.4, 66.9, 15.07, 2.48], ["k:reserva", 22.67, 69.14, 18.67, 3.1]],
+  mun_fogo: [["k:rapida", 33.73, 66.19, 15.67, 3.76], ["k:fugaz", 52.87, 66.43, 13.6, 3.52], ["k:alma", 22.07, 78.14, 32.4, 3.1]],
+  mun_incap: [["k:rapida", 33.73, 66.19, 15.67, 3.76], ["k:fugaz", 52.87, 66.43, 13.67, 3.52]],
+  mun_veneno: [["k:rapida", 33.73, 69.05, 15.67, 3.76], ["k:fugaz", 52.87, 69.29, 13.67, 3.52]],
+  pocao: [["k:consumivel", 37.2, 69.14, 25.47, 3.14], ["k:alma", 32.93, 75.29, 32.33, 3.1]],
+  pocao_mana: [["k:consumivel", 37.2, 70.57, 25.47, 3.14], ["k:reserva", 53.6, 73.86, 35.0, 3.1]],
+  resiliencia: [["k:reacao", 42.8, 61.48, 14.53, 3.43], ["k:barreira", 61.73, 64.38, 14.53, 2.9], ["k:barreira", 10.6, 71.95, 15.53, 3.24], ["c:amalia", 20.93, 74.86, 67.93, 3.24]],
+  ritmo: [["k:rapida", 42.27, 69.0, 15.6, 3.81], ["k:ataque_duplo", 38.87, 75.29, 29.13, 3.67]],
+  sold_crimson: [["k:barreira", 39.53, 67.38, 17.47, 3.24]],
+  sold_panko: [["k:alma", 73.47, 66.19, 14.8, 2.95], ["k:alma", 29.33, 68.9, 17.6, 3.1]],
+  timur: [["k:ataque_rapido", 36.87, 61.38, 26.13, 3.24], ["c:escudo", 68.53, 64.1, 17.73, 2.71], ["c:escudo", 14.53, 66.38, 18.0, 3.14], ["c:espada", 37.13, 66.38, 28.87, 3.14], ["k:barreira", 60.13, 68.57, 14.27, 2.81], ["k:subir", 11.53, 73.48, 25.27, 2.81], ["c:escudo", 70.8, 73.57, 17.73, 2.67], ["c:escudo", 25.33, 75.86, 18.07, 3.14], ["c:espada", 46.0, 75.86, 28.87, 3.14]],
+  timur_up: [["k:ataque_rapido", 36.87, 62.57, 26.13, 3.14], ["k:barreira", 10.47, 67.67, 14.2, 2.52], ["k:paralisado", 46.73, 72.43, 17.4, 2.71]],
+  transfiguracao: [["k:lenta", 43.6, 61.71, 12.93, 3.0], ["c:marko", 16.6, 64.86, 13.33, 3.1], ["k:barreira", 48.07, 67.57, 17.47, 3.29], ["k:atropelar", 23.47, 67.71, 21.13, 3.67], ["k:imune", 30.2, 70.57, 14.0, 3.1]],
+  troca: [["k:reacao", 34.0, 66.24, 16.27, 3.81], ["k:fugaz", 52.6, 66.43, 13.67, 3.52], ["c:isabel", 34.0, 75.29, 54.67, 3.52], ["c:isabel", 39.87, 78.14, 20.07, 3.1]],
+  victor: [["k:atropelar", 39.4, 61.57, 21.07, 3.67]]
+};
+
+window.ARTES=["alfred", "amalia", "amalia_up", "amanda", "arthon", "ava", "baldric", "baldric_up", "barbaros_deserto", "carlos", "corrente", "criar_mun", "escudo", "espada", "espada_escudo", "espadas", "faelin", "filipe", "frederick", "fusao", "gorrion", "helena", "isabel", "lobo", "luxan", "machado", "marko", "marko_up", "pocao_mana", "resiliencia", "ritmo", "sold_crimson", "sold_panko", "sold_valandur", "timur", "timur_up", "transfiguracao", "victor"];</script>
 <script>
 /* Almas Impuras - ícones de região (brasão) e de elemento (gema), em SVG.
    Usados nos filtros da montagem e nas capas dos decks. `node icones.js` gera os PNGs em assets/icones/. */
@@ -7517,7 +7615,7 @@ const MUSIC={"menu": [{"name": "Firelink Shrine", "src": "audio/menu-firelink-sh
   /* a prévia do chat (dist/) não tem as artes nem rede: sem abertura */
   if (typeof MUSIC !== 'undefined' && MUSIC) iniciar();
   /* a tela do jogo espera a abertura acabar para mostrar "Fazendo login..." */
-  root.Abertura = { verificar, regionIcon, pronta: () => fim || Promise.resolve() };
+  root.Abertura = { verificar, regionIcon, falas: FALAS, pronta: () => fim || Promise.resolve() };
 })(window);
 </script>
 <script>
@@ -7568,7 +7666,7 @@ const MUSIC={"menu": [{"name": "Firelink Shrine", "src": "audio/menu-firelink-sh
   const hasEquip = (u, id) => (u.equip || []).includes(id);
   const elClass = id => id === 'fusao' ? 'el-fusao' : C[id].type === 'campeao' ? 'el-champ'
     : 'el-' + C[id].elements[0].toLowerCase().normalize('NFD').replace(/[^a-z]/g, '');
-  const img = (id, cls) => `<img class="${cls || ''}" src="${IMG_FULL[id]}" alt="${esc(C[id].name)}, custo ${C[id].cost}">`;
+  const img = (id, cls) => `<img class="${cls || ''}" src="${IMG_FULL[id]}" data-cid="${id}" alt="${esc(C[id].name)}, custo ${C[id].cost}">`;
   const btn = (act, label, extra) => `<button type="button" data-act="${act}" ${extra || ''}>${label}</button>`;
   /* o logotipo, com o olho do dragão aceso por cima */
   const logo = () => `<span class="marca"><img class="logo" src="${IMG_LOGO}" alt="Almas Impuras"><span class="olho" aria-hidden="true"></span></span>`;
@@ -8282,6 +8380,11 @@ const MUSIC={"menu": [{"name": "Firelink Shrine", "src": "audio/menu-firelink-sh
 
   /* notas de atualização (a mais nova primeiro); o ponto dourado some depois de lidas */
   const NOTAS = [
+    ['Alpha 0.1.6', [
+      ['Cartas explicadas', ['Na carta ampliada, passe o mouse ou o dedo sobre uma palavra-chave (Ataque Rápido, Barreira, Fugaz, Subir de Nível…) para ler o que ela faz, como no LoR.', 'Cartas citadas no texto (como Escudo da Ignorância na carta do Timur) mostram a própria carta.']],
+      ['Maestria na montagem', ['Ao ampliar um campeão na montagem do deck, a maestria dele aparece logo abaixo da carta, com a barra até o próximo nível.']],
+      ['Arte em tela cheia', ['Campeões e magias de campeão têm o botão "Ver arte" na carta ampliada: a arte ocupa a tela toda, com o nome e a frase da carta.']]
+    ]],
     ['Alpha 0.1.5', [
       ['Bots mais fortes', ['Os bots aprenderam a avaliar a mesa com milhares de partidas: em vez de uma conta feita à mão, cada posição recebe a chance real de vitória (vida das Almas, campo, mão, baralho, campeões, Elusivo, ameaça de ataque letal e muito mais).', 'Sagrado, Lendário, Divino e Profano agora pensam em paralelo, usando todos os núcleos do processador: no mesmo tempo de "pensando", simulam várias vezes mais futuros (o Divino passa de 60 mil por jogada no PC).', 'A tela não trava mais enquanto o bot pensa.', 'O Divino novo vence o antigo em cerca de 2 de cada 3 partidas, com o mesmo tempo para pensar.']],
       ['Jogadas mais espertas', ['Os bots agora usam equipamentos (Machado do Colosso, Espadas Luminosas) na unidade que mais aproveita; antes podiam ficar com eles na mão a partida toda.', 'Poção de Cura pode ir numa unidade valiosa ferida, não só na Alma.', 'Sem desperdício: Poção de Mana com a reserva cheia, Comprar Equipamento sem equipamento no baralho e Transfiguração sem o Marko em campo ficam na mão.', 'Incomum joga a carta de mais valor (não só a mais cara).']]
@@ -8567,6 +8670,7 @@ const MUSIC={"menu": [{"name": "Firelink Shrine", "src": "audio/menu-firelink-sh
     const f = Math.min(1, lp[0] / lp[1]);
     return `<span class="lvl ${f >= 1 ? 'pronto' : ''}" style="--p:${f}" title="Subir de nível: ${Math.min(lp[0], lp[1])}/${lp[1]}"><i class="v">${LVL_SVG}</i><i class="c">${LVL_SVG}</i><b>${Math.min(lp[0], lp[1])}/${lp[1]}</b></span>`;
   }
+  const EYE_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 5C6.5 5 2.6 9.2 1.2 12c1.4 2.8 5.3 7 10.8 7s9.4-4.2 10.8-7C21.4 9.2 17.5 5 12 5zm0 11.5a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9zm0-2.3a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4z"/></svg>';
   const EQ_SVG = {
     espada: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.5 2 21 3.5 12.6 12l1.6 1.6-1.4 1.4-1.3-1.3-3 3 .9 2.5-1.4 1.4-1.9-2.5L3.9 20l-1-1 1.9-2.1-2.5-1.9 1.4-1.4 2.5.9 3-3L7.9 10.2 9.3 8.8l1.6 1.6z"/></svg>',
     escudo: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2 20 5v6c0 5-3.4 9.3-8 11-4.6-1.7-8-6-8-11V5zm0 2.2L6 6.4V11c0 3.9 2.5 7.3 6 8.8z"/></svg>',
@@ -9178,7 +9282,7 @@ const MUSIC={"menu": [{"name": "Firelink Shrine", "src": "audio/menu-firelink-sh
      as outras ficam atrás, dos dois lados; desliza com o dedo, o mouse (arrastar ou roda) ou as setas */
   function gallery(id, skin) {
     const related = RELATED[id];
-    const first = skin ? `<img class="bigcard" src="${IMG_FULL[skin]}" alt="${esc(C[id].name)} transfigurado">` : img(id, 'bigcard');
+    const first = skin ? `<img class="bigcard" src="${IMG_FULL[skin]}" data-cid="${skin}" alt="${esc(C[id].name)} transfigurado">` : img(id, 'bigcard');
     if (!related) return first;
     const slides = [[id, 'Esta carta']].concat(related);
     return `<div class="carrossel gallery" tabindex="0" aria-label="Carta e relacionadas: deslize para ver">${slides.map(([cid, label], j) =>
@@ -9201,6 +9305,9 @@ const MUSIC={"menu": [{"name": "Firelink Shrine", "src": "audio/menu-firelink-sh
     if (ui.zoom) ui.zoom.i = best;
     const cap = app.querySelector('.pilhalegenda'), s = g.querySelectorAll('.slide')[best];
     if (cap && s) cap.textContent = s.dataset.label + ` (${best + 1} de ${g.children.length})`;
+    const b = app.querySelector('.ver-arte'), im = s && s.querySelector('img.bigcard');
+    if (b && im) { const a = arteDe(im.dataset.cid); b.hidden = !a; if (a) b.dataset.id = a; }
+    dicaEsconde();
   }
 
   function slideTo(delta) {
@@ -9238,7 +9345,117 @@ const MUSIC={"menu": [{"name": "Firelink Shrine", "src": "audio/menu-firelink-sh
       extra = `<p>No baralho: <b>${n}</b> de 3${no && n < 3 ? `. <span class="muted">${esc(no)}</span>` : ''}</p>`;
       action = btn('pick', 'Adicionar', `class="main" data-id="${id}" ${no ? 'disabled' : ''}`) + btn('less', 'Tirar uma', `data-id="${id}" ${n ? '' : 'disabled'}`);
     }
-    return overlay(`${gallery(id, skin)}${extra}${action ? `<div class="row center">${action}</div>` : ''}<p class="muted fechar-dica">Toque fora da carta para fechar</p>`, 'tela zoomtela');
+    const mz = ui.screen === 'deck' && z.uid === undefined ? maestriaCarta(id) : '';
+    const arte = arteDe(skin || id);
+    const verArte = btn('verarte', `${EYE_SVG}<span>Ver arte</span>`, `class="ver-arte" data-id="${arte || ''}" ${arte ? '' : 'hidden'} aria-label="Ver a arte em tela cheia"`);
+    return overlay(`${gallery(id, skin)}${mz}${extra}${action ? `<div class="row center">${action}</div>` : ''}<p class="muted fechar-dica">Toque fora da carta para fechar · passe o dedo ou o mouse nas palavras-chave para ler o que fazem</p>${verArte}`, 'tela zoomtela');
+  }
+
+  /* ---------- carta ampliada: termos (como no LoR), maestria e arte em tela cheia ----------
+     Passar o mouse ou o dedo sobre uma palavra-chave ou carta citada mostra o que ela faz. As posições
+     vêm de src/termos.js (gerado por termos.py com OCR das imagens); a explicação, de TERMO_DESC/KW_DESC. */
+  const TERMO_DESC = {
+    subir: ['Subir de Nível', 'Quando o campeão cumpre esta condição, sobe para o nível 2 e fica mais forte. A seta de nível na carta em campo mostra o quanto falta.'],
+    municao: ['Munição Alquímica', 'Magias rápidas e fugazes de 2 de mana, criadas por Baldric e seus aliados: Flamejante, Incapacitante e Venenosa.'],
+    alma: ['Pontos de Alma', 'A vida de cada jogador: começa em 20. Quem chega a 0 perde.'],
+    ficha: ['Ficha de ataque', 'Quem tem a ficha pode atacar nesta rodada. Ela muda de lado a cada rodada.'],
+    reserva: ['Reserva de mana', 'Até 3 de mana que sobra na rodada fica guardada, só para magias.'],
+    fugaz: ['Fugaz', 'Se ainda estiver na mão no fim da rodada, é descartada.'],
+    consumivel: ['Consumível', 'Some depois de usado.'],
+    paralisado: ['Paralisado', 'Não ataca nem bloqueia até o início da próxima rodada.'],
+    imune: ['Imune', 'Não pode ser alvo das magias indicadas.'],
+    rapida: ['Rápida', 'Pode ser usada também durante o combate. O oponente pode responder antes de ela resolver.'],
+    lenta: ['Lenta', 'Só fora de combate e sem magias pendentes. O oponente pode responder antes de ela resolver.'],
+    reacao: ['Reação', 'O jogo oferece esta magia quando a condição dela acontece.']
+  };
+  function termoTexto(chave) {
+    const [tipo, k] = chave.split(':');
+    if (tipo === 'c') return C[k] ? `<img src="${IMG_FULL[k]}" alt=""><b>${esc(C[k].name)}</b>` : '';
+    if (TERMO_DESC[k]) return `<b>${esc(TERMO_DESC[k][0])}</b><p>${esc(TERMO_DESC[k][1])}</p>`;
+    if (KEYWORDS[k]) return `<b>${keywordIcon(k, {})} ${esc(KEYWORDS[k][0])}</b><p>${esc(KW_DESC[k] || '')}</p>`;
+    return '';
+  }
+  /* o termo sob o ponto (x, y) da tela, numa carta ampliada */
+  function termoEm(x, y) {
+    if (!ui.zoom || !window.TERMOS) return null;
+    /* no carrossel as cartas se sobrepõem: vale a que está na frente (a do centro) */
+    const cartas = [...document.querySelectorAll('.zoomtela img.bigcard')].map(b => ({ b, z: +((b.closest('.slide') || {}).style || {}).zIndex || 100 })).sort((m, n) => n.z - m.z);
+    for (const { b } of cartas) {
+      const r = b.getBoundingClientRect();
+      if (x < r.left || x > r.right || y < r.top || y > r.bottom) continue;
+      const lista = window.TERMOS[b.dataset.cid] || [], px = (x - r.left) / r.width * 100, py = (y - r.top) / r.height * 100;
+      const t = lista.find(t => px >= t[1] && px <= t[1] + t[3] && py >= t[2] && py <= t[2] + t[4]);
+      return t ? { t, r } : null;
+    }
+    return null;
+  }
+  let dica = null, dicaT = 0, dicaAtual = '';
+  function dicaMostra(hit) {
+    clearTimeout(dicaT);
+    if (!dica) {
+      dica = document.createElement('div'); dica.className = 'dicatermo'; dica.setAttribute('role', 'tooltip');
+      dica.innerHTML = '<span class="dt-luz"></span><div class="dt-caixa"></div>';
+      document.body.appendChild(dica);
+    }
+    const { t, r } = hit, caixa = dica.querySelector('.dt-caixa'), luz = dica.querySelector('.dt-luz');
+    const tx = r.left + t[1] / 100 * r.width, ty = r.top + t[2] / 100 * r.height, tw = t[3] / 100 * r.width, th = t[4] / 100 * r.height;
+    Object.assign(luz.style, { left: tx + 'px', top: ty + 'px', width: tw + 'px', height: th + 'px' });
+    if (dicaAtual !== t[0]) { caixa.innerHTML = termoTexto(t[0]); caixa.className = 'dt-caixa ' + (t[0][0] === 'c' ? 'carta' : 'termo'); dicaAtual = t[0]; }
+    dica.classList.add('on');
+    /* em cima do termo, centralizada nele e dentro da tela; sem espaço em cima, vai para baixo */
+    const cw = caixa.offsetWidth, ch = caixa.offsetHeight, vw = innerWidth, vh = innerHeight;
+    const left = Math.max(8, Math.min(vw - cw - 8, tx + tw / 2 - cw / 2));
+    const top = ty - ch - 12 >= 8 ? ty - ch - 12 : Math.min(vh - ch - 8, ty + th + 12);
+    Object.assign(caixa.style, { left: left + 'px', top: top + 'px' });
+  }
+  function dicaEsconde(ms) {
+    clearTimeout(dicaT);
+    if (!dica) return;
+    if (ms) { dicaT = setTimeout(() => dicaEsconde(), ms); return; }
+    dica.classList.remove('on'); dicaAtual = '';
+  }
+  let dicaDedo = false;
+  document.addEventListener('pointerdown', ev => {
+    const hit = termoEm(ev.clientX, ev.clientY);
+    dicaDedo = ev.pointerType !== 'mouse';
+    if (hit) dicaMostra(hit); else dicaEsconde();
+  }, true);
+  document.addEventListener('pointermove', ev => {
+    if (!ui.zoom) { if (dicaAtual) dicaEsconde(); return; }
+    if (ev.pointerType !== 'mouse' && !dicaDedo) return;
+    const hit = termoEm(ev.clientX, ev.clientY);
+    if (hit) dicaMostra(hit); else if (ev.pointerType === 'mouse') dicaEsconde();
+  }, { passive: true });
+  for (const ty of ['pointerup', 'pointercancel']) document.addEventListener(ty, ev => { if (ev.pointerType !== 'mouse') { dicaDedo = false; if (dicaAtual) dicaEsconde(2600); } }, true);
+  window.addEventListener('resize', () => dicaEsconde());
+
+  /* maestria do campeão abaixo da carta, na montagem (como no LoR) */
+  function maestriaCarta(id) {
+    const base = id.replace(/_up$/, '');
+    if (!C[base] || C[base].type !== 'campeao' || C[base].created) return '';
+    const pts = maestria()[base] || 0, n = nivelDe(pts), prox = MAESTRIA[n + 1], ini = MAESTRIA[n][1];
+    const pct = prox ? Math.round((pts - ini) / (prox[1] - ini) * 100) : 100;
+    return `<div class="zmaestria nv${n}"><div class="zm-linha"><b>${esc(C[base].name.split(',')[0])}</b><span class="mselo">${MAESTRIA[n][0]}</span></div>
+      <div class="zm-barra"><span>${pts.toLocaleString('pt-BR')}</span><div class="mbarra"><i style="width:${pct}%"></i></div><span>${prox ? prox[1].toLocaleString('pt-BR') + ' PM' : 'máx.'}</span></div>
+      <small>${prox ? `Maestria: ${esc(prox[0])} em ${(prox[1] - pts).toLocaleString('pt-BR')} PM` : 'Maestria máxima'}</small></div>`;
+  }
+
+  /* arte em tela cheia: campeões e magias de campeão (docs/arte/<id>.jpg) */
+  const MAGIAS_CAMPEAO = new Set(Object.values(E.CHAMPION_SPELL || {}));
+  const ARTE_TELA = new Set(window.ARTES || []);
+  function arteDe(id) {
+    const base = String(id || '').replace(/_tf$/, '');
+    if (!C[base] || !(C[base].type === 'campeao' || MAGIAS_CAMPEAO.has(base))) return null;
+    return ARTE_TELA.has(base) ? base : null;
+  }
+  function arteTela() {
+    const id = ui.arteTela, c = C[id];
+    const fala = ((window.Abertura && window.Abertura.falas) || []).find(f => f[0] === id);
+    const [frase, autor] = fala ? fala[1].split(' — ') : [];
+    return `<div class="arte-tela" role="dialog" aria-label="Arte de ${esc(c.name)}"><img src="arte/${id}.jpg" alt="${esc(c.name)}">
+      <div class="at-topo"><small>${c.type === 'campeao' ? 'Campeão' : 'Magia de campeão'}</small><b>${esc(c.name.replace(/ \(nível 2\)$/, ''))}</b>${/_up$/.test(id) ? '<small class="at-nivel">Nível 2</small>' : ''}</div>
+      ${frase ? `<blockquote class="at-frase"><p>${esc(frase)}</p>${autor ? `<cite>${esc(autor)}</cite>` : ''}</blockquote>` : ''}
+      ${btn('fechaarte', '✕', 'class="at-fechar" aria-label="Fechar a arte"')}</div>`;
   }
 
   /* Regras: um livro com abas. A aba "Mesa" mostra o que cada símbolo da partida significa. */
@@ -9690,6 +9907,8 @@ const MUSIC={"menu": [{"name": "Firelink Shrine", "src": "audio/menu-firelink-sh
     if (ui.musicOpen && window.Fx.playlist().length) out += musicView();
     if (ui.tapeteOpen) out += tapeteView();
     if (ui.zoom) out += zoom();
+    if (ui.arteTela && C[ui.arteTela]) out += arteTela();
+    if (!ui.zoom) dicaEsconde();
     if (ui.rules) out += rules();
     if ((ui.screen === 'home' || ui.screen === 'perfil') && ui.heroPick) out += heroView();
     if (ui.screen === 'home' && ui.notas) out += notasView();
@@ -9887,7 +10106,7 @@ const MUSIC={"menu": [{"name": "Firelink Shrine", "src": "audio/menu-firelink-sh
       state = saved.state; ui.rec = saved.rec || null; ui.seen = saved.seen || [0, 0]; ui.bot = saved.bot ? { level: window.Bot.levelKey(saved.bot.level) } : null; ui.botTries = {};
       clearSelection(); ui.introKey = state.seed; ui.intro = null; ui.screen = 'game'; ui.viewer = ui.bot ? 0 : E.whoActs(state); ui.covered = ui.hide && !ui.bot;
     },
-    home: () => { clearTimeout(ui.introT); ui.intro = null; leaveNet(); ui.screen = 'home'; ui.quit = false; ui.zoom = null; clearSelection(); },
+    home: () => { clearTimeout(ui.introT); ui.intro = null; leaveNet(); ui.screen = 'home'; ui.quit = false; ui.zoom = null; ui.arteTela = null; clearSelection(); },
     quit: () => { ui.quit = true; ui.settings = false; },
     stay: () => { ui.quit = false; },
     enter: () => { ui.splash = false; enableTilt(); if (!document.fullscreenElement && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => {}), () => {}); },
@@ -9936,6 +10155,8 @@ const MUSIC={"menu": [{"name": "Firelink Shrine", "src": "audio/menu-firelink-sh
       ui.decks[ui.editing] = ui.draft; store.set('decks', ui.decks); ui.screen = ui.net ? 'room' : 'home'; if (ui.net) deckChanged(); },
     zoomdeck: d => { ui.zoom = { id: d.id }; },
     zoomid: d => { ui.zoom = { id: d.id }; },
+    verarte: d => { if (arteDe(d.id)) { ui.arteTela = arteDe(d.id); dicaEsconde(); } },
+    fechaarte: () => { ui.arteTela = null; },
     close: () => { ui.zoom = null; },
     rules: () => { ui.rules = true; ui.settings = false; },
     atualizar: () => { ui.settings = false; window.Abertura.verificar(); },
@@ -10322,6 +10543,7 @@ const MUSIC={"menu": [{"name": "Firelink Shrine", "src": "audio/menu-firelink-sh
   for (const ty of ['pointerup', 'pointercancel', 'pointermove']) app.addEventListener(ty, solta, true);
 
   app.addEventListener('click', ev => {
+    if (ui.arteTela && ev.target.closest('.arte-tela')) { ui.arteTela = null; render(); return; }
     /* carta ampliada: tocar em área vazia fecha */
     if (ui.zoom && ev.target.closest('.overlay.zoomtela') && !ev.target.closest('button,a,input,.bigcard,.carrossel,.slide')) {
       if (Date.now() - dropped < 250) return;
@@ -10909,7 +11131,7 @@ const MUSIC={"menu": [{"name": "Firelink Shrine", "src": "audio/menu-firelink-sh
 
   /* Voltar (botão do Android ou Esc no computador): fecha o que estiver aberto, um passo de cada vez.
      Devolve false quando não há nada a fechar na tela inicial (o aplicativo então vai para segundo plano). */
-  const OPEN = [['tapeteOpen', false], ['perfilPick', null], ['amigoAviso', ''], ['amigosOpen', false], ['notas', false], ['zoom', null], ['foeOpen', false], ['handOpen', false], ['leaveAsk', null], ['delAsk', null], ['settings', false], ['contaOpen', false],
+  const OPEN = [['arteTela', null], ['tapeteOpen', false], ['perfilPick', null], ['amigoAviso', ''], ['amigosOpen', false], ['notas', false], ['zoom', null], ['foeOpen', false], ['handOpen', false], ['leaveAsk', null], ['delAsk', null], ['settings', false], ['contaOpen', false],
     ['musicOpen', false], ['histOpen', false], ['logOpen', false], ['rules', false], ['heroPick', false], ['coverFor', false], ['libOpen', null], ['showFilters', false], ['quit', false]];
   function back() {
     if (ui.replayV && !OPEN.some(([k]) => ui[k])) { sairReplay(); render(); return true; }

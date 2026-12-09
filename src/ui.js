@@ -45,7 +45,7 @@
   const hasEquip = (u, id) => (u.equip || []).includes(id);
   const elClass = id => id === 'fusao' ? 'el-fusao' : C[id].type === 'campeao' ? 'el-champ'
     : 'el-' + C[id].elements[0].toLowerCase().normalize('NFD').replace(/[^a-z]/g, '');
-  const img = (id, cls) => `<img class="${cls || ''}" src="${IMG_FULL[id]}" alt="${esc(C[id].name)}, custo ${C[id].cost}">`;
+  const img = (id, cls) => `<img class="${cls || ''}" src="${IMG_FULL[id]}" data-cid="${id}" alt="${esc(C[id].name)}, custo ${C[id].cost}">`;
   const btn = (act, label, extra) => `<button type="button" data-act="${act}" ${extra || ''}>${label}</button>`;
   /* o logotipo, com o olho do dragão aceso por cima */
   const logo = () => `<span class="marca"><img class="logo" src="${IMG_LOGO}" alt="Almas Impuras"><span class="olho" aria-hidden="true"></span></span>`;
@@ -759,6 +759,11 @@
 
   /* notas de atualização (a mais nova primeiro); o ponto dourado some depois de lidas */
   const NOTAS = [
+    ['Alpha 0.1.6', [
+      ['Cartas explicadas', ['Na carta ampliada, passe o mouse ou o dedo sobre uma palavra-chave (Ataque Rápido, Barreira, Fugaz, Subir de Nível…) para ler o que ela faz, como no LoR.', 'Cartas citadas no texto (como Escudo da Ignorância na carta do Timur) mostram a própria carta.']],
+      ['Maestria na montagem', ['Ao ampliar um campeão na montagem do deck, a maestria dele aparece logo abaixo da carta, com a barra até o próximo nível.']],
+      ['Arte em tela cheia', ['Campeões e magias de campeão têm o botão "Ver arte" na carta ampliada: a arte ocupa a tela toda, com o nome e a frase da carta.']]
+    ]],
     ['Alpha 0.1.5', [
       ['Bots mais fortes', ['Os bots aprenderam a avaliar a mesa com milhares de partidas: em vez de uma conta feita à mão, cada posição recebe a chance real de vitória (vida das Almas, campo, mão, baralho, campeões, Elusivo, ameaça de ataque letal e muito mais).', 'Sagrado, Lendário, Divino e Profano agora pensam em paralelo, usando todos os núcleos do processador: no mesmo tempo de "pensando", simulam várias vezes mais futuros (o Divino passa de 60 mil por jogada no PC).', 'A tela não trava mais enquanto o bot pensa.', 'O Divino novo vence o antigo em cerca de 2 de cada 3 partidas, com o mesmo tempo para pensar.']],
       ['Jogadas mais espertas', ['Os bots agora usam equipamentos (Machado do Colosso, Espadas Luminosas) na unidade que mais aproveita; antes podiam ficar com eles na mão a partida toda.', 'Poção de Cura pode ir numa unidade valiosa ferida, não só na Alma.', 'Sem desperdício: Poção de Mana com a reserva cheia, Comprar Equipamento sem equipamento no baralho e Transfiguração sem o Marko em campo ficam na mão.', 'Incomum joga a carta de mais valor (não só a mais cara).']]
@@ -1044,6 +1049,7 @@
     const f = Math.min(1, lp[0] / lp[1]);
     return `<span class="lvl ${f >= 1 ? 'pronto' : ''}" style="--p:${f}" title="Subir de nível: ${Math.min(lp[0], lp[1])}/${lp[1]}"><i class="v">${LVL_SVG}</i><i class="c">${LVL_SVG}</i><b>${Math.min(lp[0], lp[1])}/${lp[1]}</b></span>`;
   }
+  const EYE_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 5C6.5 5 2.6 9.2 1.2 12c1.4 2.8 5.3 7 10.8 7s9.4-4.2 10.8-7C21.4 9.2 17.5 5 12 5zm0 11.5a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9zm0-2.3a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4z"/></svg>';
   const EQ_SVG = {
     espada: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.5 2 21 3.5 12.6 12l1.6 1.6-1.4 1.4-1.3-1.3-3 3 .9 2.5-1.4 1.4-1.9-2.5L3.9 20l-1-1 1.9-2.1-2.5-1.9 1.4-1.4 2.5.9 3-3L7.9 10.2 9.3 8.8l1.6 1.6z"/></svg>',
     escudo: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2 20 5v6c0 5-3.4 9.3-8 11-4.6-1.7-8-6-8-11V5zm0 2.2L6 6.4V11c0 3.9 2.5 7.3 6 8.8z"/></svg>',
@@ -1655,7 +1661,7 @@
      as outras ficam atrás, dos dois lados; desliza com o dedo, o mouse (arrastar ou roda) ou as setas */
   function gallery(id, skin) {
     const related = RELATED[id];
-    const first = skin ? `<img class="bigcard" src="${IMG_FULL[skin]}" alt="${esc(C[id].name)} transfigurado">` : img(id, 'bigcard');
+    const first = skin ? `<img class="bigcard" src="${IMG_FULL[skin]}" data-cid="${skin}" alt="${esc(C[id].name)} transfigurado">` : img(id, 'bigcard');
     if (!related) return first;
     const slides = [[id, 'Esta carta']].concat(related);
     return `<div class="carrossel gallery" tabindex="0" aria-label="Carta e relacionadas: deslize para ver">${slides.map(([cid, label], j) =>
@@ -1678,6 +1684,9 @@
     if (ui.zoom) ui.zoom.i = best;
     const cap = app.querySelector('.pilhalegenda'), s = g.querySelectorAll('.slide')[best];
     if (cap && s) cap.textContent = s.dataset.label + ` (${best + 1} de ${g.children.length})`;
+    const b = app.querySelector('.ver-arte'), im = s && s.querySelector('img.bigcard');
+    if (b && im) { const a = arteDe(im.dataset.cid); b.hidden = !a; if (a) b.dataset.id = a; }
+    dicaEsconde();
   }
 
   function slideTo(delta) {
@@ -1715,7 +1724,117 @@
       extra = `<p>No baralho: <b>${n}</b> de 3${no && n < 3 ? `. <span class="muted">${esc(no)}</span>` : ''}</p>`;
       action = btn('pick', 'Adicionar', `class="main" data-id="${id}" ${no ? 'disabled' : ''}`) + btn('less', 'Tirar uma', `data-id="${id}" ${n ? '' : 'disabled'}`);
     }
-    return overlay(`${gallery(id, skin)}${extra}${action ? `<div class="row center">${action}</div>` : ''}<p class="muted fechar-dica">Toque fora da carta para fechar</p>`, 'tela zoomtela');
+    const mz = ui.screen === 'deck' && z.uid === undefined ? maestriaCarta(id) : '';
+    const arte = arteDe(skin || id);
+    const verArte = btn('verarte', `${EYE_SVG}<span>Ver arte</span>`, `class="ver-arte" data-id="${arte || ''}" ${arte ? '' : 'hidden'} aria-label="Ver a arte em tela cheia"`);
+    return overlay(`${gallery(id, skin)}${mz}${extra}${action ? `<div class="row center">${action}</div>` : ''}<p class="muted fechar-dica">Toque fora da carta para fechar · passe o dedo ou o mouse nas palavras-chave para ler o que fazem</p>${verArte}`, 'tela zoomtela');
+  }
+
+  /* ---------- carta ampliada: termos (como no LoR), maestria e arte em tela cheia ----------
+     Passar o mouse ou o dedo sobre uma palavra-chave ou carta citada mostra o que ela faz. As posições
+     vêm de src/termos.js (gerado por termos.py com OCR das imagens); a explicação, de TERMO_DESC/KW_DESC. */
+  const TERMO_DESC = {
+    subir: ['Subir de Nível', 'Quando o campeão cumpre esta condição, sobe para o nível 2 e fica mais forte. A seta de nível na carta em campo mostra o quanto falta.'],
+    municao: ['Munição Alquímica', 'Magias rápidas e fugazes de 2 de mana, criadas por Baldric e seus aliados: Flamejante, Incapacitante e Venenosa.'],
+    alma: ['Pontos de Alma', 'A vida de cada jogador: começa em 20. Quem chega a 0 perde.'],
+    ficha: ['Ficha de ataque', 'Quem tem a ficha pode atacar nesta rodada. Ela muda de lado a cada rodada.'],
+    reserva: ['Reserva de mana', 'Até 3 de mana que sobra na rodada fica guardada, só para magias.'],
+    fugaz: ['Fugaz', 'Se ainda estiver na mão no fim da rodada, é descartada.'],
+    consumivel: ['Consumível', 'Some depois de usado.'],
+    paralisado: ['Paralisado', 'Não ataca nem bloqueia até o início da próxima rodada.'],
+    imune: ['Imune', 'Não pode ser alvo das magias indicadas.'],
+    rapida: ['Rápida', 'Pode ser usada também durante o combate. O oponente pode responder antes de ela resolver.'],
+    lenta: ['Lenta', 'Só fora de combate e sem magias pendentes. O oponente pode responder antes de ela resolver.'],
+    reacao: ['Reação', 'O jogo oferece esta magia quando a condição dela acontece.']
+  };
+  function termoTexto(chave) {
+    const [tipo, k] = chave.split(':');
+    if (tipo === 'c') return C[k] ? `<img src="${IMG_FULL[k]}" alt=""><b>${esc(C[k].name)}</b>` : '';
+    if (TERMO_DESC[k]) return `<b>${esc(TERMO_DESC[k][0])}</b><p>${esc(TERMO_DESC[k][1])}</p>`;
+    if (KEYWORDS[k]) return `<b>${keywordIcon(k, {})} ${esc(KEYWORDS[k][0])}</b><p>${esc(KW_DESC[k] || '')}</p>`;
+    return '';
+  }
+  /* o termo sob o ponto (x, y) da tela, numa carta ampliada */
+  function termoEm(x, y) {
+    if (!ui.zoom || !window.TERMOS) return null;
+    /* no carrossel as cartas se sobrepõem: vale a que está na frente (a do centro) */
+    const cartas = [...document.querySelectorAll('.zoomtela img.bigcard')].map(b => ({ b, z: +((b.closest('.slide') || {}).style || {}).zIndex || 100 })).sort((m, n) => n.z - m.z);
+    for (const { b } of cartas) {
+      const r = b.getBoundingClientRect();
+      if (x < r.left || x > r.right || y < r.top || y > r.bottom) continue;
+      const lista = window.TERMOS[b.dataset.cid] || [], px = (x - r.left) / r.width * 100, py = (y - r.top) / r.height * 100;
+      const t = lista.find(t => px >= t[1] && px <= t[1] + t[3] && py >= t[2] && py <= t[2] + t[4]);
+      return t ? { t, r } : null;
+    }
+    return null;
+  }
+  let dica = null, dicaT = 0, dicaAtual = '';
+  function dicaMostra(hit) {
+    clearTimeout(dicaT);
+    if (!dica) {
+      dica = document.createElement('div'); dica.className = 'dicatermo'; dica.setAttribute('role', 'tooltip');
+      dica.innerHTML = '<span class="dt-luz"></span><div class="dt-caixa"></div>';
+      document.body.appendChild(dica);
+    }
+    const { t, r } = hit, caixa = dica.querySelector('.dt-caixa'), luz = dica.querySelector('.dt-luz');
+    const tx = r.left + t[1] / 100 * r.width, ty = r.top + t[2] / 100 * r.height, tw = t[3] / 100 * r.width, th = t[4] / 100 * r.height;
+    Object.assign(luz.style, { left: tx + 'px', top: ty + 'px', width: tw + 'px', height: th + 'px' });
+    if (dicaAtual !== t[0]) { caixa.innerHTML = termoTexto(t[0]); caixa.className = 'dt-caixa ' + (t[0][0] === 'c' ? 'carta' : 'termo'); dicaAtual = t[0]; }
+    dica.classList.add('on');
+    /* em cima do termo, centralizada nele e dentro da tela; sem espaço em cima, vai para baixo */
+    const cw = caixa.offsetWidth, ch = caixa.offsetHeight, vw = innerWidth, vh = innerHeight;
+    const left = Math.max(8, Math.min(vw - cw - 8, tx + tw / 2 - cw / 2));
+    const top = ty - ch - 12 >= 8 ? ty - ch - 12 : Math.min(vh - ch - 8, ty + th + 12);
+    Object.assign(caixa.style, { left: left + 'px', top: top + 'px' });
+  }
+  function dicaEsconde(ms) {
+    clearTimeout(dicaT);
+    if (!dica) return;
+    if (ms) { dicaT = setTimeout(() => dicaEsconde(), ms); return; }
+    dica.classList.remove('on'); dicaAtual = '';
+  }
+  let dicaDedo = false;
+  document.addEventListener('pointerdown', ev => {
+    const hit = termoEm(ev.clientX, ev.clientY);
+    dicaDedo = ev.pointerType !== 'mouse';
+    if (hit) dicaMostra(hit); else dicaEsconde();
+  }, true);
+  document.addEventListener('pointermove', ev => {
+    if (!ui.zoom) { if (dicaAtual) dicaEsconde(); return; }
+    if (ev.pointerType !== 'mouse' && !dicaDedo) return;
+    const hit = termoEm(ev.clientX, ev.clientY);
+    if (hit) dicaMostra(hit); else if (ev.pointerType === 'mouse') dicaEsconde();
+  }, { passive: true });
+  for (const ty of ['pointerup', 'pointercancel']) document.addEventListener(ty, ev => { if (ev.pointerType !== 'mouse') { dicaDedo = false; if (dicaAtual) dicaEsconde(2600); } }, true);
+  window.addEventListener('resize', () => dicaEsconde());
+
+  /* maestria do campeão abaixo da carta, na montagem (como no LoR) */
+  function maestriaCarta(id) {
+    const base = id.replace(/_up$/, '');
+    if (!C[base] || C[base].type !== 'campeao' || C[base].created) return '';
+    const pts = maestria()[base] || 0, n = nivelDe(pts), prox = MAESTRIA[n + 1], ini = MAESTRIA[n][1];
+    const pct = prox ? Math.round((pts - ini) / (prox[1] - ini) * 100) : 100;
+    return `<div class="zmaestria nv${n}"><div class="zm-linha"><b>${esc(C[base].name.split(',')[0])}</b><span class="mselo">${MAESTRIA[n][0]}</span></div>
+      <div class="zm-barra"><span>${pts.toLocaleString('pt-BR')}</span><div class="mbarra"><i style="width:${pct}%"></i></div><span>${prox ? prox[1].toLocaleString('pt-BR') + ' PM' : 'máx.'}</span></div>
+      <small>${prox ? `Maestria: ${esc(prox[0])} em ${(prox[1] - pts).toLocaleString('pt-BR')} PM` : 'Maestria máxima'}</small></div>`;
+  }
+
+  /* arte em tela cheia: campeões e magias de campeão (docs/arte/<id>.jpg) */
+  const MAGIAS_CAMPEAO = new Set(Object.values(E.CHAMPION_SPELL || {}));
+  const ARTE_TELA = new Set(window.ARTES || []);
+  function arteDe(id) {
+    const base = String(id || '').replace(/_tf$/, '');
+    if (!C[base] || !(C[base].type === 'campeao' || MAGIAS_CAMPEAO.has(base))) return null;
+    return ARTE_TELA.has(base) ? base : null;
+  }
+  function arteTela() {
+    const id = ui.arteTela, c = C[id];
+    const fala = ((window.Abertura && window.Abertura.falas) || []).find(f => f[0] === id);
+    const [frase, autor] = fala ? fala[1].split(' — ') : [];
+    return `<div class="arte-tela" role="dialog" aria-label="Arte de ${esc(c.name)}"><img src="arte/${id}.jpg" alt="${esc(c.name)}">
+      <div class="at-topo"><small>${c.type === 'campeao' ? 'Campeão' : 'Magia de campeão'}</small><b>${esc(c.name.replace(/ \(nível 2\)$/, ''))}</b>${/_up$/.test(id) ? '<small class="at-nivel">Nível 2</small>' : ''}</div>
+      ${frase ? `<blockquote class="at-frase"><p>${esc(frase)}</p>${autor ? `<cite>${esc(autor)}</cite>` : ''}</blockquote>` : ''}
+      ${btn('fechaarte', '✕', 'class="at-fechar" aria-label="Fechar a arte"')}</div>`;
   }
 
   /* Regras: um livro com abas. A aba "Mesa" mostra o que cada símbolo da partida significa. */
@@ -2167,6 +2286,8 @@
     if (ui.musicOpen && window.Fx.playlist().length) out += musicView();
     if (ui.tapeteOpen) out += tapeteView();
     if (ui.zoom) out += zoom();
+    if (ui.arteTela && C[ui.arteTela]) out += arteTela();
+    if (!ui.zoom) dicaEsconde();
     if (ui.rules) out += rules();
     if ((ui.screen === 'home' || ui.screen === 'perfil') && ui.heroPick) out += heroView();
     if (ui.screen === 'home' && ui.notas) out += notasView();
@@ -2364,7 +2485,7 @@
       state = saved.state; ui.rec = saved.rec || null; ui.seen = saved.seen || [0, 0]; ui.bot = saved.bot ? { level: window.Bot.levelKey(saved.bot.level) } : null; ui.botTries = {};
       clearSelection(); ui.introKey = state.seed; ui.intro = null; ui.screen = 'game'; ui.viewer = ui.bot ? 0 : E.whoActs(state); ui.covered = ui.hide && !ui.bot;
     },
-    home: () => { clearTimeout(ui.introT); ui.intro = null; leaveNet(); ui.screen = 'home'; ui.quit = false; ui.zoom = null; clearSelection(); },
+    home: () => { clearTimeout(ui.introT); ui.intro = null; leaveNet(); ui.screen = 'home'; ui.quit = false; ui.zoom = null; ui.arteTela = null; clearSelection(); },
     quit: () => { ui.quit = true; ui.settings = false; },
     stay: () => { ui.quit = false; },
     enter: () => { ui.splash = false; enableTilt(); if (!document.fullscreenElement && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => {}), () => {}); },
@@ -2413,6 +2534,8 @@
       ui.decks[ui.editing] = ui.draft; store.set('decks', ui.decks); ui.screen = ui.net ? 'room' : 'home'; if (ui.net) deckChanged(); },
     zoomdeck: d => { ui.zoom = { id: d.id }; },
     zoomid: d => { ui.zoom = { id: d.id }; },
+    verarte: d => { if (arteDe(d.id)) { ui.arteTela = arteDe(d.id); dicaEsconde(); } },
+    fechaarte: () => { ui.arteTela = null; },
     close: () => { ui.zoom = null; },
     rules: () => { ui.rules = true; ui.settings = false; },
     atualizar: () => { ui.settings = false; window.Abertura.verificar(); },
@@ -2799,6 +2922,7 @@
   for (const ty of ['pointerup', 'pointercancel', 'pointermove']) app.addEventListener(ty, solta, true);
 
   app.addEventListener('click', ev => {
+    if (ui.arteTela && ev.target.closest('.arte-tela')) { ui.arteTela = null; render(); return; }
     /* carta ampliada: tocar em área vazia fecha */
     if (ui.zoom && ev.target.closest('.overlay.zoomtela') && !ev.target.closest('button,a,input,.bigcard,.carrossel,.slide')) {
       if (Date.now() - dropped < 250) return;
@@ -3386,7 +3510,7 @@
 
   /* Voltar (botão do Android ou Esc no computador): fecha o que estiver aberto, um passo de cada vez.
      Devolve false quando não há nada a fechar na tela inicial (o aplicativo então vai para segundo plano). */
-  const OPEN = [['tapeteOpen', false], ['perfilPick', null], ['amigoAviso', ''], ['amigosOpen', false], ['notas', false], ['zoom', null], ['foeOpen', false], ['handOpen', false], ['leaveAsk', null], ['delAsk', null], ['settings', false], ['contaOpen', false],
+  const OPEN = [['arteTela', null], ['tapeteOpen', false], ['perfilPick', null], ['amigoAviso', ''], ['amigosOpen', false], ['notas', false], ['zoom', null], ['foeOpen', false], ['handOpen', false], ['leaveAsk', null], ['delAsk', null], ['settings', false], ['contaOpen', false],
     ['musicOpen', false], ['histOpen', false], ['logOpen', false], ['rules', false], ['heroPick', false], ['coverFor', false], ['libOpen', null], ['showFilters', false], ['quit', false]];
   function back() {
     if (ui.replayV && !OPEN.some(([k]) => ui[k])) { sairReplay(); render(); return true; }

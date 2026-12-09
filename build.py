@@ -9,7 +9,7 @@ js=lambda t:'<script>\n'+t+'</script>\n'
 jsid=lambda t,i:'<script id="%s">\n'%i+t+'</script>\n'
 # quem tem versão diferente de regras ou cartas não pode jogar junto
 # versão do jogo (subir a cada atualização publicada; a primeira é a Alpha 0.1.0)
-VERSAO='0.1.5'; FASE='Alpha'
+VERSAO='0.1.6'; FASE='Alpha'
 # REVISAO: correção publicada sem mudar o número; entra no BUILD para os apps instalados oferecerem o arquivo novo
 REVISAO=0
 NOME_VERSAO='%s %s'%(FASE,VERSAO)
@@ -33,7 +33,7 @@ sound=lambda m:js('const SFX_DATA=%s;\nconst MUSIC=%s;\n'%(json.dumps(sfx),json.
 cartas=json.load(open('assets/cartas.json'))
 marca=''.join(l+'\n' for l in r('assets/cards.js').split('\n') if l.startswith(('const IMG_LOGO','const IMG_ICON','const IMG_BACK')))
 cards_site=('const IMG_FULL=%s;\nconst IMG_ART=%s;\n'%(json.dumps({k:'cartas/%s.jpg?%s'%(k,h) for k,h in cartas.items()}),json.dumps({k:'cartas/%s-a.jpg?%s'%(k,h) for k,h in cartas.items()})))+marca
-body=lambda net,m=None,cards=None:('<div id="app"></div>\n'+js("const BUILD='%s';\nconst VERSAO=%s;\n"%(version,json.dumps({'numero':VERSAO,'fase':FASE,'nome':NOME_VERSAO})))+js(cards or r('assets/cards.js'))+jsid(r('src/engine.js'),'src-engine')+jsid(r('src/bot.js'),'src-bot')+net+sound(m)+js(r('src/runas.js'))+js(r('src/icones.js'))+js(r('src/fx.js'))+js(r('src/dialogos.js'))+js(r('src/conta.js'))+js(r('src/chat.js'))+js(r('src/abertura.js'))+js(r('src/ui.js')))
+body=lambda net,m=None,cards=None:('<div id="app"></div>\n'+js("const BUILD='%s';\nconst VERSAO=%s;\n"%(version,json.dumps({'numero':VERSAO,'fase':FASE,'nome':NOME_VERSAO})))+js(cards or r('assets/cards.js'))+jsid(r('src/engine.js'),'src-engine')+jsid(r('src/bot.js'),'src-bot')+net+sound(m)+js(r('src/runas.js'))+js(r('src/termos.js')+'\nwindow.ARTES=%s;'%json.dumps(sorted(f[:-4] for f in os.listdir('docs/arte') if f.endswith('.jpg') and not f.endswith('-p.jpg'))))+js(r('src/icones.js'))+js(r('src/fx.js'))+js(r('src/dialogos.js'))+js(r('src/conta.js'))+js(r('src/chat.js'))+js(r('src/abertura.js'))+js(r('src/ui.js')))
 # a prévia do chat não tem a pasta fontes/: usa o Google Fonts
 local='<meta name="claude:viewport-fit-sides" content="cover">\n'+head.replace('fontes/fontes.css','https://fonts.googleapis.com/css2?family=Marcellus&family=Montserrat:wght@400;600;700&display=swap')+body('')
 net='<script src="peerjs.min.js"></script>\n'+js(r('src/net.js'))

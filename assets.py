@@ -53,7 +53,8 @@ for f in sorted(glob.glob('assets/arte/*.jpg')):
 # (os ids vêm da lista FALAS de src/abertura.js; quem já tem assets/arte fica com ela)
 import re
 falas=re.search(r'const FALAS = \[(.*?)\n  \]', open('src/abertura.js',encoding='utf-8').read(), re.S).group(1)
-for k in re.findall(r"\['([a-z_]+)',", falas):
+# (e as magias de campeão, para a arte em tela cheia da carta ampliada)
+for k in re.findall(r"\['([a-z_]+)',", falas)+['criar_mun','espada_escudo','resiliencia','transfiguracao']:
     if os.path.exists('assets/arte/%s.jpg'%k) or not os.path.exists('assets/cartas/%s.jpg'%k): continue
     im=Image.open('assets/cartas/%s.jpg'%k).convert('RGB').crop((60,215,1440,1225))
     im.save('docs/arte/%s.jpg'%k,quality=74,optimize=True,progressive=True)

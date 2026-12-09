@@ -194,5 +194,5 @@
   /* a prévia do chat (dist/) não tem as artes nem rede: sem abertura */
   if (typeof MUSIC !== 'undefined' && MUSIC) iniciar();
   /* a tela do jogo espera a abertura acabar para mostrar "Fazendo login..." */
-  root.Abertura = { verificar, regionIcon, pronta: () => fim || Promise.resolve() };
+  root.Abertura = { verificar, regionIcon, falas: FALAS, pronta: () => fim || Promise.resolve() };
 })(window);
