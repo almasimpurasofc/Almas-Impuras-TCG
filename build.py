@@ -7,9 +7,9 @@ r=lambda p:open(p,encoding='utf-8').read()
 js=lambda t:'<script>\n'+t+'</script>\n'
 # quem tem versão diferente de regras ou cartas não pode jogar junto
 # versão do jogo (subir a cada atualização publicada; a primeira é a Alpha 0.1.0)
-VERSAO='0.1.3'; FASE='Alpha'
+VERSAO='0.1.4'; FASE='Alpha'
 # REVISAO: correção publicada sem mudar o número; entra no BUILD para os apps instalados oferecerem o arquivo novo
-REVISAO=2
+REVISAO=0
 NOME_VERSAO='%s %s'%(FASE,VERSAO)
 # a versão entra no código: cada nova VERSAO publicada faz os aplicativos instalados oferecerem a atualização
 version=hashlib.sha1((r('src/engine.js')+r('assets/cards.js')+r('src/net.js')+VERSAO+FASE+str(REVISAO)).encode()).hexdigest()[:8]
@@ -22,7 +22,10 @@ sfx={os.path.splitext(os.path.basename(f))[0]:base64.b64encode(open(f,'rb').read
 faixas=[('abertura-flecha-de-ebano','Abertura: Flecha de Ébano'),('adrien-x-timur','Adrien x Timur (guerra)'),('batalha-lavoisier','Batalha contra Lavoisier'),
  ('lord-of-ashes','Lord of Ashes: Batalha Final no Continente Voador'),('tema-minerva','Tema de Minerva'),('tema-naim','Tema de Naim'),
  ('tema-rudiguer','Tema de Rudiguer'),('tema-strivenhart','Tema de Strivenhart'),('you-wanted-this','You Wanted This')]
-music={'menu':'audio/menu.mp3','game':[{'name':n,'src':'audio/%s.mp3'%f} for f,n in faixas]}
+faixas+=[('tema-timur','Tema do Timur'),('tema-kairos','Tema de Kairos')]
+# menu: começa numa faixa sorteada e o jogador escolhe pelo tocador
+menu=[('menu-firelink-shrine','Firelink Shrine'),('menu-gwyn-lord-of-cinder','Gwyn, Lord of Cinder'),('menu-main-menu','Main Menu')]
+music={'menu':[{'name':n,'src':'audio/%s.mp3'%f} for f,n in menu],'game':[{'name':n,'src':'audio/%s.mp3'%f} for f,n in faixas]}
 sound=lambda m:js('const SFX_DATA=%s;\nconst MUSIC=%s;\n'%(json.dumps(sfx),json.dumps(m)))
 # site/aplicativos: as cartas são arquivos em docs/cartas/ (index.html leve); a prévia do chat leva tudo embutido
 cartas=json.load(open('assets/cartas.json'))

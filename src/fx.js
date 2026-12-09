@@ -183,11 +183,15 @@
   /* ---------- música ---------- */
 
   let player = null, track = 'menu';
-  /* a partida tem uma lista de músicas: toca uma, passa para a seguinte e o jogador pode trocar */
-  const LIST = MUSIC && Array.isArray(MUSIC.game) ? MUSIC.game : [];
-  let gi = Math.floor(Math.random() * LIST.length), onTrack = null, musicToast = null;
-  const trackKey = () => track === 'game' && LIST.length ? 'game' + gi : track;
-  const trackSrc = () => track === 'game' && LIST.length ? LIST[gi].src : MUSIC[track];
+  /* cada tela tem a sua lista (menu e partida): começa numa faixa sorteada, passa para a seguinte e o jogador
+     pode trocar pelo tocador, que mostra a lista de onde ele está */
+  const LISTS = {};
+  for (const k of ['menu', 'game']) LISTS[k] = !MUSIC ? [] : Array.isArray(MUSIC[k]) ? MUSIC[k] : MUSIC[k] ? [{ name: 'Tema', src: MUSIC[k] }] : [];
+  const GI = { menu: Math.floor(Math.random() * LISTS.menu.length), game: Math.floor(Math.random() * LISTS.game.length) };
+  let onTrack = null, musicToast = null;
+  const LIST_ = () => LISTS[track] || [];
+  const trackKey = () => track + GI[track];
+  const trackSrc = () => LIST_()[GI[track]].src;
   /* ondas da música: lê o som de verdade quando dá (mesma origem e áudio liberado); senão, simula */
   let analyser = null, tapped = false;
   function tap() {
@@ -203,14 +207,14 @@
   /* aviso da faixa: uma placa desce da borda de cima com o nome e as ondas sonoras */
   function announce() {
     if (onTrack) onTrack();
-    if (track !== 'game' || !LIST.length || !document.body) return;
+    if (!LIST_().length || !document.body) return;
     if (musicToast) musicToast.remove();
     const N = 28;
     musicToast = document.createElement('div');
     musicToast.className = 'musicatoast';
     musicToast.setAttribute('role', 'status');
     musicToast.innerHTML = '<span class="mt-corrente e"></span><span class="mt-corrente d"></span><span class="mt-rotulo">Tocando agora</span><b></b><span class="mt-ondas">' + '<i></i>'.repeat(N) + '</span>';
-    musicToast.querySelector('b').textContent = LIST[gi].name;
+    musicToast.querySelector('b').textContent = LIST_()[GI[track]].name;
     document.body.appendChild(musicToast);
     const mine = musicToast, bars = [...mine.querySelectorAll('.mt-ondas i')], an = tap(), data = an ? new Uint8Array(an.frequencyBinCount) : null;
     const t0 = performance.now();
@@ -239,19 +243,21 @@
     if (!player) { userPause = false; startMusic(); return; }
     if (player.paused) { userPause = false; startMusic(); } else { userPause = true; player.pause(); }
   }
-  function toggleRepeat() { repeatOne = !repeatOne; if (player) player.loop = repeatOne || track !== 'game' || !LIST.length; return repeatOne; }
+  function toggleRepeat() { repeatOne = !repeatOne; if (player) player.loop = repeatOne || LIST_().length < 2; return repeatOne; }
   function pickTrack(i) {
-    if (!LIST.length) return;
-    gi = (i % LIST.length + LIST.length) % LIST.length;
+    const L = LIST_();
+    if (!L.length) return;
+    GI[track] = (i % L.length + L.length) % L.length;
     userPause = false;
-    if (player && track === 'game') { player.dataset.track = ''; startMusic(); }
-    announce();
+    if (noMusic) { announce(); return; }
+    if (player) player.dataset.track = '';
+    startMusic();
   }
   function startMusic() {
-    if (!MUSIC || noMusic || document.hidden || userPause) return;
-    if (!player) { player = new Audio(); player.volume = volMusic; player.addEventListener('ended', () => { if (track === 'game') pickTrack(gi + 1); }); }
-    player.loop = track !== 'game' || !LIST.length || repeatOne;
-    if (player.dataset.track !== trackKey()) { player.dataset.track = trackKey(); player.src = trackSrc(); if (track === 'game') announce(); }
+    if (!MUSIC || noMusic || document.hidden || userPause || !LIST_().length) return;
+    if (!player) { player = new Audio(); player.volume = volMusic; player.addEventListener('ended', () => pickTrack(GI[track] + 1)); }
+    player.loop = LIST_().length < 2 || repeatOne;
+    if (player.dataset.track !== trackKey()) { player.dataset.track = trackKey(); player.src = trackSrc(); announce(); }
     /* chamar de novo com a música já tocando não faz nada */
     const p = player.play();
     if (p) p.catch(() => {});
@@ -1577,5 +1583,5 @@
   /* alguns navegadores deixam tocar sem toque (site já visitado, atalho na tela inicial) */
   startMusic();
 
-  root.Fx = { dropAt, pousa, sound: (n, d) => play(n, d), setVolume, volume, dealIn, dealOut, chains, corner, clock, seek, pauseMusic, toggleRepeat, tokenIcon, playlist: () => LIST.map(x => x.name), trackIndex: () => gi, pickTrack, onTrack: fn => { onTrack = fn; }, update, reset, table, strike, effect, showLevel, victory, endHTML: (mood, title, body, anim) => endHTML(mood, title, body, anim).replace('<b class="titulo"></b>', '<b class="titulo">' + title + '</b>'), cast, howl, arrow, fuse, calm, pull, shuffle: shuffleScene, toggle, music, error: () => play('error'), muted: () => muted, musicOff: () => noMusic, hasMusic: () => !!MUSIC };
+  root.Fx = { dropAt, pousa, sound: (n, d) => play(n, d), setVolume, volume, dealIn, dealOut, chains, corner, clock, seek, pauseMusic, toggleRepeat, tokenIcon, playlist: () => LIST_().map(x => x.name), trackIndex: () => GI[track], pickTrack, onTrack: fn => { onTrack = fn; }, update, reset, table, strike, effect, showLevel, victory, endHTML: (mood, title, body, anim) => endHTML(mood, title, body, anim).replace('<b class="titulo"></b>', '<b class="titulo">' + title + '</b>'), cast, howl, arrow, fuse, calm, pull, shuffle: shuffleScene, toggle, music, error: () => play('error'), muted: () => muted, musicOff: () => noMusic, hasMusic: () => !!MUSIC };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -689,6 +689,13 @@
 
   /* notas de atualização (a mais nova primeiro); o ponto dourado some depois de lidas */
   const NOTAS = [
+    ['Alpha 0.1.4', [
+      ['Músicas', ['Novos temas de batalha: Tema do Timur e Tema de Kairos.', 'O menu agora tem a sua própria lista de músicas: começa numa faixa sorteada e você escolhe pelo tocador.', 'O tocador mostra a lista de onde você está (menu ou partida). Antes, na tela inicial, ele mostrava as músicas da partida e parecia tocar sem emitir som.', 'Windows: mexer na barra de tempo da música não volta mais ao início.']],
+      ['Bots', ['Lendário, Divino e Profano agora pensam com uma árvore de jogadas (MCTS): imaginam as respostas do oponente várias jogadas à frente, em muitos futuros possíveis.', 'Os bots não usam mais cartas de ajuda (como Ritmo Acelerado) em unidades suas, nem munições e a flecha do Faelin nas próprias unidades.', 'Os bots preveem truques no meio do combate (como Ritmo Acelerado) antes de decidir bloquear.', 'Com o seu campo vazio, o bot ataca com todas as unidades.']],
+      ['Combate', ['Recolher como no LoR: arrastando uma unidade, passe por cima de outras aliadas para juntá-las; todas vão juntas ao ataque ou de volta ao banco.', 'Marko: escolha quem desafiar arrastando o inimigo para a casa em frente a ele, ainda no posicionamento do ataque (online, o oponente vê na hora).']],
+      ['Desempenho', ['Arrastar cartas e unidades no celular ficou muito mais leve: animações que redesenhavam a mesa inteira a cada quadro foram corrigidas.', 'Enquanto o bot pensa, a tela não trava.']],
+      ['Correções', ['Mão: ao abrir a mão no celular, a carta não fica mais erguida tapando a mesa.', 'Montagem: o X tira uma cópia da carta; o botão "i" do catálogo foi removido.', 'Poções (região Neutra) entram em qualquer deck, mesmo com duas regiões.']]
+    ]],
     ['Alpha 0.1.3', [
       ['Correção de bug emergencial', ['Nos aplicativos (Android e Windows), o jogo ficava preso para sempre na tela "Fazendo login..." logo depois da abertura e não chegava à tela inicial. Agora o login termina normalmente.', 'Proteção extra: se o login demorar, o jogo segue depois de alguns segundos e avisa que o progresso fica salvo só no aparelho.', 'A tela de login não sai mais da moldura em celulares: em telas baixas ela se divide em duas colunas.']],
       ['Abertura', ['A tela de "Verificando atualizações" agora mostra a arte e a frase de todas as cartas que têm frase, não só dos campeões.']]
@@ -1317,7 +1324,7 @@
   const mmss = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
   function musicView() {
     const list = window.Fx.playlist(), cur = window.Fx.trackIndex(), off = window.Fx.musicOff(), c = window.Fx.clock();
-    return overlay(`<div class="tocador"><h2>Músicas</h2>
+    return overlay(`<div class="tocador"><h2>Músicas ${state && ui.screen === 'game' ? 'da partida' : 'do menu'}</h2>
       <p class="tocando" role="status">${off ? 'Música desligada' : '♪ ' + esc(list[cur])}</p>
       <div class="barra-tempo"><span id="mt">${mmss(c.t)}</span><input type="range" id="seek" min="0" max="1000" value="${c.d ? Math.round(c.t / c.d * 1000) : 0}" aria-label="Posição da música"><span id="md">${mmss(c.d)}</span></div>
       <div class="ctl">${btn('toggleRepeat', icon('repetir'), `class="rpt ${c.repeat ? 'on' : ''}" aria-pressed="${c.repeat}" aria-label="Repetir esta faixa"`)}${btn('prevtrack', icon('anterior'), 'class="pista" aria-label="Anterior"')}${btn('pausemusic', icon(c.paused ? 'tocar' : 'pausar'), `class="main play" aria-label="${c.paused ? 'Tocar' : 'Pausar'}"`)}${btn('nexttrack', icon('proxima'), 'class="pista" aria-label="Próxima"')}${btn('music', off ? 'Ligar' : 'Desligar', 'class="onoff"')}</div>
