@@ -145,10 +145,6 @@
     heal: t => files.n_cura ? file(t, 'n_cura', 0.75) : chord(t, [660, 880], 0.09, 0.25, { vol: 0.08 }),
     slash: t => vary(t, ['n_slash1', 'n_slash2']),
     thunder: t => { if (files.n_trovao) { file(t, 'n_trovao', 0.8); return; } hiss(t, 1, 700, { to: 70, type: 'lowpass', vol: 0.32 }); tone(t, 80, 0.9, { to: 32, vol: 0.32 }); },
-    /* correntes chacoalhando e o cadeado estourando (subida de nível) */
-    correntes: t => { if (files.n_correntes) { file(t, 'n_correntes', 0.9); return; } SOUND.chain(t); SOUND.chain(t + 0.5); SOUND.hit(t + 1); },
-    chainfall: t => { if (files.n_correntes_caem) { file(t, 'n_correntes_caem', 0.85); return; } SOUND.chain(t); },
-    glass: t => { hiss(t, 0.5, 6000, { to: 1800, vol: 0.14 }); for (let i = 0; i < 5; i++) tone(t + i * 0.03, 2400 + Math.random() * 2400, 0.12, { to: 1200, type: 'triangle', vol: 0.05 }); tone(t, 140, 0.35, { to: 50, vol: 0.3 }); },
     zap: t => { if (files.n_choque) { vary(t, ['n_choque'], 0.7); return; } hiss(t, 0.16, 5200, { to: 1400, vol: 0.16 }); tone(t, 1900, 0.11, { to: 260, type: 'sawtooth', vol: 0.05 }); },
     quake: t => { if (files.n_terremoto) { file(t, 'n_terremoto', 0.8); return; } tone(t, 110, 0.5, { to: 40, type: 'triangle', vol: 0.3 }); hiss(t, 0.35, 500, { to: 120, type: 'lowpass', vol: 0.25 }); },
     /* grasnado de corvo: voz áspera que cai de tom, três vezes */
@@ -597,41 +593,12 @@
     k.pop(2800);
   }
 
-  /* antes de subir: a carta presa em correntes com um cadeado; força, o cadeado estoura e as correntes se partem */
-  const ELO = '<svg viewBox="0 0 40 18" preserveAspectRatio="none"><rect x="2" y="3" width="22" height="12" rx="6" fill="none" stroke="url(#ag)" stroke-width="3.4"/><rect x="16" y="5.5" width="22" height="7" rx="3.5" fill="none" stroke="url(#ag)" stroke-width="3.4"/></svg>';
-  const CADEADO = '<svg viewBox="0 0 64 76"><defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1c4"/><stop offset=".5" stop-color="#d9a94e"/><stop offset="1" stop-color="#6a4418"/></linearGradient></defs>'
-    + '<path class="arco" d="M16 34V22a16 16 0 0132 0v12" fill="none" stroke="url(#cg)" stroke-width="7"/><rect x="6" y="32" width="52" height="40" rx="7" fill="url(#cg)" stroke="#2a0a10" stroke-width="2"/>'
-    + '<circle cx="32" cy="48" r="6" fill="#2a0a10"/><path d="M29 50h6l2 12h-10z" fill="#2a0a10"/></svg>';
-  function chainsScene(id) {
-    const elos = n => Array.from({ length: n }, (_, i) => '<i class="elo" style="--i:' + i + '">' + ELO + '</i>').join('');
-    scene({
-      kind: 'levelup libertacao', time: 2200, label: 'Correntes se partem', sounds: [['correntes', 0], ['glass', 1.08]],
-      html: '<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8e0d0"/><stop offset=".5" stop-color="#8a8070"/><stop offset="1" stop-color="#3a3228"/></linearGradient></defs></svg>'
-        + '<span class="lv-stage lib-stage">' + picture('lib-card', id) + '<span class="corrente c1">' + elos(9) + '</span><span class="corrente c2">' + elos(9) + '</span><span class="cadeado">' + CADEADO + '</span><span class="lib-flash"></span></span>',
-      start: el => {
-        if (calm()) return;
-        const card = el.querySelector('.lib-card'), lock = el.querySelector('.cadeado'), cs = el.querySelectorAll('.corrente'), fl = el.querySelector('.lib-flash');
-        card.animate([{ transform: 'none' }, { transform: 'translateX(-4px) rotate(-1deg)', offset: 0.2 }, { transform: 'translateX(4px) rotate(1deg)', offset: 0.35 }, { transform: 'translateX(-6px) rotate(-1.5deg) scale(1.02)', offset: 0.5 }, { transform: 'translateX(6px) rotate(1.5deg) scale(1.03)', offset: 0.6 }, { transform: 'scale(1.06)', filter: 'brightness(1.5)', offset: 0.62 }, { transform: 'none', filter: 'none' }], { duration: 1800, easing: 'ease-in-out', fill: 'both' });
-        lock.animate([{ transform: 'translate(-50%,-50%) scale(1)' }, { transform: 'translate(-50%,-50%) scale(1.08) rotate(-6deg)', offset: 0.3 }, { transform: 'translate(-50%,-50%) scale(1.12) rotate(6deg)', offset: 0.5 }, { transform: 'translate(-50%,-50%) scale(1.3)', opacity: 1, filter: 'brightness(2)', offset: 0.6 }, { transform: 'translate(-50%,-10%) scale(.7) rotate(40deg)', opacity: 0 }], { duration: 1800, easing: 'ease-in', fill: 'both' });
-        cs.forEach((c, k) => {
-          c.querySelectorAll('.elo').forEach((e, i) => {
-            const dir = i < 4.5 ? -1 : 1, s = k ? 1 : -1;
-            e.animate([{ transform: 'none', opacity: 1 }, { transform: 'none', opacity: 1, offset: 0.6 },
-              { transform: 'translate(' + dir * rnd(60, 160) + 'px,' + rnd(40, 180) * (s > 0 ? 1 : 1) + 'px) rotate(' + rnd(-180, 180) + 'deg)', opacity: 0 }], { duration: 1800, easing: 'cubic-bezier(.3,0,.8,.6)', fill: 'both' });
-          });
-        });
-        fl.animate([{ opacity: 0, transform: 'scale(.3)' }, { opacity: 0, offset: 0.58 }, { opacity: 1, transform: 'scale(1)', offset: 0.64 }, { opacity: 0, transform: 'scale(2.2)' }], { duration: 1800, fill: 'both' });
-      }
-    });
-  }
-
   function levelUp(id, playerName, cards, done) {
     const hero = HERO[id];
-    if (id !== 'marko') chainsScene(id); /* o Marko tem as próprias correntes (heroMarko) */
     const stage = '<span class="lv-stage"><span class="lv-card">' + picture('lv-front', id) + picture('lv-back', LEVEL[id]) + '</span>' + (hero ? '<span class="lv-fx"></span>' : '') + '</span>';
     scene({
       done,
-      kind: 'levelup' + (hero ? ' hero hero-' + id : ''), sound: hero ? '' : 'level', sounds: hero ? hero.sounds : (id === 'marko' ? [['chainfall', 0.15]] : undefined), start: hero && hero.start,
+      kind: 'levelup' + (hero ? ' hero hero-' + id : ''), sound: hero ? '' : 'level', sounds: hero && hero.sounds, start: hero && hero.start,
       time: hero ? hero.time : 4200, label: cards[id].short + ' subiu de nível',
       html: '<span class="lv-title">Subiu de nível!</span>' + stage + '<span class="lv-who">' + escape(cards[id].short + ' de ' + playerName) + '</span>'
     });
