@@ -7,6 +7,7 @@ const { app, BrowserWindow, protocol, net, shell, ipcMain, Menu, screen } = requ
 const path = require('path');
 const fs = require('fs');
 const { pathToFileURL } = require('url');
+const { Readable } = require('stream');
 
 const PASTA = app.isPackaged ? path.join(process.resourcesPath, 'jogo') : path.join(__dirname, '..', '..', 'docs');
 protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true, corsEnabled: true } }]);
@@ -109,11 +110,30 @@ ipcMain.handle('tela', () => estado());
 ipcMain.handle('definirtela', (_e, novo) => definir(novo));
 
 app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
+const TIPOS = { '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg', '.wav': 'audio/wav', '.m4a': 'audio/mp4' };
+function trecho(alvo, faixa) {
+  let tam;
+  try { tam = fs.statSync(alvo).size; } catch (e) { return new Response('não encontrado', { status: 404 }); }
+  const m = /bytes=(\d*)-(\d*)/.exec(faixa) || [];
+  let ini = m[1] ? +m[1] : NaN, fim = m[2] ? +m[2] : NaN;
+  if (isNaN(ini)) { ini = Math.max(0, tam - (fim || 0)); fim = tam - 1; }
+  if (isNaN(fim) || fim >= tam) fim = tam - 1;
+  if (ini >= tam || ini > fim) return new Response('', { status: 416, headers: { 'Content-Range': `bytes */${tam}` } });
+  const corpo = Readable.toWeb(fs.createReadStream(alvo, { start: ini, end: fim }));
+  return new Response(corpo, { status: 206, headers: {
+    'Content-Type': TIPOS[path.extname(alvo).toLowerCase()] || 'application/octet-stream',
+    'Content-Length': String(fim - ini + 1), 'Content-Range': `bytes ${ini}-${fim}/${tam}`, 'Accept-Ranges': 'bytes' } });
+}
+
 app.whenReady().then(() => {
   protocol.handle('app', req => {
     const { pathname } = new URL(req.url);
     const alvo = path.normalize(path.join(PASTA, decodeURIComponent(pathname)));
     if (!alvo.startsWith(PASTA)) return new Response('proibido', { status: 403 });
+    /* música e sons: responde a pedidos de trecho (Range); sem isso o Chromium não consegue pular
+       para outro ponto do áudio e a barra de tempo voltava ao início */
+    const faixa = req.headers.get('range');
+    if (faixa && /\.(mp3|ogg|wav|m4a)$/i.test(alvo)) return trecho(alvo, faixa);
     return net.fetch(pathToFileURL(alvo).toString());
   });
   criar();

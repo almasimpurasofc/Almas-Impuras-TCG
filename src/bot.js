@@ -17,9 +17,9 @@
     comum:    { name: 'Comum', desc: 'Iniciante: joga quase ao acaso e erra de propósito. Bom para aprender as regras.', min: 500, budget: 0 },
     incomum:  { name: 'Incomum', desc: 'Aprendiz: segue o básico, joga a carta mais cara e ataca quando parece seguro.', min: 800, budget: 0 },
     sagrado:  { name: 'Sagrado', desc: 'Veterano: testa cada jogada na mesa antes de fazê-la e quase não desperdiça cartas.', min: 1100, budget: 900, rounds: 0, samples: 3, top: 6 },
-    lendario: { name: 'Lendário', desc: 'Estrategista: lê o efeito de cada carta, compara grupos de ataque e bloqueios e monta combos.', min: 1500, budget: 2000, rounds: 0, samples: 8, top: 12 },
-    divino:   { name: 'Divino', desc: 'Mestre: simula cada jogada em muitos futuros possíveis antes de decidir e pune cada erro.', min: 1900, budget: 3500, rounds: 0, samples: 14, top: 16 },
-    profano:  { name: 'Profano', desc: 'Implacável: enxerga a sua mão e pensa mais fundo que qualquer outro. Só para quem domina o jogo.', min: 2300, budget: 4500, rounds: 0, samples: 18, top: 20, peek: true }
+    lendario: { name: 'Lendário', desc: 'Estrategista: lê o efeito de cada carta, compara grupos de ataque e bloqueios e monta combos.', min: 1500, budget: 2000, rounds: 0, samples: 8, top: 12, mcts: true },
+    divino:   { name: 'Divino', desc: 'Mestre: monta uma árvore com as jogadas dos dois lados em muitos futuros possíveis e pune cada erro.', min: 1900, budget: 3500, rounds: 0, samples: 14, top: 16, mcts: true },
+    profano:  { name: 'Profano', desc: 'Implacável: enxerga a sua mão e pensa mais fundo que qualquer outro. Só para quem domina o jogo.', min: 2300, budget: 4500, rounds: 0, samples: 18, top: 20, peek: true, mcts: true }
   };
   if (typeof process !== 'undefined' && process.env && process.env.LV) for (const [k, v] of Object.entries(JSON.parse(process.env.LV))) Object.assign(LEVELS[k], v);
   /* nomes antigos (guardados nas configurações de quem já jogava) */
@@ -27,7 +27,7 @@
   const levelKey = k => LEVELS[k] ? k : ALIAS[k] || 'incomum';
 
   const OPT = { atk: 'simples', order: 'custo', trade: 0 };
-  const F = Object.assign({ uv2: 1, ev2: 1, halving: 1, settle: 1, moreBlocks: 1, atkSets: 1, bestBlock: 0 }, typeof process !== 'undefined' && process.env && process.env.BOTF ? JSON.parse(process.env.BOTF) : {});
+  const F = Object.assign({ uv2: 1, ev2: 1, halving: 1, settle: 1, moreBlocks: 1, atkSets: 1, bestBlock: 0, mcts: 1 }, typeof process !== 'undefined' && process.env && process.env.BOTF ? JSON.parse(process.env.BOTF) : {});
   /* pesos da avaliação (ajustados por partidas bot contra bot: node treino.js) */
   const W = Object.assign({ pw: 1.12, hp: 1.1, par: 0.35, champ: 3.5, up: 2.8, soul: 3.5, low: 1.6, hand: 1.1, foeHand: 1.95, lethal: 5, token: 1.05, lvl: 3, kw: 1 },
     typeof process !== 'undefined' && process.env && process.env.BOTW ? JSON.parse(process.env.BOTW) : {});
@@ -469,12 +469,14 @@
     const t0 = now(), peek = !!lv.peek;
     /* primeira passada barata: nota a mesa logo depois de cada jogada */
     const scored = [];
+    let lastQ = now();
     for (const a of cands) {
       const c = clone(s);
       a.player = p;
       if (!E.apply(c, a).ok) continue;
       delete a.player;
       scored.push({ a, quick: evaluate(a.type === 'play' ? settle(c) : c, p, peek) });
+      if (now() - lastQ > 12) { yield; lastQ = now(); }
     }
     if (!scored.length) return { type: 'ok' };
     scored.sort((x, y) => y.quick - x.quick);
@@ -483,6 +485,7 @@
     /* a jogada "padrão" das regras simples sempre entra na disputa */
     const std = basic(s, p), stdKey = JSON.stringify(std);
     if (!top.some(x => JSON.stringify(x.a) === stdKey)) { const f = scored.find(x => JSON.stringify(x.a) === stdKey); if (f) top.push(f); }
+    if (lv.mcts && F.mcts) return yield* mcts(s, p, lv, top, peek, t0);
 
     /* as mesmas "versões possíveis do que não vejo" valem para todas as jogadas: compara maçã com maçã */
     const worlds = [];
@@ -515,6 +518,74 @@
     /* peso maior para a simulação; a nota imediata desempata */
     const win = best(done, x => x.deep + x.quick * 0.15);
     return win.a;
+  }
+
+  /* ---------- árvore MCTS com informação oculta (ISMCTS, Cowling, Powley e Whitehouse, 2012) ----------
+     Cada iteração sorteia um "mundo" coerente com o que o bot sabe (determinize), desce a árvore escolhendo as
+     jogadas dos DOIS lados pelo UCB (cada lado procura o melhor para si), abre uma jogada ainda não testada,
+     simula até o fim da rodada e devolve a nota para cima. Os nós guardam quantas vezes cada jogada esteve
+     disponível (nos mundos sorteados as opções do oponente mudam), como pede o ISMCTS. */
+  const keyOf = a => JSON.stringify(a, (k, v) => k === 'player' ? undefined : v);
+  function branch(c, who, lv) {
+    /* nós internos: as jogadas candidatas, no máximo MC.wide, sempre com a jogada "padrão" das regras simples */
+    const all = candidates(c, who, lv);
+    if (all.length <= MC.wide) return all;
+    const std = basic(c, who), k = keyOf(std);
+    const rest = shuffle(all.filter(a => keyOf(a) !== k)).slice(0, MC.wide - 1);
+    return all.some(a => keyOf(a) === k) ? [std].concat(rest) : rest.concat(shuffle(all).slice(0, 1));
+  }
+  const MC = Object.assign({ c: 0.7, scale: 12, depth: 8, wide: 10, prior: 6 },
+    typeof process !== 'undefined' && process.env && process.env.BOTMC ? JSON.parse(process.env.BOTMC) : {});
+  function* mcts(s, p, lv, top, peek, t0) {
+    const base = evaluate(s, p, peek), reward = v => 1 / (1 + Math.exp(-(v - base) / MC.scale));
+    const mk = who => ({ who, n: 0, w: 0, kids: new Map(), avail: new Map() });
+    const root = mk(null);
+    /* a nota imediata entra como "visitas virtuais" (o ponto de partida de cada jogada da raiz) */
+    for (const x of top) { const ch = mk(p); ch.n = MC.prior; ch.w = MC.prior * reward(x.quick); ch.a = x.a; root.kids.set(keyOf(x.a), ch); }
+    const rootActs = top.map(x => x.a);
+    let it = 0, lastY = now();
+    for (;;) {
+      const c = determinize(s, p, peek);
+      let nd = root;
+      const path = [];
+      for (let depth = 0; depth < MC.depth && c.phase === 'play'; depth++) {
+        const who = E.whoActs(c);
+        if (who === null || who === undefined) break;
+        const acts = depth === 0 ? rootActs : branch(c, who, lv);
+        if (!acts.length) break;
+        let pick = null, fresh = false;
+        const untried = [];
+        for (const a of acts) { const k = keyOf(a); nd.avail.set(k, (nd.avail.get(k) || 0) + 1); if (!nd.kids.has(k)) untried.push([k, a]); }
+        if (untried.length) { pick = untried[rnd(untried.length)]; fresh = true; }
+        else {
+          let bestU = -Infinity;
+          for (const a of acts) {
+            const k = keyOf(a), ch = nd.kids.get(k);
+            const u = !ch.n ? Infinity : ch.w / ch.n + MC.c * Math.sqrt(Math.log(nd.avail.get(k)) / ch.n);
+            if (u > bestU) { bestU = u; pick = [k, a]; }
+          }
+        }
+        if (!pick) break;
+        const a = Object.assign({}, pick[1], { player: who });
+        if (!E.apply(c, a).ok) break;
+        let ch = nd.kids.get(pick[0]);
+        if (!ch) { ch = mk(who); ch.a = pick[1]; nd.kids.set(pick[0], ch); }
+        path.push(ch);
+        nd = ch;
+        if (fresh || c.round > s.round) break;
+      }
+      rollout(c, lv.rounds, lv.policy);
+      const r = reward(evaluate(c, p, peek));
+      for (const ch of path) { ch.n++; ch.w += ch.who === p ? r : 1 - r; }
+      it++;
+      /* devolve a vez à tela a cada ~12 ms para ela não travar (celular lento) */
+      if (now() - lastY > 12) { yield; lastY = now(); if (now() - t0 > lv.budget) break; }
+      if (lv.iters && it >= lv.iters) break;
+    }
+    /* a jogada mais visitada (a mais robusta) */
+    let bestCh = null;
+    for (const ch of root.kids.values()) if (!bestCh || ch.n > bestCh.n || (ch.n === bestCh.n && ch.w > bestCh.w)) bestCh = ch;
+    return bestCh ? bestCh.a : top[0].a;
   }
 
   function mulligan(s, p, level) {
