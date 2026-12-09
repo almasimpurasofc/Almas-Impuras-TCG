@@ -35,6 +35,16 @@ test('ataque sem bloqueio atinge a Alma', () => {
   const s = game(), a = unit(s, 0, 'gorrion'); fight(s, [a], {});
   assert.strictEqual(s.players[1].alma, 17); assert.strictEqual(s.priority, 1);
 });
+test('Fúria: +1/+1 só durante o ataque, e o fim dela não mata', () => {
+  const s = game(), a = unit(s, 0, 'barbaros_deserto'); fight(s, [a], {});
+  assert.strictEqual(s.players[1].alma, 17); assert.strictEqual(E.power(a), 2); assert(!a.fury);
+  const t = game(), b = unit(t, 0, 'barbaros_deserto'), d = unit(t, 1, 'barbaros_deserto');
+  t.players[1].board.length = 0; t.players[1].board.push(d);
+  act(t, { type: 'attack', player: 0, units: [b.uid] });
+  assert(b.fury && E.power(b) === 3 && E.health(b) === 2);
+  b.damage = 1; act(t, { type: 'block', player: 1, blocks: {} });
+  assert(alive(t, b) && !b.fury && b.damage === 0);
+});
 test('bloqueio: dano simultâneo e Barreira', () => {
   const s = game(), a = unit(s, 0, 'gorrion'), b = unit(s, 1, 'sold_crimson'); fight(s, [a], { 0: b.uid });
   assert(!alive(s, b)); assert.strictEqual(a.damage, 2); assert.strictEqual(s.players[1].alma, 20);
@@ -217,12 +227,6 @@ test('Helena entra com as Espadas: +1 de ataque, Ataque Duplo, e a carta volta',
   const h = s.players[0].board[0]; assert.deepStrictEqual(h.equip, ['espadas']); assert.strictEqual(E.power(h), 3);
   s.priority = 0; fight(s, [h], {}); assert.strictEqual(s.players[1].alma, 14);
   h.damage = 2; s.queue.push({ op: 'deaths' }); run(s); assert(s.players[0].hand.some(x => x.id === 'espadas'));
-});
-test('Bênção de Lúmen restaura 4 de vida', () => {
-  const s = game(), u = unit(s, 0, 'amalia'), c = card(s, 0, 'bencao'); u.damage = 2;
-  act(s, { type: 'play', player: 0, card: c.uid, target: u.uid }); if (s.stack.length) act(s, { type: 'ok', player: s.priority });
-  while (s.stack.length) act(s, { type: 'ok', player: s.priority });
-  assert.strictEqual(u.damage, 0);
 });
 test('Poção cura sem passar a vez', () => {
   const s = game(), p = card(s, 0, 'pocao'); s.players[0].alma = 15;

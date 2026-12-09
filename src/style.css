@@ -588,6 +588,12 @@ button.alma.target{box-shadow:0 0 0 3px var(--gold),0 0 14px var(--gold)}
 .fx-beam{position:absolute;background:linear-gradient(90deg,transparent,#ffe99b88 30%,#fff 50%,#ffe99b88 70%,transparent);filter:blur(1px);mix-blend-mode:screen}
 .fx-gear{position:absolute;width:48px;height:48px;filter:drop-shadow(0 0 8px #ffe99b)}
 .fx-gear svg{width:100%;height:100%}
+/* círculo da magia no centro da arena (o mesmo da pilha), com runas girando em volta */
+.fx-orbe{position:absolute;border-radius:50%;will-change:transform}
+.fx-orbe img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%;border:3px solid #e8c472;box-shadow:0 0 0 2px #1a0408,0 0 26px var(--brilho),inset 0 0 14px #000a}
+.fx-orbe .fx-runas{position:absolute;inset:-28%;display:block}
+.fx-orbe .fx-runas svg{width:100%;height:100%;filter:drop-shadow(0 0 6px currentColor)}
+.fx-bolha{position:absolute;border-radius:46%;border:2px solid #fff5c4;background:radial-gradient(circle at 35% 30%,#fffbe6aa,#ffe99b33 45%,transparent 70%);box-shadow:0 0 22px #ffe99b,inset 0 0 18px #ffe99b88}
 .fu-wall{position:absolute;left:50%;top:-4%;width:6px;height:108%;margin-left:-3px;background:linear-gradient(#ffe99b,#fff,#7a2cff);box-shadow:-10px 0 18px #ffe99b,10px 0 18px #7a2cff;border-radius:3px;opacity:0;z-index:2}
 .fu-wall.trinca{animation:fu-crack .35s steps(3) infinite}
 @keyframes fu-crack{50%{transform:skewX(8deg) scaleY(1.04);filter:brightness(2)}}
@@ -2261,3 +2267,134 @@ body.leve .desafio-in .selo,body.leve .amigo.st-procura .ponto{animation:none}
 /* o fantasma do arraste: sombra fixa (o filter repintava a cada movimento) e camada própria */
 .dragging{filter:none;will-change:transform;contain:layout style}
 .dragging>.unit,.dragging>.hcard,.dragging>*{box-shadow:0 14px 22px #000b}
+
+/* ---- desempenho: brilhos e movimentos contínuos só com opacidade e transform ----
+   box-shadow, filter e background-position animados forçam o navegador a redesenhar o elemento a cada quadro.
+   Aqui o brilho fica parado numa camada à parte e só a opacidade pulsa; os fundos que corriam passam a deslizar
+   com transform. Tudo isso a placa de vídeo faz sozinha, sem redesenhar. Animação contínua nova: seguir este modelo. */
+/* cartas jogáveis da mão e magia que ainda dá para retirar */
+.hcard.on img,.feitico.retiravel{animation:none}
+.hcard.on img{box-shadow:0 0 0 2px var(--el,var(--soul)),0 0 8px 1px var(--el,var(--soul))}
+.feitico.retiravel{box-shadow:0 0 0 2px var(--el,var(--soul)),0 0 8px 1px var(--el,var(--soul))}
+:where(.hcard.on){position:relative}
+.hcard.on::after,.feitico.retiravel::after{content:"";position:absolute;inset:0;border-radius:8px;pointer-events:none;box-shadow:0 0 20px 4px var(--el,var(--soul));opacity:0;will-change:opacity;animation:luz-pulsa 2.2s ease-in-out infinite}
+.feitico.retiravel::after{border-radius:50%;animation-duration:2s}
+.mesa .hcard.on::after{inset:0 0 auto;aspect-ratio:.714}
+@keyframes luz-pulsa{50%{opacity:1}}
+/* botão de ação */
+.mesa .actions button.orbe,.orbe.ativo{animation:none}
+.orbe-luz{position:absolute;inset:0;border-radius:50%;pointer-events:none;box-shadow:0 0 34px #5a9bffcc,inset 0 0 22px #ffffff66;opacity:0;will-change:opacity;animation:luz-pulsa 2.3s ease-in-out infinite}
+/* ficha de ataque */
+.token svg{animation:none}
+:where(.token){position:relative}
+.token::after{content:"";position:absolute;left:50%;top:0;width:var(--tk,34px);aspect-ratio:1;translate:-50% 0;border-radius:50%;pointer-events:none;box-shadow:0 0 18px 3px #ffcf6bcc;opacity:0;will-change:opacity;animation:luz-pulsa 2.4s ease-in-out infinite}
+.mesa .token{--tk:calc(var(--uh) * .5)}.recursos .token{--tk:calc(var(--uh) * .62)}
+.token.used::after{content:none}
+/* alvo de magia */
+.unit.alvo{animation:none}
+.mira{position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:4;box-shadow:0 0 0 3px #fff,0 0 26px 6px var(--spell);opacity:0;will-change:opacity;animation:luz-pulsa 1.2s ease-in-out infinite}
+/* relógio dos últimos segundos */
+.relogio.urgente{animation:none}:where(.relogio.urgente){position:relative}
+.relogio.urgente::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:0 0 10px var(--bad);opacity:0;will-change:opacity;animation:luz-pulsa 1.2s ease-in-out infinite}
+/* Roubo de Vida: a veia que pulsa é uma camada parada que acende */
+.a-roubo_de_vida{animation:none;box-shadow:inset 0 0 12px 1px #b0102a}
+.a-roubo_de_vida::before{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 18px 4px #ff2a48;opacity:0;will-change:opacity;animation:a-pulso2 1.3s ease-in-out infinite}
+@keyframes a-pulso2{0%,40%,100%{opacity:0}12%,28%{opacity:1}}
+/* Barreira: o reflexo atravessa a bolha deslizando (antes movia o fundo) */
+.a-barreira{animation:none;background:radial-gradient(ellipse at 50% 42%,transparent 34%,#2f9dff4d 64%,#45bbffbf 100%)}
+.a-barreira::before{content:"";position:absolute;top:0;bottom:0;left:0;width:100%;background:linear-gradient(115deg,transparent 38%,#ffffffa6 50%,transparent 62%);will-change:transform;animation:brilho-passa 2.4s linear infinite}
+@keyframes brilho-passa{from{transform:translateX(-110%)}to{transform:translateX(110%)}}
+/* Oculto: só a névoa (o fundo antigo que corria não aparecia mais) */
+.a-oculto{animation:none}
+/* Ataque Rápido e Fúria: riscos e chamas correm numa faixa mais larga que desliza */
+.a-ataque_rapido>i,.a-furia>i{background:none;animation:none}
+.a-ataque_rapido>i::before,.a-furia>i::before{content:"";position:absolute;top:0;bottom:0;left:0;will-change:transform}
+.a-ataque_rapido>i::before{right:-40px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 60' preserveAspectRatio='none'%3E%3Cg stroke='%23ffe36e' stroke-linecap='round'%3E%3Cpath d='M2 6h14M10 17h22M4 29h12M14 41h20M6 53h10' stroke-width='1.4'/%3E%3C/g%3E%3C/svg%3E") 0 0/40px 60px;background-position:0 0;animation:desliza-40 .5s linear infinite}
+.a-furia>i::before{right:-120px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 40' preserveAspectRatio='none'%3E%3Cpath d='M0 40V28C3 22 5 30 7 22S11 8 13 18s3 4 5-4 4-10 6 2 2 10 5 2 4-14 6-4 1 12 4 6 4-12 6-2 2 8 4 2 3-8 5 0 2 8 3 6V40z' fill='%23ff5a14'/%3E%3Cpath d='M0 40V33c3-4 5 2 7-3s4-8 6-2 3 3 5-2 4-5 6 1 2 6 5 1 4-7 6-1 1 6 4 3 4-6 6 0 2 4 4 1 3-3 5 1 2 4 3 3V40z' fill='%23ffd24a'/%3E%3C/svg%3E") 0 100%/120px 100% repeat-x;background-position:0 100%;animation:desliza-120 1.6s linear infinite}
+@keyframes desliza-40{to{transform:translateX(-40px)}}
+@keyframes desliza-120{to{transform:translateX(-120px)}}
+/* Almas, seta de nível, selo de desafio, amigo procurando: só movimento ou opacidade */
+@keyframes orb{50%{translate:0 -3px}}
+@keyframes pronto{50%{transform:translateY(-2px)}}
+.lvl.pronto{filter:drop-shadow(0 0 4px var(--gold)) drop-shadow(0 1px 2px #000)}
+@keyframes desafio-pulsa{to{transform:scale(1.08)}}
+@keyframes amigo-pisca{to{opacity:.45}}
+/* número que sobe (dano, cura): translate em vez de margem, que mexia no layout */
+@keyframes fx-rise{0%{opacity:0;translate:0 8px;scale:.5}20%{opacity:1;scale:1.25}35%{scale:1}75%{opacity:1}100%{opacity:0;translate:0 -34px}}
+body.leve .hcard.on::after,body.leve .feitico.retiravel::after,body.leve .orbe-luz,body.leve .token::after,body.leve .a-barreira::before,body.leve .a-roubo_de_vida::before,
+body.leve .a-ataque_rapido>i::before,body.leve .a-furia>i::before{animation:none}
+@media (prefers-reduced-motion:reduce){.hcard.on::after,.feitico.retiravel::after,.orbe-luz,.token::after,.mira,.a-barreira::before,.a-roubo_de_vida::before,.a-ataque_rapido>i::before,.a-furia>i::before{animation:none}}
+/* áreas de soltar: contorno (outline) por cima de camadas animadas forçava redesenhar a tela inteira a cada quadro do arraste;
+   a sombra interna desenha o mesmo realce por baixo e não atrapalha */
+.arena.drop,.bench.drop,.hand.drop{outline:0!important;box-shadow:inset 0 0 0 2px var(--gold),inset 0 0 30px #d3a85c33}
+.mesa .arena.drop,.bench.mine.drop,.hand.drop{box-shadow:inset 0 0 0 2px var(--mana),inset 0 0 30px #3a6aff33}
+.lane.drop{outline:0!important;box-shadow:0 0 0 2px var(--gold)}
+
+/* ===== tapetes de duelo (teste): papel de parede da mesa (#tapete fica fora de #app, fixo e parado) ===== */
+#tapete{display:none;position:fixed;inset:0;z-index:0;overflow:hidden;background:#0b0306;pointer-events:none;contain:strict}
+body.jogo.com-tapete{background:#0b0306}
+body.jogo.com-tapete #tapete{display:block}
+body.jogo.com-tapete #app{position:relative;z-index:1}
+#tapete .arte{position:absolute;inset:0;background:#0b0306 var(--img) var(--pos,center)/cover no-repeat}
+/* véu: escurece as bordas e as faixas dos bancos para as cartas lerem bem; o meio (arena) fica mais aberto */
+#tapete .veu{position:absolute;inset:0;background:
+  linear-gradient(180deg,rgba(8,3,6,.72) 0,rgba(8,3,6,.42) 24%,rgba(8,3,6,.3) 50%,rgba(8,3,6,.42) 76%,rgba(8,3,6,.78) 100%),
+  radial-gradient(120% 95% at 50% 50%,transparent 48%,rgba(0,0,0,.78) 100%),
+  linear-gradient(90deg,rgba(8,3,6,.35),transparent 18%,transparent 82%,rgba(8,3,6,.35))}
+/* um brilho fixo da cor do tapete no centro, como a luz de uma vela sobre a mesa */
+#tapete .brilho{position:absolute;inset:0;background:radial-gradient(42% 30% at 50% 50%,color-mix(in srgb,var(--cor) 16%,transparent),transparent 72%);mix-blend-mode:screen}
+/* moldura de playmat: filete dourado duplo com os cantos de filigrana do grimório */
+#tapete .moldura{position:absolute;inset:clamp(4px,.8vmin,10px);border:1px solid #d3a85c80;border-radius:clamp(8px,1.6vmin,18px);
+  box-shadow:inset 0 0 0 3px #0b030699,inset 0 0 0 4px #d3a85c38,inset 0 0 40px #000c,0 0 0 40px #0b0306}
+#tapete .moldura::before{content:'';position:absolute;inset:3px;background:var(--o-tl) top left/clamp(34px,7vmin,64px) no-repeat,var(--o-tr) top right/clamp(34px,7vmin,64px) no-repeat,var(--o-bl) bottom left/clamp(34px,7vmin,64px) no-repeat,var(--o-br) bottom right/clamp(34px,7vmin,64px) no-repeat;opacity:.85}
+/* linha central da mesa: divisor dourado bem discreto no meio, dos dois lados */
+#tapete .moldura i{position:absolute;top:50%;width:clamp(60px,14vw,220px);height:16px;margin-top:-8px;background:var(--divisor) center/100% 100% no-repeat;opacity:.35}
+#tapete .moldura i:first-child{left:clamp(8px,2vw,28px)}
+#tapete .moldura i:last-child{right:clamp(8px,2vw,28px)}
+/* com tapete, a arena e os bancos ficam translúcidos (vidro escuro) em vez do couro liso */
+body.com-tapete .mesa>.arena{background:radial-gradient(90% 70% at 50% 50%,rgba(10,4,8,.18),rgba(10,4,8,.42) 80%);box-shadow:inset 0 0 0 1px #d3a85c40,inset 0 0 26px #0008}
+body.com-tapete .mesa>.hud{background-image:var(--o-tl),var(--o-tr),var(--o-bl),var(--o-br),linear-gradient(180deg,rgba(30,8,14,.62),rgba(14,4,9,.7))}
+body.com-tapete .mesa .bench{background:rgba(10,4,8,.3);border-radius:12px;box-shadow:inset 0 0 0 1px #d3a85c26}
+
+/* selo "Teste" */
+.selo-teste{display:inline-block;vertical-align:middle;margin-left:6px;padding:1px 7px 2px;border-radius:999px;font:700 10px/1.4 var(--body);letter-spacing:.12em;text-transform:uppercase;font-style:normal;color:#1c0a04;background:linear-gradient(180deg,#f6d58a,#c2913f);box-shadow:0 0 0 1px #5a3a10,0 1px 3px #0008}
+
+/* miniatura de tapete (Jogar e a grade de escolha) */
+.tp-mini{position:relative;display:block;aspect-ratio:16/9;border-radius:6px;overflow:hidden;background:#0b0306 var(--img) var(--pos,center)/cover no-repeat;box-shadow:inset 0 0 0 1px #d3a85c80,inset 0 0 0 3px #0b030699,inset 0 0 18px #000c}
+.tp-mini.sem-arte{background:radial-gradient(110% 80% at 50% 30%,#3a0d17,#14040a 70%)}
+.tp-mini.sorteio{background:conic-gradient(from 30deg,#5a1420,#2b3f7a,#1f5c4a,#7a5a1a,#5a1420)}
+.tp-mini.sorteio b{position:absolute;inset:0;display:grid;place-items:center;font:400 clamp(18px,3vw,30px) var(--display);color:var(--ouro2,#f2d48a);text-shadow:0 2px 6px #000}
+.tapete-btn{display:grid!important;grid-template-columns:clamp(64px,9vw,104px) 1fr;grid-template-rows:auto auto;column-gap:12px;align-items:center}
+.tapete-btn .tp-mini{grid-row:1/3}
+.tapete-btn small{display:block!important}
+
+/* tela de escolha */
+.overlay.tela .box.moldurada.tp-caixa{width:min(1000px,96vw);max-width:min(1000px,96vw)}
+.tapetes{display:flex;flex-direction:column;gap:12px}
+.tapetes h2{margin:0;display:flex;align-items:center;gap:4px}
+.tp-aviso{margin:0;padding:9px 12px;border-radius:8px;border:1px solid #c2913f66;background:linear-gradient(90deg,#c2913f22,transparent);color:var(--ink);font-size:13px}
+.tp-aviso b{color:var(--ouro2,#f2d48a)}
+.tp-previa{position:relative;aspect-ratio:16/7;max-height:36vh;border-radius:12px;overflow:hidden;background:#0b0306 var(--img) var(--pos,center)/cover no-repeat;box-shadow:inset 0 0 0 1px #d3a85c99,inset 0 0 0 4px #0b030699,inset 0 0 0 5px #d3a85c40,inset 0 0 60px #000d}
+.tp-previa.sem-arte{background:radial-gradient(60% 30% at 50% 50%,#2b3f7a2e,transparent 70%),radial-gradient(120% 80% at 50% 40%,#2a0d18,#0d0408)}
+.tp-previa::before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,3,6,.6),rgba(8,3,6,.2) 30%,rgba(8,3,6,.2) 70%,rgba(8,3,6,.75)),radial-gradient(42% 30% at 50% 50%,color-mix(in srgb,var(--cor) 18%,transparent),transparent 72%)}
+.tp-previa::after{content:'';position:absolute;inset:6px;background:var(--o-tl) top left/40px no-repeat,var(--o-tr) top right/40px no-repeat,var(--o-bl) bottom left/40px no-repeat,var(--o-br) bottom right/40px no-repeat;opacity:.9}
+.tp-nome{position:absolute;left:18px;bottom:14px;right:18px;display:flex;flex-direction:column;text-shadow:0 2px 8px #000}
+.tp-nome b{font:400 clamp(18px,2.6vw,28px) var(--display);color:var(--ouro2,#f2d48a);letter-spacing:.06em;text-transform:uppercase}
+.tp-nome small{font-style:italic;color:#eadfcf}
+.tp-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.tp-op{display:flex;flex-direction:column;gap:6px;align-items:stretch;padding:6px;border-radius:10px;background:rgba(18,7,11,.7);border:1px solid #6b3342;text-align:left;font-size:13px;position:relative}
+.tp-op>span:not(.tp-mini){padding:0 3px 2px}
+.tp-op em{position:absolute;top:10px;right:10px;font:700 10px/1.4 var(--body);font-style:normal;letter-spacing:.1em;text-transform:uppercase;padding:1px 6px;border-radius:999px;background:#1f5c4a;color:#dff5ea;box-shadow:0 0 0 1px #0b0306}
+.tp-op.on{border-color:var(--gold,#d3a85c);background:linear-gradient(180deg,#4a1018,#2c0810);box-shadow:0 0 0 1px #d3a85c66,0 0 14px #d3a85c33}
+.tapetes .rodape{display:flex;justify-content:flex-end;gap:10px}
+/* celular deitado: prévia à esquerda, a grade rola à direita */
+@media (max-height:520px){
+  .tapetes{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:auto auto 1fr auto;gap:8px 12px}
+  .tapetes h2,.tp-aviso{grid-column:1/-1}.tp-aviso{font-size:11.5px;padding:6px 10px}
+  .tapetes h2{font-size:18px}.tapetes h2::after{display:none}
+  .tp-previa{grid-column:1;grid-row:3;aspect-ratio:auto;max-height:none;height:calc(94dvh - 196px);min-height:110px}
+  .tp-grade{grid-column:2;grid-row:3;height:calc(94dvh - 196px);overflow:auto;align-content:start;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding-right:2px}
+  .tp-op{font-size:11.5px;padding:4px}
+  .tapetes .rodape{grid-column:1/-1}.tapetes .rodape button{padding:7px 16px}
+  .overlay .box.moldurada.tp-caixa{overflow:hidden}
+}

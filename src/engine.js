@@ -32,9 +32,9 @@
     pocao:         { name: 'Poção de Cura', short: 'Poção de Cura', type: 'equipamento', cost: 1, speed: 'foco', consumable: true, target: 'ally_or_alma', elements: ['Neutro'], region: 'Neutro' },
     pocao_mana:    { name: 'Poção de Mana', short: 'Poção de Mana', type: 'equipamento', cost: 1, speed: 'foco', consumable: true, elements: ['Neutro'], region: 'Neutro' },
     criar_mun:     { name: 'Criar Munição Alquímica', short: 'Criar Munição', type: 'magia', cost: 2, speed: 'rapido', elements: ['Fogo', 'Água'], region: 'Valandur', created: true },
+    barbaros_deserto: { name: 'Bárbaros do Deserto', short: 'Bárbaros', type: 'criatura', cost: 1, power: 2, health: 1, keywords: ['furia'], elements: ['Neutro'], region: 'Garia' },
     helena:        { name: 'Helena Crispin', short: 'Helena', type: 'criatura', cost: 3, power: 2, health: 2, elements: ['Luz'], region: 'Crimson' },
     espadas:       { name: 'Espadas Luminosas', short: 'Espadas', type: 'equipamento', cost: 3, speed: 'foco', target: 'equip', plus: [1, 0], grants: ['ataque_duplo'], elements: ['Luz'], region: 'Crimson', created: true },
-    bencao:        { name: 'Bênção de Lúmen', short: 'Bênção', type: 'magia', cost: 3, speed: 'lento', target: 'unit', elements: ['Luz'], region: 'Artemísia' },
     troca:         { name: 'Troca Rápida', short: 'Troca Rápida', type: 'magia', cost: 0, speed: 'reacao', fleeting: true, elements: ['Luz'], region: 'Valandur', created: true },
 
     timur:         { name: 'Timur De Lest', short: 'Timur', type: 'campeao', cost: 4, power: 4, health: 4, keywords: ['ataque_rapido'], elements: ['Eletricidade'], region: 'Panko' },
@@ -198,12 +198,8 @@
     };
   }
 
-  function updateFury(u) {
-    if (!hasKw(u, 'furia')) return;
-    const base = def(u).health - u.damage;
-    if (!u.fury) { if (base > 0 && base < def(u).health / 2) u.fury = true; }
-    else if (base >= def(u).health / 2) u.fury = false;
-  }
+  /* Fúria: +1/+1 enquanto ataca (ligada em onAttack, desligada em endCombat); nada muda com o dano */
+  function updateFury() {}
 
   function reducePower(s, u) {
     if (power(u) <= 0) return;
@@ -791,7 +787,6 @@
         else if (pl.hand.length >= RULES.handLimit) log(s, 'A mão de ' + pl.name + ' está cheia: nada foi comprado.');
         else { pl.hand.push(pl.deck.splice(i, 1)[0]); log(s, pl.name + ' compra um equipamento.'); }
       }
-      if (id === 'bencao') { unit.damage = Math.max(0, unit.damage - 4); updateFury(unit); }
       if (id === 'espada_escudo') {
         /* só dá para escolher o que ainda está no baralho; sem nenhum, a magia só coloca o Timur no baralho */
         const options = PAIR.filter(e => s.players[owner].deck.some(c => c.id === e));
@@ -843,6 +838,7 @@
       const c = s.combat, p = c.attacker, pl = s.players[p];
       for (const uid of c.lanes.map(l => l.a)) {
         const u = findUnit(s, uid);
+        if (hasKw(u, 'furia') && !u.fury) { u.fury = true; log(s, def(u).short + ' entra em Fúria: +1/+1 durante o ataque.'); }
         if (u.id === 'sold_panko') { log(s, 'Soldados de Panko ferem a Alma inimiga.'); damageAlma(s, 1 - p, 1); }
         if (u.id === 'filipe' && !u.attacked) {
           if (pl.board.length >= RULES.boardSize) log(s, 'Sem espaço no campo de ataque: o Lobo Atroz é destruído.');
@@ -917,6 +913,8 @@
       }
       for (const u of allUnits(s)) {
         u.guardUsed = false;
+        /* a Fúria acaba com o ataque; o +1 de vida que some não mata a unidade */
+        if (u.fury) { u.fury = false; u.damage = Math.min(u.damage, Math.max(0, maxHealth(u) - 1)); }
         if (u.challenged) { u.taunt = null; u.challenged = false; }
       }
       s.combat = null;

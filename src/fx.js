@@ -1138,14 +1138,6 @@
     d.style.cssText = 'left:' + (c.x - size / 2) + 'px;top:' + (c.y - size / 2) + 'px;width:' + size + 'px;height:' + size + 'px;background:radial-gradient(circle,' + color[0] + ' 0,' + color[1] + ' 45%,' + color[2] + '00 75%);box-shadow:0 0 ' + size * .8 + 'px ' + color[1] + (extra || '');
     return d;
   };
-  /* bolinha que sai de a e chega em b (em arco, se arc != 0) */
-  function flyDot(a, b, color, ms, size, arc) {
-    const d = dot(a, size || 22, color);
-    put(d, null, ms + 200);
-    const dx = b.x - a.x, dy = b.y - a.y;
-    d.animate([{ transform: 'translate(0,0) scale(.6)', opacity: 0 }, { opacity: 1, offset: .12 }, { transform: 'translate(' + dx / 2 + 'px,' + (dy / 2 - (arc || 0)) + 'px) scale(1.15)', offset: .55 }, { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(.9)', opacity: 1 }], { duration: ms, easing: 'ease-in', fill: 'both' });
-    return pause(ms);
-  }
   /* faíscas que saem de um ponto; up: sobem, down: caem */
   function puff(c, color, n, spread, dir, size) {
     for (let i = 0; i < n; i++) {
@@ -1172,40 +1164,102 @@
     g.animate([{ opacity: 0 }, { opacity: .75, offset: .3 }, { opacity: 0 }], { duration: ms });
   };
 
+  /* cometa: bolinha que vai de a até b numa curva, deixando um rastro de faíscas */
+  function comet(a, b, color, ms, size, arc) {
+    size = size || 22;
+    const d = dot(a, size, color);
+    put(d, null, ms + 200);
+    const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 - (arc || 0) };
+    const at = u => ({ x: (1 - u) * (1 - u) * a.x + 2 * (1 - u) * u * mid.x + u * u * b.x, y: (1 - u) * (1 - u) * a.y + 2 * (1 - u) * u * mid.y + u * u * b.y });
+    const N = 16, kf = [];
+    for (let i = 0; i <= N; i++) {
+      const u = i / N, e = u * u * (3 - 2 * u) * .35 + u * .65, q = at(e);
+      kf.push({ offset: u, transform: 'translate(' + (q.x - a.x).toFixed(1) + 'px,' + (q.y - a.y).toFixed(1) + 'px) scale(' + (i === 0 ? .5 : 1 + .25 * Math.sin(u * Math.PI)).toFixed(2) + ')', opacity: i === 0 ? 0 : 1 });
+    }
+    d.animate(kf, { duration: ms, fill: 'both' });
+    const trail = Math.max(6, Math.round(ms / 28));
+    for (let i = 1; i < trail; i++) {
+      const u = i / trail, e = u * u * (3 - 2 * u) * .35 + u * .65, q = at(e);
+      setTimeout(() => {
+        const t = dot({ x: q.x + rnd(-3, 3), y: q.y + rnd(-3, 3) }, size * rnd(.35, .6), color);
+        put(t, null, 520);
+        t.animate([{ transform: 'scale(1)', opacity: .85 }, { transform: 'translateY(' + rnd(-6, 6) + 'px) scale(.15)', opacity: 0 }], { duration: rnd(320, 480), easing: 'ease-out', fill: 'both' });
+      }, u * ms);
+    }
+    return pause(ms);
+  }
+  /* o círculo da magia (a mesma arte da pilha) surge no centro da arena com um círculo de runas girando */
+  const RUNE_RING = '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2 4"/><circle cx="50" cy="50" r="40" fill="none" stroke="currentColor" stroke-width="1"/>'
+    + [0, 60, 120, 180, 240, 300].map(a => '<path d="M50 6 53 12 50 18 47 12Z" fill="currentColor" transform="rotate(' + a + ' 50 50)"/>').join('') + '</svg>';
+  function orb(c, id, color, size) {
+    const el = make('fx-orbe', '<span class="fx-runas" style="color:' + color[1] + '">' + RUNE_RING + '</span><img alt="" src="' + ((typeof IMG_ART !== 'undefined' && IMG_ART[id]) || IMG_FULL[id] || '') + '">');
+    el.style.cssText = 'left:' + (c.x - size / 2) + 'px;top:' + (c.y - size / 2) + 'px;width:' + size + 'px;height:' + size + 'px;--brilho:' + color[1];
+    put(el, null, 4000);
+    el.animate([{ transform: 'scale(.2)', opacity: 0 }, { transform: 'scale(1.18)', opacity: 1, offset: .6 }, { transform: 'scale(1)', opacity: 1 }], { duration: 380, easing: 'cubic-bezier(.2,1.3,.4,1)', fill: 'both' });
+    el.querySelector('.fx-runas').animate([{ transform: 'rotate(0) scale(.8)' }, { transform: 'rotate(240deg) scale(1.35)' }], { duration: 1100, easing: 'ease-out', fill: 'both' });
+    puff(c, color, 10, size * .9);
+    /* solta: um clarão e o círculo some enquanto o efeito parte */
+    el.solta = () => { el.animate([{ transform: 'scale(1)', opacity: 1, filter: 'brightness(1)' }, { transform: 'scale(1.3)', opacity: .9, filter: 'brightness(2)', offset: .3 }, { transform: 'scale(.4)', opacity: 0, filter: 'brightness(2)' }], { duration: 420, easing: 'ease-in', fill: 'both' }); setTimeout(() => el.remove(), 440); };
+    return el;
+  }
+  const COR = { mun_fogo: 'fogo', mun_veneno: 'veneno', mun_incap: 'arcano', criar_mun: 'fogo', escudo_roch: 'terra', pocao: 'cura', pocao_mana: 'raio', ritmo: 'raio', corrente: 'raio', comprar_equip: 'luz', espada_escudo: 'luz', resiliencia: 'luz', troca: 'arcano', transfiguracao: 'luz' };
+  const MUNICAO = ['mun_fogo', 'mun_veneno', 'mun_incap'];
+
   async function cast(app, f, viewer, hidden) {
     await settled();
+    const id = f.id, color = SPARK[COR[id] || 'arcano'];
     const hudEl = side => app.querySelectorAll('.hud')[side === viewer ? 1 : 0];
     const almaEl = side => { const h = hudEl(side); return h && h.querySelector('.alma'); };
-    const src = (() => { const a = almaEl(f.owner); return a ? center(a.getBoundingClientRect()) : { x: root.innerWidth / 2, y: root.innerHeight * .8 }; })();
+    const arena = app.querySelector('.arena'), ar = arena && arena.getBoundingClientRect();
+    const mid = ar ? center(ar) : { x: root.innerWidth / 2, y: root.innerHeight / 2 };
     const els = f.tgts.map(uid => app.querySelector('.unit[data-uid="' + uid + '"]')).filter(Boolean);
     const soulEl = f.soul ? almaEl(f.soul === 'alma' ? f.owner : 1 - f.owner) : null;
     const first = els[0] || soulEl;
     const rect = el => { const r = el.getBoundingClientRect(); return { left: r.left, top: r.top, width: r.width, height: r.height }; };
-    const at = first ? center(first.getBoundingClientRect()) : src;
-    const foot = els[0] ? { x: at.x, y: els[0].getBoundingClientRect().bottom } : at;
-    const id = f.id;
+    const at = first ? center(first.getBoundingClientRect()) : mid;
+    /* para onde vai o que é criado: a mão de quem conjurou */
+    const handOf = () => { const h = app.querySelector(f.owner === viewer ? '.mesa>.hand' : '.mesa>.foehand'); if (!h) return null; const r = h.getBoundingClientRect(); return { x: r.left + r.width / 2, y: f.owner === viewer ? r.bottom - 30 : r.top + 30 }; };
+    /* munições: com Baldric em campo, saem dele; senão, do círculo da magia no centro */
+    const baldric = MUNICAO.includes(id) && [...app.querySelectorAll('.unit[data-uid]')].find(u => { const x = (f.before && f.before.units ? f.before.units[f.owner] : []).find(v => String(v.uid) === u.dataset.uid); return x && /^baldric/.test(x.id); });
+    let src = mid, o = null;
+    if (baldric) {
+      src = center(baldric.getBoundingClientRect());
+      baldric.animate([{ filter: 'brightness(1)', transform: 'scale(1)' }, { filter: 'brightness(1.8) drop-shadow(0 0 12px ' + color[1] + ')', transform: 'scale(1.08)', offset: .5 }, { filter: 'brightness(1)', transform: 'scale(1)' }], { duration: 520, easing: 'ease-out' });
+      puff(src, color, 10, 40, 'up', 7);
+      await pause(380);
+    } else {
+      const size = Math.max(56, Math.min(110, (ar ? ar.height : 300) * .26));
+      o = orb(mid, id, color, size);
+      await pause(520);
+    }
+    const go = () => { if (o) o.solta(); };
+    const dist = Math.hypot(at.x - src.x, at.y - src.y), fly = Math.round(Math.max(380, Math.min(620, 300 + dist * .6)));
     if (id === 'mun_fogo') {
-      play('attack'); await flyDot(src, at, SPARK.fogo, 480, 26, 70);
-      play('hit'); burst(at); puff(at, SPARK.fogo, 14, 70); if (els[0]) tint(rect(els[0]), 'radial-gradient(circle,#ff7a2e99,transparent 70%)', 600); shake(first);
+      play('attack'); go(); await comet(src, at, SPARK.fogo, fly, 30, 70);
+      play('hit'); burst(at); puff(at, SPARK.fogo, 18, 80); if (els[0]) tint(rect(els[0]), 'radial-gradient(circle,#ff7a2e99,transparent 70%)', 600); shake(first);
       await pause(520);
     } else if (id === 'mun_veneno') {
-      play('attack'); await flyDot(src, at, SPARK.veneno, 520, 22, 110);
-      play('hit'); puff(at, SPARK.veneno, 16, 60, 'up'); if (els[0]) { tint(rect(els[0]), 'linear-gradient(#4fcf3a99,#1f7a1599)', 1100); puff({ x: at.x, y: els[0].getBoundingClientRect().top + 10 }, SPARK.veneno, 8, 36, 'down', 6); }
+      play('attack'); go(); await comet(src, at, SPARK.veneno, fly + 60, 24, 110);
+      play('hit'); puff(at, SPARK.veneno, 18, 60, 'up'); if (els[0]) { tint(rect(els[0]), 'linear-gradient(#4fcf3a99,#1f7a1599)', 1100); puff({ x: at.x, y: els[0].getBoundingClientRect().top + 10 }, SPARK.veneno, 8, 36, 'down', 6); }
       await pause(900);
     } else if (id === 'mun_incap') {
-      play('attack'); await flyDot(src, at, SPARK.arcano, 440, 20, 40);
+      play('attack'); go(); await comet(src, at, SPARK.arcano, fly, 22, 40);
       play('zap'); if (els[0]) { tint(rect(els[0]), 'repeating-linear-gradient(45deg,#c9a8ff88 0 4px,transparent 4px 9px)', 900); const q = rect(els[0]); for (const k of [0.3, 0.7]) bolt({ x: q.left, y: q.top + q.height * k }, { x: q.left + q.width, y: q.top + q.height * (1 - k) }, SPARK.arcano, 500); }
       puff(at, SPARK.arcano, 10, 50);
       await pause(800);
-    } else if (id === 'criar_mun') {
-      play('rise'); const c = { x: src.x, y: src.y - 20 };
-      const fl = make('fx-flask', '<svg viewBox="0 0 24 32"><path d="M9 2h6v2h-1v7l6 14a3 3 0 0 1-3 5H7a3 3 0 0 1-3-5l6-14V4H9z" fill="#ffd9a0aa" stroke="#fff3d6" stroke-width="1.4"/><path d="M7 21h10l3 5a2 2 0 0 1-2 3H6a2 2 0 0 1-2-3z" fill="#ff9a2e"/></svg>');
-      fl.style.cssText = 'left:' + (c.x - 18) + 'px;top:' + (c.y - 24) + 'px';
-      put(fl, null, 1400);
-      fl.animate([{ transform: 'translateY(30px) scale(.4)', opacity: 0 }, { transform: 'translateY(-20px) scale(1.1)', opacity: 1, offset: .45 }, { transform: 'translateY(-60px) scale(1)', opacity: 0 }], { duration: 1200, easing: 'ease-out', fill: 'both' });
-      puff(c, SPARK.fogo, 12, 50, 'up', 6);
-      await pause(1000);
+    } else if (id === 'criar_mun' || id === 'comprar_equip' || id === 'espada_escudo') {
+      /* o que é criado sai do círculo e voa para a mão de quem conjurou */
+      play('rise'); go();
+      const isFlask = id === 'criar_mun', w = isFlask ? 36 : 48, h = isFlask ? 48 : 48;
+      const ic = isFlask ? make('fx-flask', '<svg viewBox="0 0 24 32"><path d="M9 2h6v2h-1v7l6 14a3 3 0 0 1-3 5H7a3 3 0 0 1-3-5l6-14V4H9z" fill="#ffd9a0aa" stroke="#fff3d6" stroke-width="1.4"/><path d="M7 21h10l3 5a2 2 0 0 1-2 3H6a2 2 0 0 1-2-3z" fill="#ff9a2e"/></svg>') : make('fx-gear', tokenIcon('both'));
+      ic.style.cssText = 'left:' + (src.x - w / 2) + 'px;top:' + (src.y - h / 2) + 'px';
+      put(ic, null, 1700);
+      const end = handOf() || { x: src.x, y: src.y - 80 }, dx = end.x - src.x, dy = end.y - src.y;
+      ic.animate([{ transform: 'translate(0,0) scale(.3) rotate(-20deg)', opacity: 0 }, { transform: 'translate(0,-34px) scale(1.25) rotate(8deg)', opacity: 1, offset: .35 }, { transform: 'translate(' + dx * .5 + 'px,' + (dy * .5 - 60) + 'px) scale(1) rotate(0)', opacity: 1, offset: .7 }, { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(.45)', opacity: 0 }], { duration: 1300, easing: 'ease-in-out', fill: 'both' });
+      puff(src, isFlask ? SPARK.fogo : SPARK.luz, 14, 56, 'up', 6);
+      await pause(1250);
     } else if (id === 'escudo_roch') {
+      go(); play('attack'); await comet(src, at, SPARK.terra, fly, 26, 50);
       play('quake'); const r = els[0] && rect(els[0]);
       if (r) {
         const sh = make('fx-earth', '<svg viewBox="0 0 100 120" preserveAspectRatio="none"><path d="M50 4 94 22V62C94 92 70 110 50 116 30 110 6 92 6 62V22Z" fill="#9a6b3e" stroke="#e0c9a0" stroke-width="4"/><path d="M50 4V116M6 40H94M16 80H84" stroke="#5e3f22" stroke-width="3" opacity=".6"/></svg>');
@@ -1220,21 +1274,33 @@
       }
       setTimeout(() => play('barrier'), 350);
       await pause(1250);
-    } else if (id === 'pocao') {
-      play('heal'); puff({ x: at.x, y: at.y + 20 }, SPARK.cura, 18, 40, 'up', 8);
-      const plus = make('fx-plus', '+'); plus.style.cssText = 'left:' + (at.x - 16) + 'px;top:' + (at.y - 24) + 'px'; put(plus, null, 1100);
-      plus.animate([{ transform: 'translateY(10px) scale(.4)', opacity: 0 }, { transform: 'translateY(-14px) scale(1.2)', opacity: 1, offset: .4 }, { transform: 'translateY(-44px) scale(1)', opacity: 0 }], { duration: 1000, fill: 'both' });
-      if (els[0]) tint(rect(els[0]), 'radial-gradient(circle,#8cf0a0aa,transparent 70%)', 800);
+    } else if (id === 'pocao' || id === 'pocao_mana') {
+      const mana = id === 'pocao_mana';
+      let end = at;
+      if (mana) { const g = app.querySelector('.recursos.' + (f.owner === viewer ? 'meus' : 'deles') + ' .gems'); if (g) end = center(g.getBoundingClientRect()); }
+      go(); await comet(src, end, mana ? SPARK.raio : SPARK.cura, fly, 24, 60);
+      play('heal'); puff({ x: end.x, y: end.y + 10 }, mana ? SPARK.raio : SPARK.cura, 18, 40, 'up', 8);
+      if (!mana) {
+        const plus = make('fx-plus', '+'); plus.style.cssText = 'left:' + (end.x - 16) + 'px;top:' + (end.y - 24) + 'px'; put(plus, null, 1100);
+        plus.animate([{ transform: 'translateY(10px) scale(.4)', opacity: 0 }, { transform: 'translateY(-14px) scale(1.2)', opacity: 1, offset: .4 }, { transform: 'translateY(-44px) scale(1)', opacity: 0 }], { duration: 1000, fill: 'both' });
+        if (els[0]) tint(rect(els[0]), 'radial-gradient(circle,#8cf0a0aa,transparent 70%)', 800);
+      }
       await pause(900);
-    } else if (id === 'bencao') {
-      play('rise'); const r = els[0] && rect(els[0]);
-      if (r) {
+    } else if (id === 'transfiguracao' || id === 'resiliencia') {
+      go(); await comet(src, at, SPARK.luz, fly, 26, 40);
+      play(id === 'resiliencia' ? 'barrier' : 'rise'); const r = els[0] && rect(els[0]);
+      if (r && id !== 'resiliencia') {
         const beam = make('fx-beam'); put(beam, { left: r.left - r.width * .15, top: r.top - 200, width: r.width * 1.3, height: r.height + 220 }, 1500);
         beam.animate([{ opacity: 0, transform: 'scaleX(.2)' }, { opacity: 1, transform: 'scaleX(1)', offset: .3 }, { opacity: 1, offset: .7 }, { opacity: 0, transform: 'scaleX(.6)' }], { duration: 1300, fill: 'both' });
+      }
+      if (r && id === 'resiliencia') {
+        const b = make('fx-bolha'); put(b, { left: r.left - r.width * .1, top: r.top - r.height * .05, width: r.width * 1.2, height: r.height * 1.1 }, 1300);
+        b.animate([{ transform: 'scale(.4)', opacity: 0 }, { transform: 'scale(1.08)', opacity: 1, offset: .4 }, { transform: 'scale(1)', opacity: .9, offset: .75 }, { transform: 'scale(1.1)', opacity: 0 }], { duration: 1200, easing: 'ease-out', fill: 'both' });
       }
       puff({ x: at.x, y: at.y + 30 }, SPARK.luz, 22, 46, 'up', 7);
       await pause(1200);
     } else if (id === 'ritmo') {
+      go(); await comet(src, at, SPARK.raio, fly - 80, 22, 20);
       play('slash'); const r = els[0];
       if (r) for (let i = 1; i <= 3; i++) {
         const ghost = make('fx-lunge eco'); ghost.appendChild(r.cloneNode(true)); put(ghost, rect(r), 900);
@@ -1244,22 +1310,19 @@
       puff(at, SPARK.raio, 10, 50);
       await pause(800);
     } else if (id === 'corrente') {
-      play('thunder'); let prev = els[0] ? center(els[0].getBoundingClientRect()) : src;
-      for (const e of els.slice(1)) {
+      /* o primeiro raio sai do círculo da magia e depois salta de inimigo em inimigo */
+      play('thunder'); go(); let prev = src;
+      for (const e of els) {
         const c = center(e.getBoundingClientRect());
         bolt(prev, c, SPARK.raio, 520); puff(c, SPARK.raio, 8, 40); tint(rect(e), 'radial-gradient(circle,#78d6ffaa,transparent 70%)', 520);
         prev = c; play('zap'); await pause(260);
       }
-      if (els[0]) tint(rect(els[0]), 'radial-gradient(circle,#78d6ffaa,transparent 70%)', 500);
       await pause(500);
-    } else if (id === 'comprar_equip' || id === 'espada_escudo') {
-      play('rise'); const c = { x: src.x, y: src.y - 10 };
-      puff(c, SPARK.luz, 16, 56, 'up', 7);
-      const ic = make('fx-gear', tokenIcon('both')); ic.style.cssText = 'left:' + (c.x - 24) + 'px;top:' + (c.y - 30) + 'px'; put(ic, null, 1400);
-      ic.animate([{ transform: 'translateY(24px) scale(.4)', opacity: 0 }, { transform: 'translateY(-24px) scale(1.2)', opacity: 1, offset: .45 }, { transform: 'translateY(-56px) scale(1)', opacity: 0 }], { duration: 1200, fill: 'both', easing: 'ease-out' });
-      await pause(1000);
     } else {
-      play('rise'); puff(at, SPARK.arcano, 12, 50, 'up'); await pause(600);
+      go();
+      if (first) { await comet(src, at, color, fly, 24, 50); play('hit'); puff(at, color, 14, 56); }
+      else { play('rise'); puff(src, color, 14, 56, 'up'); }
+      await pause(600);
     }
   }
 

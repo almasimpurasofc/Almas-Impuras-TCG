@@ -45,7 +45,6 @@
     ['amanda', 'Prometi minha vida como sua defensora. Não cairei sem lutar.'],
     ['arthon', 'Nós somos a alquimia do Criador, seres mutáveis em evolução.'],
     ['ava', 'A culpa não é sua Baldric, você não escolheu isso.'],
-    ['bencao', 'Lúmen, cure está alma ferida, para que possa continuar exercendo seu papel.'],
     ['carlos', 'A honra cavalheiresca é filha da arrogância e da tolice.'],
     ['corrente', 'Posso cair aqui, mas levarei ao menos um de vocês junto.'],
     ['escudo', 'O muro que protege, mesmo contra o próprio conhecimento.'],
@@ -67,6 +66,7 @@
     ['sold_panko', 'Somos movidos pela honra, só cairemos lutando!'],
     ['sold_valandur', 'Somos poucos... Mas somos Valandur!'],
     ['transfiguracao', 'SEU DEUS CHEGOU!'],
+    ['barbaros_deserto', 'No deserto, não existe pertencer. Apenas resistir.'],
     ['victor', 'O verdadeiro homem mede a sua força quando se defronta com o obstáculo.']
   ].filter(([id]) => C[id]);
   const TIPO = { campeao: 'Campeão', criatura: 'Criatura', magia: 'Magia', equipamento: 'Equipamento' };

@@ -195,10 +195,6 @@
       if (foes.length) target = best(foes, unitValue).uid;
       else if (op.alma <= 3 && k.targets.includes('foe_alma')) target = 'foe_alma';
       else return null;
-    } else if (id === 'bencao') {
-      const x = best(me.board.filter(u => k.targets.includes(u.uid) && u.damage >= 2), unitValue);
-      if (!x) return null;
-      target = x.uid;
     } else if (k.targets) {
       const foes = op.board.filter(u => k.targets.includes(u.uid) && sane(s, p, id, u.uid)).filter(u => E.power(u) > 0);
       if (!foes.length) return null;
@@ -259,7 +255,7 @@
 
   /* alvos com sentido: carta que ajuda vai só em aliado, carta que fere só em inimigo (ou na Alma dele).
      Sem isso a busca às vezes "achava" bom dar Ritmo Acelerado a uma unidade do oponente. */
-  const AJUDA = ['ritmo', 'bencao', 'escudo_roch'], FERE = ['mun_fogo', 'mun_incap', 'mun_veneno'];
+  const AJUDA = ['ritmo', 'escudo_roch'], FERE = ['mun_fogo', 'mun_incap', 'mun_veneno'];
   function sane(s, p, id, target) {
     if (target === undefined || Array.isArray(target)) return true;
     if (target === 'alma') return !FERE.includes(id);
@@ -268,7 +264,6 @@
     if (!u) return true;
     if (AJUDA.includes(id)) {
       if (u.owner !== p) return false;
-      if (id === 'bencao') return u.damage > 0;
       if (id === 'ritmo') return !u.stun && !u.extra.includes('ataque_duplo') && E.power(u) > 0;
       return true;
     }

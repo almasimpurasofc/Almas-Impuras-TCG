@@ -30,9 +30,17 @@ const salvar = () => { try { fs.writeFileSync(ARQUIVO(), JSON.stringify(cfg)); }
 
 let win = null, moldura = true;
 const tela = () => screen.getDisplayMatching(win ? win.getBounds() : screen.getPrimaryDisplay().bounds);
-const resolucoes = () => { const a = tela().workAreaSize; return RESOLUCOES.filter(([w, h]) => w <= a.width && h <= a.height); };
+/* resoluções em pixels de verdade: com a escala do Windows (125%, 150%) um monitor Full HD aparece
+   como 1536 × 864 para o Electron; multiplicar pela escala devolve os 1920 × 1080 reais */
+const escala = () => tela().scaleFactor || 1;
+const fisico = () => { const d = tela(), k = escala(); return { width: Math.round(d.size.width * k), height: Math.round(d.size.height * k) }; };
+const resolucoes = () => {
+  const m = fisico(), l = RESOLUCOES.filter(([w, h]) => w <= m.width && h <= m.height);
+  if (!l.some(([w, h]) => w === m.width && h === m.height)) l.push([m.width, m.height]);
+  return l.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+};
 /* o que o jogo precisa saber para desenhar a aba Vídeo */
-const estado = () => ({ modo: cfg.modo, largura: cfg.largura, altura: cfg.altura, moldura, resolucoes: resolucoes(), monitor: tela().size });
+const estado = () => ({ modo: cfg.modo, largura: cfg.largura, altura: cfg.altura, moldura, resolucoes: resolucoes(), monitor: fisico() });
 const avisar = () => { if (win && !win.isDestroyed()) win.webContents.send('tela', estado()); };
 /* janela com moldura (Janela) ou sem (Tela cheia em janela); a tela cheia usa a que já estiver aberta */
 const querMoldura = modo => modo === 'janela' ? true : modo === 'semborda' ? false : cfg.base === 'janela';
@@ -44,8 +52,10 @@ function aplicar() {
     if (cfg.modo === 'semborda') { if (win.isMaximized()) win.unmaximize(); win.setBounds(tela().bounds); }
     else {
       if (win.isMaximized()) win.unmaximize();
-      const a = tela().workAreaSize, w = Math.min(cfg.largura, a.width), h = Math.min(cfg.altura, a.height);
-      win.setContentSize(w, h); win.center();
+      /* a janela do tamanho do monitor (ou maior que a área livre) fica maximizada */
+      const a = tela().workAreaSize, k = escala(), w = Math.round(cfg.largura / k), h = Math.round(cfg.altura / k);
+      if (w >= a.width || h >= a.height - 40) win.maximize();
+      else { win.setContentSize(w, h); win.center(); }
     }
     avisar();
   };
@@ -81,7 +91,7 @@ function criar() {
     else if (i.control && i.shift && i.key.toLowerCase() === 'i') win.webContents.toggleDevTools();
   });
   /* a janela redimensionada à mão vira a nova resolução da Janela */
-  win.on('resized', () => { if (cfg.modo === 'janela' && !win.isFullScreen() && !win.isMaximized()) { [cfg.largura, cfg.altura] = win.getContentSize(); salvar(); avisar(); } });
+  win.on('resized', () => { if (cfg.modo === 'janela' && !win.isFullScreen() && !win.isMaximized()) { const k = escala(); [cfg.largura, cfg.altura] = win.getContentSize().map(v => Math.round(v * k)); salvar(); avisar(); } });
 }
 
 function alternarCheia() {
@@ -95,7 +105,7 @@ function definir(novo) {
     if (novo.modo !== 'cheia') cfg.base = novo.modo;
     cfg.modo = novo.modo;
   }
-  if (novo && Number.isFinite(novo.largura) && Number.isFinite(novo.altura) && RESOLUCOES.some(([w, h]) => w === novo.largura && h === novo.altura)) {
+  if (novo && Number.isFinite(novo.largura) && Number.isFinite(novo.altura) && resolucoes().some(([w, h]) => w === novo.largura && h === novo.altura)) {
     cfg.largura = novo.largura; cfg.altura = novo.altura;
   }
   salvar();
