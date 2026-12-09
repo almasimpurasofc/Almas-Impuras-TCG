@@ -859,7 +859,13 @@
       }
       frederickGrant(s, 'a');
       /* Desafiador: escolhe qual inimigo é obrigado a bloqueá-lo */
-      const asks = c.duel ? [] : c.lanes.map(l => findUnit(s, l.a)).filter(u => u && hasKw(u, 'desafiador')).map(u => ({ op: 'ask', kind: 'desafio', source: u.uid }));
+      const asks = [];
+      for (const u of c.duel ? [] : c.lanes.map(l => findUnit(s, l.a)).filter(u => u && hasKw(u, 'desafiador'))) {
+        if (!c.challenges || !(u.uid in c.challenges)) { asks.push({ op: 'ask', kind: 'desafio', source: u.uid }); continue; }
+        /* já escolhido no posicionamento do ataque */
+        const t = s.players[1 - p].board.find(x => x.uid === c.challenges[u.uid]);
+        if (t && !t.stun && !t.taunt && canBlock(s, t.uid, u.uid)) { t.taunt = u.uid; t.challenged = true; log(s, def(u).short + ' desafia ' + def(t).short + ', que é obrigado(a) a bloqueá-lo.'); }
+      }
       s.queue.unshift(...asks);
     },
 
@@ -1374,11 +1380,29 @@
       const uids = a.units || [];
       if (!uids.length || new Set(uids).size !== uids.length || !uids.every(uid => pl.board.some(u => u.uid === uid))) return fail('Escolha atacantes válidos.');
       if (uids.some(uid => findUnit(s, uid).stun)) return fail('Unidade paralisada não ataca.');
+      /* Desafiador escolhido ainda no posicionamento: {atacante: inimigo desafiado} (0 = não desafia).
+         Sem a chave (bots, partidas antigas), o desafio é perguntado depois, como antes. */
+      let challenges = null;
+      if (a.challenges && typeof a.challenges === 'object') {
+        challenges = {};
+        const foes = s.players[1 - a.player].board, taken = new Set();
+        for (const [k, v] of Object.entries(a.challenges)) {
+          const src = +k, tgt = +v || 0;
+          if (!uids.includes(src) || !hasKw(findUnit(s, src), 'desafiador')) return fail('Só quem tem Desafiador pode desafiar.');
+          if (tgt) {
+            const t = foes.find(u => u.uid === tgt);
+            if (!t || t.stun || t.taunt || taken.has(tgt) || !canBlock(s, tgt, src)) return fail('Esse inimigo não pode ser desafiado.');
+            taken.add(tgt);
+          }
+          challenges[src] = tgt;
+        }
+      }
       const extra = lockCost(s, uids);
       if (extra > pl.mana) return fail('Mana insuficiente para atacar com unidades incapacitadas.');
       pl.mana -= extra;
       if (s.attackToken === a.player && !s.tokenUsed) s.tokenUsed = true; else pl.rally = false;
       s.combat = { attacker: a.player, step: 'block', lanes: uids.map(uid => ({ a: uid, b: null, blocked: false })) };
+      if (challenges) s.combat.challenges = challenges;
       s.priority = 1 - a.player;
       s.added = false;
       s.passes = 0;

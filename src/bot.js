@@ -28,17 +28,20 @@
 
   const OPT = { atk: 'simples', order: 'custo', trade: 0 };
   const F = Object.assign({ uv2: 1, ev2: 1, halving: 1, settle: 1, moreBlocks: 1, atkSets: 1 }, typeof process !== 'undefined' && process.env && process.env.BOTF ? JSON.parse(process.env.BOTF) : {});
+  /* pesos da avaliação (ajustados por partidas bot contra bot: node treino.js) */
+  const W = Object.assign({ pw: 1.12, hp: 1.1, par: 0.35, champ: 3.5, up: 2.8, soul: 3.5, low: 1.6, hand: 1.1, foeHand: 1.95, lethal: 5, token: 1.05, lvl: 3, kw: 1 },
+    typeof process !== 'undefined' && process.env && process.env.BOTW ? JSON.parse(process.env.BOTW) : {});
   const isTimur = u => u.id === 'timur' || u.id === 'timur_up';
   /* o peso de cada palavra-chave: o bot lê as da carta e as ganhas por efeito */
   const KW_VAL = { elusivo: 1.7, atropelar: 0.9, ataque_rapido: 1.2, ataque_duplo: 2, oculto: 0.8, desafiador: 1.1, escudo_feitico: 1.3, furia: 0.9, temporal: 1.1, roubo_de_vida: 1.3 };
   const unitValue = u => {
     const d = C[u.id], pw = E.power(u), hp = E.health(u);
     if (!F.uv2) { let w = pw * 1.7 + hp * 1.15 + (u.barrier || 0) * 0.9 + (u.equip || []).length * 1.4 + ((d.keywords || []).length + (u.extra || []).length) * 0.8; if (d.type === 'campeao') w += 3.5; if (u.id.endsWith('_up')) w += 4; if (u.stun) w *= 0.45; return w; }
-    let v = pw * 1.6 + hp * 1.1 + Math.min(pw, hp) * 0.35 + (u.barrier || 0) * 0.9 + (u.equip || []).length * 1.4;
-    for (const k of (d.keywords || []).concat(u.extra || [])) v += (KW_VAL[k] || 0.7) * (k === 'ataque_duplo' || k === 'atropelar' || k === 'roubo_de_vida' ? Math.max(0.5, pw / 2) : 1);
+    let v = pw * W.pw + hp * W.hp + Math.min(pw, hp) * W.par + (u.barrier || 0) * 0.9 + (u.equip || []).length * 1.4;
+    for (const k of (d.keywords || []).concat(u.extra || [])) v += W.kw * (KW_VAL[k] || 0.7) * (k === 'ataque_duplo' || k === 'atropelar' || k === 'roubo_de_vida' ? Math.max(0.5, pw / 2) : 1);
     if (u.shieldGone) v -= KW_VAL.escudo_feitico;
-    if (d.type === 'campeao') v += 3.5;
-    if (u.id.endsWith('_up')) v += 4;
+    if (d.type === 'campeao') v += W.champ;
+    if (u.id.endsWith('_up')) v += W.up;
     if (u.tf) v += 2;
     if (u.stun) v *= 0.45;
     return v;
@@ -67,22 +70,22 @@
   function evaluate(s, p, knowHand) {
     if (s.phase === 'over') return s.winner === 'draw' ? 0 : s.winner === p ? 100000 : -100000;
     const me = s.players[p], op = s.players[1 - p];
-    const soul = a => a + (a < 7 ? (7 - a) * 1.6 : 0);
-    let v = (soul(me.alma) - soul(op.alma)) * 5;
+    const soul = a => a + (a < 7 ? (7 - a) * W.low : 0);
+    let v = (soul(me.alma) - soul(op.alma)) * W.soul;
     v += me.board.reduce((t, u) => t + unitValue(u), 0) - op.board.reduce((t, u) => t + unitValue(u), 0);
     if (!F.ev2) { v += me.hand.length * 1.3 - (knowHand ? op.hand.length * 1.3 : 4); for (const u of me.board) if (u.id === 'amalia') v += (u.kills || 0) * 2.2; if (s.attackToken === p) v += 1.5; if (me.deck.length <= 2) v -= 8; if (op.deck.length <= 2) v += 5; return v; }
     /* mão: quantidade e qualidade (o que o bot sabe da do oponente) */
     const handV = h => h.reduce((t, c) => t + 1 + Math.min(cardValue(c), 9) * 0.12, 0);
-    v += handV(me.hand) * 1.1 - (knowHand ? handV(op.hand) * 1.1 : Math.min(op.hand.length, 6) * 1.5);
+    v += handV(me.hand) * W.hand - (knowHand ? handV(op.hand) * W.hand : Math.min(op.hand.length, 6) * W.foeHand);
     /* ameaça de vitória: força em campo contra a Alma do outro */
     const force = pl => pl.board.filter(u => !u.stun).reduce((t, u) => t + E.power(u), 0);
     const mine = force(me), theirs = force(op);
-    if (mine >= op.alma) v += 5 + (s.attackToken === p ? 6 : 0);
+    if (mine >= op.alma) v += W.lethal + (s.attackToken === p ? 6 : 0);
     else v += Math.max(0, mine - op.alma / 2) * 0.4;
-    if (theirs >= me.alma) v -= 5 + (s.attackToken === 1 - p ? 6 : 0);
-    v += ((me.leveled || []).length - (op.leveled || []).length) * 3;
+    if (theirs >= me.alma) v -= W.lethal + (s.attackToken === 1 - p ? 6 : 0);
+    v += ((me.leveled || []).length - (op.leveled || []).length) * W.lvl;
     for (const u of me.board) if (u.id === 'amalia') v += (u.kills || 0) * 2.2;
-    if (s.attackToken === p) v += 1.5;
+    if (s.attackToken === p) v += W.token;
     if (me.deck.length <= 2) v -= 8;
     if (op.deck.length <= 2) v += 5;
     return v;
@@ -180,8 +183,12 @@
       if (foes.length) target = best(foes, unitValue).uid;
       else if (op.alma <= 3 && k.targets.includes('foe_alma')) target = 'foe_alma';
       else return null;
+    } else if (id === 'bencao') {
+      const x = best(me.board.filter(u => k.targets.includes(u.uid) && u.damage >= 2), unitValue);
+      if (!x) return null;
+      target = x.uid;
     } else if (k.targets) {
-      const foes = op.board.filter(u => k.targets.includes(u.uid)).filter(u => E.power(u) > 0);
+      const foes = op.board.filter(u => k.targets.includes(u.uid) && sane(s, p, id, u.uid)).filter(u => E.power(u) > 0);
       if (!foes.length) return null;
       target = best(foes, unitValue).uid;
     }
@@ -238,6 +245,39 @@
     return out.filter(b => { const k = JSON.stringify(b); if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 14);
   }
 
+  /* alvos com sentido: carta que ajuda vai só em aliado, carta que fere só em inimigo (ou na Alma dele).
+     Sem isso a busca às vezes "achava" bom dar Ritmo Acelerado a uma unidade do oponente. */
+  const AJUDA = ['ritmo', 'bencao', 'escudo_roch'], FERE = ['mun_fogo', 'mun_incap', 'mun_veneno'];
+  function sane(s, p, id, target) {
+    if (target === undefined || Array.isArray(target)) return true;
+    if (target === 'alma') return !FERE.includes(id);
+    if (target === 'foe_alma') return !AJUDA.includes(id);
+    const u = E.findUnit(s, target);
+    if (!u) return true;
+    if (AJUDA.includes(id)) {
+      if (u.owner !== p) return false;
+      if (id === 'bencao') return u.damage > 0;
+      if (id === 'ritmo') return !u.stun && !u.extra.includes('ataque_duplo') && E.power(u) > 0;
+      return true;
+    }
+    if (FERE.includes(id)) {
+      if (u.owner === p) return false;
+      if (id === 'mun_incap') return !u.stun;
+      if (id === 'mun_veneno') return E.power(u) > 0;
+    }
+    return true;
+  }
+  /* o mesmo para as perguntas de alvo dos efeitos */
+  function saneAnswer(s, p, pr, choice) {
+    if (choice === 'skip') return true;
+    if (pr.kind === 'faelin') { if (choice === 'alma') return false; const u = E.findUnit(s, choice); return !u || u.owner !== p; }
+    const u = E.findUnit(s, choice);
+    if (!u) return true;
+    if (pr.kind === 'barrier') return u.owner === p;
+    if (['filipe', 'stun', 'taunt', 'amalia', 'desafio'].includes(pr.kind)) return u.owner !== p;
+    return true;
+  }
+
   /* ---------- todas as jogadas que valem ser testadas ---------- */
   function candidates(s, p, lv) {
     const me = s.players[p], op = s.players[1 - p], out = [];
@@ -245,7 +285,10 @@
       const pr = s.prompt;
       if (pr.type === 'ava' || pr.type === 'municao') return E.MUNITIONS.map(choice => ({ type: 'answer', choice }));
       if (pr.type === 'equip') return pr.options.map(choice => ({ type: 'answer', choice }));
-      if (pr.type === 'target') return pr.targets.map(choice => ({ type: 'answer', choice })).concat(pr.optional ? [{ type: 'answer', choice: 'skip' }] : []);
+      if (pr.type === 'target') {
+        const ok = pr.targets.filter(choice => saneAnswer(s, p, pr, choice));
+        return (ok.length ? ok : pr.targets).map(choice => ({ type: 'answer', choice })).concat(pr.optional ? [{ type: 'answer', choice: 'skip' }] : []);
+      }
       return [{ type: 'answer', choice: 'yes' }, { type: 'answer', choice: 'no' }];
     }
     if (E.context(s) === 'block') return (F.moreBlocks ? blockVariants(s, p) : blockPlans(s, p)).map(blocks => ({ type: 'block', blocks }));
@@ -263,8 +306,10 @@
         if (!me.board.length || !op.board.length) continue;
         const ally = best(me.board, unitValue), foes = op.board.slice().sort((a, b) => unitValue(b) - unitValue(a));
         targets = [[ally.uid].concat(foes.slice(0, 3).map(u => u.uid)), [ally.uid].concat(foes.slice(-3).map(u => u.uid))];
-      } else if (k.targets) targets = k.targets.slice(0, 12);
-      else targets = [undefined];
+      } else if (k.targets) {
+        targets = k.targets.filter(t => sane(s, p, id, t)).slice(0, 12);
+        if (!targets.length) continue;
+      } else targets = [undefined];
       for (const target of targets) for (const replace of reps) {
         const key = id + '|' + JSON.stringify(target) + '|' + replace;
         if (seen.has(key)) continue;
@@ -289,6 +334,8 @@
         set.delete(0);
         picked = [...set];
       }
+      /* campo do oponente vazio: ninguém bloqueia, então atacar com todos é sempre o melhor grupo */
+      if (!op.board.length) picked = [(1 << n) - 1];
       for (const m of picked) out.push({ type: 'attack', units: pool.filter((u, i) => m & (1 << i)).map(u => u.uid) });
     }
     out.push({ type: 'ok' });
@@ -332,7 +379,7 @@
       if (!k.ok) continue;
       const pl = playFor(s, p, card, k);
       const tries = pl ? [pl.target] : [];
-      if (k.targets && !['pocao', 'corrente', 'espada', 'escudo'].includes(card.id)) for (const t of k.targets.slice(0, 3)) if (!tries.includes(t)) tries.push(t);
+      if (k.targets && !['pocao', 'corrente', 'espada', 'escudo'].includes(card.id)) for (const t of k.targets.filter(t => sane(s, p, card.id, t)).slice(0, 3)) if (!tries.includes(t)) tries.push(t);
       for (const target of tries.slice(0, 4)) {
         const a = Object.assign({ type: 'play', card: card.uid, player: p }, target !== undefined ? { target } : {}, pl && pl.replace ? { replace: pl.replace } : k.replace ? { replace: k.replace[0] } : {});
         const c = clone(s);
@@ -460,7 +507,7 @@
     return r.value;
   }
 
-  const api = { OPT, LEVELS, ALIAS, levelKey, think, chooseSync, basic, smart, evaluate, clone };
+  const api = { W, OPT, LEVELS, ALIAS, levelKey, think, chooseSync, basic, smart, evaluate, clone };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Bot = api;
 })(typeof window !== 'undefined' ? window : globalThis);

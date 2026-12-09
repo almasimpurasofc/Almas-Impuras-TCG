@@ -492,6 +492,21 @@ test('Desafiador obriga o inimigo escolhido a bloquear', () => {
   while (s.combat) act(s, { type: 'ok', player: s.priority });
   assert(!alive(s, y)); assert.strictEqual(y.taunt === null || !alive(s, y), true);
 });
+test('Desafiador escolhido no posicionamento do ataque (sem pergunta depois)', () => {
+  let s = game(), m = unit(s, 0, 'marko'), x = unit(s, 1, 'alfred'), y = unit(s, 1, 'amanda');
+  act(s, { type: 'attack', player: 0, units: [m.uid], challenges: { [m.uid]: y.uid } });
+  assert(!s.prompt || s.prompt.kind !== 'desafio', 'não pergunta de novo');
+  assert.strictEqual(y.taunt, m.uid); assert(y.challenged);
+  assert(!E.apply(s, { type: 'block', player: 1, blocks: {} }).ok, 'o desafiado é obrigado a bloquear');
+  /* 0 = escolheu não desafiar: ninguém é obrigado e não há pergunta */
+  s = game(); m = unit(s, 0, 'marko'); x = unit(s, 1, 'alfred');
+  act(s, { type: 'attack', player: 0, units: [m.uid], challenges: { [m.uid]: 0 } });
+  assert(!s.prompt || s.prompt.kind !== 'desafio'); assert(!x.taunt);
+  /* alvo inválido (unidade própria) ou quem não tem Desafiador: recusado */
+  s = game(); m = unit(s, 0, 'marko'); const z = unit(s, 0, 'alfred'); x = unit(s, 1, 'alfred');
+  assert(!E.apply(s, { type: 'attack', player: 0, units: [m.uid], challenges: { [m.uid]: z.uid } }).ok);
+  assert(!E.apply(s, { type: 'attack', player: 0, units: [m.uid, z.uid], challenges: { [z.uid]: x.uid } }).ok);
+});
 test('Frederick leva o golpe no lugar de um aliado, uma vez por batalha', () => {
   const s = game(), a = unit(s, 0, 'gorrion'), b = unit(s, 1, 'alfred'), f = unit(s, 1, 'frederick');
   fight(s, [a], { 0: b.uid }); assert.strictEqual(s.prompt.type, 'frederick'); answer(s, 'yes');

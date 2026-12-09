@@ -19,7 +19,7 @@
   const invited = (() => { try { return (new URLSearchParams(location.search).get('sala') || '').toUpperCase().slice(0, 5); } catch (e) { return ''; } })();
   const ui = {
     screen: 'home', viewer: 0, covered: false, zoom: null, rules: false, logOpen: false, quit: false,
-    attackers: [], blocker: null, blocks: {}, targeting: null, mull: [], seen: [0, 0], error: '',
+    attackers: [], desafios: {}, blocker: null, blocks: {}, targeting: null, mull: [], seen: [0, 0], error: '',
     editing: 0, draft: null, draftName: '', libId: null, libOpen: null, delAsk: null,
     lib: store.get('lib', []).filter(x => x && x.cards && E.checkDeck(x.cards).ok),
     names: store.get('names', ['Jogador 1', 'Jogador 2']),
@@ -89,7 +89,7 @@
     window.Fx.hasMusic() ? btn('music', `Música: ${window.Fx.musicOff() ? 'desligada' : 'ligada'}`, `aria-pressed="${!window.Fx.musicOff()}"`) : ''}${btn('talk', `Diálogos: ${window.Talk.off() ? 'desligados' : 'ligados'}`, `aria-pressed="${!window.Talk.off()}"`)}`;
   let lastError = null;
 
-  function clearSelection() { ui.pick = []; ui.attackers = []; ui.blocker = null; ui.blocks = {}; ui.targeting = null; ui.zoom = null; ui.mull = []; ui.error = ''; }
+  function clearSelection() { ui.pick = []; ui.attackers = []; ui.desafios = {}; ui.blocker = null; ui.blocks = {}; ui.targeting = null; ui.zoom = null; ui.mull = []; ui.error = ''; }
 
   /* lugar fixo de quem joga: online ou contra o bot; null quando dois dividem o aparelho */
   const solo = () => ui.net ? ui.net.me : ui.bot ? 0 : null;
@@ -257,7 +257,7 @@
     const n = ui.net;
     if (!state || ui.screen !== 'game' || state.phase !== 'play' || !myTurn()) return;
     const blocking = !state.prompt && E.context(state) === 'block' && state.combat.attacker !== n.me;
-    const msg = { t: 'preview', n: state.logCount, attackers: stagedNow(), blocks: blocking ? blocksNow() : {} };
+    const msg = { t: 'preview', n: state.logCount, attackers: stagedNow(), desafios: desafiosNow(), blocks: blocking ? blocksNow() : {} };
     const text = JSON.stringify(msg);
     if (text === n.sent) return;
     n.sent = text;
@@ -266,10 +266,14 @@
 
   /* o que o oponente está escolhendo agora, conferido contra a mesa */
   function foePreview() {
-    const out = { attackers: [], blocks: {} }, n = ui.net, m = n && n.foe;
+    const out = { attackers: [], blocks: {}, desafios: {} }, n = ui.net, m = n && n.foe;
     if (!m || !state || state.phase !== 'play' || state.prompt || m.n !== state.logCount || E.whoActs(state) === n.me) return out;
     const theirs = new Set(state.players[1 - n.me].board.map(u => u.uid));
     if (!state.combat) out.attackers = [...new Set(Array.isArray(m.attackers) ? m.attackers : [])].filter(uid => theirs.has(uid)).slice(0, 5);
+    if (!state.combat && m.desafios && typeof m.desafios === 'object') {
+      const meus = new Set(state.players[n.me].board.map(u => u.uid));
+      for (const [k, v] of Object.entries(m.desafios)) if (out.attackers.includes(+k) && meus.has(+v) && !Object.values(out.desafios).includes(+v)) out.desafios[k] = +v;
+    }
     else if (E.context(state) === 'block') for (const [i, uid] of Object.entries(m.blocks || {}))
       if (state.combat.lanes[i] && theirs.has(uid) && !Object.values(out.blocks).includes(uid)) out.blocks[i] = uid;
     return out;
@@ -1034,6 +1038,16 @@
   /* atacantes escolhidos mas ainda não confirmados, na ordem em que vão bater */
   const stagedNow = () => state.combat || ui.targeting || state.prompt ? [] : ui.attackers.filter(uid => E.findUnit(state, uid));
 
+  /* Desafiador (Marko) escolhe o inimigo ainda no posicionamento: arrasta-o para a casa em frente.
+     desafiosNow() = {atacante: inimigo} só com o que ainda vale na mesa. */
+  const desafiador = uid => { const u = E.findUnit(state, uid); return !!u && E.hasKw(u, 'desafiador'); };
+  const podeDesafiar = (tgt, src) => { const t = E.findUnit(state, tgt); return !!t && t.owner !== ui.viewer && !t.stun && !t.taunt && E.canBlock(state, tgt, src); };
+  function desafiosNow() {
+    const out = {}, staged = stagedNow();
+    for (const [k, v] of Object.entries(ui.desafios || {})) if (staged.includes(+k) && desafiador(+k) && podeDesafiar(v, +k) && !Object.values(out).includes(v)) out[k] = v;
+    return out;
+  }
+
   function bench(p) {
     if (ui.knownUnits) for (const k of [...ui.knownUnits]) if (/L$/.test(k) && !(state.combat || stagedNow().length || foePreview().attackers.length)) ui.knownUnits.delete(k);
     const inLane = new Set();
@@ -1043,6 +1057,7 @@
     const foe = foePreview();
     Object.values(foe.blocks).forEach(uid => inLane.add(uid));
     stagedNow().concat(foe.attackers).forEach(uid => inLane.add(uid));
+    Object.values(desafiosNow()).concat(Object.values(foe.desafios)).forEach(uid => inLane.add(uid));
     const units = state.players[p].board.filter(u => !inLane.has(u.uid));
     let out = units.map(u => unitHTML(u, { cls: unitClass(u) + ((ui.pick || []).includes(u.uid) ? ' escolhida' : ''), order: (ui.targeting && ui.targeting.chain ? ui.targeting.picked.slice(1).indexOf(u.uid) : ui.attackers.indexOf(u.uid)) + 1 })).join('');
     for (let i = units.length; i < 5; i++) out += '<div class="slot"></div>';
@@ -1072,12 +1087,23 @@
     }
     const staged = stagedNow();
     if (!c && staged.length) {
-      const lanes = staged.map((uid, i) => `<div class="lane"><div class="slot">${i + 1}º golpe</div>${unitHTML(E.findUnit(state, uid), { lane: 1, cls: 'sel' })}</div>`).join('');
+      const des = desafiosNow();
+      const lanes = staged.map((uid, i) => {
+        const alvo = des[uid] ? E.findUnit(state, des[uid]) : null;
+        const topo = alvo ? unitHTML(alvo, { lane: 1, cls: 'desafiado' })
+          : desafiador(uid) ? `<div class="slot desafio" data-i="${i}"><b>${i + 1}º golpe</b><small>Arraste um inimigo para desafiar</small></div>`
+          : `<div class="slot">${i + 1}º golpe</div>`;
+        return `<div class="lane">${topo}${unitHTML(E.findUnit(state, uid), { lane: 1, cls: 'sel' })}</div>`;
+      }).join('');
       out += `<div class="lanes staged" style="--n:${staged.length}">${lanes}</div>`;
     }
     const coming = foePreview().attackers;
     if (coming.length) {
-      const lanes = coming.map((uid, i) => `<div class="lane">${unitHTML(E.findUnit(state, uid), { lane: 1, cls: 'previa' })}<div class="slot">${i + 1}º golpe</div></div>`).join('');
+      const fdes = foePreview().desafios;
+      const lanes = coming.map((uid, i) => {
+        const alvo = fdes[uid] ? E.findUnit(state, fdes[uid]) : null;
+        return `<div class="lane">${unitHTML(E.findUnit(state, uid), { lane: 1, cls: 'previa' })}${alvo ? unitHTML(alvo, { lane: 1, cls: 'previa desafiado' }) : `<div class="slot">${i + 1}º golpe</div>`}</div>`;
+      }).join('');
       out += `<div class="lanes staged" style="--n:${coming.length}">${lanes}</div>`;
     }
     if (state.stack.length) {
@@ -2223,7 +2249,12 @@
       : send({ type: 'play', card: ui.targeting.card, target: d && d.who === 'foe' ? 'foe_alma' : 'alma' }),
     lane: d => { ui.blocks[+d.i] = ui.blocker; ui.blocker = null; },
     block: () => send({ type: 'block', blocks: blocksNow() }),
-    attack: () => send({ type: 'attack', units: ui.attackers.slice() }),
+    attack: () => {
+      const units = ui.attackers.slice(), des = desafiosNow(), challenges = {};
+      /* para cada Desafiador: o inimigo escolhido, ou 0 (não desafia; o jogo não pergunta depois) */
+      for (const uid of units) if (desafiador(uid)) challenges[uid] = des[uid] || 0;
+      send(Object.keys(challenges).length ? { type: 'attack', units, challenges } : { type: 'attack', units });
+    },
     all: () => { ui.attackers = state.players[ui.viewer].board.filter(u => !u.lock && !u.stun && E.power(u) > 0).map(u => u.uid); },
     ok: () => send({ type: 'ok' }),
     foefan: () => { ui.foeOpen = !ui.foeOpen; },
@@ -2256,6 +2287,8 @@
     const el = target.closest('.unit[data-uid]');
     if (!el || ui.targeting) return null;
     const u = E.findUnit(state, +el.dataset.uid);
+    if (u && u.owner !== ui.viewer && !state.combat && E.canAttack(state, ui.viewer) && E.context(state) === 'main'
+      && stagedNow().some(src => desafiador(src) && podeDesafiar(u.uid, src))) return { kind: 'desafio', uid: u.uid, el };
     if (!u || u.owner !== ui.viewer || u.stun) return null;
     if (E.context(state) === 'block') {
       if (state.combat.attacker === ui.viewer || Object.values(E.forcedBlocks(state)).includes(u.uid)) return null;
@@ -2281,6 +2314,7 @@
     else if (drag.kind === 'deckdel') mark('.catalogo-box');
     else if (drag.kind === 'retract') { mark('.hand'); mark('.bench.mine'); }
     else if (drag.kind === 'attack') mark('.arena');
+    else if (drag.kind === 'desafio') stagedNow().forEach((src, i) => { if (desafiador(src) && podeDesafiar(drag.uid, src)) app.querySelectorAll('.lanes.staged .lane')[i]?.classList.add('drop'); });
     else state.combat.lanes.forEach((lane, i) => {
       if (E.canBlock(state, drag.uid, lane.a) && !E.forcedBlocks(state)[i]) app.querySelectorAll('.lane')[i]?.classList.add('drop');
     });
@@ -2359,6 +2393,17 @@
       return;
     }
     const backToBench = y >= mine.getBoundingClientRect().top;
+    if (d.kind === 'desafio') {
+      const staged = stagedNow(), lane = under.closest('.lanes.staged .lane');
+      for (const k of Object.keys(ui.desafios)) if (ui.desafios[k] === d.uid) delete ui.desafios[k];
+      if (!lane) return;
+      const src = staged[Array.prototype.indexOf.call(lane.parentNode.children, lane)];
+      if (!src || !desafiador(src)) return;
+      if (!podeDesafiar(d.uid, src)) { ui.error = 'Esse inimigo não pode ser desafiado.'; return; }
+      ui.desafios[src] = d.uid;
+      ui.landing = [d.uid];
+      return;
+    }
     if (d.kind === 'attack') {
       const grp = (d.group || [d.uid]).filter(uid => !ui.attackers.includes(uid) || uid === d.uid);
       if (grp.length > 1) {
@@ -2473,6 +2518,10 @@
   }
   for (const type of ['touchstart', 'touchmove']) app.addEventListener(type, ev => { if (ev.target.closest('.hand')) lift(ev.touches[0].clientX, ev.touches[0].clientY); }, { passive: true });
   for (const type of ['touchend', 'touchcancel']) app.addEventListener(type, () => lift(null), { passive: true });
+  /* o "passar por cima" das cartas da mão vale só para o mouse: no toque, o :hover fica preso
+     depois do toque e a carta ficava erguida tapando a mesa (html.rato liga o :hover no CSS) */
+  const rato = ev => document.documentElement.classList.toggle('rato', ev.pointerType === 'mouse');
+  for (const type of ['pointerdown', 'pointermove']) document.addEventListener(type, rato, { passive: true, capture: true });
 
   app.addEventListener('click', ev => {
     /* carta ampliada: tocar em área vazia fecha */

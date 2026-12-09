@@ -397,8 +397,8 @@ button.alma.target{box-shadow:0 0 0 3px var(--gold),0 0 14px var(--gold)}
 .hand{padding-top:20px;padding-bottom:6px}
 .hcard{transition:transform .16s}
 .hcard.on.erguida,.hcard.on:focus-within{transform:translateY(-14px) scale(1.06);z-index:2}
-@media (hover:hover){.hcard.on:hover{transform:translateY(-14px) scale(1.06);z-index:2}}
-.hcard.on.erguida img,.hcard.on:hover img{box-shadow:0 0 0 2px var(--soul),0 10px 18px #000c,0 0 16px #9fe0d877}
+@media (hover:hover){html.rato .hcard.on:hover{transform:translateY(-14px) scale(1.06);z-index:2}}
+.hcard.on.erguida img,html.rato .hcard.on:hover img{box-shadow:0 0 0 2px var(--soul),0 10px 18px #000c,0 0 16px #9fe0d877}
 
 /* carta aberta em tela cheia */
 .overlay.tela{background:#07020590;backdrop-filter:blur(4px);padding-block:8px}
@@ -773,8 +773,8 @@ input[type=email],input[type=password]{width:100%;font:600 15px var(--body);back
   .mesa .hcard{flex:0 0 var(--hc);width:var(--hc);margin-left:calc(var(--hc) * -.26);transition:transform .15s;transform-origin:50% 100%}
   .mesa .hcard:first-child{margin-left:0}
   .mesa .hcard img{width:100%;border-radius:calc(var(--hc) * .06)}
-  .mesa .hcard.on:hover,.mesa .hcard.erguida,.mesa .hcard:focus-within{transform:translateY(calc(var(--hc) * -.62)) scale(1.06);z-index:5}
-  .mesa .hcard.off:hover{transform:translateY(calc(var(--hc) * -.4));z-index:5}
+  html.rato .mesa .hcard.on:hover,.mesa .hcard.erguida,.mesa .hcard:has(:focus-visible){transform:translateY(calc(var(--hc) * -.62)) scale(1.06);z-index:5}
+  html.rato .mesa .hcard.off:hover{transform:translateY(calc(var(--hc) * -.4));z-index:5}
   .mesa .cost{width:calc(var(--hc) * .3);height:calc(var(--hc) * .3);font-size:calc(var(--hc) * .17);line-height:calc(var(--hc) * .3)}
   /* painel de cada jogador */
   .mesa>.hud{padding:calc(var(--uh) * .06) 4px;gap:calc(var(--uh) * .05) calc(var(--uh) * .08)}
@@ -823,7 +823,7 @@ input[type=email],input[type=password]{width:100%;font:600 15px var(--body);back
 /* ---- contorno e brilho nas cartas que dá para jogar ---- */
 @keyframes brilho{0%,100%{box-shadow:0 0 0 2px var(--el,var(--soul)),0 0 8px 1px var(--el,var(--soul))}50%{box-shadow:0 0 0 2px var(--el,var(--soul)),0 0 20px 4px var(--el,var(--soul))}}
 .hcard.on img{border-radius:8px;animation:brilho 2.2s ease-in-out infinite}
-.hcard.on.erguida img,.hcard.on:hover img{animation:none;box-shadow:0 0 0 3px var(--el,var(--soul)),0 12px 20px #000c,0 0 22px var(--el,var(--soul))}
+.hcard.on.erguida img,html.rato .hcard.on:hover img{animation:none;box-shadow:0 0 0 3px var(--el,var(--soul)),0 12px 20px #000c,0 0 22px var(--el,var(--soul))}
 .unit.can{box-shadow:0 0 0 2px var(--el,var(--soul)),0 0 12px var(--el,var(--soul))}
 @media (prefers-reduced-motion:reduce){.hcard.on img{animation:none;box-shadow:0 0 0 2px var(--el,var(--soul)),0 0 10px var(--el,var(--soul))}}
 
@@ -1018,7 +1018,7 @@ input[type=email],input[type=password]{width:100%;font:600 15px var(--body);back
   .mesa .hcard{position:absolute;left:calc(var(--i) * var(--step));bottom:calc(var(--hc) * -.8);width:var(--hc);margin:0;
     transform-origin:50% 130%;transform:rotate(calc((var(--i) - (var(--n) - 1) / 2) * 4deg));transition:transform .18s,bottom .18s}
   .mesa .hcard:first-child{margin:0}
-  .mesa .hcard.on:hover,.mesa .hcard.off:hover,.mesa .hcard.erguida,.mesa .hcard:focus-within{bottom:calc(var(--hc) * .05);transform:rotate(0) scale(1.25);transform-origin:50% 100%;z-index:9}
+  html.rato .mesa .hcard.on:hover,html.rato .mesa .hcard.off:hover,.mesa .hcard.erguida,.mesa .hcard:has(:focus-visible){bottom:calc(var(--hc) * .05);transform:rotate(0) scale(1.25);transform-origin:50% 100%;z-index:9}
   .mesa>.hand>.muted{position:absolute;right:0;bottom:8px;white-space:nowrap}
   .mesa>.bench.mine{margin-right:calc(var(--hc) * 1.1)}
   /* mão do oponente: costas no alto, sobre o painel dele */
@@ -1063,7 +1063,7 @@ input[type=email],input[type=password]{width:100%;font:600 15px var(--body);back
 /* celular deitado: mão menor */
 @media (orientation:landscape) and (min-width:600px) and (max-height:520px){
   .mesa{--hc:clamp(64px,calc(var(--uh) * .8),120px)}
-  .mesa .hcard.on:hover,.mesa .hcard.off:hover,.mesa .hcard.erguida,.mesa .hcard:focus-within{transform:rotate(0) scale(1.35)}
+  html.rato .mesa .hcard.on:hover,html.rato .mesa .hcard.off:hover,.mesa .hcard.erguida,.mesa .hcard:has(:focus-visible){transform:rotate(0) scale(1.35)}
 }
 .lado .faixa{max-width:min(420px,40vw);width:min(86%,420px)}
 .lado .faixa .champs{width:100%;flex-wrap:nowrap}
@@ -1136,7 +1136,7 @@ input[type=email],input[type=password]{width:100%;font:600 15px var(--body);back
   .mesa>.hand.aberta{right:auto;left:50%;translate:-50% 0}
   .mesa>.hand.aberta .hcard{width:var(--hc2);left:calc(var(--i) * var(--step));bottom:calc(var(--hc2) * -.55);transform:rotate(calc((var(--i) - (var(--n) - 1) / 2) * 2deg))}
   .mesa>.hand.aberta .hcard.escolhida{bottom:calc(var(--hc2) * .12);transform:rotate(0) scale(1.45);transform-origin:50% 100%;z-index:14}
-  .mesa>.hand.aberta .hcard:not(.escolhida):hover{bottom:calc(var(--hc2) * -.4);transform:rotate(0)}
+  html.rato .mesa>.hand.aberta .hcard:not(.escolhida):hover{bottom:calc(var(--hc2) * -.4);transform:rotate(0)}
 }
 .mesa>.hand.aberta::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(transparent 55%,#0007)}
 /* carta ampliada com as relacionadas atrás */
@@ -1163,8 +1163,8 @@ input[type=email],input[type=password]{width:100%;font:600 15px var(--body);back
 .overlay .carrossel img.bigcard{width:var(--cw);max-width:none}
 .carrossel{position:relative}
 @media (orientation:landscape) and (min-width:600px){
-  .mesa>.hand.aberta .hcard:not(.escolhida):hover,.mesa>.hand.aberta .hcard.erguida:not(.escolhida){bottom:calc(var(--hc2) * .1);transform:rotate(0) scale(1.3);z-index:13}
-  .mesa>.hand:not(.aberta) .hcard:hover,.mesa>.hand:not(.aberta) .hcard.erguida{bottom:calc(var(--hc) * .15)}
+  html.rato .mesa>.hand.aberta .hcard:not(.escolhida):hover,.mesa>.hand.aberta .hcard.erguida:not(.escolhida){bottom:calc(var(--hc2) * .1);transform:rotate(0) scale(1.3);z-index:13}
+  html.rato .mesa>.hand:not(.aberta) .hcard:hover,.mesa>.hand:not(.aberta) .hcard.erguida{bottom:calc(var(--hc) * .15)}
 }
 /* carrossel: largura fixa para abrir já centralizado */
 .carrossel{--cwid:min(92vw,calc(var(--cw) * 3.2));width:var(--cwid);padding-left:calc(var(--cwid) / 2 - var(--step) / 2);padding-right:calc(var(--cwid) / 2 - var(--step) / 2)}
@@ -2247,12 +2247,20 @@ body.leve .desafio-in .selo,body.leve .amigo.st-procura .ponto{animation:none}
 .linha .tirar{position:relative;cursor:pointer}
 .linha .tirar::before{content:"";position:absolute;inset:-10px -8px}
 .linha .tirar:active{transform:scale(.9);filter:brightness(1.3)}
+
+/* Desafiador (Marko): casa em frente para arrastar o inimigo desafiado, ainda no posicionamento do ataque */
+.lanes.staged .slot.desafio{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;
+  border:1px dashed #e0606099;background:repeating-linear-gradient(135deg,#7a0c1826 0 8px,transparent 8px 16px);color:#f0b0a0}
+.lanes.staged .slot.desafio b{font:400 13px var(--display);color:var(--ouro2);letter-spacing:.06em}
+.lanes.staged .slot.desafio small{font-size:10px;line-height:1.2;max-width:90%}
+.lanes.staged .lane.drop .slot.desafio{border-style:solid;border-color:#ff7a6a;box-shadow:inset 0 0 18px #ff3b3055,0 0 12px #ff3b3055}
+.unit.desafiado{box-shadow:0 0 0 2px #e04a3a,0 0 18px #ff3b30aa!important}
 </style>
 </head>
 <body>
 <div id="app"></div>
 <script>
-const BUILD='3db9e751';
+const BUILD='02512ce1';
 const VERSAO={"numero": "0.1.3", "fase": "Alpha", "nome": "Alpha 0.1.3"};
 </script>
 <script>
@@ -3124,7 +3132,13 @@ const IMG_BACK="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBAUEB
       }
       frederickGrant(s, 'a');
       /* Desafiador: escolhe qual inimigo é obrigado a bloqueá-lo */
-      const asks = c.duel ? [] : c.lanes.map(l => findUnit(s, l.a)).filter(u => u && hasKw(u, 'desafiador')).map(u => ({ op: 'ask', kind: 'desafio', source: u.uid }));
+      const asks = [];
+      for (const u of c.duel ? [] : c.lanes.map(l => findUnit(s, l.a)).filter(u => u && hasKw(u, 'desafiador'))) {
+        if (!c.challenges || !(u.uid in c.challenges)) { asks.push({ op: 'ask', kind: 'desafio', source: u.uid }); continue; }
+        /* já escolhido no posicionamento do ataque */
+        const t = s.players[1 - p].board.find(x => x.uid === c.challenges[u.uid]);
+        if (t && !t.stun && !t.taunt && canBlock(s, t.uid, u.uid)) { t.taunt = u.uid; t.challenged = true; log(s, def(u).short + ' desafia ' + def(t).short + ', que é obrigado(a) a bloqueá-lo.'); }
+      }
       s.queue.unshift(...asks);
     },
 
@@ -3639,11 +3653,29 @@ const IMG_BACK="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBAUEB
       const uids = a.units || [];
       if (!uids.length || new Set(uids).size !== uids.length || !uids.every(uid => pl.board.some(u => u.uid === uid))) return fail('Escolha atacantes válidos.');
       if (uids.some(uid => findUnit(s, uid).stun)) return fail('Unidade paralisada não ataca.');
+      /* Desafiador escolhido ainda no posicionamento: {atacante: inimigo desafiado} (0 = não desafia).
+         Sem a chave (bots, partidas antigas), o desafio é perguntado depois, como antes. */
+      let challenges = null;
+      if (a.challenges && typeof a.challenges === 'object') {
+        challenges = {};
+        const foes = s.players[1 - a.player].board, taken = new Set();
+        for (const [k, v] of Object.entries(a.challenges)) {
+          const src = +k, tgt = +v || 0;
+          if (!uids.includes(src) || !hasKw(findUnit(s, src), 'desafiador')) return fail('Só quem tem Desafiador pode desafiar.');
+          if (tgt) {
+            const t = foes.find(u => u.uid === tgt);
+            if (!t || t.stun || t.taunt || taken.has(tgt) || !canBlock(s, tgt, src)) return fail('Esse inimigo não pode ser desafiado.');
+            taken.add(tgt);
+          }
+          challenges[src] = tgt;
+        }
+      }
       const extra = lockCost(s, uids);
       if (extra > pl.mana) return fail('Mana insuficiente para atacar com unidades incapacitadas.');
       pl.mana -= extra;
       if (s.attackToken === a.player && !s.tokenUsed) s.tokenUsed = true; else pl.rally = false;
       s.combat = { attacker: a.player, step: 'block', lanes: uids.map(uid => ({ a: uid, b: null, blocked: false })) };
+      if (challenges) s.combat.challenges = challenges;
       s.priority = 1 - a.player;
       s.added = false;
       s.passes = 0;
@@ -3737,17 +3769,20 @@ const IMG_BACK="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBAUEB
 
   const OPT = { atk: 'simples', order: 'custo', trade: 0 };
   const F = Object.assign({ uv2: 1, ev2: 1, halving: 1, settle: 1, moreBlocks: 1, atkSets: 1 }, typeof process !== 'undefined' && process.env && process.env.BOTF ? JSON.parse(process.env.BOTF) : {});
+  /* pesos da avaliação (ajustados por partidas bot contra bot: node treino.js) */
+  const W = Object.assign({ pw: 1.12, hp: 1.1, par: 0.35, champ: 3.5, up: 2.8, soul: 3.5, low: 1.6, hand: 1.1, foeHand: 1.95, lethal: 5, token: 1.05, lvl: 3, kw: 1 },
+    typeof process !== 'undefined' && process.env && process.env.BOTW ? JSON.parse(process.env.BOTW) : {});
   const isTimur = u => u.id === 'timur' || u.id === 'timur_up';
   /* o peso de cada palavra-chave: o bot lê as da carta e as ganhas por efeito */
   const KW_VAL = { elusivo: 1.7, atropelar: 0.9, ataque_rapido: 1.2, ataque_duplo: 2, oculto: 0.8, desafiador: 1.1, escudo_feitico: 1.3, furia: 0.9, temporal: 1.1, roubo_de_vida: 1.3 };
   const unitValue = u => {
     const d = C[u.id], pw = E.power(u), hp = E.health(u);
     if (!F.uv2) { let w = pw * 1.7 + hp * 1.15 + (u.barrier || 0) * 0.9 + (u.equip || []).length * 1.4 + ((d.keywords || []).length + (u.extra || []).length) * 0.8; if (d.type === 'campeao') w += 3.5; if (u.id.endsWith('_up')) w += 4; if (u.stun) w *= 0.45; return w; }
-    let v = pw * 1.6 + hp * 1.1 + Math.min(pw, hp) * 0.35 + (u.barrier || 0) * 0.9 + (u.equip || []).length * 1.4;
-    for (const k of (d.keywords || []).concat(u.extra || [])) v += (KW_VAL[k] || 0.7) * (k === 'ataque_duplo' || k === 'atropelar' || k === 'roubo_de_vida' ? Math.max(0.5, pw / 2) : 1);
+    let v = pw * W.pw + hp * W.hp + Math.min(pw, hp) * W.par + (u.barrier || 0) * 0.9 + (u.equip || []).length * 1.4;
+    for (const k of (d.keywords || []).concat(u.extra || [])) v += W.kw * (KW_VAL[k] || 0.7) * (k === 'ataque_duplo' || k === 'atropelar' || k === 'roubo_de_vida' ? Math.max(0.5, pw / 2) : 1);
     if (u.shieldGone) v -= KW_VAL.escudo_feitico;
-    if (d.type === 'campeao') v += 3.5;
-    if (u.id.endsWith('_up')) v += 4;
+    if (d.type === 'campeao') v += W.champ;
+    if (u.id.endsWith('_up')) v += W.up;
     if (u.tf) v += 2;
     if (u.stun) v *= 0.45;
     return v;
@@ -3776,22 +3811,22 @@ const IMG_BACK="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBAUEB
   function evaluate(s, p, knowHand) {
     if (s.phase === 'over') return s.winner === 'draw' ? 0 : s.winner === p ? 100000 : -100000;
     const me = s.players[p], op = s.players[1 - p];
-    const soul = a => a + (a < 7 ? (7 - a) * 1.6 : 0);
-    let v = (soul(me.alma) - soul(op.alma)) * 5;
+    const soul = a => a + (a < 7 ? (7 - a) * W.low : 0);
+    let v = (soul(me.alma) - soul(op.alma)) * W.soul;
     v += me.board.reduce((t, u) => t + unitValue(u), 0) - op.board.reduce((t, u) => t + unitValue(u), 0);
     if (!F.ev2) { v += me.hand.length * 1.3 - (knowHand ? op.hand.length * 1.3 : 4); for (const u of me.board) if (u.id === 'amalia') v += (u.kills || 0) * 2.2; if (s.attackToken === p) v += 1.5; if (me.deck.length <= 2) v -= 8; if (op.deck.length <= 2) v += 5; return v; }
     /* mão: quantidade e qualidade (o que o bot sabe da do oponente) */
     const handV = h => h.reduce((t, c) => t + 1 + Math.min(cardValue(c), 9) * 0.12, 0);
-    v += handV(me.hand) * 1.1 - (knowHand ? handV(op.hand) * 1.1 : Math.min(op.hand.length, 6) * 1.5);
+    v += handV(me.hand) * W.hand - (knowHand ? handV(op.hand) * W.hand : Math.min(op.hand.length, 6) * W.foeHand);
     /* ameaça de vitória: força em campo contra a Alma do outro */
     const force = pl => pl.board.filter(u => !u.stun).reduce((t, u) => t + E.power(u), 0);
     const mine = force(me), theirs = force(op);
-    if (mine >= op.alma) v += 5 + (s.attackToken === p ? 6 : 0);
+    if (mine >= op.alma) v += W.lethal + (s.attackToken === p ? 6 : 0);
     else v += Math.max(0, mine - op.alma / 2) * 0.4;
-    if (theirs >= me.alma) v -= 5 + (s.attackToken === 1 - p ? 6 : 0);
-    v += ((me.leveled || []).length - (op.leveled || []).length) * 3;
+    if (theirs >= me.alma) v -= W.lethal + (s.attackToken === 1 - p ? 6 : 0);
+    v += ((me.leveled || []).length - (op.leveled || []).length) * W.lvl;
     for (const u of me.board) if (u.id === 'amalia') v += (u.kills || 0) * 2.2;
-    if (s.attackToken === p) v += 1.5;
+    if (s.attackToken === p) v += W.token;
     if (me.deck.length <= 2) v -= 8;
     if (op.deck.length <= 2) v += 5;
     return v;
@@ -3889,8 +3924,12 @@ const IMG_BACK="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBAUEB
       if (foes.length) target = best(foes, unitValue).uid;
       else if (op.alma <= 3 && k.targets.includes('foe_alma')) target = 'foe_alma';
       else return null;
+    } else if (id === 'bencao') {
+      const x = best(me.board.filter(u => k.targets.includes(u.uid) && u.damage >= 2), unitValue);
+      if (!x) return null;
+      target = x.uid;
     } else if (k.targets) {
-      const foes = op.board.filter(u => k.targets.includes(u.uid)).filter(u => E.power(u) > 0);
+      const foes = op.board.filter(u => k.targets.includes(u.uid) && sane(s, p, id, u.uid)).filter(u => E.power(u) > 0);
       if (!foes.length) return null;
       target = best(foes, unitValue).uid;
     }
@@ -3947,6 +3986,39 @@ const IMG_BACK="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBAUEB
     return out.filter(b => { const k = JSON.stringify(b); if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 14);
   }
 
+  /* alvos com sentido: carta que ajuda vai só em aliado, carta que fere só em inimigo (ou na Alma dele).
+     Sem isso a busca às vezes "achava" bom dar Ritmo Acelerado a uma unidade do oponente. */
+  const AJUDA = ['ritmo', 'bencao', 'escudo_roch'], FERE = ['mun_fogo', 'mun_incap', 'mun_veneno'];
+  function sane(s, p, id, target) {
+    if (target === undefined || Array.isArray(target)) return true;
+    if (target === 'alma') return !FERE.includes(id);
+    if (target === 'foe_alma') return !AJUDA.includes(id);
+    const u = E.findUnit(s, target);
+    if (!u) return true;
+    if (AJUDA.includes(id)) {
+      if (u.owner !== p) return false;
+      if (id === 'bencao') return u.damage > 0;
+      if (id === 'ritmo') return !u.stun && !u.extra.includes('ataque_duplo') && E.power(u) > 0;
+      return true;
+    }
+    if (FERE.includes(id)) {
+      if (u.owner === p) return false;
+      if (id === 'mun_incap') return !u.stun;
+      if (id === 'mun_veneno') return E.power(u) > 0;
+    }
+    return true;
+  }
+  /* o mesmo para as perguntas de alvo dos efeitos */
+  function saneAnswer(s, p, pr, choice) {
+    if (choice === 'skip') return true;
+    if (pr.kind === 'faelin') { if (choice === 'alma') return false; const u = E.findUnit(s, choice); return !u || u.owner !== p; }
+    const u = E.findUnit(s, choice);
+    if (!u) return true;
+    if (pr.kind === 'barrier') return u.owner === p;
+    if (['filipe', 'stun', 'taunt', 'amalia', 'desafio'].includes(pr.kind)) return u.owner !== p;
+    return true;
+  }
+
   /* ---------- todas as jogadas que valem ser testadas ---------- */
   function candidates(s, p, lv) {
     const me = s.players[p], op = s.players[1 - p], out = [];
@@ -3954,7 +4026,10 @@ const IMG_BACK="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBAUEB
       const pr = s.prompt;
       if (pr.type === 'ava' || pr.type === 'municao') return E.MUNITIONS.map(choice => ({ type: 'answer', choice }));
       if (pr.type === 'equip') return pr.options.map(choice => ({ type: 'answer', choice }));
-      if (pr.type === 'target') return pr.targets.map(choice => ({ type: 'answer', choice })).concat(pr.optional ? [{ type: 'answer', choice: 'skip' }] : []);
+      if (pr.type === 'target') {
+        const ok = pr.targets.filter(choice => saneAnswer(s, p, pr, choice));
+        return (ok.length ? ok : pr.targets).map(choice => ({ type: 'answer', choice })).concat(pr.optional ? [{ type: 'answer', choice: 'skip' }] : []);
+      }
       return [{ type: 'answer', choice: 'yes' }, { type: 'answer', choice: 'no' }];
     }
     if (E.context(s) === 'block') return (F.moreBlocks ? blockVariants(s, p) : blockPlans(s, p)).map(blocks => ({ type: 'block', blocks }));
@@ -3972,8 +4047,10 @@ const IMG_BACK="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBAUEB
         if (!me.board.length || !op.board.length) continue;
         const ally = best(me.board, unitValue), foes = op.board.slice().sort((a, b) => unitValue(b) - unitValue(a));
         targets = [[ally.uid].concat(foes.slice(0, 3).map(u => u.uid)), [ally.uid].concat(foes.slice(-3).map(u => u.uid))];
-      } else if (k.targets) targets = k.targets.slice(0, 12);
-      else targets = [undefined];
+      } else if (k.targets) {
+        targets = k.targets.filter(t => sane(s, p, id, t)).slice(0, 12);
+        if (!targets.length) continue;
+      } else targets = [undefined];
       for (const target of targets) for (const replace of reps) {
         const key = id + '|' + JSON.stringify(target) + '|' + replace;
         if (seen.has(key)) continue;
@@ -3998,6 +4075,8 @@ const IMG_BACK="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBAUEB
         set.delete(0);
         picked = [...set];
       }
+      /* campo do oponente vazio: ninguém bloqueia, então atacar com todos é sempre o melhor grupo */
+      if (!op.board.length) picked = [(1 << n) - 1];
       for (const m of picked) out.push({ type: 'attack', units: pool.filter((u, i) => m & (1 << i)).map(u => u.uid) });
     }
     out.push({ type: 'ok' });
@@ -4041,7 +4120,7 @@ const IMG_BACK="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBAUEB
       if (!k.ok) continue;
       const pl = playFor(s, p, card, k);
       const tries = pl ? [pl.target] : [];
-      if (k.targets && !['pocao', 'corrente', 'espada', 'escudo'].includes(card.id)) for (const t of k.targets.slice(0, 3)) if (!tries.includes(t)) tries.push(t);
+      if (k.targets && !['pocao', 'corrente', 'espada', 'escudo'].includes(card.id)) for (const t of k.targets.filter(t => sane(s, p, card.id, t)).slice(0, 3)) if (!tries.includes(t)) tries.push(t);
       for (const target of tries.slice(0, 4)) {
         const a = Object.assign({ type: 'play', card: card.uid, player: p }, target !== undefined ? { target } : {}, pl && pl.replace ? { replace: pl.replace } : k.replace ? { replace: k.replace[0] } : {});
         const c = clone(s);
@@ -4169,7 +4248,7 @@ const IMG_BACK="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBAUEB
     return r.value;
   }
 
-  const api = { OPT, LEVELS, ALIAS, levelKey, think, chooseSync, basic, smart, evaluate, clone };
+  const api = { W, OPT, LEVELS, ALIAS, levelKey, think, chooseSync, basic, smart, evaluate, clone };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Bot = api;
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -6769,7 +6848,7 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
   const invited = (() => { try { return (new URLSearchParams(location.search).get('sala') || '').toUpperCase().slice(0, 5); } catch (e) { return ''; } })();
   const ui = {
     screen: 'home', viewer: 0, covered: false, zoom: null, rules: false, logOpen: false, quit: false,
-    attackers: [], blocker: null, blocks: {}, targeting: null, mull: [], seen: [0, 0], error: '',
+    attackers: [], desafios: {}, blocker: null, blocks: {}, targeting: null, mull: [], seen: [0, 0], error: '',
     editing: 0, draft: null, draftName: '', libId: null, libOpen: null, delAsk: null,
     lib: store.get('lib', []).filter(x => x && x.cards && E.checkDeck(x.cards).ok),
     names: store.get('names', ['Jogador 1', 'Jogador 2']),
@@ -6839,7 +6918,7 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
     window.Fx.hasMusic() ? btn('music', `Música: ${window.Fx.musicOff() ? 'desligada' : 'ligada'}`, `aria-pressed="${!window.Fx.musicOff()}"`) : ''}${btn('talk', `Diálogos: ${window.Talk.off() ? 'desligados' : 'ligados'}`, `aria-pressed="${!window.Talk.off()}"`)}`;
   let lastError = null;
 
-  function clearSelection() { ui.pick = []; ui.attackers = []; ui.blocker = null; ui.blocks = {}; ui.targeting = null; ui.zoom = null; ui.mull = []; ui.error = ''; }
+  function clearSelection() { ui.pick = []; ui.attackers = []; ui.desafios = {}; ui.blocker = null; ui.blocks = {}; ui.targeting = null; ui.zoom = null; ui.mull = []; ui.error = ''; }
 
   /* lugar fixo de quem joga: online ou contra o bot; null quando dois dividem o aparelho */
   const solo = () => ui.net ? ui.net.me : ui.bot ? 0 : null;
@@ -7007,7 +7086,7 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
     const n = ui.net;
     if (!state || ui.screen !== 'game' || state.phase !== 'play' || !myTurn()) return;
     const blocking = !state.prompt && E.context(state) === 'block' && state.combat.attacker !== n.me;
-    const msg = { t: 'preview', n: state.logCount, attackers: stagedNow(), blocks: blocking ? blocksNow() : {} };
+    const msg = { t: 'preview', n: state.logCount, attackers: stagedNow(), desafios: desafiosNow(), blocks: blocking ? blocksNow() : {} };
     const text = JSON.stringify(msg);
     if (text === n.sent) return;
     n.sent = text;
@@ -7016,10 +7095,14 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
 
   /* o que o oponente está escolhendo agora, conferido contra a mesa */
   function foePreview() {
-    const out = { attackers: [], blocks: {} }, n = ui.net, m = n && n.foe;
+    const out = { attackers: [], blocks: {}, desafios: {} }, n = ui.net, m = n && n.foe;
     if (!m || !state || state.phase !== 'play' || state.prompt || m.n !== state.logCount || E.whoActs(state) === n.me) return out;
     const theirs = new Set(state.players[1 - n.me].board.map(u => u.uid));
     if (!state.combat) out.attackers = [...new Set(Array.isArray(m.attackers) ? m.attackers : [])].filter(uid => theirs.has(uid)).slice(0, 5);
+    if (!state.combat && m.desafios && typeof m.desafios === 'object') {
+      const meus = new Set(state.players[n.me].board.map(u => u.uid));
+      for (const [k, v] of Object.entries(m.desafios)) if (out.attackers.includes(+k) && meus.has(+v) && !Object.values(out.desafios).includes(+v)) out.desafios[k] = +v;
+    }
     else if (E.context(state) === 'block') for (const [i, uid] of Object.entries(m.blocks || {}))
       if (state.combat.lanes[i] && theirs.has(uid) && !Object.values(out.blocks).includes(uid)) out.blocks[i] = uid;
     return out;
@@ -7784,6 +7867,16 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
   /* atacantes escolhidos mas ainda não confirmados, na ordem em que vão bater */
   const stagedNow = () => state.combat || ui.targeting || state.prompt ? [] : ui.attackers.filter(uid => E.findUnit(state, uid));
 
+  /* Desafiador (Marko) escolhe o inimigo ainda no posicionamento: arrasta-o para a casa em frente.
+     desafiosNow() = {atacante: inimigo} só com o que ainda vale na mesa. */
+  const desafiador = uid => { const u = E.findUnit(state, uid); return !!u && E.hasKw(u, 'desafiador'); };
+  const podeDesafiar = (tgt, src) => { const t = E.findUnit(state, tgt); return !!t && t.owner !== ui.viewer && !t.stun && !t.taunt && E.canBlock(state, tgt, src); };
+  function desafiosNow() {
+    const out = {}, staged = stagedNow();
+    for (const [k, v] of Object.entries(ui.desafios || {})) if (staged.includes(+k) && desafiador(+k) && podeDesafiar(v, +k) && !Object.values(out).includes(v)) out[k] = v;
+    return out;
+  }
+
   function bench(p) {
     if (ui.knownUnits) for (const k of [...ui.knownUnits]) if (/L$/.test(k) && !(state.combat || stagedNow().length || foePreview().attackers.length)) ui.knownUnits.delete(k);
     const inLane = new Set();
@@ -7793,6 +7886,7 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
     const foe = foePreview();
     Object.values(foe.blocks).forEach(uid => inLane.add(uid));
     stagedNow().concat(foe.attackers).forEach(uid => inLane.add(uid));
+    Object.values(desafiosNow()).concat(Object.values(foe.desafios)).forEach(uid => inLane.add(uid));
     const units = state.players[p].board.filter(u => !inLane.has(u.uid));
     let out = units.map(u => unitHTML(u, { cls: unitClass(u) + ((ui.pick || []).includes(u.uid) ? ' escolhida' : ''), order: (ui.targeting && ui.targeting.chain ? ui.targeting.picked.slice(1).indexOf(u.uid) : ui.attackers.indexOf(u.uid)) + 1 })).join('');
     for (let i = units.length; i < 5; i++) out += '<div class="slot"></div>';
@@ -7822,12 +7916,23 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
     }
     const staged = stagedNow();
     if (!c && staged.length) {
-      const lanes = staged.map((uid, i) => `<div class="lane"><div class="slot">${i + 1}º golpe</div>${unitHTML(E.findUnit(state, uid), { lane: 1, cls: 'sel' })}</div>`).join('');
+      const des = desafiosNow();
+      const lanes = staged.map((uid, i) => {
+        const alvo = des[uid] ? E.findUnit(state, des[uid]) : null;
+        const topo = alvo ? unitHTML(alvo, { lane: 1, cls: 'desafiado' })
+          : desafiador(uid) ? `<div class="slot desafio" data-i="${i}"><b>${i + 1}º golpe</b><small>Arraste um inimigo para desafiar</small></div>`
+          : `<div class="slot">${i + 1}º golpe</div>`;
+        return `<div class="lane">${topo}${unitHTML(E.findUnit(state, uid), { lane: 1, cls: 'sel' })}</div>`;
+      }).join('');
       out += `<div class="lanes staged" style="--n:${staged.length}">${lanes}</div>`;
     }
     const coming = foePreview().attackers;
     if (coming.length) {
-      const lanes = coming.map((uid, i) => `<div class="lane">${unitHTML(E.findUnit(state, uid), { lane: 1, cls: 'previa' })}<div class="slot">${i + 1}º golpe</div></div>`).join('');
+      const fdes = foePreview().desafios;
+      const lanes = coming.map((uid, i) => {
+        const alvo = fdes[uid] ? E.findUnit(state, fdes[uid]) : null;
+        return `<div class="lane">${unitHTML(E.findUnit(state, uid), { lane: 1, cls: 'previa' })}${alvo ? unitHTML(alvo, { lane: 1, cls: 'previa desafiado' }) : `<div class="slot">${i + 1}º golpe</div>`}</div>`;
+      }).join('');
       out += `<div class="lanes staged" style="--n:${coming.length}">${lanes}</div>`;
     }
     if (state.stack.length) {
@@ -8973,7 +9078,12 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
       : send({ type: 'play', card: ui.targeting.card, target: d && d.who === 'foe' ? 'foe_alma' : 'alma' }),
     lane: d => { ui.blocks[+d.i] = ui.blocker; ui.blocker = null; },
     block: () => send({ type: 'block', blocks: blocksNow() }),
-    attack: () => send({ type: 'attack', units: ui.attackers.slice() }),
+    attack: () => {
+      const units = ui.attackers.slice(), des = desafiosNow(), challenges = {};
+      /* para cada Desafiador: o inimigo escolhido, ou 0 (não desafia; o jogo não pergunta depois) */
+      for (const uid of units) if (desafiador(uid)) challenges[uid] = des[uid] || 0;
+      send(Object.keys(challenges).length ? { type: 'attack', units, challenges } : { type: 'attack', units });
+    },
     all: () => { ui.attackers = state.players[ui.viewer].board.filter(u => !u.lock && !u.stun && E.power(u) > 0).map(u => u.uid); },
     ok: () => send({ type: 'ok' }),
     foefan: () => { ui.foeOpen = !ui.foeOpen; },
@@ -9006,6 +9116,8 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
     const el = target.closest('.unit[data-uid]');
     if (!el || ui.targeting) return null;
     const u = E.findUnit(state, +el.dataset.uid);
+    if (u && u.owner !== ui.viewer && !state.combat && E.canAttack(state, ui.viewer) && E.context(state) === 'main'
+      && stagedNow().some(src => desafiador(src) && podeDesafiar(u.uid, src))) return { kind: 'desafio', uid: u.uid, el };
     if (!u || u.owner !== ui.viewer || u.stun) return null;
     if (E.context(state) === 'block') {
       if (state.combat.attacker === ui.viewer || Object.values(E.forcedBlocks(state)).includes(u.uid)) return null;
@@ -9031,6 +9143,7 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
     else if (drag.kind === 'deckdel') mark('.catalogo-box');
     else if (drag.kind === 'retract') { mark('.hand'); mark('.bench.mine'); }
     else if (drag.kind === 'attack') mark('.arena');
+    else if (drag.kind === 'desafio') stagedNow().forEach((src, i) => { if (desafiador(src) && podeDesafiar(drag.uid, src)) app.querySelectorAll('.lanes.staged .lane')[i]?.classList.add('drop'); });
     else state.combat.lanes.forEach((lane, i) => {
       if (E.canBlock(state, drag.uid, lane.a) && !E.forcedBlocks(state)[i]) app.querySelectorAll('.lane')[i]?.classList.add('drop');
     });
@@ -9109,6 +9222,17 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
       return;
     }
     const backToBench = y >= mine.getBoundingClientRect().top;
+    if (d.kind === 'desafio') {
+      const staged = stagedNow(), lane = under.closest('.lanes.staged .lane');
+      for (const k of Object.keys(ui.desafios)) if (ui.desafios[k] === d.uid) delete ui.desafios[k];
+      if (!lane) return;
+      const src = staged[Array.prototype.indexOf.call(lane.parentNode.children, lane)];
+      if (!src || !desafiador(src)) return;
+      if (!podeDesafiar(d.uid, src)) { ui.error = 'Esse inimigo não pode ser desafiado.'; return; }
+      ui.desafios[src] = d.uid;
+      ui.landing = [d.uid];
+      return;
+    }
     if (d.kind === 'attack') {
       const grp = (d.group || [d.uid]).filter(uid => !ui.attackers.includes(uid) || uid === d.uid);
       if (grp.length > 1) {
@@ -9223,6 +9347,10 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
   }
   for (const type of ['touchstart', 'touchmove']) app.addEventListener(type, ev => { if (ev.target.closest('.hand')) lift(ev.touches[0].clientX, ev.touches[0].clientY); }, { passive: true });
   for (const type of ['touchend', 'touchcancel']) app.addEventListener(type, () => lift(null), { passive: true });
+  /* o "passar por cima" das cartas da mão vale só para o mouse: no toque, o :hover fica preso
+     depois do toque e a carta ficava erguida tapando a mesa (html.rato liga o :hover no CSS) */
+  const rato = ev => document.documentElement.classList.toggle('rato', ev.pointerType === 'mouse');
+  for (const type of ['pointerdown', 'pointermove']) document.addEventListener(type, rato, { passive: true, capture: true });
 
   app.addEventListener('click', ev => {
     /* carta ampliada: tocar em área vazia fecha */
