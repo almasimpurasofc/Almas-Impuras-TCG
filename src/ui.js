@@ -92,7 +92,8 @@
     window.Fx.hasMusic() ? btn('music', `Música: ${window.Fx.musicOff() ? 'desligada' : 'ligada'}`, `aria-pressed="${!window.Fx.musicOff()}"`) : ''}${btn('talk', `Diálogos: ${window.Talk.off() ? 'desligados' : 'ligados'}`, `aria-pressed="${!window.Talk.off()}"`)}`;
   let lastError = null;
 
-  function clearSelection() { ui.pick = []; ui.attackers = []; ui.desafios = {}; ui.blocker = null; ui.blocks = {}; ui.targeting = null; ui.zoom = null; ui.mull = []; ui.error = ''; }
+  /* a carta ampliada continua aberta quando a vez passa ou algo acontece (só fecha tocando fora ou saindo da mesa) */
+  function clearSelection() { ui.pick = []; ui.attackers = []; ui.desafios = {}; ui.blocker = null; ui.blocks = {}; ui.targeting = null; ui.askPick = null; ui.mull = []; ui.error = ''; if (!state || ui.screen !== 'game') ui.zoom = null; }
 
   /* lugar fixo de quem joga: online ou contra o bot; null quando dois dividem o aparelho */
   const solo = () => ui.net ? ui.net.me : ui.bot ? 0 : null;
@@ -759,6 +760,7 @@
   /* notas de atualização (a mais nova primeiro); o ponto dourado some depois de lidas */
   const NOTAS = [
     ['Alpha 0.1.4', [
+      ['Cartas na mesa', ['A carta ampliada continua aberta quando a vez passa ou algo acontece na mesa; ela só fecha quando você toca fora dela.', 'Segure o dedo (ou o botão do mouse) numa unidade em campo para ampliá-la, mesmo enquanto escolhe atacantes ou bloqueios.', 'Efeitos com alvo (como Amalia, Filipe, Timur e Faelin): a carta que vai agir se ergue para você ver, e o alvo escolhido fica marcado com a carta no centro, como uma magia, até você tocar em Confirmar alvo. Tocar em outro troca o alvo.', 'Subida de nível: antes de virar, a carta aparece presa em correntes com um cadeado, que estouram quando ela se liberta, com som de correntes esticando, partindo e elos caindo no chão (no Marko, os elos voltam a cair quando ele sobe).']],
       ['Músicas', ['Novos temas de batalha: Tema do Timur, Tema de Kairos e Tema de Kanzai.', 'O menu agora tem a sua própria lista de músicas: começa numa faixa sorteada e você escolhe pelo tocador.', 'O tocador mostra a lista de onde você está (menu ou partida). Antes, na tela inicial, ele mostrava as músicas da partida e parecia tocar sem emitir som.', 'Windows: mexer na barra de tempo da música não volta mais ao início.', 'A música do menu continua tocando durante o carregamento e a abertura da partida; a música da arena começa só ao entrar na mesa.']],
       ['Sons e dados', ['Efeitos sonoros novos: dado, embaralhar, início de rodada, decisão, jogada inválida, dano na Alma, cura, trovão, choque, terremoto, flecha, fusão, subida de nível e vitória.', 'Equipar (Espada, Machado) tem som próprio.', 'Os dados agora são arremessados de verdade: quicam cada vez mais baixo, perdem o giro a cada batida, balançam antes de parar e o vencedor ganha um anel de luz.']],
       ['Mão', ['Mudou de ideia? Arraste a carta de volta para cima das outras na mão e ela não é jogada (vale com a mão aberta ou fechada).', 'A sua mão e a do oponente agora deslizam suavemente ao abrir e ao fechar, em vez de pularem para o centro.']],
@@ -1066,6 +1068,9 @@
 
   /* escolha pedida por um efeito (Timur, Carlos, Filipe): feita tocando no campo */
   const asking = () => state && state.prompt && state.prompt.type === 'target' && myTurn() ? state.prompt : null;
+  /* alvo marcado do efeito pedido agora (null se ainda não escolheu ou se o pedido mudou) */
+  const askKey = a => a ? a.kind + ':' + a.source + ':' + state.logCount : '';
+  const askChoice = () => { const a = asking(); return a && ui.askPick && ui.askPick.key === askKey(a) && a.targets.includes(ui.askPick.choice) ? ui.askPick.choice : null; };
   /* bloqueios marcados na tela, incluindo os obrigatórios (Carlos Martel) */
   const blocksNow = () => {
     const forced = E.forcedBlocks(state), out = {};
@@ -1082,7 +1087,7 @@
     /* olhando o campo durante uma reação: mostra quem corre perigo e quem pode proteger */
     if (state.prompt && ui.peek) return state.prompt.target === u.uid ? 'ameacado' : state.prompt.other === u.uid ? 'protetor' : '';
     const ask = asking();
-    if (ask) return ask.targets.includes(u.uid) ? 'target' : '';
+    if (ask) return (ask.source === u.uid ? 'efeito-fonte ' : '') + (askChoice() === u.uid ? 'alvo escolhido' : ask.targets.includes(u.uid) ? 'target' : '');
     if (ui.targeting) {
       if (ui.targeting.picked.includes(u.uid)) return 'sel';
       const full = ui.targeting.chain && ui.targeting.picked.length >= 4;
@@ -1105,7 +1110,7 @@
     const targetAlma = pick && pick.targets.includes(mine ? 'alma' : 'foe_alma');
     const cracks = Math.min(6, Math.ceil((E.RULES.alma - Math.max(0, pl.alma)) / 3.4));
     const orb = `<i class="orb" aria-hidden="true">${CRACKS.replace('data-n="0"', 'data-n="' + cracks + '"')}</i><span><small>Alma</small> <b>${pl.alma}</b></span>`;
-    const alma = targetAlma ? btn('almatarget', orb, `class="alma ${side} target" data-who="${mine ? 'me' : 'foe'}"`) : `<span class="alma ${side}">${orb}</span>`;
+    const alma = targetAlma ? btn('almatarget', orb, `class="alma ${side} target ${askChoice() === (mine ? 'alma' : 'foe_alma') ? 'escolhido' : ''}" data-who="${mine ? 'me' : 'foe'}"`) : `<span class="alma ${side}">${orb}</span>`;
     return `<div class="hud ${mine ? 'mine' : ''}">${alma}
       <div class="hinfo"><span class="who">${esc(pl.name)}</span></div>
       <span class="deckpile" aria-label="Baralho: ${pl.deck.length} cartas"><span class="back" style="background-image:url(${IMG_BACK})"></span>${pl.deck.length > 1 ? `<i class="sob s1" style="background-image:url(${IMG_BACK})"></i>` : ''}${pl.deck.length > 6 ? `<i class="sob s2" style="background-image:url(${IMG_BACK})"></i>` : ''}${pl.deck.length > 14 ? `<i class="sob s3" style="background-image:url(${IMG_BACK})"></i>` : ''}<b>${pl.deck.length}</b></span></div>`;
@@ -1194,6 +1199,13 @@
       }).join('');
       out += `<div class="lanes staged" style="--n:${coming.length}">${lanes}</div>`;
     }
+    /* efeito de unidade esperando alvo: a carta fica no centro, como uma magia, até confirmar */
+    const pedido = asking(), escolha = askChoice(), fonte = pedido && E.findUnit(state, pedido.source);
+    if (fonte && escolha !== null && !state.stack.length) {
+      const alvoU = typeof escolha === 'number' ? E.findUnit(state, escolha) : null;
+      const alvoNome = alvoU ? C[alvoU.id].short : escolha === 'alma' ? 'sua Alma' : 'Alma inimiga';
+      out += `<div class="centro efeito" aria-live="polite"><div class="feiticos">${btn('zoomid', `<img src="${IMG_ART[fonte.id] || IMG_FULL[fonte.id]}" alt="" draggable="false">`, `class="feitico meu prox" data-id="${fonte.id}" aria-label="Ler ${esc(C[fonte.id].name)}"`)}</div><div class="stackcap">${esc(C[fonte.id].short)} em ${esc(alvoNome)}</div></div>`;
+    }
     if (state.stack.length) {
       const next = state.stack[state.stack.length - 1];
       const chips = state.stack.slice().reverse().map((it, i) => {
@@ -1267,7 +1279,8 @@
         faelin: 'Faelin: toque numa unidade ou numa Alma para causar 1 de dano.',
         desafio: 'Desafiador: toque no inimigo que será obrigado a bloqueá-lo.'
       }[ask.kind];
-      if (ask.optional) buttons = btn('answer', 'Não usar', 'data-c="skip"');
+      if (askChoice() !== null) { hint = 'Confira o alvo e confirme (toque em outro para trocar).'; buttons = btn('askok', 'Confirmar alvo', 'class="main"'); }
+      if (ask.optional) buttons += btn('answer', 'Não usar', 'data-c="skip"');
     } else if (state.prompt) {
       hint = '';
       if (ui.peek) {
@@ -2030,7 +2043,6 @@
     cancelDrag();
     const frames = pending();
     if (frames.length) {
-      ui.zoom = null;
       playback(frames);
       return;
     }
@@ -2142,7 +2154,8 @@
     if (!myTurn()) { ui.zoom = { id: u.id, uid, from: 'board' }; return; }
     if (state.prompt) {
       const ask = asking();
-      if (ask && ask.targets.includes(uid)) send({ type: 'answer', choice: uid });
+      /* o alvo do efeito fica marcado, com a carta no centro, até confirmar (tocar de novo desmarca) */
+      if (ask && ask.targets.includes(uid)) { ui.askPick = askKey(ask) && ui.askPick && ui.askPick.key === askKey(ask) && ui.askPick.choice === uid ? null : { key: askKey(ask), choice: uid }; return; }
       else if (!ask && ui.peek) ui.zoom = { id: u.id, uid, from: 'board' };
       return;
     }
@@ -2284,7 +2297,7 @@
       state = saved.state; ui.rec = saved.rec || null; ui.seen = saved.seen || [0, 0]; ui.bot = saved.bot ? { level: window.Bot.levelKey(saved.bot.level) } : null; ui.botTries = {};
       clearSelection(); ui.introKey = state.seed; ui.intro = null; ui.screen = 'game'; ui.viewer = ui.bot ? 0 : E.whoActs(state); ui.covered = ui.hide && !ui.bot;
     },
-    home: () => { clearTimeout(ui.introT); ui.intro = null; leaveNet(); ui.screen = 'home'; ui.quit = false; clearSelection(); },
+    home: () => { clearTimeout(ui.introT); ui.intro = null; leaveNet(); ui.screen = 'home'; ui.quit = false; ui.zoom = null; clearSelection(); },
     quit: () => { ui.quit = true; ui.settings = false; },
     stay: () => { ui.quit = false; },
     enter: () => { ui.splash = false; enableTilt(); if (!document.fullscreenElement && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => {}), () => {}); },
@@ -2374,7 +2387,8 @@
     },
     unit: d => tapUnit(+d.uid),
     info: d => { const u = E.findUnit(state, +d.uid); ui.zoom = { id: u.id, uid: u.uid, from: 'board' }; },
-    almatarget: d => asking() ? send({ type: 'answer', choice: d && d.who === 'foe' ? 'foe_alma' : 'alma' })
+    askok: () => { const a = asking(), c = askChoice(); if (a && c !== null) { ui.askPick = null; send({ type: 'answer', choice: c }); } },
+    almatarget: d => asking() ? (ui.askPick = { key: askKey(asking()), choice: d && d.who === 'foe' ? 'foe_alma' : 'alma' }, null)
       : send({ type: 'play', card: ui.targeting.card, target: d && d.who === 'foe' ? 'foe_alma' : 'alma' }),
     lane: d => { ui.blocks[+d.i] = ui.blocker; ui.blocker = null; },
     block: () => send({ type: 'block', blocks: blocksNow() }),
@@ -2697,6 +2711,25 @@
      depois do toque e a carta ficava erguida tapando a mesa (html.rato liga o :hover no CSS) */
   const rato = ev => document.documentElement.classList.toggle('rato', ev.pointerType === 'mouse');
   for (const type of ['pointerdown', 'pointermove']) document.addEventListener(type, rato, { passive: true, capture: true });
+
+  /* segurar o dedo (ou o botão do mouse) numa unidade em campo amplia a carta, mesmo quando o toque escolhe atacantes ou bloqueios */
+  let segura = null;
+  app.addEventListener('pointerdown', ev => {
+    const el = ev.target.closest && ev.target.closest('.unit[data-uid]');
+    clearTimeout(segura && segura.t); segura = null;
+    if (!el || !state || ui.screen !== 'game') return;
+    const uid = +el.dataset.uid, x = ev.clientX, y = ev.clientY;
+    segura = { x, y, t: setTimeout(() => {
+      const u = E.findUnit(state, uid);
+      segura = null;
+      if (!u || drag && drag.ghost) return;
+      cancelDrag();
+      swallow = true; setTimeout(() => { swallow = false; }, 700);
+      ui.zoom = { id: u.id, uid, from: 'board' }; render();
+    }, 480) };
+  }, true);
+  const solta = ev => { if (segura && (ev.type !== 'pointermove' || Math.hypot(ev.clientX - segura.x, ev.clientY - segura.y) > 10)) { clearTimeout(segura.t); segura = null; } };
+  for (const ty of ['pointerup', 'pointercancel', 'pointermove']) app.addEventListener(ty, solta, true);
 
   app.addEventListener('click', ev => {
     /* carta ampliada: tocar em área vazia fecha */

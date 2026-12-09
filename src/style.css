@@ -2433,3 +2433,21 @@ body.tapete-dividido #tapete .divisa{display:block;position:absolute;left:0;righ
 .tp-inimigo{display:flex;align-items:center;gap:10px;margin-right:auto;text-align:left}
 .tp-inimigo small{display:block;color:var(--muted);font-size:12px}
 @media (max-height:520px){.tp-inimigo small{display:none}}
+/* ---- efeito de unidade com alvo: a carta que age se ergue; o alvo escolhido fica marcado até confirmar ---- */
+.mesa .unit.efeito-fonte{z-index:6;transform:translateY(calc(var(--uh) * -.22)) scale(1.14);transition:transform .25s cubic-bezier(.3,.7,.4,1);box-shadow:0 0 0 2px #ffe3a0,0 14px 22px #000c}
+.mesa .lane>.unit.efeito-fonte{transform:translateY(calc(var(--lh) * -.12)) scale(1.08)}
+.unit.alvo.escolhido,.alma.escolhido .orb{outline:3px solid #ff5a4a;outline-offset:2px;box-shadow:0 0 0 1px #1a0408,0 0 16px #ff5a4acc}
+.centro.efeito .feitico{width:calc(var(--uh) * .9);height:calc(var(--uh) * .9);animation:efeito-centro .3s cubic-bezier(.3,.8,.4,1.2) both}
+@keyframes efeito-centro{from{transform:scale(.4);opacity:0}}
+
+/* ---- subida de nível: correntes e cadeado se partindo antes da carta virar ---- */
+.libertacao .lib-stage{position:relative}
+.lib-card{position:absolute;inset:0;width:100%;height:100%;border-radius:12px;box-shadow:0 0 0 2px #1a0408,0 14px 30px #000c}
+.corrente{position:absolute;left:50%;top:50%;width:150%;height:9%;display:flex;translate:-50% -50%;filter:drop-shadow(0 3px 3px #000c)}
+.corrente.c1{rotate:38deg}.corrente.c2{rotate:-38deg}
+.corrente .elo{flex:1;display:block;height:100%}
+.corrente .elo svg{width:100%;height:100%;overflow:visible}
+.cadeado{position:absolute;left:50%;top:50%;width:26%;transform:translate(-50%,-50%);filter:drop-shadow(0 4px 6px #000)}
+.cadeado svg{width:100%;height:auto;display:block}
+.lib-flash{position:absolute;left:50%;top:50%;width:70%;aspect-ratio:1;margin:-35% 0 0 -35%;border-radius:50%;background:radial-gradient(circle,#fffbe8,#ffd36acc 30%,transparent 70%);opacity:0;pointer-events:none}
+.levelup.libertacao{animation:lv-fade 2.2s ease both}
