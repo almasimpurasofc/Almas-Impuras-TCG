@@ -20,7 +20,8 @@ Efeitos sonoros em `assets/sfx/n_*.mp3` (domínio público, CC0 1.0):
 - dleigh, "arrow hitting target.wav" (`n_flecha`, flecha): https://freesound.org/s/321129/
 - spookymodem, "Magic Smite.wav" (`n_fusao`, fusão): https://freesound.org/s/249819/
 - EpicSoundEffects, "ESE - WHOOSH - EPIC - Level Up.wav" (`n_nivel`, subida de nível): https://freesound.org/s/475889/
-- FunWithSound, "Success Fanfare Trumpets.mp3" (`n_vitoria`, vitória): https://freesound.org/s/456966/
+- Qvantor, "Victory Fanfare" (`n_vitoria`, vitória): https://freesound.org/s/878608/
+- Marcker, "Verdict" (`n_derrota`, derrota; trecho inicial): https://freesound.org/s/769920/
 - Qat, "unsheath_sword.wav" (`n_equipar`, equipar): https://freesound.org/s/107589/
 
 Cortados, misturados e com volume igualado para o jogo.

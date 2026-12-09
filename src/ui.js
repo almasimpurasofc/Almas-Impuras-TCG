@@ -761,14 +761,14 @@
   const NOTAS = [
     ['Alpha 0.1.4', [
       ['Cartas na mesa', ['A carta ampliada continua aberta quando a vez passa ou algo acontece na mesa; ela só fecha quando você toca fora dela.', 'Segure o dedo (ou o botão do mouse) numa unidade em campo para ampliá-la, mesmo enquanto escolhe atacantes ou bloqueios.', 'Efeitos com alvo (como Amalia, Filipe, Timur e Faelin): a carta que vai agir se ergue para você ver, e o alvo escolhido fica marcado com a carta no centro, como uma magia, até você tocar em Confirmar alvo. Tocar em outro troca o alvo.']],
-      ['Músicas', ['Novos temas de batalha: Tema do Timur, Tema de Kairos e Tema de Kanzai.', 'O menu agora tem a sua própria lista de músicas: começa numa faixa sorteada e você escolhe pelo tocador.', 'O tocador mostra a lista de onde você está (menu ou partida). Antes, na tela inicial, ele mostrava as músicas da partida e parecia tocar sem emitir som.', 'Windows: mexer na barra de tempo da música não volta mais ao início.', 'A música do menu continua tocando durante o carregamento e a abertura da partida; a música da arena começa só ao entrar na mesa.']],
+      ['Músicas', ['Novos temas de batalha: Tema do Timur, Tema de Kairos e Tema de Kanzai.', 'O menu agora tem a sua própria lista de músicas: começa numa faixa sorteada e você escolhe pelo tocador.', 'O tocador mostra a lista de onde você está (menu ou partida). Antes, na tela inicial, ele mostrava as músicas da partida e parecia tocar sem emitir som.', 'Windows: mexer na barra de tempo da música não volta mais ao início.', 'A música do menu continua tocando durante o carregamento e a abertura da partida; a música da arena começa só ao entrar na mesa.', 'Músicas novas de vitória (fanfarra de trompetes e tímpanos) e de derrota (orquestra fúnebre com sino); a música da arena abaixa enquanto elas tocam.']],
       ['Sons e dados', ['Efeitos sonoros novos: dado, embaralhar, início de rodada, decisão, jogada inválida, dano na Alma, cura, trovão, choque, terremoto, flecha, fusão, subida de nível e vitória.', 'Equipar (Espada, Machado) tem som próprio.', 'Os dados agora são arremessados de verdade: quicam cada vez mais baixo, perdem o giro a cada batida, balançam antes de parar e o vencedor ganha um anel de luz.']],
       ['Mão', ['Mudou de ideia? Arraste a carta de volta para cima das outras na mão e ela não é jogada (vale com a mão aberta ou fechada).', 'A sua mão e a do oponente agora deslizam suavemente ao abrir e ao fechar, em vez de pularem para o centro.']],
       ['Bots', ['Lendário, Divino e Profano agora pensam com uma árvore de jogadas (MCTS): imaginam as respostas do oponente várias jogadas à frente, em muitos futuros possíveis.', 'Os bots não usam mais cartas de ajuda (como Ritmo Acelerado) em unidades suas, nem munições e a flecha do Faelin nas próprias unidades.', 'Os bots preveem truques no meio do combate (como Ritmo Acelerado) antes de decidir bloquear.', 'Com o seu campo vazio, o bot ataca com todas as unidades.']],
       ['Combate', ['Recolher como no LoR: arrastando uma unidade, passe por cima de outras aliadas para juntá-las; todas vão juntas ao ataque ou de volta ao banco.', 'Marko: escolha quem desafiar arrastando o inimigo para a casa em frente a ele, ainda no posicionamento do ataque (online, o oponente vê na hora).', 'Bloquear agora é só arrastando, como no LoR: tocar numa unidade durante o bloqueio amplia a carta.', 'Marko: nova animação de subida de nível, com as correntes se enrolando nele e ele quebrando uma e depois a outra, com sons novos.', 'Marko: animações dele queimando uma runa de mana do oponente a cada rodada e destruindo para sempre a reserva de mana (a reserva fica em brasa).']],
       ['Magias', ['As magias agora saem do centro da mesa: o círculo com a arte da carta aparece e lança o efeito no alvo.', 'Munições saem desse círculo; com Baldric em campo, ele mesmo dispara a munição contra o alvo.', 'Poções, Criar Munição, Comprar Equipamento e Escudo Rochoso também ganharam animações próprias.']],
       ['Tapetes de Duelo (teste)', ['Novo: escolha um tapete de duelo para a mesa, com a arte de uma carta ao fundo (Jogar › Tapete de duelo, ou Opções › Vídeo › Mesa).', '15 tapetes, mais a Mesa clássica e o Aleatório (um diferente a cada partida).', 'Ver tapete inimigo: online, a mesa se divide ao meio, com o seu tapete embaixo e o do oponente em cima (enquadrados para mostrar o rosto de cada arte). Tapetes iguais não dividem a mesa. Liga e desliga na escolha do tapete ou em Opções › Vídeo › Mesa.', 'É uma opção em teste: pode mudar nas próximas versões.']],
-      ['Cartas', ['Nova carta de Garia: Bárbaros do Deserto (1 de mana, 2/1, Fúria).', 'Fúria mudou: a unidade recebe +1/+1 enquanto ataca. No fim do combate o bônus some sem matar a unidade.', 'Bênção de Lúmen foi tirada do jogo (decks salvos com ela perdem a carta).', 'Soldados de Valandur com arte nova.', 'Carlos Martel: obrigar um inimigo a bloqueá-lo agora é opcional (dá para escolher Não usar), e a carta tem arte nova.', 'Artes de fundo em alta resolução para várias cartas (abertura e tela inicial).']],
+      ['Cartas', ['Nova carta de Garia: Bárbaros do Deserto (1 de mana, 2/1, Fúria).', 'Fúria mudou: a unidade recebe +1/+1 enquanto ataca. No fim do combate o bônus some sem matar a unidade.', 'Bênção de Lúmen foi tirada do jogo (decks salvos com ela perdem a carta).', 'Soldados de Valandur com arte nova.', 'Carlos Martel: obrigar um inimigo a bloqueá-lo agora é opcional (dá para escolher Não usar), e a carta tem arte nova.', 'Fúria: o ícone fica sempre na carta; as chamas aparecem só enquanto a unidade ataca.', 'Unidade obrigada a bloquear (Carlos Martel ou desafio do Marko) ganha uma mira vermelha no canto.', 'Machado do Colosso e Espadas Luminosas agora aparecem como ícones na unidade equipada.', 'Artes de fundo em alta resolução para várias cartas (abertura e tela inicial).']],
       ['Desempenho', ['Arrastar cartas e unidades no celular ficou muito mais leve: animações que redesenhavam a mesa inteira a cada quadro foram corrigidas.', 'Todas as animações contínuas (brilhos, auras das palavras-chave, ficha de ataque, botão de ação, relógio) foram refeitas para não redesenhar a mesa: menos uso do processador e da bateria.', 'Enquanto o bot pensa, a tela não trava.']],
       ['Correções', ['PC: a tela não mostra mais barras de rolagem quando treme ao acertar a Alma.', 'Windows: a resolução 1920 × 1080 (Full HD) aparece na lista, mesmo com a escala do Windows em 125% ou 150%.', 'Celular: agora dá para arrastar o inimigo até a casa de desafio do Marko.', 'Equipamentos (Espada e Escudo do Timur) aparecem como ícones pequenos no canto da carta, sem cobrir a arte.', 'Mão: ao abrir a mão no celular, a carta não fica mais erguida tapando a mesa.', 'Montagem: o X tira uma cópia da carta; o botão "i" do catálogo foi removido.', 'Poções (região Neutra) entram em qualquer deck, mesmo com duas regiões.']]
     ]],
@@ -1020,10 +1020,9 @@
   };
   function keywordsOf(u) {
     const all = (C[u.id].keywords || []).concat(u.extra || [], u.tf ? ['atropelar'] : [], ...(u.equip || []).map(id => C[id].grants || []));
-    /* Fúria só aparece enquanto está ativa */
-    const list = Object.keys(KEYWORDS).filter(k => k !== 'barreira' && k !== 'furia' && all.includes(k) && !(k === 'escudo_feitico' && u.shieldGone));
+    /* o ícone da Fúria fica sempre à mostra; as chamas (aura) só enquanto ataca: ver auraOf */
+    const list = Object.keys(KEYWORDS).filter(k => k !== 'barreira' && all.includes(k) && !(k === 'escudo_feitico' && u.shieldGone));
     if (u.barrier) list.unshift('barreira');
-    if (u.fury) list.push('furia');
     return list;
   }
   const keywordIcon = (k, u) => `<span class="kw ${k}" title="${KEYWORDS[k][0]}"><svg viewBox="0 0 24 24" aria-hidden="true">${KEYWORDS[k][1]}</svg>${k === 'barreira' ? `<b>${u.barrier}</b>` : ''}</span>`;
@@ -1043,26 +1042,34 @@
   }
   const EQ_SVG = {
     espada: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.5 2 21 3.5 12.6 12l1.6 1.6-1.4 1.4-1.3-1.3-3 3 .9 2.5-1.4 1.4-1.9-2.5L3.9 20l-1-1 1.9-2.1-2.5-1.9 1.4-1.4 2.5.9 3-3L7.9 10.2 9.3 8.8l1.6 1.6z"/></svg>',
-    escudo: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2 20 5v6c0 5-3.4 9.3-8 11-4.6-1.7-8-6-8-11V5zm0 2.2L6 6.4V11c0 3.9 2.5 7.3 6 8.8z"/></svg>'
+    escudo: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2 20 5v6c0 5-3.4 9.3-8 11-4.6-1.7-8-6-8-11V5zm0 2.2L6 6.4V11c0 3.9 2.5 7.3 6 8.8z"/></svg>',
+    /* machado: cabo na diagonal e lâmina larga em meia-lua */
+    machado: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3.2 19.4 13.6 9l1.4 1.4L4.6 20.8z"/><path fill="currentColor" d="M12.3 4.6c2.6-2.3 6.5-2.4 8.9-.3.3 3.2-.9 6.3-3.6 8.4l-1.9-1.9c1-1.3 1.3-2.8 1-4.1-1.3-.4-2.8-.1-4 .9z"/></svg>',
+    /* Espadas Luminosas: duas lâminas cruzadas */
+    espadas: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 3h3.2l8 8-1.6 1.6-8-8zM21 3h-3.2l-8 8 1.6 1.6 8-8zM7.4 15.2l1.4 1.4-2.3 2.3.9.9-1.4 1.4-3-3 1.4-1.4.9.9zM16.6 15.2l2.1 2.5.9-.9 1.4 1.4-3 3-1.4-1.4.9-.9-2.3-2.3z"/></svg>'
   };
+  /* mira com corrente: obrigado a bloquear */
+  EQ_SVG.obrigado = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zm0 2.4a7.6 7.6 0 1 0 0 15.2 7.6 7.6 0 0 0 0-15.2zM11 1h2v5h-2zM11 18h2v5h-2zM1 11h5v2H1zM18 11h5v2h-5z"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>';
+  const auraOf = u => keywordsOf(u).filter(k => k !== 'furia' || u.fury);
   function unitHTML(u, opts) {
     const d = C[u.id], p = E.power(u), h = E.health(u);
     const pc = p > d.power ? 'up' : p < d.power ? 'down' : '';
     const hc = u.damage > 0 ? 'down' : E.maxHealth(u) > d.health ? 'up' : '';
     const tags = [];
     if (u.stun) tags.push('<span class="stun" title="Paralisado">Paral.</span>');
-    if (u.taunt && state.players.some(p => p.board.some(x => x.uid === u.taunt))) tags.push('<span title="Obrigado a bloquear Carlos Martel">Obrig.</span>');
     /* equipamentos: ícones pequenos no canto (texto cobria a arte nas cartas pequenas) */
     const eqs = [];
-    if (hasEquip(u, 'espada')) eqs.push(`<i class="eq" title="Espada da Honra${u.honor ? ' +' + u.honor : ''}">${EQ_SVG.espada}${u.honor ? `<b>+${u.honor}</b>` : ''}</i>`);
-    if (hasEquip(u, 'escudo')) eqs.push(`<i class="eq" title="Escudo da Ignorância">${EQ_SVG.escudo}</i>`);
+    /* obrigado a bloquear (Carlos Martel, desafio do Marko): ícone vermelho de mira no canto */
+    const quem = u.taunt && state.players.map(p => p.board.find(x => x.uid === u.taunt)).find(Boolean);
+    if (quem) eqs.push(`<i class="eq obrigado" title="Obrigado a bloquear ${C[quem.id].name}">${EQ_SVG.obrigado}</i>`);
+    for (const id of new Set(u.equip || [])) if (EQ_SVG[id]) eqs.push(`<i class="eq eq-${id}" title="${C[id].name}${id === 'espada' && u.honor ? ' +' + u.honor : ''}">${EQ_SVG[id]}${id === 'espada' && u.honor ? `<b>+${u.honor}</b>` : ''}</i>`);
     if (u.lock) tags.push(`<span>Incap. ${u.lock.n || u.lock.next}</span>`);
     if (opts.order) tags.push(`<span>${opts.order}º</span>`);
     const kws = keywordsOf(u);
     const fresh = !(ui.knownUnits || (ui.knownUnits = new Set())).has(u.uid + (opts.lane ? 'L' : ''));
     ui.knownUnits.add(u.uid + (opts.lane ? 'L' : ''));
     return `<div class="unit ${fresh ? 'novo' : ''} ${elClass(u.id)} ${opts.cls || ''} ${u.stun ? 'paralisado' : ''} ${kws.map(k => 'kw-' + k).join(' ')}" data-kws="${kws.join(' ')}" data-act="unit" data-uid="${u.uid}" tabindex="0" role="button" aria-label="${esc(d.short)}, ataque ${p}, vida ${h}${kws.map(k => ', ' + KEYWORDS[k][0]).join('')}">
-      <img src="${IMG_ART[skinOf(u)]}" alt="">${kws.map(k => `<span class="aura a-${k}" aria-hidden="true"><i></i></span>`).join('')}${u.stun ? BOLTS : ''}<div class="kws">${kws.map(k => keywordIcon(k, u)).join('')}</div><div class="tag">${tags.join('')}</div>${/(^|\s)alvo(\s|$)/.test(opts.cls || '') ? '<span class="mira" aria-hidden="true"></span>' : ''}${eqs.length ? `<span class="eqs">${eqs.join('')}</span>` : ''}
+      <img src="${IMG_ART[skinOf(u)]}" alt="">${auraOf(u).map(k => `<span class="aura a-${k}" aria-hidden="true"><i></i></span>`).join('')}${u.stun ? BOLTS : ''}<div class="kws">${kws.map(k => keywordIcon(k, u)).join('')}</div><div class="tag">${tags.join('')}</div>${/(^|\s)alvo(\s|$)/.test(opts.cls || '') ? '<span class="mira" aria-hidden="true"></span>' : ''}${eqs.length ? `<span class="eqs">${eqs.join('')}</span>` : ''}
       ${lvlBadge(u)}<div class="stat p ${pc}">${p}</div><div class="stat h ${hc}">${Math.max(0, h)}</div></div>`;
   }
 
@@ -1745,6 +1752,8 @@
       ${sim(`<span class="carta-demo brilha"><img src="${IMG_BACK}" alt=""></span>`, 'Contorno brilhante', 'A carta da mão pode ser jogada agora. A cor é a do elemento dela.')}
       ${sim(`${lvl(0.34)}${lvl(1)}`, 'Seta de nível', 'Nos campeões: enche de dourado conforme se aproximam de subir de nível e brilha quando estão prontos.')}
       ${sim(`<span class="feitico-demo"><img src="${IMG_BACK}" alt=""><b>1</b></span>`, 'Magia na linha central', 'Magias lançadas ficam no centro, na ordem em que vão resolver. A do oponente aparece de costas até ele confirmar.')}
+      ${sim(`<span class="eqs demo"><i class="eq">${EQ_SVG.machado}</i><i class="eq">${EQ_SVG.espada}</i></span>`, 'Equipamentos', 'Ícones dourados no canto de cima da unidade: cada equipamento que ela carrega (Machado, Espadas Luminosas, Espada, Escudo).')}
+      ${sim(`<span class="eqs demo"><i class="eq obrigado">${EQ_SVG.obrigado}</i></span>`, 'Obrigado a bloquear', 'Mira vermelha no canto: a unidade foi escolhida por Carlos Martel (ou desafiada pelo Marko) e terá de bloqueá-lo.')}
       ${sim('<span class="stat-demo"><b>3</b><b>2</b></span>', 'Ataque e vida', 'Na base da carta: ataque à esquerda, vida à direita. Verde = acima do normal, vermelho = ferido.')}
       ${sim(icon('hist'), 'Cartas jogadas', 'Botão no alto: mostra as cartas jogadas por rodada (azul = suas, vermelho = do oponente).')}
       </div>`;

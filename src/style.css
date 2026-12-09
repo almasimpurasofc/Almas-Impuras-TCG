@@ -155,6 +155,8 @@ div.banner{position:fixed;left:16px;right:16px;top:calc(8px + env(safe-area-inse
 .eqs .eq{display:flex;align-items:center;justify-content:center;position:relative;width:15px;height:15px;border-radius:50%;
   background:radial-gradient(circle at 35% 30%,#f6dc93,#b8862e 70%,#6b4510);color:#2a1406;box-shadow:0 0 0 1px #2a1406,0 1px 3px #000c}
 .eqs .eq svg{width:70%;height:70%}
+.eqs .eq.obrigado{background:radial-gradient(circle at 35% 30%,#ff9a8a,#c4150a 65%,#5a0606);color:#fff3e6;box-shadow:0 0 0 1px #2a0406,0 0 6px #ff3b2acc}
+.eqs.demo{display:inline-flex;gap:4px}.eqs.demo .eq{width:26px;height:26px}
 .eqs .eq b{position:absolute;left:-7px;bottom:-4px;font-size:8px;line-height:1;padding:1px 2px;border-radius:3px;background:#2a1406;color:#f6dc93}
 .mesa .unit .eqs .eq{width:clamp(13px,calc(var(--uh,80px) * .17),26px);height:clamp(13px,calc(var(--uh,80px) * .17),26px)}
 .region{margin-top:12px;color:var(--gold)}

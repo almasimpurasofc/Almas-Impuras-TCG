@@ -165,8 +165,8 @@
     snap: t => { if (files.n_quebra) { file(t, 'n_quebra', 0.9); return; } tone(t, 1800, 0.18, { to: 400, type: 'square', vol: 0.08 }); hiss(t, 0.3, 3000, { to: 800, vol: 0.15 }); },
     burn: t => { if (files.n_queima) { file(t, 'n_queima', 0.8); return; } hiss(t, 0.6, 600, { to: 2400, vol: 0.18 }); },
     burnbig: t => { if (files.n_queima2) { file(t, 'n_queima2', 0.85); return; } hiss(t, 1.1, 400, { to: 3000, vol: 0.22 }); tone(t, 90, 0.8, { to: 40, vol: 0.25 }); },
-    win: t => files.n_vitoria ? file(t, 'n_vitoria', 0.8) : chord(t, [523, 659, 784, 1047], 0.15, 0.6, { type: 'triangle', vol: 0.14 }),
-    lose: t => chord(t, [392, 330, 262, 196], 0.2, 0.6, { type: 'triangle', vol: 0.12 })
+    win: t => (abafa(5500), files.n_vitoria) ? file(t, 'n_vitoria', 0.85) : chord(t, [523, 659, 784, 1047], 0.15, 0.6, { type: 'triangle', vol: 0.14 }),
+    lose: t => (abafa(8000), files.n_derrota) ? file(t, 'n_derrota', 0.85) : chord(t, [392, 330, 262, 196], 0.2, 0.6, { type: 'triangle', vol: 0.12 })
   };
 
   /* volumes 0..1 escolhidos nas Opções */
@@ -267,6 +267,18 @@
     /* chamar de novo com a música já tocando não faz nada */
     const p = player.play();
     if (p) p.catch(() => {});
+  }
+  /* abaixa a música enquanto toca a de vitória/derrota e depois volta aos poucos */
+  let abafada = null;
+  function abafa(ms) {
+    if (!player) return;
+    clearInterval(abafada && abafada.iv); clearTimeout(abafada && abafada.t);
+    const alvo = () => volMusic, baixo = () => volMusic * 0.15;
+    player.volume = baixo();
+    abafada = { t: setTimeout(() => {
+      let k = 0;
+      abafada.iv = setInterval(() => { k++; if (player) player.volume = Math.min(alvo(), baixo() + (alvo() - baixo()) * k / 20); if (k >= 20) { clearInterval(abafada.iv); abafada = null; } }, 100);
+    }, ms) };
   }
   function music(name) {
     if (name === track) return;
