@@ -9,7 +9,7 @@ js=lambda t:'<script>\n'+t+'</script>\n'
 # versão do jogo (subir a cada atualização publicada; a primeira é a Alpha 0.1.0)
 VERSAO='0.1.4'; FASE='Alpha'
 # REVISAO: correção publicada sem mudar o número; entra no BUILD para os apps instalados oferecerem o arquivo novo
-REVISAO=2
+REVISAO=3
 NOME_VERSAO='%s %s'%(FASE,VERSAO)
 # a versão entra no código: cada nova VERSAO publicada faz os aplicativos instalados oferecerem a atualização
 version=hashlib.sha1((r('src/engine.js')+r('assets/cards.js')+r('src/net.js')+VERSAO+FASE+str(REVISAO)).encode()).hexdigest()[:8]

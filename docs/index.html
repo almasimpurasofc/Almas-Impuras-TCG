@@ -2409,12 +2409,31 @@ body.com-tapete .mesa .bench{background:rgba(10,4,8,.3);border-radius:12px;box-s
   .tapetes .rodape{grid-column:1/-1}.tapetes .rodape button{padding:7px 16px}
   .overlay .box.moldurada.tp-caixa{overflow:hidden}
 }
+
+/* ---- efeito de unidade com alvo: a carta que age se ergue; o alvo escolhido fica marcado até confirmar ---- */
+.mesa .unit.efeito-fonte{z-index:6;transform:translateY(calc(var(--uh) * -.22)) scale(1.14);transition:transform .25s cubic-bezier(.3,.7,.4,1);box-shadow:0 0 0 2px #ffe3a0,0 14px 22px #000c}
+.mesa .lane>.unit.efeito-fonte{transform:translateY(calc(var(--lh) * -.12)) scale(1.08)}
+.unit.alvo.escolhido,.alma.escolhido .orb{outline:3px solid #ff5a4a;outline-offset:2px;box-shadow:0 0 0 1px #1a0408,0 0 16px #ff5a4acc}
+.centro.efeito .feitico{width:calc(var(--uh) * .9);height:calc(var(--uh) * .9);animation:efeito-centro .3s cubic-bezier(.3,.8,.4,1.2) both}
+@keyframes efeito-centro{from{transform:scale(.4);opacity:0}}
+
+/* ---- subida de nível: correntes e cadeado se partindo antes da carta virar ---- */
+.libertacao .lib-stage{position:relative}
+.lib-card{position:absolute;inset:0;width:100%;height:100%;border-radius:12px;box-shadow:0 0 0 2px #1a0408,0 14px 30px #000c}
+.corrente{position:absolute;left:50%;top:50%;width:150%;height:9%;display:flex;translate:-50% -50%;filter:drop-shadow(0 3px 3px #000c)}
+.corrente.c1{rotate:38deg}.corrente.c2{rotate:-38deg}
+.corrente .elo{flex:1;display:block;height:100%}
+.corrente .elo svg{width:100%;height:100%;overflow:visible}
+.cadeado{position:absolute;left:50%;top:50%;width:26%;transform:translate(-50%,-50%);filter:drop-shadow(0 4px 6px #000)}
+.cadeado svg{width:100%;height:auto;display:block}
+.lib-flash{position:absolute;left:50%;top:50%;width:70%;aspect-ratio:1;margin:-35% 0 0 -35%;border-radius:50%;background:radial-gradient(circle,#fffbe8,#ffd36acc 30%,transparent 70%);opacity:0;pointer-events:none}
+.levelup.libertacao{animation:lv-fade 2.2s ease both}
 </style>
 </head>
 <body>
 <div id="app"></div>
 <script>
-const BUILD='ce273350';
+const BUILD='398593ad';
 const VERSAO={"numero": "0.1.4", "fase": "Alpha", "nome": "Alpha 0.1.4"};
 </script>
 <script>
@@ -4973,6 +4992,9 @@ const MUSIC={"menu": [{"name": "Firelink Shrine", "src": "audio/menu-firelink-sh
     heal: t => files.n_cura ? file(t, 'n_cura', 0.75) : chord(t, [660, 880], 0.09, 0.25, { vol: 0.08 }),
     slash: t => vary(t, ['n_slash1', 'n_slash2']),
     thunder: t => { if (files.n_trovao) { file(t, 'n_trovao', 0.8); return; } hiss(t, 1, 700, { to: 70, type: 'lowpass', vol: 0.32 }); tone(t, 80, 0.9, { to: 32, vol: 0.32 }); },
+    /* correntes chacoalhando e o cadeado estourando (subida de nível) */
+    chain: t => { for (let i = 0; i < 6; i++) tone(t + i * 0.045 + Math.random() * 0.02, 1700 + Math.random() * 1600, 0.05, { to: 900, type: 'square', vol: 0.035 }); hiss(t, 0.28, 3800, { to: 2200, vol: 0.06 }); },
+    glass: t => { hiss(t, 0.5, 6000, { to: 1800, vol: 0.14 }); for (let i = 0; i < 5; i++) tone(t + i * 0.03, 2400 + Math.random() * 2400, 0.12, { to: 1200, type: 'triangle', vol: 0.05 }); tone(t, 140, 0.35, { to: 50, vol: 0.3 }); },
     zap: t => { if (files.n_choque) { vary(t, ['n_choque'], 0.7); return; } hiss(t, 0.16, 5200, { to: 1400, vol: 0.16 }); tone(t, 1900, 0.11, { to: 260, type: 'sawtooth', vol: 0.05 }); },
     quake: t => { if (files.n_terremoto) { file(t, 'n_terremoto', 0.8); return; } tone(t, 110, 0.5, { to: 40, type: 'triangle', vol: 0.3 }); hiss(t, 0.35, 500, { to: 120, type: 'lowpass', vol: 0.25 }); },
     /* grasnado de corvo: voz áspera que cai de tom, três vezes */
@@ -5347,8 +5369,37 @@ const MUSIC={"menu": [{"name": "Firelink Shrine", "src": "audio/menu-firelink-sh
     k.pop(2800);
   }
 
+  /* antes de subir: a carta presa em correntes com um cadeado; força, o cadeado estoura e as correntes se partem */
+  const ELO = '<svg viewBox="0 0 40 18" preserveAspectRatio="none"><rect x="2" y="3" width="22" height="12" rx="6" fill="none" stroke="url(#ag)" stroke-width="3.4"/><rect x="16" y="5.5" width="22" height="7" rx="3.5" fill="none" stroke="url(#ag)" stroke-width="3.4"/></svg>';
+  const CADEADO = '<svg viewBox="0 0 64 76"><defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1c4"/><stop offset=".5" stop-color="#d9a94e"/><stop offset="1" stop-color="#6a4418"/></linearGradient></defs>'
+    + '<path class="arco" d="M16 34V22a16 16 0 0132 0v12" fill="none" stroke="url(#cg)" stroke-width="7"/><rect x="6" y="32" width="52" height="40" rx="7" fill="url(#cg)" stroke="#2a0a10" stroke-width="2"/>'
+    + '<circle cx="32" cy="48" r="6" fill="#2a0a10"/><path d="M29 50h6l2 12h-10z" fill="#2a0a10"/></svg>';
+  function chainsScene(id) {
+    const elos = n => Array.from({ length: n }, (_, i) => '<i class="elo" style="--i:' + i + '">' + ELO + '</i>').join('');
+    scene({
+      kind: 'levelup libertacao', time: 2200, label: 'Correntes se partem', sounds: [['chain', 0.05], ['chain', 0.55], ['hit', 1.05], ['glass', 1.1]],
+      html: '<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8e0d0"/><stop offset=".5" stop-color="#8a8070"/><stop offset="1" stop-color="#3a3228"/></linearGradient></defs></svg>'
+        + '<span class="lv-stage lib-stage">' + picture('lib-card', id) + '<span class="corrente c1">' + elos(9) + '</span><span class="corrente c2">' + elos(9) + '</span><span class="cadeado">' + CADEADO + '</span><span class="lib-flash"></span></span>',
+      start: el => {
+        if (calm()) return;
+        const card = el.querySelector('.lib-card'), lock = el.querySelector('.cadeado'), cs = el.querySelectorAll('.corrente'), fl = el.querySelector('.lib-flash');
+        card.animate([{ transform: 'none' }, { transform: 'translateX(-4px) rotate(-1deg)', offset: 0.2 }, { transform: 'translateX(4px) rotate(1deg)', offset: 0.35 }, { transform: 'translateX(-6px) rotate(-1.5deg) scale(1.02)', offset: 0.5 }, { transform: 'translateX(6px) rotate(1.5deg) scale(1.03)', offset: 0.6 }, { transform: 'scale(1.06)', filter: 'brightness(1.5)', offset: 0.62 }, { transform: 'none', filter: 'none' }], { duration: 1800, easing: 'ease-in-out', fill: 'both' });
+        lock.animate([{ transform: 'translate(-50%,-50%) scale(1)' }, { transform: 'translate(-50%,-50%) scale(1.08) rotate(-6deg)', offset: 0.3 }, { transform: 'translate(-50%,-50%) scale(1.12) rotate(6deg)', offset: 0.5 }, { transform: 'translate(-50%,-50%) scale(1.3)', opacity: 1, filter: 'brightness(2)', offset: 0.6 }, { transform: 'translate(-50%,-10%) scale(.7) rotate(40deg)', opacity: 0 }], { duration: 1800, easing: 'ease-in', fill: 'both' });
+        cs.forEach((c, k) => {
+          c.querySelectorAll('.elo').forEach((e, i) => {
+            const dir = i < 4.5 ? -1 : 1, s = k ? 1 : -1;
+            e.animate([{ transform: 'none', opacity: 1 }, { transform: 'none', opacity: 1, offset: 0.6 },
+              { transform: 'translate(' + dir * rnd(60, 160) + 'px,' + rnd(40, 180) * (s > 0 ? 1 : 1) + 'px) rotate(' + rnd(-180, 180) + 'deg)', opacity: 0 }], { duration: 1800, easing: 'cubic-bezier(.3,0,.8,.6)', fill: 'both' });
+          });
+        });
+        fl.animate([{ opacity: 0, transform: 'scale(.3)' }, { opacity: 0, offset: 0.58 }, { opacity: 1, transform: 'scale(1)', offset: 0.64 }, { opacity: 0, transform: 'scale(2.2)' }], { duration: 1800, fill: 'both' });
+      }
+    });
+  }
+
   function levelUp(id, playerName, cards, done) {
     const hero = HERO[id];
+    chainsScene(id);
     const stage = '<span class="lv-stage"><span class="lv-card">' + picture('lv-front', id) + picture('lv-back', LEVEL[id]) + '</span>' + (hero ? '<span class="lv-fx"></span>' : '') + '</span>';
     scene({
       done,
@@ -7294,7 +7345,8 @@ const MUSIC={"menu": [{"name": "Firelink Shrine", "src": "audio/menu-firelink-sh
     window.Fx.hasMusic() ? btn('music', `Música: ${window.Fx.musicOff() ? 'desligada' : 'ligada'}`, `aria-pressed="${!window.Fx.musicOff()}"`) : ''}${btn('talk', `Diálogos: ${window.Talk.off() ? 'desligados' : 'ligados'}`, `aria-pressed="${!window.Talk.off()}"`)}`;
   let lastError = null;
 
-  function clearSelection() { ui.pick = []; ui.attackers = []; ui.desafios = {}; ui.blocker = null; ui.blocks = {}; ui.targeting = null; ui.zoom = null; ui.mull = []; ui.error = ''; }
+  /* a carta ampliada continua aberta quando a vez passa ou algo acontece (só fecha tocando fora ou saindo da mesa) */
+  function clearSelection() { ui.pick = []; ui.attackers = []; ui.desafios = {}; ui.blocker = null; ui.blocks = {}; ui.targeting = null; ui.askPick = null; ui.mull = []; ui.error = ''; if (!state || ui.screen !== 'game') ui.zoom = null; }
 
   /* lugar fixo de quem joga: online ou contra o bot; null quando dois dividem o aparelho */
   const solo = () => ui.net ? ui.net.me : ui.bot ? 0 : null;
@@ -7941,6 +7993,7 @@ const MUSIC={"menu": [{"name": "Firelink Shrine", "src": "audio/menu-firelink-sh
   /* notas de atualização (a mais nova primeiro); o ponto dourado some depois de lidas */
   const NOTAS = [
     ['Alpha 0.1.4', [
+      ['Cartas na mesa', ['A carta ampliada continua aberta quando a vez passa ou algo acontece na mesa; ela só fecha quando você toca fora dela.', 'Segure o dedo (ou o botão do mouse) numa unidade em campo para ampliá-la, mesmo enquanto escolhe atacantes ou bloqueios.', 'Efeitos com alvo (como Amalia, Filipe, Timur e Faelin): a carta que vai agir se ergue para você ver, e o alvo escolhido fica marcado com a carta no centro, como uma magia, até você tocar em Confirmar alvo. Tocar em outro troca o alvo.', 'Subida de nível: antes de virar, a carta aparece presa em correntes com um cadeado, que estouram quando ela se liberta.']],
       ['Músicas', ['Novos temas de batalha: Tema do Timur, Tema de Kairos e Tema de Kanzai.', 'O menu agora tem a sua própria lista de músicas: começa numa faixa sorteada e você escolhe pelo tocador.', 'O tocador mostra a lista de onde você está (menu ou partida). Antes, na tela inicial, ele mostrava as músicas da partida e parecia tocar sem emitir som.', 'Windows: mexer na barra de tempo da música não volta mais ao início.']],
       ['Sons e dados', ['Efeitos sonoros novos: dado, embaralhar, início de rodada, decisão, jogada inválida, dano na Alma, cura, trovão, choque, terremoto, flecha, fusão, subida de nível e vitória.', 'Equipar (Espada, Machado) tem som próprio.', 'Os dados agora são arremessados de verdade: quicam cada vez mais baixo, perdem o giro a cada batida, balançam antes de parar e o vencedor ganha um anel de luz.']],
       ['Mão', ['Mudou de ideia? Arraste a carta de volta para cima das outras na mão e ela não é jogada (vale com a mão aberta ou fechada).', 'A sua mão e a do oponente agora deslizam suavemente ao abrir e ao fechar, em vez de pularem para o centro.']],
@@ -8248,6 +8301,9 @@ const MUSIC={"menu": [{"name": "Firelink Shrine", "src": "audio/menu-firelink-sh
 
   /* escolha pedida por um efeito (Timur, Carlos, Filipe): feita tocando no campo */
   const asking = () => state && state.prompt && state.prompt.type === 'target' && myTurn() ? state.prompt : null;
+  /* alvo marcado do efeito pedido agora (null se ainda não escolheu ou se o pedido mudou) */
+  const askKey = a => a ? a.kind + ':' + a.source + ':' + state.logCount : '';
+  const askChoice = () => { const a = asking(); return a && ui.askPick && ui.askPick.key === askKey(a) && a.targets.includes(ui.askPick.choice) ? ui.askPick.choice : null; };
   /* bloqueios marcados na tela, incluindo os obrigatórios (Carlos Martel) */
   const blocksNow = () => {
     const forced = E.forcedBlocks(state), out = {};
@@ -8264,7 +8320,7 @@ const MUSIC={"menu": [{"name": "Firelink Shrine", "src": "audio/menu-firelink-sh
     /* olhando o campo durante uma reação: mostra quem corre perigo e quem pode proteger */
     if (state.prompt && ui.peek) return state.prompt.target === u.uid ? 'ameacado' : state.prompt.other === u.uid ? 'protetor' : '';
     const ask = asking();
-    if (ask) return ask.targets.includes(u.uid) ? 'target' : '';
+    if (ask) return (ask.source === u.uid ? 'efeito-fonte ' : '') + (askChoice() === u.uid ? 'alvo escolhido' : ask.targets.includes(u.uid) ? 'target' : '');
     if (ui.targeting) {
       if (ui.targeting.picked.includes(u.uid)) return 'sel';
       const full = ui.targeting.chain && ui.targeting.picked.length >= 4;
@@ -8287,7 +8343,7 @@ const MUSIC={"menu": [{"name": "Firelink Shrine", "src": "audio/menu-firelink-sh
     const targetAlma = pick && pick.targets.includes(mine ? 'alma' : 'foe_alma');
     const cracks = Math.min(6, Math.ceil((E.RULES.alma - Math.max(0, pl.alma)) / 3.4));
     const orb = `<i class="orb" aria-hidden="true">${CRACKS.replace('data-n="0"', 'data-n="' + cracks + '"')}</i><span><small>Alma</small> <b>${pl.alma}</b></span>`;
-    const alma = targetAlma ? btn('almatarget', orb, `class="alma ${side} target" data-who="${mine ? 'me' : 'foe'}"`) : `<span class="alma ${side}">${orb}</span>`;
+    const alma = targetAlma ? btn('almatarget', orb, `class="alma ${side} target ${askChoice() === (mine ? 'alma' : 'foe_alma') ? 'escolhido' : ''}" data-who="${mine ? 'me' : 'foe'}"`) : `<span class="alma ${side}">${orb}</span>`;
     return `<div class="hud ${mine ? 'mine' : ''}">${alma}
       <div class="hinfo"><span class="who">${esc(pl.name)}</span></div>
       <span class="deckpile" aria-label="Baralho: ${pl.deck.length} cartas"><span class="back" style="background-image:url(${IMG_BACK})"></span>${pl.deck.length > 1 ? `<i class="sob s1" style="background-image:url(${IMG_BACK})"></i>` : ''}${pl.deck.length > 6 ? `<i class="sob s2" style="background-image:url(${IMG_BACK})"></i>` : ''}${pl.deck.length > 14 ? `<i class="sob s3" style="background-image:url(${IMG_BACK})"></i>` : ''}<b>${pl.deck.length}</b></span></div>`;
@@ -8375,6 +8431,13 @@ const MUSIC={"menu": [{"name": "Firelink Shrine", "src": "audio/menu-firelink-sh
       }).join('');
       out += `<div class="lanes staged" style="--n:${coming.length}">${lanes}</div>`;
     }
+    /* efeito de unidade esperando alvo: a carta fica no centro, como uma magia, até confirmar */
+    const pedido = asking(), escolha = askChoice(), fonte = pedido && E.findUnit(state, pedido.source);
+    if (fonte && escolha !== null && !state.stack.length) {
+      const alvoU = typeof escolha === 'number' ? E.findUnit(state, escolha) : null;
+      const alvoNome = alvoU ? C[alvoU.id].short : escolha === 'alma' ? 'sua Alma' : 'Alma inimiga';
+      out += `<div class="centro efeito" aria-live="polite"><div class="feiticos">${btn('zoomid', `<img src="${IMG_ART[fonte.id] || IMG_FULL[fonte.id]}" alt="" draggable="false">`, `class="feitico meu prox" data-id="${fonte.id}" aria-label="Ler ${esc(C[fonte.id].name)}"`)}</div><div class="stackcap">${esc(C[fonte.id].short)} em ${esc(alvoNome)}</div></div>`;
+    }
     if (state.stack.length) {
       const next = state.stack[state.stack.length - 1];
       const chips = state.stack.slice().reverse().map((it, i) => {
@@ -8448,7 +8511,8 @@ const MUSIC={"menu": [{"name": "Firelink Shrine", "src": "audio/menu-firelink-sh
         faelin: 'Faelin: toque numa unidade ou numa Alma para causar 1 de dano.',
         desafio: 'Desafiador: toque no inimigo que será obrigado a bloqueá-lo.'
       }[ask.kind];
-      if (ask.optional) buttons = btn('answer', 'Não usar', 'data-c="skip"');
+      if (askChoice() !== null) { hint = 'Confira o alvo e confirme (toque em outro para trocar).'; buttons = btn('askok', 'Confirmar alvo', 'class="main"'); }
+      if (ask.optional) buttons += btn('answer', 'Não usar', 'data-c="skip"');
     } else if (state.prompt) {
       hint = '';
       if (ui.peek) {
@@ -9210,7 +9274,6 @@ const MUSIC={"menu": [{"name": "Firelink Shrine", "src": "audio/menu-firelink-sh
     cancelDrag();
     const frames = pending();
     if (frames.length) {
-      ui.zoom = null;
       playback(frames);
       return;
     }
@@ -9321,7 +9384,8 @@ const MUSIC={"menu": [{"name": "Firelink Shrine", "src": "audio/menu-firelink-sh
     if (!myTurn()) { ui.zoom = { id: u.id, uid, from: 'board' }; return; }
     if (state.prompt) {
       const ask = asking();
-      if (ask && ask.targets.includes(uid)) send({ type: 'answer', choice: uid });
+      /* o alvo do efeito fica marcado, com a carta no centro, até confirmar (tocar de novo desmarca) */
+      if (ask && ask.targets.includes(uid)) { ui.askPick = askKey(ask) && ui.askPick && ui.askPick.key === askKey(ask) && ui.askPick.choice === uid ? null : { key: askKey(ask), choice: uid }; return; }
       else if (!ask && ui.peek) ui.zoom = { id: u.id, uid, from: 'board' };
       return;
     }
@@ -9474,7 +9538,7 @@ const MUSIC={"menu": [{"name": "Firelink Shrine", "src": "audio/menu-firelink-sh
       state = saved.state; ui.rec = saved.rec || null; ui.seen = saved.seen || [0, 0]; ui.bot = saved.bot ? { level: window.Bot.levelKey(saved.bot.level) } : null; ui.botTries = {};
       clearSelection(); ui.introKey = state.seed; ui.intro = null; ui.screen = 'game'; ui.viewer = ui.bot ? 0 : E.whoActs(state); ui.covered = ui.hide && !ui.bot;
     },
-    home: () => { clearTimeout(ui.introT); ui.intro = null; leaveNet(); ui.screen = 'home'; ui.quit = false; clearSelection(); },
+    home: () => { clearTimeout(ui.introT); ui.intro = null; leaveNet(); ui.screen = 'home'; ui.quit = false; ui.zoom = null; clearSelection(); },
     quit: () => { ui.quit = true; ui.settings = false; },
     stay: () => { ui.quit = false; },
     enter: () => { ui.splash = false; enableTilt(); if (!document.fullscreenElement && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => {}), () => {}); },
@@ -9564,7 +9628,8 @@ const MUSIC={"menu": [{"name": "Firelink Shrine", "src": "audio/menu-firelink-sh
     },
     unit: d => tapUnit(+d.uid),
     info: d => { const u = E.findUnit(state, +d.uid); ui.zoom = { id: u.id, uid: u.uid, from: 'board' }; },
-    almatarget: d => asking() ? send({ type: 'answer', choice: d && d.who === 'foe' ? 'foe_alma' : 'alma' })
+    askok: () => { const a = asking(), c = askChoice(); if (a && c !== null) { ui.askPick = null; send({ type: 'answer', choice: c }); } },
+    almatarget: d => asking() ? (ui.askPick = { key: askKey(asking()), choice: d && d.who === 'foe' ? 'foe_alma' : 'alma' }, null)
       : send({ type: 'play', card: ui.targeting.card, target: d && d.who === 'foe' ? 'foe_alma' : 'alma' }),
     lane: d => { ui.blocks[+d.i] = ui.blocker; ui.blocker = null; },
     block: () => send({ type: 'block', blocks: blocksNow() }),
@@ -9887,6 +9952,25 @@ const MUSIC={"menu": [{"name": "Firelink Shrine", "src": "audio/menu-firelink-sh
      depois do toque e a carta ficava erguida tapando a mesa (html.rato liga o :hover no CSS) */
   const rato = ev => document.documentElement.classList.toggle('rato', ev.pointerType === 'mouse');
   for (const type of ['pointerdown', 'pointermove']) document.addEventListener(type, rato, { passive: true, capture: true });
+
+  /* segurar o dedo (ou o botão do mouse) numa unidade em campo amplia a carta, mesmo quando o toque escolhe atacantes ou bloqueios */
+  let segura = null;
+  app.addEventListener('pointerdown', ev => {
+    const el = ev.target.closest && ev.target.closest('.unit[data-uid]');
+    clearTimeout(segura && segura.t); segura = null;
+    if (!el || !state || ui.screen !== 'game') return;
+    const uid = +el.dataset.uid, x = ev.clientX, y = ev.clientY;
+    segura = { x, y, t: setTimeout(() => {
+      const u = E.findUnit(state, uid);
+      segura = null;
+      if (!u || drag && drag.ghost) return;
+      cancelDrag();
+      swallow = true; setTimeout(() => { swallow = false; }, 700);
+      ui.zoom = { id: u.id, uid, from: 'board' }; render();
+    }, 480) };
+  }, true);
+  const solta = ev => { if (segura && (ev.type !== 'pointermove' || Math.hypot(ev.clientX - segura.x, ev.clientY - segura.y) > 10)) { clearTimeout(segura.t); segura = null; } };
+  for (const ty of ['pointerup', 'pointercancel', 'pointermove']) app.addEventListener(ty, solta, true);
 
   app.addEventListener('click', ev => {
     /* carta ampliada: tocar em área vazia fecha */
