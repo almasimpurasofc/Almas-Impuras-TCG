@@ -27,7 +27,7 @@
   const levelKey = k => LEVELS[k] ? k : ALIAS[k] || 'incomum';
 
   const OPT = { atk: 'simples', order: 'custo', trade: 0 };
-  const F = Object.assign({ uv2: 1, ev2: 1, halving: 1, settle: 1, moreBlocks: 1, atkSets: 1 }, typeof process !== 'undefined' && process.env && process.env.BOTF ? JSON.parse(process.env.BOTF) : {});
+  const F = Object.assign({ uv2: 1, ev2: 1, halving: 1, settle: 1, moreBlocks: 1, atkSets: 1, bestBlock: 0 }, typeof process !== 'undefined' && process.env && process.env.BOTF ? JSON.parse(process.env.BOTF) : {});
   /* pesos da avaliação (ajustados por partidas bot contra bot: node treino.js) */
   const W = Object.assign({ pw: 1.12, hp: 1.1, par: 0.35, champ: 3.5, up: 2.8, soul: 3.5, low: 1.6, hand: 1.1, foeHand: 1.95, lethal: 5, token: 1.05, lvl: 3, kw: 1 },
     typeof process !== 'undefined' && process.env && process.env.BOTW ? JSON.parse(process.env.BOTW) : {});
@@ -156,6 +156,10 @@
 
   const cardValue = c => { const d = C[c.id]; return d.type === 'magia' ? E.costOf(c) * 0.9 : (d.power || 0) * 1.7 + (d.health || 0) * 1.15 + (d.type === 'campeao' ? 3.5 : 0) + ((d.keywords || []).length) * 0.8 + 0.01; };
 
+  /* unidades de p no combate e quem está à frente de cada uma */
+  const inCombat = (s, p) => s.combat ? s.combat.lanes.map(l => E.findUnit(s, s.combat.attacker === p ? l.a : l.b)).filter(Boolean) : [];
+  const foeOf = (s, u) => { const l = s.combat && s.combat.lanes.find(l => l.a === u.uid || l.b === u.uid); return l ? E.findUnit(s, l.a === u.uid ? l.b : l.a) : null; };
+
   /* alvo "razoável" de uma carta, ou null se não vale jogar */
   function playFor(s, p, card, k) {
     const me = s.players[p], op = s.players[1 - p], id = card.id;
@@ -166,6 +170,17 @@
       const t = me.board.find(u => isTimur(u) && k.targets.includes(u.uid));
       if (!t) return null;
       target = t.uid;
+    } else if (id === 'ritmo' && s.combat) {
+      /* truque de combate: Ataque Duplo na unidade em combate que mais rende */
+      const x = best(inCombat(s, p).filter(u => k.targets.includes(u.uid) && !u.extra.includes('ataque_duplo') && E.power(u) >= 2), u => E.power(u) + (foeOf(s, u) ? 0 : 2));
+      if (!x) return null;
+      target = x.uid;
+    } else if (id === 'escudo_roch') {
+      /* Barreira só vale no combate, na unidade que morreria */
+      if (!s.combat) return null;
+      const x = best(inCombat(s, p).filter(u => { const f = foeOf(s, u); return k.targets.includes(u.uid) && f && E.power(f) >= E.health(u) + u.barrier && E.power(f) < E.health(u) + 2; }), unitValue);
+      if (!x) return null;
+      target = x.uid;
     } else if (id === 'ritmo') {
       if (!E.canAttack(s, p)) return null;
       const x = best(me.board.filter(u => k.targets.includes(u.uid) && !u.stun && !u.extra.includes('ataque_duplo') && E.power(u) >= 3), unitValue);
@@ -175,9 +190,6 @@
       if (!me.board.length || !op.board.length) return null;
       const ally = best(me.board, unitValue);
       target = [ally.uid].concat(op.board.slice().sort((a, b) => unitValue(a) - unitValue(b)).slice(0, 3).map(u => u.uid));
-    } else if (id === 'escudo_roch') {
-      if (!me.board.length) return null;
-      target = best(me.board.filter(u => k.targets.includes(u.uid)), unitValue).uid;
     } else if (id === 'mun_fogo') {
       const foes = op.board.filter(u => k.targets.includes(u.uid) && E.health(u) + u.barrier <= 1);
       if (foes.length) target = best(foes, unitValue).uid;
@@ -399,8 +411,30 @@
   }
 
   /* joga os dois lados até o fim da rodada (ou de mais rodadas) */
+  /* bloqueio "de verdade" nas simulações: quem bloqueia testa os planos e fica com o que deixa a mesa melhor
+     para ele depois do combate (assim o bot não ataca contando com um bloqueio ruim do oponente) */
+  function bestBlock(s, p) {
+    const plans = blockPlans(s, p);
+    if (plans.length < 2) return { type: 'block', blocks: plans[0] || {} };
+    let bestB = plans[0], bestV = -Infinity;
+    for (const blocks of plans) {
+      const c = clone(s);
+      if (!E.apply(c, { type: 'block', blocks, player: p }).ok) continue;
+      for (let i = 0; i < 30 && c.combat && c.phase === 'play'; i++) {
+        const who = E.whoActs(c);
+        if (who === null || who === undefined) break;
+        const a = basic(c, who); a.player = who;
+        if (!E.apply(c, a).ok) break;
+      }
+      const v = evaluate(c, p, false);
+      if (v > bestV) { bestV = v; bestB = blocks; }
+    }
+    return { type: 'block', blocks: bestB };
+  }
+  const blockAware = pol => (s, p) => (F.bestBlock && !s.prompt && s.phase === 'play' && E.context(s) === 'block') ? bestBlock(s, p) : pol(s, p);
+
   function rollout(c, rounds, policy) {
-    const stop = c.round + 1 + (rounds || 0), pol = policy === 'smart' ? smart : basic;
+    const stop = c.round + 1 + (rounds || 0), pol = blockAware(policy === 'smart' ? smart : basic);
     for (let i = 0; i < 90 && c.phase === 'play' && c.round < stop; i++) {
       const who = E.whoActs(c);
       if (who === null || who === undefined) break;

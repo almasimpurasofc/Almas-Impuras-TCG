@@ -2255,6 +2255,16 @@ body.leve .desafio-in .selo,body.leve .amigo.st-procura .ponto{animation:none}
 .lanes.staged .slot.desafio small{font-size:10px;line-height:1.2;max-width:90%}
 .lanes.staged .lane.drop .slot.desafio{border-style:solid;border-color:#ff7a6a;box-shadow:inset 0 0 18px #ff3b3055,0 0 12px #ff3b3055}
 .unit.desafiado{box-shadow:0 0 0 2px #e04a3a,0 0 18px #ff3b30aa!important}
+
+/* ---- desempenho: animações contínuas em camada própria ----
+   box-shadow, filter e background-position animados repintam tudo o que está na mesma camada a cada quadro
+   (a ficha de ataque sozinha repintava a mesa inteira 60 vezes por segundo e pesava no arraste do celular).
+   Em camada própria, só o próprio elemento é repintado. */
+.token svg,.hcard.on img,.mesa .actions button.orbe,.orbe.ativo,.orb,.aura,.a-furia>i,.a-ataque_rapido>i,
+.unit.alvo,.unit.kw-roubo_de_vida,.feitico.retiravel,.relogio.urgente,.lvl.pronto,.am-barrier,.raios path{will-change:transform}
+/* o fantasma do arraste: sombra fixa (o filter repintava a cada movimento) e camada própria */
+.dragging{filter:none;will-change:transform;contain:layout style}
+.dragging>.unit,.dragging>.hcard,.dragging>*{box-shadow:0 14px 22px #000b}
 </style>
 </head>
 <body>
@@ -3768,7 +3778,7 @@ const IMG_BACK="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBAUEB
   const levelKey = k => LEVELS[k] ? k : ALIAS[k] || 'incomum';
 
   const OPT = { atk: 'simples', order: 'custo', trade: 0 };
-  const F = Object.assign({ uv2: 1, ev2: 1, halving: 1, settle: 1, moreBlocks: 1, atkSets: 1 }, typeof process !== 'undefined' && process.env && process.env.BOTF ? JSON.parse(process.env.BOTF) : {});
+  const F = Object.assign({ uv2: 1, ev2: 1, halving: 1, settle: 1, moreBlocks: 1, atkSets: 1, bestBlock: 0 }, typeof process !== 'undefined' && process.env && process.env.BOTF ? JSON.parse(process.env.BOTF) : {});
   /* pesos da avaliação (ajustados por partidas bot contra bot: node treino.js) */
   const W = Object.assign({ pw: 1.12, hp: 1.1, par: 0.35, champ: 3.5, up: 2.8, soul: 3.5, low: 1.6, hand: 1.1, foeHand: 1.95, lethal: 5, token: 1.05, lvl: 3, kw: 1 },
     typeof process !== 'undefined' && process.env && process.env.BOTW ? JSON.parse(process.env.BOTW) : {});
@@ -3897,6 +3907,10 @@ const IMG_BACK="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBAUEB
 
   const cardValue = c => { const d = C[c.id]; return d.type === 'magia' ? E.costOf(c) * 0.9 : (d.power || 0) * 1.7 + (d.health || 0) * 1.15 + (d.type === 'campeao' ? 3.5 : 0) + ((d.keywords || []).length) * 0.8 + 0.01; };
 
+  /* unidades de p no combate e quem está à frente de cada uma */
+  const inCombat = (s, p) => s.combat ? s.combat.lanes.map(l => E.findUnit(s, s.combat.attacker === p ? l.a : l.b)).filter(Boolean) : [];
+  const foeOf = (s, u) => { const l = s.combat && s.combat.lanes.find(l => l.a === u.uid || l.b === u.uid); return l ? E.findUnit(s, l.a === u.uid ? l.b : l.a) : null; };
+
   /* alvo "razoável" de uma carta, ou null se não vale jogar */
   function playFor(s, p, card, k) {
     const me = s.players[p], op = s.players[1 - p], id = card.id;
@@ -3907,6 +3921,17 @@ const IMG_BACK="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBAUEB
       const t = me.board.find(u => isTimur(u) && k.targets.includes(u.uid));
       if (!t) return null;
       target = t.uid;
+    } else if (id === 'ritmo' && s.combat) {
+      /* truque de combate: Ataque Duplo na unidade em combate que mais rende */
+      const x = best(inCombat(s, p).filter(u => k.targets.includes(u.uid) && !u.extra.includes('ataque_duplo') && E.power(u) >= 2), u => E.power(u) + (foeOf(s, u) ? 0 : 2));
+      if (!x) return null;
+      target = x.uid;
+    } else if (id === 'escudo_roch') {
+      /* Barreira só vale no combate, na unidade que morreria */
+      if (!s.combat) return null;
+      const x = best(inCombat(s, p).filter(u => { const f = foeOf(s, u); return k.targets.includes(u.uid) && f && E.power(f) >= E.health(u) + u.barrier && E.power(f) < E.health(u) + 2; }), unitValue);
+      if (!x) return null;
+      target = x.uid;
     } else if (id === 'ritmo') {
       if (!E.canAttack(s, p)) return null;
       const x = best(me.board.filter(u => k.targets.includes(u.uid) && !u.stun && !u.extra.includes('ataque_duplo') && E.power(u) >= 3), unitValue);
@@ -3916,9 +3941,6 @@ const IMG_BACK="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBAUEB
       if (!me.board.length || !op.board.length) return null;
       const ally = best(me.board, unitValue);
       target = [ally.uid].concat(op.board.slice().sort((a, b) => unitValue(a) - unitValue(b)).slice(0, 3).map(u => u.uid));
-    } else if (id === 'escudo_roch') {
-      if (!me.board.length) return null;
-      target = best(me.board.filter(u => k.targets.includes(u.uid)), unitValue).uid;
     } else if (id === 'mun_fogo') {
       const foes = op.board.filter(u => k.targets.includes(u.uid) && E.health(u) + u.barrier <= 1);
       if (foes.length) target = best(foes, unitValue).uid;
@@ -4140,8 +4162,30 @@ const IMG_BACK="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBAUEB
   }
 
   /* joga os dois lados até o fim da rodada (ou de mais rodadas) */
+  /* bloqueio "de verdade" nas simulações: quem bloqueia testa os planos e fica com o que deixa a mesa melhor
+     para ele depois do combate (assim o bot não ataca contando com um bloqueio ruim do oponente) */
+  function bestBlock(s, p) {
+    const plans = blockPlans(s, p);
+    if (plans.length < 2) return { type: 'block', blocks: plans[0] || {} };
+    let bestB = plans[0], bestV = -Infinity;
+    for (const blocks of plans) {
+      const c = clone(s);
+      if (!E.apply(c, { type: 'block', blocks, player: p }).ok) continue;
+      for (let i = 0; i < 30 && c.combat && c.phase === 'play'; i++) {
+        const who = E.whoActs(c);
+        if (who === null || who === undefined) break;
+        const a = basic(c, who); a.player = who;
+        if (!E.apply(c, a).ok) break;
+      }
+      const v = evaluate(c, p, false);
+      if (v > bestV) { bestV = v; bestB = blocks; }
+    }
+    return { type: 'block', blocks: bestB };
+  }
+  const blockAware = pol => (s, p) => (F.bestBlock && !s.prompt && s.phase === 'play' && E.context(s) === 'block') ? bestBlock(s, p) : pol(s, p);
+
   function rollout(c, rounds, policy) {
-    const stop = c.round + 1 + (rounds || 0), pol = policy === 'smart' ? smart : basic;
+    const stop = c.round + 1 + (rounds || 0), pol = blockAware(policy === 'smart' ? smart : basic);
     for (let i = 0; i < 90 && c.phase === 'play' && c.round < stop; i++) {
       const who = E.whoActs(c);
       if (who === null || who === undefined) break;
@@ -9124,6 +9168,8 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
       return { kind: 'block', uid: u.uid, el };
     }
     if (state.combat || !E.canAttack(state, ui.viewer)) return null;
+    /* do banco (vai atacar) ou da faixa de ataque (volta ao banco) */
+    if (ui.attackers.includes(u.uid)) return { kind: 'attack', uid: u.uid, group: [u.uid], staged: true, el };
     const pick = (ui.pick || []).filter(x => E.findUnit(state, x) && !ui.attackers.includes(x));
     const group = pick.includes(u.uid) ? pick : [u.uid];
     return { kind: 'attack', uid: u.uid, group, el };
@@ -9154,34 +9200,63 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
     ghost.className = 'dragging';
     ghost.appendChild(drag.el.cloneNode(true));
     /* grupo escolhido: as outras vêm atrás, empilhadas na ordem em que foram tocadas */
-    if (drag.group && drag.group.length > 1) {
-      drag.group.filter(u => u !== drag.uid).forEach((u, k) => {
-        const el = app.querySelector(`.bench.mine .unit[data-uid="${u}"]`);
-        if (!el) return;
-        const c = el.cloneNode(true);
-        c.classList.add('seguidora');
-        c.style.cssText = `position:absolute;inset:0;translate:${(k + 1) * 16}px ${(k + 1) * 10}px;rotate:${(k + 1) * 5}deg;z-index:${-1 - k}`;
-        ghost.appendChild(c);
-        el.style.opacity = '.3';
-      });
-      ghost.style.overflow = 'visible';
-    }
+    drag.ghost = ghost;
+    if (drag.group && drag.group.length > 1) drag.group.filter(u => u !== drag.uid).forEach((u, k) => follower(u, k));
     ghost.style.width = r.width + 'px';
     ghost.style.height = r.height + 'px';
     if (!drag.group || drag.group.length < 2) ghost.style.overflow = 'hidden';
     ghost.querySelectorAll('img').forEach(i => { i.style.width = '100%'; i.style.height = '100%'; i.style.maxWidth = 'none'; });
     document.body.appendChild(ghost);
-    drag.ghost = ghost;
     drag.half = [r.width / 2, r.height * 0.65];
     drag.el.style.opacity = '.3';
     document.body.classList.add('arrastando');
     markZones();
   }
 
+  /* o fantasma anda uma vez por quadro (o celular manda vários toques por quadro) */
+  let dragRaf = 0, moveXY = null;
+  /* cópia de uma unidade que vem junto, empilhada atrás da que está sendo arrastada */
+  function follower(uid, k) {
+    const el = app.querySelector(`.bench.mine .unit[data-uid="${uid}"],.lanes.staged .unit[data-uid="${uid}"]`);
+    if (!el || !drag.ghost) return;
+    const c = el.cloneNode(true);
+    c.classList.add('seguidora');
+    c.style.cssText = `position:absolute;inset:0;translate:${(k + 1) * 16}px ${(k + 1) * 10}px;rotate:${(k + 1) * 5}deg;z-index:${-1 - k}`;
+    c.querySelectorAll('img').forEach(i => { i.style.width = '100%'; i.style.height = '100%'; i.style.maxWidth = 'none'; });
+    drag.ghost.appendChild(c);
+    drag.ghost.style.overflow = 'visible';
+    el.style.opacity = '.3';
+    (drag.faded = drag.faded || []).push(el);
+  }
+
+  /* como no LoR: passar a unidade arrastada por cima de outras aliadas as recolhe, e todas vão juntas
+     (do banco para o ataque, ou da faixa de ataque de volta ao banco) */
+  function collect(x, y) {
+    if (drag.kind !== 'attack') return;
+    const el = document.elementFromPoint(x, y)?.closest('.unit[data-uid]');
+    if (!el) return;
+    const uid = +el.dataset.uid;
+    if (drag.group.includes(uid)) return;
+    if (drag.staged ? !el.closest('.lanes.staged') || !ui.attackers.includes(uid) : !el.closest('.bench.mine')) return;
+    const u = E.findUnit(state, uid);
+    if (!u || u.owner !== ui.viewer || u.stun || u.lock || E.power(u) <= 0) return;
+    drag.group = drag.group.concat(uid);
+    follower(uid, drag.group.length - 2);
+    window.Fx.sound('draw');
+  }
+
   function moveDrag(x, y) {
-    drag.ghost.style.transform = `translate(${x - drag.half[0]}px,${y - drag.half[1]}px) rotate(${Math.max(-8, Math.min(8, (x - drag.x) / 18))}deg) scale(1.08)`;
-    if (y < 50) window.scrollBy(0, -12);
-    else if (y > window.innerHeight - 30) window.scrollBy(0, 12);
+    moveXY = [x, y];
+    if (dragRaf) return;
+    dragRaf = requestAnimationFrame(() => {
+      dragRaf = 0;
+      if (!drag || !drag.ghost || !moveXY) return;
+      const [x, y] = moveXY;
+      drag.ghost.style.transform = `translate3d(${x - drag.half[0]}px,${y - drag.half[1]}px,0) rotate(${Math.max(-8, Math.min(8, (x - drag.x) / 18))}deg) scale(1.08)`;
+      collect(x, y);
+      if (y < 50) window.scrollBy(0, -12);
+      else if (y > window.innerHeight - 30) window.scrollBy(0, 12);
+    });
   }
 
   function cancelDrag() {
@@ -9189,6 +9264,7 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
     if (drag.ghost) {
       drag.ghost.remove();
       drag.el.style.opacity = '';
+      (drag.faded || []).forEach(el => { el.style.opacity = ''; });
       app.querySelectorAll('.drop').forEach(el => el.classList.remove('drop'));
       document.body.classList.remove('arrastando');
     }
@@ -9231,6 +9307,11 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
       if (!podeDesafiar(d.uid, src)) { ui.error = 'Esse inimigo não pode ser desafiado.'; return; }
       ui.desafios[src] = d.uid;
       ui.landing = [d.uid];
+      return;
+    }
+    if (d.kind === 'attack' && d.staged && d.group.length > 1) {
+      /* grupo recolhido na faixa de ataque: de volta ao banco juntos (soltar na arena não muda nada) */
+      if (backToBench) ui.attackers = ui.attackers.filter(uid => !d.group.includes(uid));
       return;
     }
     if (d.kind === 'attack') {
@@ -9345,7 +9426,7 @@ const MUSIC={"menu": "audio/menu.mp3", "game": [{"name": "Abertura: Flecha de \u
     app.querySelectorAll('.hcard.erguida').forEach(el => { if (el !== card) el.classList.remove('erguida'); });
     if (card) card.classList.add('erguida');
   }
-  for (const type of ['touchstart', 'touchmove']) app.addEventListener(type, ev => { if (ev.target.closest('.hand')) lift(ev.touches[0].clientX, ev.touches[0].clientY); }, { passive: true });
+  for (const type of ['touchstart', 'touchmove']) app.addEventListener(type, ev => { if (!(drag && drag.ghost) && ev.target.closest('.hand')) lift(ev.touches[0].clientX, ev.touches[0].clientY); }, { passive: true });
   for (const type of ['touchend', 'touchcancel']) app.addEventListener(type, () => lift(null), { passive: true });
   /* o "passar por cima" das cartas da mão vale só para o mouse: no toque, o :hover fica preso
      depois do toque e a carta ficava erguida tapando a mesa (html.rato liga o :hover no CSS) */

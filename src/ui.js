@@ -2295,6 +2295,8 @@
       return { kind: 'block', uid: u.uid, el };
     }
     if (state.combat || !E.canAttack(state, ui.viewer)) return null;
+    /* do banco (vai atacar) ou da faixa de ataque (volta ao banco) */
+    if (ui.attackers.includes(u.uid)) return { kind: 'attack', uid: u.uid, group: [u.uid], staged: true, el };
     const pick = (ui.pick || []).filter(x => E.findUnit(state, x) && !ui.attackers.includes(x));
     const group = pick.includes(u.uid) ? pick : [u.uid];
     return { kind: 'attack', uid: u.uid, group, el };
@@ -2325,34 +2327,63 @@
     ghost.className = 'dragging';
     ghost.appendChild(drag.el.cloneNode(true));
     /* grupo escolhido: as outras vêm atrás, empilhadas na ordem em que foram tocadas */
-    if (drag.group && drag.group.length > 1) {
-      drag.group.filter(u => u !== drag.uid).forEach((u, k) => {
-        const el = app.querySelector(`.bench.mine .unit[data-uid="${u}"]`);
-        if (!el) return;
-        const c = el.cloneNode(true);
-        c.classList.add('seguidora');
-        c.style.cssText = `position:absolute;inset:0;translate:${(k + 1) * 16}px ${(k + 1) * 10}px;rotate:${(k + 1) * 5}deg;z-index:${-1 - k}`;
-        ghost.appendChild(c);
-        el.style.opacity = '.3';
-      });
-      ghost.style.overflow = 'visible';
-    }
+    drag.ghost = ghost;
+    if (drag.group && drag.group.length > 1) drag.group.filter(u => u !== drag.uid).forEach((u, k) => follower(u, k));
     ghost.style.width = r.width + 'px';
     ghost.style.height = r.height + 'px';
     if (!drag.group || drag.group.length < 2) ghost.style.overflow = 'hidden';
     ghost.querySelectorAll('img').forEach(i => { i.style.width = '100%'; i.style.height = '100%'; i.style.maxWidth = 'none'; });
     document.body.appendChild(ghost);
-    drag.ghost = ghost;
     drag.half = [r.width / 2, r.height * 0.65];
     drag.el.style.opacity = '.3';
     document.body.classList.add('arrastando');
     markZones();
   }
 
+  /* o fantasma anda uma vez por quadro (o celular manda vários toques por quadro) */
+  let dragRaf = 0, moveXY = null;
+  /* cópia de uma unidade que vem junto, empilhada atrás da que está sendo arrastada */
+  function follower(uid, k) {
+    const el = app.querySelector(`.bench.mine .unit[data-uid="${uid}"],.lanes.staged .unit[data-uid="${uid}"]`);
+    if (!el || !drag.ghost) return;
+    const c = el.cloneNode(true);
+    c.classList.add('seguidora');
+    c.style.cssText = `position:absolute;inset:0;translate:${(k + 1) * 16}px ${(k + 1) * 10}px;rotate:${(k + 1) * 5}deg;z-index:${-1 - k}`;
+    c.querySelectorAll('img').forEach(i => { i.style.width = '100%'; i.style.height = '100%'; i.style.maxWidth = 'none'; });
+    drag.ghost.appendChild(c);
+    drag.ghost.style.overflow = 'visible';
+    el.style.opacity = '.3';
+    (drag.faded = drag.faded || []).push(el);
+  }
+
+  /* como no LoR: passar a unidade arrastada por cima de outras aliadas as recolhe, e todas vão juntas
+     (do banco para o ataque, ou da faixa de ataque de volta ao banco) */
+  function collect(x, y) {
+    if (drag.kind !== 'attack') return;
+    const el = document.elementFromPoint(x, y)?.closest('.unit[data-uid]');
+    if (!el) return;
+    const uid = +el.dataset.uid;
+    if (drag.group.includes(uid)) return;
+    if (drag.staged ? !el.closest('.lanes.staged') || !ui.attackers.includes(uid) : !el.closest('.bench.mine')) return;
+    const u = E.findUnit(state, uid);
+    if (!u || u.owner !== ui.viewer || u.stun || u.lock || E.power(u) <= 0) return;
+    drag.group = drag.group.concat(uid);
+    follower(uid, drag.group.length - 2);
+    window.Fx.sound('draw');
+  }
+
   function moveDrag(x, y) {
-    drag.ghost.style.transform = `translate(${x - drag.half[0]}px,${y - drag.half[1]}px) rotate(${Math.max(-8, Math.min(8, (x - drag.x) / 18))}deg) scale(1.08)`;
-    if (y < 50) window.scrollBy(0, -12);
-    else if (y > window.innerHeight - 30) window.scrollBy(0, 12);
+    moveXY = [x, y];
+    if (dragRaf) return;
+    dragRaf = requestAnimationFrame(() => {
+      dragRaf = 0;
+      if (!drag || !drag.ghost || !moveXY) return;
+      const [x, y] = moveXY;
+      drag.ghost.style.transform = `translate3d(${x - drag.half[0]}px,${y - drag.half[1]}px,0) rotate(${Math.max(-8, Math.min(8, (x - drag.x) / 18))}deg) scale(1.08)`;
+      collect(x, y);
+      if (y < 50) window.scrollBy(0, -12);
+      else if (y > window.innerHeight - 30) window.scrollBy(0, 12);
+    });
   }
 
   function cancelDrag() {
@@ -2360,6 +2391,7 @@
     if (drag.ghost) {
       drag.ghost.remove();
       drag.el.style.opacity = '';
+      (drag.faded || []).forEach(el => { el.style.opacity = ''; });
       app.querySelectorAll('.drop').forEach(el => el.classList.remove('drop'));
       document.body.classList.remove('arrastando');
     }
@@ -2402,6 +2434,11 @@
       if (!podeDesafiar(d.uid, src)) { ui.error = 'Esse inimigo não pode ser desafiado.'; return; }
       ui.desafios[src] = d.uid;
       ui.landing = [d.uid];
+      return;
+    }
+    if (d.kind === 'attack' && d.staged && d.group.length > 1) {
+      /* grupo recolhido na faixa de ataque: de volta ao banco juntos (soltar na arena não muda nada) */
+      if (backToBench) ui.attackers = ui.attackers.filter(uid => !d.group.includes(uid));
       return;
     }
     if (d.kind === 'attack') {
@@ -2516,7 +2553,7 @@
     app.querySelectorAll('.hcard.erguida').forEach(el => { if (el !== card) el.classList.remove('erguida'); });
     if (card) card.classList.add('erguida');
   }
-  for (const type of ['touchstart', 'touchmove']) app.addEventListener(type, ev => { if (ev.target.closest('.hand')) lift(ev.touches[0].clientX, ev.touches[0].clientY); }, { passive: true });
+  for (const type of ['touchstart', 'touchmove']) app.addEventListener(type, ev => { if (!(drag && drag.ghost) && ev.target.closest('.hand')) lift(ev.touches[0].clientX, ev.touches[0].clientY); }, { passive: true });
   for (const type of ['touchend', 'touchcancel']) app.addEventListener(type, () => lift(null), { passive: true });
   /* o "passar por cima" das cartas da mão vale só para o mouse: no toque, o :hover fica preso
      depois do toque e a carta ficava erguida tapando a mesa (html.rato liga o :hover no CSS) */

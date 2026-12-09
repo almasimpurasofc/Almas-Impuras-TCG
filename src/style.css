@@ -2244,3 +2244,13 @@ body.leve .desafio-in .selo,body.leve .amigo.st-procura .ponto{animation:none}
 .lanes.staged .slot.desafio small{font-size:10px;line-height:1.2;max-width:90%}
 .lanes.staged .lane.drop .slot.desafio{border-style:solid;border-color:#ff7a6a;box-shadow:inset 0 0 18px #ff3b3055,0 0 12px #ff3b3055}
 .unit.desafiado{box-shadow:0 0 0 2px #e04a3a,0 0 18px #ff3b30aa!important}
+
+/* ---- desempenho: animações contínuas em camada própria ----
+   box-shadow, filter e background-position animados repintam tudo o que está na mesma camada a cada quadro
+   (a ficha de ataque sozinha repintava a mesa inteira 60 vezes por segundo e pesava no arraste do celular).
+   Em camada própria, só o próprio elemento é repintado. */
+.token svg,.hcard.on img,.mesa .actions button.orbe,.orbe.ativo,.orb,.aura,.a-furia>i,.a-ataque_rapido>i,
+.unit.alvo,.unit.kw-roubo_de_vida,.feitico.retiravel,.relogio.urgente,.lvl.pronto,.am-barrier,.raios path{will-change:transform}
+/* o fantasma do arraste: sombra fixa (o filter repintava a cada movimento) e camada própria */
+.dragging{filter:none;will-change:transform;contain:layout style}
+.dragging>.unit,.dragging>.hcard,.dragging>*{box-shadow:0 14px 22px #000b}
