@@ -1845,9 +1845,9 @@
       + '<g class="est-pano"><path d="M130 136 H470 V292 Q470 314 446 324 L300 380 L154 324 Q130 314 130 292Z" fill="url(#' + id('pano') + ')" stroke="#1a0408" stroke-width="7" stroke-linejoin="round"/>'
       + '<path d="M130 136 H470 V292 Q470 314 446 324 L300 380 L154 324 Q130 314 130 292Z" fill="url(#' + id('brilho') + ')" stroke="' + met + '" stroke-width="4" stroke-linejoin="round"/>'
       + '<path d="M144 152 H456 V288 Q456 304 436 312 L300 364 L164 312 Q144 304 144 288Z" fill="none" stroke="' + met + '" stroke-width="1.4" opacity=".75"/>'
-      + '<g fill="none" stroke="' + met + '" stroke-width="1.6" opacity=".9"><path d="M186 186 H282M318 186 H414M186 300 H282M318 300 H414"/></g>'
-      + '<g fill="' + met + '" stroke="#1a0408" stroke-width=".8"><path d="M300 178 308 186 300 194 292 186Z"/><path d="M300 292 308 300 300 308 292 300Z"/><path d="M300 330 310 342 300 354 290 342Z"/></g>'
-      + '<path d="M300 334 306 342 300 350 294 342Z" fill="url(#' + id('gema') + ')"/></g>'
+      + '<g fill="none" stroke="' + met + '" stroke-width="1.6" opacity=".9"><path d="M176 168 H284M316 168 H424M176 320 H284M316 320 H424"/></g>'
+      + '<g fill="' + met + '" stroke="#1a0408" stroke-width=".8"><path d="M300 161 307 168 300 175 293 168Z"/><path d="M300 313 307 320 300 327 293 320Z"/><path d="M300 338 310 350 300 362 290 350Z"/></g>'
+      + '<path d="M300 342 306 350 300 358 294 350Z" fill="url(#' + id('gema') + ')"/></g>'
       /* a haste com pontas de lança e anéis */
       + '<g class="est-haste"><rect x="56" y="127" width="488" height="11" rx="5.5" fill="' + met + '" stroke="#1a0408" stroke-width="2"/>'
       + '<path d="M58 132.5 L26 124 L6 132.5 L26 141Z" fill="url(#' + id('ponta') + ')" stroke="#1a0408" stroke-width="1.5"/><path d="M542 132.5 L574 124 L594 132.5 L574 141Z" fill="url(#' + id('ponta') + ')" stroke="#1a0408" stroke-width="1.5"/>'
