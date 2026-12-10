@@ -803,7 +803,8 @@
       ['Cleiton corrigido', ['Cleiton (níveis 1 e 2) agora custa 3 de mana, como na carta nova.', 'Disparo de Magma com o texto corrigido na carta.', 'Fissura no Ar com o texto corrigido na carta.']],
       ['Deck pronto', ['Deck do Rüdiguer e Cleiton (Fordoho e Garia): Disparos de Magma e Lanças tiram os bloqueadores, Marcus paralisa o que sobra, Escudo Pétreo e Ritmo Acelerado fazem o Cleiton atacar sem levar dano e duas vezes; Fissura no Ar aproveita o ataque alto do Rüdiguer.']],
       ['Tapete e abertura', ['Tapete novo: Marcha de Lúmen (Templários de Lúmen).', 'As cartas novas aparecem na tela de verificar atualizações com a arte e a frase delas.']],
-      ['Correções (revisão 2)', ['Lanças de Terra durante o combate: o marcador de quantas lanças cada inimigo vai receber agora aparece também nas unidades que estão nas faixas de combate.', 'Como no LoR: enquanto você escolhe os alvos de uma magia, ela aparece no círculo do centro; online, o oponente vê a magia de verso no círculo e o aviso de que você está preparando uma magia.', 'Celular deitado: abrir a mão não empurra mais a mesa para cima, e a coluna da direita (dica, Desfazer e Cancelar) não cobre mais a barra do alto.']]
+      ['Correções (revisão 2)', ['Lanças de Terra durante o combate: o marcador de quantas lanças cada inimigo vai receber agora aparece também nas unidades que estão nas faixas de combate.', 'Como no LoR: enquanto você escolhe os alvos de uma magia, ela aparece no círculo do centro; online, o oponente vê a magia de verso no círculo e o aviso de que você está preparando uma magia.', 'Celular deitado: abrir a mão não empurra mais a mesa para cima, e a coluna da direita (dica, Desfazer e Cancelar) não cobre mais a barra do alto.']],
+      ['Correções (revisão 3)', ['Fim de partida: no celular deitado, o ganho de maestria empurrava "Jogar de novo" e "Início" para fora da tela; agora tudo cabe.', 'A cena de vitória ou derrota não pode mais recomeçar sem parar: ela toca uma vez por partida e o resultado aparece em seguida.', 'Toque ou aperte uma tecla durante a cena de vitória ou derrota para ver o resultado na hora.']]
     ]],
     ['Alpha 0.1.7', [
       ['Previsão do combate', ['Como no LoR: com um ataque ou um bloqueio montado, cada Alma mostra quanto vai perder (selo vermelho) ou ganhar (verde).', 'Segure o olho na borda do painel da esquerda, sobre a linha central, para ver o resultado do combate na mesa (ao soltar, ele fecha): quem cai aparece rachado, com fragmentos flutuando, e ataque e vida mostram como ficam depois do combate.']],
@@ -2348,14 +2349,25 @@
     }
   }
 
+  /* a cena final toca uma vez por partida: a chave é a partida e o resultado, não o registro
+     (se o registro mudasse depois do fim, a cena recomeçava em laço e os botões nunca apareciam) */
+  const fimChave = () => state ? state.seed + ':' + state.winner : '';
   function endScene() {
     if (ui.overBusy) return;
     ui.overBusy = true;
-    const w = state.winner, key = state.logCount, me = solo();
+    const w = state.winner, key = fimChave(), me = solo();
     const { text, mood } = endTitle();
     const loser = w === 'draw' ? 1 - ui.viewer : 1 - w;
     let ended = false;
-    const finish = () => { if (ended) return; ended = true; ui.overBusy = false; ui.overDone = key; render(); };
+    const finish = () => { if (ended) return; ended = true; ui.overBusy = false; ui.overDone = key; document.removeEventListener('pointerdown', pula, true); document.removeEventListener('keydown', pula, true); render(); };
+    /* tocar ou apertar uma tecla durante a cena já mostra o resultado */
+    const pula = e => {
+      if (e) { e.preventDefault(); e.stopPropagation(); }
+      /* o clique que sobra desse toque não aperta um botão do resultado */
+      if (e && e.type === 'pointerdown') { const engole = ev => { ev.stopPropagation(); ev.preventDefault(); }; document.addEventListener('click', engole, { capture: true, once: true }); setTimeout(() => document.removeEventListener('click', engole, true), 600); }
+      const c = document.querySelector('.fx-fim'); if (c) c.remove(); finish();
+    };
+    setTimeout(() => { document.addEventListener('pointerdown', pula, true); document.addEventListener('keydown', pula, true); }, 600);
     /* se a animação falhar ou travar, o resultado aparece do mesmo jeito */
     setTimeout(finish, 7000);
     try { window.Fx.victory(app, text, loser, ui.viewer, mood).then(finish, finish); } catch (e) { finish(); }
@@ -2500,7 +2512,7 @@
       if (ui.intro && ui.intro.stage !== 'arena') out = introView();
       else if (ui.covered && state.phase !== 'over') out = cover();
       else if (state.phase === 'over') {
-        if (ui.overDone === state.logCount || window.Fx.calm()) out = board() + gameOver(); /* o estandarte fica sobre a mesa */
+        if (ui.overDone === fimChave() || window.Fx.calm()) out = board() + gameOver(); /* o estandarte fica sobre a mesa */
         else { out = board(); ui.overNow = true; }
       }
       else if (ui.mullAfter && state.phase === 'play' && state.round <= 1) out = board() + mulligan();
