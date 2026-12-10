@@ -11,7 +11,7 @@ jsid=lambda t,i:'<script id="%s">\n'%i+t+'</script>\n'
 # versão do jogo (subir a cada atualização publicada; a primeira é a Alpha 0.1.0)
 VERSAO='0.1.7'; FASE='Alpha'
 # REVISAO: correção publicada sem mudar o número; entra no BUILD para os apps instalados oferecerem o arquivo novo
-REVISAO=3
+REVISAO=4
 NOME_VERSAO='%s %s'%(FASE,VERSAO)
 # a versão entra no código: cada nova VERSAO publicada faz os aplicativos instalados oferecerem a atualização
 version=hashlib.sha1((r('src/engine.js')+r('assets/cards.js')+r('src/net.js')+VERSAO+FASE+str(REVISAO)).encode()).hexdigest()[:8]
@@ -26,8 +26,9 @@ faixas=[('abertura-flecha-de-ebano','Abertura: Flecha de Ébano'),('adrien-x-tim
  ('tema-rudiguer','Tema de Rudiguer'),('tema-strivenhart','Tema de Strivenhart'),('you-wanted-this','You Wanted This')]
 faixas+=[('tema-timur','Tema do Timur'),('tema-kairos','Tema de Kairos'),('tema-kanzai','Tema de Kanzai')]
 # menu: começa numa faixa sorteada e o jogador escolhe pelo tocador
+# as do menu também ficam na lista da batalha (o jogador pode escolher pelo tocador)
 menu=[('menu-firelink-shrine','Firelink Shrine'),('menu-gwyn-lord-of-cinder','Gwyn, Lord of Cinder'),('menu-main-menu','Main Menu')]
-music={'menu':[{'name':n,'src':'audio/%s.mp3'%f} for f,n in menu],'game':[{'name':n,'src':'audio/%s.mp3'%f} for f,n in faixas]}
+music={'menu':[{'name':n,'src':'audio/%s.mp3'%f} for f,n in menu],'game':[{'name':n,'src':'audio/%s.mp3'%f} for f,n in faixas+menu]}
 sound=lambda m:js('const SFX_DATA=%s;\nconst MUSIC=%s;\n'%(json.dumps(sfx),json.dumps(m)))
 # site/aplicativos: as cartas são arquivos em docs/cartas/ (index.html leve); a prévia do chat leva tudo embutido
 cartas=json.load(open('assets/cartas.json'))

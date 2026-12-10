@@ -2632,4 +2632,4 @@ body.leve .hcard .fugaz-fx b{display:none}
 body.leve .unit .prev-cacos{display:none}
 
 .simbolos .prev-alma.demo{position:static;display:inline-block;font-size:16px;animation:none}
-.simbolos .olho-prev.demo{position:static;margin:6px;--o:34px}
+.simbolos .olho-prev.demo{position:relative;right:auto;top:auto;margin:6px;--o:34px;flex:none}
