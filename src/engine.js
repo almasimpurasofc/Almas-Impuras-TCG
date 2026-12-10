@@ -1106,12 +1106,15 @@
         log(s, 'Marko tira 1 runa de mana de ' + foe.name + ' nesta rodada.');
       }
       for (const pl of s.players) { pl.rally = false; pl.fallen = []; }
+      const healing = allUnits(s).filter(u => hasKw(u, 'temporal') && u.damage > 0).map(u => u.uid), beforeHeal = healing.length && snap(s);
       for (const u of allUnits(s)) {
         u.tempPower = 0;
         u.stun = false;
         u.taunt = null;
         if (hasKw(u, 'temporal')) { u.damage = 0; updateFury(u); }
       }
+      /* Temporal: a tela mostra a carta voltando no tempo */
+      if (healing.length) record(s, { type: 'temporal', uids: healing, before: beforeHeal, after: snap(s) });
       /* o Temporal emprestado pelo Rüdiguer volta para ele (depois de curar quem o recebeu) */
       for (const u of allUnits(s)) {
         if (u.borrowed) { u.borrowed = false; log(s, def(u).short + ' devolve o Temporal.'); }

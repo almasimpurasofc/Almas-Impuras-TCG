@@ -164,6 +164,15 @@
     chain: t => { if (files.n_corrente) { file(t, 'n_corrente', 0.85); return; } for (let i = 0; i < 9; i++) tone(t + i * 0.07, 2400 + Math.random() * 1600, 0.05, { to: 1500, type: 'square', vol: 0.03 }); },
     snap: t => { if (files.n_quebra) { file(t, 'n_quebra', 0.9); return; } tone(t, 1800, 0.18, { to: 400, type: 'square', vol: 0.08 }); hiss(t, 0.3, 3000, { to: 800, vol: 0.15 }); },
     burn: t => { if (files.n_queima) { file(t, 'n_queima', 0.8); return; } hiss(t, 0.6, 600, { to: 2400, vol: 0.18 }); },
+    /* Rüdiguer e Temporal (tempo voltando), Cleiton e magias novas */
+    rewind: t => { if (files.n_tempo) { file(t, 'n_tempo', 0.8); return; } tone(t, 1400, 1.4, { to: 200, type: 'triangle', vol: 0.06 }); },
+    rewindsoft: t => { if (files.n_tempo2) { file(t, 'n_tempo2', 0.7); return; } tone(t, 1200, 0.7, { to: 300, type: 'triangle', vol: 0.05 }); },
+    tick: t => { if (files.n_tique) { file(t, 'n_tique', 0.7); return; } for (let i = 0; i < 6; i++) tone(t + i * 0.25, 2200, 0.03, { type: 'square', vol: 0.04 }); },
+    wind: t => { if (files.n_vento) { file(t, 'n_vento', 0.85); return; } hiss(t, 0.5, 800, { to: 4000, vol: 0.12 }); },
+    boom: t => { if (files.n_explosao) { file(t, 'n_explosao', 0.9); return; } hiss(t, 1.2, 300, { to: 2000, vol: 0.25 }); tone(t, 80, 0.9, { to: 30, vol: 0.3 }); },
+    fireball: t => { if (files.n_magma) { file(t, 'n_magma', 0.8); return; } hiss(t, 0.6, 500, { to: 2500, vol: 0.15 }); },
+    magmahit: t => { if (files.n_magma_hit) { file(t, 'n_magma_hit', 0.85); return; } hiss(t, 0.7, 400, { to: 2000, vol: 0.2 }); },
+    spike: t => { if (files.n_lanca) { file(t, 'n_lanca', 0.85); return; } tone(t, 140, 0.3, { to: 50, vol: 0.25 }); },
     burnbig: t => { if (files.n_queima2) { file(t, 'n_queima2', 0.85); return; } hiss(t, 1.1, 400, { to: 3000, vol: 0.22 }); tone(t, 90, 0.8, { to: 40, vol: 0.25 }); },
     win: t => (abafa(5500), files.n_vitoria) ? file(t, 'n_vitoria', 0.85) : chord(t, [523, 659, 784, 1047], 0.15, 0.6, { type: 'triangle', vol: 0.14 }),
     lose: t => (abafa(8000), files.n_derrota) ? file(t, 'n_derrota', 0.85) : chord(t, [392, 330, 262, 196], 0.2, 0.6, { type: 'triangle', vol: 0.12 })
@@ -340,6 +349,8 @@
     baldric: { time: 6400, sounds: [['slash', 0.5], ['death', 0.95], ['soul', 2.4], ['level', 3.5], ['crow', 3.9]], start: heroBaldric },
     amalia: { time: 6600, sounds: [['slash', 0.5], ['quake', 0.55], ['slash', 0.85], ['quake', 0.9], ['slash', 1.2], ['quake', 1.25], ['slash', 1.55], ['barrier', 2], ['barrier', 2.15], ['level', 2.7]], start: heroAmalia },
     marko: { time: 7200, sounds: [['chain', 0.25], ['chain', 1.15], ['quake', 2.1], ['snap', 2.75], ['quake', 3.5], ['snap', 4.05], ['burnbig', 4.1], ['level', 4.5]], start: heroMarko },
+    rudiguer: { time: 6600, sounds: [['tick', 0.1], ['rewind', 0.9], ['tick', 2.2], ['rewind', 2.6], ['level', 3.75]], start: heroRudiguer },
+    cleiton: { time: 6400, sounds: [['burn', 0.2], ['fireball', 1.1], ['burn', 1.5], ['boom', 2.15], ['level', 3.1]], start: heroCleiton },
     timur: { time: 6400, sounds: [['thunder', 0.2], ['zap', 0.5], ['zap', 0.9], ['thunder', 1.5], ['level', 2.5], ['zap', 3.2], ['zap', 4], ['crackle', 3.5], ['crackle', 4.6]], start: heroTimur }
   };
 
@@ -435,6 +446,109 @@
       });
     });
     k.pop(3700);
+  }
+
+  /* Rüdiguer: um relógio rúnico surge atrás da carta e gira para trás; a neve sobe em vez de cair, ecos da carta
+     voltam pelo caminho e, no auge, o tempo "estala" e ele volta como o Guardião do Tempo */
+  const CLOCK = '<svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="96" class="rg-aro"/><circle cx="100" cy="100" r="80" class="rg-aro fino"/>' +
+    Array.from({ length: 12 }, (_, i) => '<path class="rg-marca" d="M100 8 L104 22 L100 26 L96 22Z" transform="rotate(' + i * 30 + ' 100 100)"/>').join('') +
+    Array.from({ length: 60 }, (_, i) => i % 5 ? '<rect class="rg-min" x="99.4" y="21" width="1.2" height="5" transform="rotate(' + i * 6 + ' 100 100)"/>' : '').join('') +
+    '<g class="rg-hora"><path d="M97 100 L100 52 L103 100Z"/></g><g class="rg-minuto"><path d="M98.5 100 L100 30 L101.5 100Z"/></g><circle cx="100" cy="100" r="6" class="rg-eixo"/></svg>';
+  function heroRudiguer(el) {
+    const k = toolkit(el);
+    if (calm()) return calmEnd(k);
+    el.style.animationDuration = '6.6s';
+    const clock = k.piece('rg-relogio', {}, k.stage);
+    clock.innerHTML = CLOCK;
+    const hora = clock.querySelector('.rg-hora'), minuto = clock.querySelector('.rg-minuto');
+    k.go(clock, [{ opacity: 0, transform: 'translate(-50%,-50%) scale(.6) rotate(20deg)' }, { opacity: .95, transform: 'translate(-50%,-50%) scale(1) rotate(0)' }], { duration: 800, easing: 'cubic-bezier(.2,.8,.3,1)' });
+    /* os ponteiros giram para trás, cada vez mais rápido, e param de repente */
+    k.go(minuto, [{ transform: 'rotate(0)' }, { transform: 'rotate(-360deg)', offset: .3 }, { transform: 'rotate(-1440deg)', offset: .8 }, { transform: 'rotate(-2520deg)' }], { duration: 3000, delay: 500, easing: 'ease-in' });
+    k.go(hora, [{ transform: 'rotate(0)' }, { transform: 'rotate(-210deg)' }], { duration: 3000, delay: 500, easing: 'ease-in' });
+    k.go(clock.querySelector('svg'), [{ transform: 'rotate(0)' }, { transform: 'rotate(-40deg)' }], { duration: 3000, delay: 500, easing: 'ease-in' });
+    /* a carta perde a cor como um retrato antigo */
+    k.tint([{ filter: 'none' }, { filter: 'sepia(.85) saturate(.6) brightness(1.05)', offset: .25 }, { filter: 'sepia(.85) saturate(.6) brightness(1.05)', offset: .85 }, { filter: 'none' }], { duration: 3300, delay: 400 });
+    /* neve subindo: o tempo correndo ao contrário */
+    for (let i = 0; i < 34; i++) {
+      const f = k.piece('rg-neve', { left: rnd(-25, 125) + '%', top: rnd(-20, 40) + '%', '--s': rnd(3, 7) + 'px' });
+      k.go(f, [{ transform: 'translate(0,0)', opacity: 0 }, { opacity: .9, offset: .15 }, { opacity: .9, offset: .8 }, { transform: 'translate(' + rnd(-30, 30) + 'px,' + rnd(220, 420) + 'px)', opacity: 0 }], { duration: rnd(1500, 2600), delay: rnd(300, 2800), easing: 'ease-in', direction: 'reverse' }).onfinish = () => f.remove();
+    }
+    /* ecos da carta voltando pelo caminho (rastro de imagens que encolhem até ela) */
+    const echo = (ms, dx, dy, rot) => k.at(ms, () => {
+      const e = k.piece('rg-eco', { backgroundImage: 'url(' + IMG_FULL.rudiguer + ')' });
+      k.go(e, [{ transform: 'translate(' + dx + 'px,' + dy + 'px) rotate(' + rot + 'deg) scale(1.08)', opacity: 0 }, { opacity: .5, offset: .3 }, { transform: 'none', opacity: 0 }], { duration: 800, easing: 'cubic-bezier(.3,.6,.4,1)' }).onfinish = () => e.remove();
+    });
+    for (let i = 0; i < 9; i++) echo(1000 + i * 230, rnd(-160, 160), rnd(-90, 90), rnd(-14, 14));
+    /* ondas do tempo se fechando em direção à carta */
+    for (let i = 0; i < 4; i++) k.at(1200 + i * 520, () => {
+      const r = k.piece('rg-onda');
+      k.go(r, [{ transform: 'translate(-50%,-50%) scale(2.6)', opacity: 0 }, { opacity: .8, offset: .4 }, { transform: 'translate(-50%,-50%) scale(.4)', opacity: 0 }], { duration: 900, easing: 'ease-in' }).onfinish = () => r.remove();
+    });
+    /* o tempo estala: o relógio se parte, flash azul-gelo e a carta vira */
+    k.at(3500, () => {
+      k.go(clock, [{ opacity: .95, transform: 'translate(-50%,-50%) scale(1)' }, { opacity: 0, transform: 'translate(-50%,-50%) scale(1.8)' }], { duration: 700, easing: 'ease-out' });
+      k.flash('radial-gradient(circle,#ffffff,#bfe4ff99 45%,transparent 75%)', 1, 800);
+      k.shake(8, 320);
+      for (let i = 0; i < 20; i++) {
+        const sp = k.piece('rg-faisca', { left: '50%', top: '50%' }), a = rnd(0, Math.PI * 2), d = rnd(90, 260);
+        k.go(sp, [{ transform: 'translate(-50%,-50%) scale(1)', opacity: 1 }, { transform: 'translate(calc(-50% + ' + Math.cos(a) * d + 'px),calc(-50% + ' + Math.sin(a) * d + 'px)) scale(.2)', opacity: 0 }], { duration: rnd(600, 1000), easing: 'ease-out' }).onfinish = () => sp.remove();
+      }
+    });
+    k.flip(3450, 900);
+    /* aura do Guardião: anel rúnico calmo girando devagar atrás dele */
+    k.at(4000, () => {
+      const halo = k.piece('rg-halo', {}, k.stage);
+      halo.innerHTML = CLOCK;
+      k.go(halo, [{ opacity: 0, transform: 'translate(-50%,-50%) scale(.8)' }, { opacity: .5, transform: 'translate(-50%,-50%) scale(1)' }], { duration: 900 });
+      k.go(halo.querySelector('svg'), [{ transform: 'rotate(0)' }, { transform: 'rotate(30deg)' }], { duration: 2600, easing: 'linear' });
+    });
+    k.pop(3950);
+  }
+
+  /* Cleiton: o calor cresce dentro da carta, ela treme, e tudo explode numa bola de fogo; ele sai das chamas no nível 2 */
+  function heroCleiton(el) {
+    const k = toolkit(el);
+    if (calm()) return calmEnd(k);
+    el.style.animationDuration = '6.4s';
+    const core = k.piece('cl-nucleo', {}, k.stage);
+    k.go(core, [{ opacity: 0, transform: 'translate(-50%,-50%) scale(.2)' }, { opacity: .9, transform: 'translate(-50%,-50%) scale(1)', offset: .85 }, { opacity: 1, transform: 'translate(-50%,-50%) scale(1.25)' }], { duration: 1900, delay: 200, easing: 'ease-in' });
+    k.tint([{ filter: 'none' }, { filter: 'brightness(1.3) saturate(1.4) sepia(.3) hue-rotate(-15deg)', offset: .8 }, { filter: 'brightness(2.6) saturate(.4)' }], { duration: 2000, delay: 150 });
+    /* brasas subindo e tremor crescente */
+    for (let i = 0; i < 24; i++) {
+      const b = k.piece('mk-brasa', { left: rnd(0, 100) + '%', top: rnd(60, 105) + '%' });
+      k.go(b, [{ transform: 'translateY(0) scale(1)', opacity: 0 }, { opacity: 1, offset: .2 }, { transform: 'translateY(' + -rnd(80, 200) + 'px) translateX(' + rnd(-25, 25) + 'px) scale(.3)', opacity: 0 }], { duration: rnd(900, 1500), delay: rnd(0, 1600), easing: 'ease-out' }).onfinish = () => b.remove();
+    }
+    for (let i = 0; i < 12; i++) k.at(900 + i * 100, () => k.shake(2 + i * .7, 100));
+    /* um anel de chamas é sugado para dentro antes de explodir */
+    k.at(1400, () => {
+      const r = k.piece('cl-anel');
+      k.go(r, [{ transform: 'translate(-50%,-50%) scale(2.4)', opacity: 0 }, { opacity: .9, offset: .5 }, { transform: 'translate(-50%,-50%) scale(.3)', opacity: 0 }], { duration: 700, easing: 'ease-in' }).onfinish = () => r.remove();
+    });
+    /* a explosão */
+    k.at(2150, () => {
+      core.getAnimations().forEach(x => x.cancel()); core.remove();
+      const ball = k.piece('cl-bola', {}, el);
+      k.go(ball, [{ transform: 'translate(-50%,-50%) scale(.1)', opacity: 1 }, { transform: 'translate(-50%,-50%) scale(1)', opacity: 1, offset: .25 }, { transform: 'translate(-50%,-50%) scale(1.6)', opacity: 0 }], { duration: 1500, easing: 'cubic-bezier(.1,.8,.3,1)' }).onfinish = () => ball.remove();
+      const wave = k.piece('cl-onda', {}, el);
+      k.go(wave, [{ transform: 'translate(-50%,-50%) scale(.1)', opacity: 1 }, { transform: 'translate(-50%,-50%) scale(4)', opacity: 0 }], { duration: 900, easing: 'ease-out' }).onfinish = () => wave.remove();
+      k.flash('radial-gradient(circle,#fff6d0,#ff8a1fcc 35%,#c4150a66 60%,transparent 80%)', 1, 1000);
+      k.shake(16, 500);
+      for (let i = 0; i < 40; i++) {
+        const f = k.piece('cl-chama', { left: '50%', top: '50%', '--s': rnd(10, 26) + 'px' }, el), a = rnd(0, Math.PI * 2), d = rnd(120, Math.max(innerWidth, innerHeight) * .55);
+        k.go(f, [{ transform: 'translate(-50%,-50%) scale(1)', opacity: 1 }, { transform: 'translate(calc(-50% + ' + Math.cos(a) * d + 'px),calc(-50% + ' + Math.sin(a) * d + 'px)) scale(.15)', opacity: 0 }], { duration: rnd(700, 1300), easing: 'cubic-bezier(.1,.7,.3,1)' }).onfinish = () => f.remove();
+      }
+      for (let i = 0; i < 14; i++) {
+        const sm = k.piece('cl-fumaca', { left: rnd(20, 80) + '%', top: rnd(30, 80) + '%' });
+        k.go(sm, [{ transform: 'translate(-50%,-50%) scale(.4)', opacity: 0 }, { opacity: .55, offset: .2 }, { transform: 'translate(calc(-50% + ' + rnd(-80, 80) + 'px),calc(-50% - ' + rnd(80, 200) + 'px)) scale(1.8)', opacity: 0 }], { duration: rnd(1600, 2400), delay: rnd(100, 500) }).onfinish = () => sm.remove();
+      }
+    });
+    k.flip(2200, 800);
+    /* ele sai das chamas: labaredas na base da carta */
+    k.at(2900, () => {
+      const fogo = k.piece('cl-labareda');
+      k.go(fogo, [{ opacity: 0, transform: 'scaleY(.3)' }, { opacity: 1, transform: 'scaleY(1)', offset: .3 }, { opacity: .8, transform: 'scaleY(.9)', offset: .7 }, { opacity: 0, transform: 'scaleY(.5)' }], { duration: 2600 });
+    });
+    k.pop(3200);
   }
 
   /* Marko: duas correntes vêm enrolando a carta, ele força, quebra uma e depois a outra e sobe em chamas */
@@ -1344,6 +1458,53 @@
   const COR = { mun_fogo: 'fogo', mun_veneno: 'veneno', mun_incap: 'arcano', criar_mun: 'fogo', escudo_roch: 'terra', pocao: 'cura', pocao_mana: 'raio', ritmo: 'raio', corrente: 'raio', comprar_equip: 'luz', espada_escudo: 'luz', resiliencia: 'luz', troca: 'arcano', transfiguracao: 'luz', magma: 'fogo', magma_campeao: 'fogo', lancas: 'terra', fissura: 'ar', remanejo: 'luz' };
   const MUNICAO = ['mun_fogo', 'mun_veneno', 'mun_incap'];
 
+  const SPEAR = '<svg viewBox="0 0 120 30" aria-hidden="true"><defs><linearGradient id="lt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9a06a"/><stop offset=".5" stop-color="#7a5230"/><stop offset="1" stop-color="#3d2615"/></linearGradient></defs><path d="M0 13 10 9 22 12 34 8 48 11 60 6 72 9 84 3 120 15 84 27 72 21 60 24 48 19 34 22 22 18 10 21 0 17Z" fill="url(#lt)" stroke="#2a180c" stroke-width="1.2"/><path d="M84 6 114 15 84 12 74 10Z" fill="#e6cfa2" opacity=".75"/><path d="M14 12 30 11M40 13 56 10M62 12 78 8" stroke="#e6cfa2" stroke-width="1.2" opacity=".55"/></svg>';
+  const WIND_BLADE = '<svg viewBox="0 0 60 100" aria-hidden="true"><path d="M8 2C46 18 58 50 46 98 50 58 36 26 8 2Z" fill="#ffffffee" stroke="#d8eef5" stroke-width="2"/><path d="M14 10C40 26 50 52 44 84" fill="none" stroke="#8fb6c4" stroke-width="2" opacity=".7"/></svg>';
+  /* projétil em linha reta (acelerando) com rastro; aim gira o desenho na direção do voo */
+  function shot(cls, a, b, ms, color, trailSize, opt) {
+    opt = opt || {};
+    const el = make('fx-tiro ' + cls, opt.svg || '');
+    el.style.left = a.x + 'px'; el.style.top = a.y + 'px';
+    put(el, null, ms + 120);
+    const ang = Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI, dx = b.x - a.x, dy = b.y - a.y;
+    const rot = opt.aim ? 'rotate(' + ang + 'deg)' : '';
+    el.animate([{ transform: 'translate(-50%,-50%) translate(0,0) ' + rot + ' scale(.5)', opacity: 0 }, { opacity: 1, offset: .12 },
+      { transform: 'translate(-50%,-50%) translate(' + dx + 'px,' + dy + 'px) ' + rot + ' scale(1)' + (opt.spin ? ' rotate(' + opt.spin + 'deg)' : ''), opacity: 1 }], { duration: ms, easing: 'cubic-bezier(.5,0,.9,.6)', fill: 'both' });
+    const n = Math.max(5, Math.round(ms / 30));
+    for (let i = 1; i < n; i++) {
+      const u = i / n, e = u * u * .6 + u * .4;
+      setTimeout(() => {
+        const q = { x: a.x + dx * e, y: a.y + dy * e };
+        if (opt.streaks) {
+          const st = make('fx-risco'); st.style.cssText = 'left:' + q.x + 'px;top:' + q.y + 'px;transform:translate(-50%,-50%) rotate(' + ang + 'deg)';
+          put(st, null, 420);
+          st.animate([{ opacity: .8, transform: 'translate(-50%,-50%) rotate(' + ang + 'deg) scaleX(1)' }, { opacity: 0, transform: 'translate(-50%,-50%) rotate(' + ang + 'deg) scaleX(.2)' }], { duration: 380, fill: 'both' });
+        } else {
+          const t = dot({ x: q.x + rnd(-4, 4), y: q.y + rnd(-4, 4) }, trailSize * rnd(.5, 1), color);
+          put(t, null, 600);
+          t.animate([{ transform: 'scale(1)', opacity: .9 }, { transform: 'translateY(' + rnd(4, 14) + 'px) scale(.15)', opacity: 0 }], { duration: rnd(350, 550), fill: 'both' });
+        }
+      }, u * ms);
+    }
+    return new Promise(done => setTimeout(done, ms));
+  }
+  /* explosão de fogo: clarão, onda de choque e chamas para os lados */
+  function explode(c, size) {
+    burst(c);
+    const ball = make('fx-explosao'); ball.style.cssText = 'left:' + c.x + 'px;top:' + c.y + 'px;width:' + size * 1.8 + 'px;height:' + size * 1.8 + 'px';
+    put(ball, null, 800);
+    ball.animate([{ transform: 'translate(-50%,-50%) scale(.2)', opacity: 1 }, { transform: 'translate(-50%,-50%) scale(1)', opacity: .95, offset: .3 }, { transform: 'translate(-50%,-50%) scale(1.3)', opacity: 0 }], { duration: 750, easing: 'ease-out', fill: 'both' });
+    const ring = make('fx-onda-fogo'); ring.style.cssText = 'left:' + c.x + 'px;top:' + c.y + 'px;width:' + size + 'px;height:' + size + 'px';
+    put(ring, null, 700);
+    ring.animate([{ transform: 'translate(-50%,-50%) scale(.3)', opacity: 1 }, { transform: 'translate(-50%,-50%) scale(2.4)', opacity: 0 }], { duration: 650, easing: 'ease-out', fill: 'both' });
+    for (let i = 0; i < 16; i++) {
+      const f = dot(c, rnd(8, 18), SPARK.fogo), a = rnd(0, Math.PI * 2), d = rnd(40, size * 1.1);
+      put(f, null, 900);
+      f.animate([{ transform: 'translate(0,0) scale(1)', opacity: 1 }, { transform: 'translate(' + Math.cos(a) * d + 'px,' + (Math.sin(a) * d - 20) + 'px) scale(.2)', opacity: 0 }], { duration: rnd(450, 800), easing: 'cubic-bezier(.1,.7,.3,1)', fill: 'both' });
+    }
+    puff(c, SPARK.fogo, 16, 70, 'up', 8);
+  }
+
   async function cast(app, f, viewer, hidden) {
     await settled();
     const id = f.id, color = SPARK[COR[id] || 'arcano'];
@@ -1376,33 +1537,47 @@
     const go = () => { if (o) o.solta(); };
     const dist = Math.hypot(at.x - src.x, at.y - src.y), fly = Math.round(Math.max(380, Math.min(620, 300 + dist * .6)));
     if (id === 'magma' || id === 'magma_campeao') {
-      /* bola de magma: sai do Cleiton (se estiver em campo) e explode no alvo */
-      play('attack'); go(); await comet(src, at, SPARK.fogo, fly, 40, 90);
-      play('burnbig'); burst(at); puff(at, SPARK.fogo, 28, 100); if (els[0]) tint(rect(els[0]), 'radial-gradient(circle,#ff5a1ecc,transparent 72%)', 800); shake(first);
-      await pause(650);
+      /* tiro de magma: sai do Cleiton (ou do círculo), pinga brasas pelo caminho e explode no alvo */
+      go(); play('fireball');
+      await shot('fx-magma', src, at, Math.round(fly * 1.05), SPARK.fogo, 26, { spin: 540 });
+      play('magmahit'); explode(at, Math.max(130, first ? first.getBoundingClientRect().width * 1.5 : 130));
+      if (els[0]) tint(rect(els[0]), 'radial-gradient(circle,#ff5a1ecc,transparent 72%)', 900); shake(first);
+      await pause(750);
     } else if (id === 'lancas') {
-      /* uma lança de terra por alvo, uma depois da outra */
+      /* uma lança de terra para cada alvo escolhido, uma depois da outra */
       go();
       for (const e of els) {
-        const c = center(e.getBoundingClientRect()), r = rect(e);
-        play('quake');
-        const sp = make('fx-earth', '<svg viewBox="0 0 40 120" preserveAspectRatio="none"><path d="M20 0 36 120H4Z" fill="#a7794a" stroke="#e0c9a0" stroke-width="3"/><path d="M20 10 26 120" stroke="#6b4a2a" stroke-width="3" opacity=".7"/></svg>');
-        put(sp, { left: c.x - r.width * .18, top: r.top + r.height * .25, width: r.width * .36, height: r.height * .9 }, 900);
-        sp.animate([{ transform: 'translateY(70%) scaleY(.1)', opacity: 0 }, { transform: 'translateY(0) scaleY(1.05)', opacity: 1, offset: .3 }, { transform: 'scaleY(1)', opacity: 1, offset: .7 }, { transform: 'translateY(40%) scaleY(.3)', opacity: 0 }], { duration: 820, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'both' });
-        setTimeout(() => { play('hit'); puff(c, SPARK.terra, 12, 50); shake(e); }, 220);
-        await pause(420);
+        const c = center(e.getBoundingClientRect());
+        play('wind');
+        await shot('fx-lanca', src, c, 460, SPARK.terra, 14, { svg: SPEAR, aim: true });
+        play('spike'); shake(e);
+        puff(c, SPARK.terra, 14, 60);
+        for (let i = 0; i < 9; i++) {
+          const r = dot(c, rnd(5, 10), SPARK.terra); r.style.borderRadius = '2px'; put(r, null, 900);
+          const a = rnd(0, Math.PI * 2), d = rnd(30, 80);
+          r.animate([{ transform: 'translate(0,0) rotate(0)', opacity: 1 }, { transform: 'translate(' + Math.cos(a) * d + 'px,' + (Math.sin(a) * d + 40) + 'px) rotate(' + rnd(-300, 300) + 'deg)', opacity: 0 }], { duration: rnd(500, 850), easing: 'cubic-bezier(.2,.7,.4,1)', fill: 'both' });
+        }
+        await pause(140);
       }
       await pause(450);
     } else if (id === 'fissura') {
-      /* o ar se rasga do aliado até o inimigo: o golpe tem a força do aliado */
+      /* lâmina de vento: sai do aliado escolhido e corta o inimigo */
       go();
       const ally = els[0], foe = els[1] || els[0];
       const a = ally ? center(ally.getBoundingClientRect()) : src, b = foe ? center(foe.getBoundingClientRect()) : at;
-      if (ally) { ally.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.08)', offset: .5 }, { transform: 'scale(1)' }], { duration: 520 }); puff(a, SPARK.ar, 14, 50, 'up', 6); }
-      play('slash'); await comet(a, b, SPARK.ar, fly, 30, 20);
-      bolt({ x: b.x - 50, y: b.y - 40 }, { x: b.x + 50, y: b.y + 40 }, SPARK.ar, 520);
-      play('hit'); puff(b, SPARK.ar, 20, 70); if (foe) { tint(rect(foe), 'linear-gradient(135deg,transparent 40%,#ffffffcc 50%,transparent 60%)', 600); shake(foe); }
-      await pause(650);
+      if (ally) { ally.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.1) rotate(-4deg)', offset: .4 }, { transform: 'scale(1)' }], { duration: 480 }); puff(a, SPARK.ar, 16, 54, 'up', 6); }
+      await pause(260);
+      play('wind');
+      await shot('fx-lamina', a, b, 520, SPARK.ar, 8, { svg: WIND_BLADE, aim: true, streaks: true });
+      play('slash');
+      if (foe) {
+        const r = rect(foe), cut = make('fx-corte');
+        put(cut, { left: r.left - r.width * .2, top: r.top + r.height / 2 - 3, width: r.width * 1.4, height: 6 }, 700);
+        cut.animate([{ transform: 'rotate(-28deg) scaleX(0)', opacity: 1 }, { transform: 'rotate(-28deg) scaleX(1)', opacity: 1, offset: .4 }, { transform: 'rotate(-28deg) scaleX(1)', opacity: 0 }], { duration: 600, fill: 'both' });
+        shake(foe);
+      }
+      puff(b, SPARK.ar, 22, 80);
+      await pause(600);
     } else if (id === 'mun_fogo') {
       play('attack'); go(); await comet(src, at, SPARK.fogo, fly, 30, 70);
       play('hit'); burst(at); puff(at, SPARK.fogo, 18, 80); if (els[0]) tint(rect(els[0]), 'radial-gradient(circle,#ff7a2e99,transparent 70%)', 600); shake(first);
@@ -1493,6 +1668,35 @@
       else { play('rise'); puff(src, color, 14, 56, 'up'); }
       await pause(600);
     }
+  }
+
+  /* Temporal: a carta volta no tempo (fica sépia, um relógio gira para trás sobre ela, ecos voltam para o lugar e o dano some) */
+  async function temporal(app, uids, heal) {
+    await settled();
+    const els = uids.map(uid => app.querySelector('.unit[data-uid="' + uid + '"]')).filter(Boolean);
+    if (!els.length) { if (heal) heal(); return; }
+    play('rewindsoft');
+    for (const el of els) {
+      const r = el.getBoundingClientRect();
+      const box = { left: r.left, top: r.top, width: r.width, height: r.height };
+      const sep = make('fx-sepia'); put(sep, box, 1300);
+      sep.animate([{ opacity: 0 }, { opacity: .75, offset: .2 }, { opacity: .75, offset: .7 }, { opacity: 0 }], { duration: 1250, fill: 'both' });
+      const c = make('fx-relogio', CLOCK); const s = Math.min(r.width, r.height) * 1.15;
+      put(c, { left: r.left + r.width / 2 - s / 2, top: r.top + r.height / 2 - s / 2, width: s, height: s }, 1300);
+      c.animate([{ opacity: 0, transform: 'scale(.6)' }, { opacity: 1, transform: 'scale(1)', offset: .2 }, { opacity: 1, offset: .75 }, { opacity: 0, transform: 'scale(1.3)' }], { duration: 1250, fill: 'both' });
+      c.querySelector('.rg-minuto').animate([{ transform: 'rotate(0)' }, { transform: 'rotate(-1080deg)' }], { duration: 1100, easing: 'ease-in-out', fill: 'both' });
+      c.querySelector('.rg-hora').animate([{ transform: 'rotate(0)' }, { transform: 'rotate(-90deg)' }], { duration: 1100, easing: 'ease-in-out', fill: 'both' });
+      for (let i = 0; i < 4; i++) {
+        const g = make('fx-eco'); g.appendChild(el.cloneNode(true)); put(g, box, 1000);
+        const dx = rnd(-40, 40), dy = rnd(-30, 30);
+        g.animate([{ transform: 'translate(' + dx + 'px,' + dy + 'px) scale(1.06)', opacity: 0 }, { opacity: .45, offset: .3 }, { transform: 'none', opacity: 0 }], { duration: 650, delay: 150 + i * 120, easing: 'ease-in', fill: 'both' });
+      }
+    }
+    await pause(700);
+    if (heal) heal();
+    const again = uids.map(uid => app.querySelector('.unit[data-uid="' + uid + '"]')).filter(Boolean);
+    for (const el of again) { el.animate([{ filter: 'brightness(1.8) sepia(.4)' }, { filter: 'none' }], { duration: 600 }); puff(center(el.getBoundingClientRect()), SPARK.cura, 10, 40, 'up', 6); }
+    await pause(650);
   }
 
   /* Lobo Atroz: surge da névoa, com um uivo */
@@ -1873,5 +2077,5 @@
   /* alguns navegadores deixam tocar sem toque (site já visitado, atalho na tela inicial) */
   startMusic();
 
-  root.Fx = { dropAt, pousa, sound: (n, d) => play(n, d), setVolume, volume, dealIn, dealOut, chains, corner, clock, seek, pauseMusic, toggleRepeat, tokenIcon, playlist: () => LIST_().map(x => x.name), trackIndex: () => GI[track], pickTrack, onTrack: fn => { onTrack = fn; }, update, reset, table, strike, effect, showLevel, victory, endHTML: (mood, title, body, anim) => endHTML(mood, title, body, anim).replace('<b class="titulo"></b>', '<b class="titulo">' + title + '</b>'), cast, howl, arrow, fuse, calm, pull, shuffle: shuffleScene, dice: diceScene, burn: burnMana, toggle, music, error: () => play('error'), muted: () => muted, musicOff: () => noMusic, hasMusic: () => !!MUSIC };
+  root.Fx = { dropAt, pousa, sound: (n, d) => play(n, d), setVolume, volume, dealIn, dealOut, chains, corner, clock, seek, pauseMusic, toggleRepeat, tokenIcon, playlist: () => LIST_().map(x => x.name), trackIndex: () => GI[track], pickTrack, onTrack: fn => { onTrack = fn; }, update, reset, table, strike, effect, showLevel, victory, endHTML: (mood, title, body, anim) => endHTML(mood, title, body, anim).replace('<b class="titulo"></b>', '<b class="titulo">' + title + '</b>'), cast, howl, arrow, fuse, temporal, calm, pull, shuffle: shuffleScene, dice: diceScene, burn: burnMana, toggle, music, error: () => play('error'), muted: () => muted, musicOff: () => noMusic, hasMusic: () => !!MUSIC };
 })(typeof window !== 'undefined' ? window : globalThis);

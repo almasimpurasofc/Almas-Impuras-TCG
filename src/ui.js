@@ -793,6 +793,7 @@
     ['Alpha 0.1.7', [
       ['Campeões novos', ['Rüdiguer Beenfrost (Fordoho): Fúria; antes do ataque se resolver, pode trocar de posição com outro aliado. Sobe ao atingir 9 de mana. No nível 2 tem Temporal e pode emprestá-lo a um aliado a cada rodada. Magia de campeão: Remanejo Temporal, que traz de volta os aliados abatidos na rodada e dá a ficha de ataque.', 'Cleiton (Garia): Ataque Rápido; cria um Disparo de Magma (2 de dano num inimigo) no início de cada rodada. Sobe depois de 3 disparos e passa a criá-los com custo 0.']],
       ['Magias novas', ['Lanças de Terra (Garia): até 3 lanças de 1 de dano, podendo repetir o alvo.', 'Fissura no Ar (Fordoho): causa a um inimigo dano igual ao ataque de um aliado.']],
+      ['Animações e sons', ['Subida de nível do Rüdiguer: um relógio rúnico gira para trás e a carta volta no tempo. Subida do Cleiton: uma explosão de fogo.', 'Disparo de Magma sai do Cleiton e explode no alvo; cada Lança de Terra voa até o inimigo escolhido; a Fissura no Ar é uma lâmina de vento que sai do aliado e corta o inimigo.', 'Quando o Temporal cura uma unidade, a carta volta no tempo, com som de relógio.', 'Fúria: as chamas sobem da base da carta, com brasas.', 'Cartas fugazes na mão brilham em violeta e soltam partículas, lembrando que somem no fim da rodada.']],
       ['Ajustes', ['Transfiguração Divina agora custa 6 e coloca um Marko no baralho.', 'O ataque e os bloqueios montados continuam no lugar depois de lançar uma magia, e quem o Marko desafia já aparece na frente dele ao confirmar o ataque.']]
     ]],
     ['Alpha 0.1.6', [
@@ -1398,7 +1399,7 @@
     const cards = list.map((c, i) => {
       const ok = myTurn() && E.canPlay(state, me, c.uid).ok;
       const cost = E.costOf(c);
-      return `<div class="hcard ${ok ? 'on' : 'off'} ${ui.handOpen && ui.handSel === c.uid ? 'escolhida' : ''} ${elClass(c.id)} ${C[c.id].fleeting ? 'fugaz' : ''}" style="--i:${i}">${btn('hand', img(c.id), `class="img-btn" data-uid="${c.uid}"`)}<span class="cost ${cost < C[c.id].cost ? 'low' : ''}">${cost}</span></div>`;
+      return `<div class="hcard ${ok ? 'on' : 'off'} ${ui.handOpen && ui.handSel === c.uid ? 'escolhida' : ''} ${elClass(c.id)} ${C[c.id].fleeting ? 'fugaz' : ''}" style="--i:${i}">${btn('hand', img(c.id), `class="img-btn" data-uid="${c.uid}"`)}${C[c.id].fleeting ? '<i class="fugaz-fx" aria-hidden="true"><b></b><b></b></i>' : ''}<span class="cost ${cost < C[c.id].cost ? 'low' : ''}">${cost}</span></div>`;
     }).join('');
     return `<div class="hand ${ui.handOpen ? 'aberta' : ''}" style="--n:${list.length}" aria-label="Sua mão">${cards || '<span class="muted">Mão vazia.</span>'}</div>`;
   }
@@ -2047,6 +2048,13 @@
           await wait(160);
           if (!live()) break;
           await window.Fx.chains(app, f, hidden, f.after ? () => show(f.after) : null);
+          continue;
+        }
+        if (f.type === 'temporal') {
+          show(f.before);
+          await wait(120);
+          if (!live()) break;
+          await window.Fx.temporal(app, f.uids, () => show(f.after));
           continue;
         }
         if (f.type === 'swap') {

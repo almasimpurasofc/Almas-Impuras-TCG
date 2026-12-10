@@ -29,3 +29,11 @@ Cortados, misturados e com volume igualado para o jogo.
 - AardsReal, "Basic Metal Clang Free"; funkysandwich, "metal_chain_drop2"; Qvantor, "Metal Impact" (`n_quebra`, corrente quebrando): https://freesound.org/s/842171/ · https://freesound.org/s/871034/ · https://freesound.org/s/879267/
 - Za-Games, "Fire Burst Flash" (`n_queima`, mana queimada): https://freesound.org/s/539972/
 - qubodup, "Fire Trap" (`n_queima2`, reserva queimada): https://freesound.org/s/739487/
+- xkeril, "SFX Reverse time" (`n_tempo`, subida do Rüdiguer): https://freesound.org/s/715070/
+- LilMati, "Reverse Time - Subtle Futuristic Rewind SFX" (`n_tempo2`, Temporal): https://freesound.org/s/714571/
+- AntumDeluge, "Ticking Clock" (`n_tique`, relógio do Rüdiguer): https://freesound.org/s/188033/
+- WizardOZ, "Swoosh.ogg" (`n_vento`, Fissura no Ar e Lanças de Terra): https://freesound.org/s/419341/
+- misosound, "BOOMING PUNCHY EXPLOSION" (`n_explosao`, subida do Cleiton): https://freesound.org/s/251759/
+- Blankened, "Fireball Explosion.wav" (`n_magma_hit`, Disparo de Magma acertando): https://freesound.org/s/431174/
+- wjl, "Short-Fireball-Woosh.flac" (`n_magma`, Disparo de Magma): https://freesound.org/s/267887/
+- egomassive, "Stone.ogg" (`n_lanca`, Lanças de Terra): https://freesound.org/s/536803/
