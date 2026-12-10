@@ -795,12 +795,10 @@
 
   /* notas de atualização (a mais nova primeiro); o ponto dourado some depois de lidas */
   const NOTAS = [
-    ['Alpha 0.1.8', [
+    ['Alpha 0.1.7', [
       ['Previsão do combate', ['Como no LoR: com um ataque ou um bloqueio montado, cada Alma mostra quanto vai perder (selo vermelho) ou ganhar (verde).', 'Toque no olho na borda do painel da esquerda, sobre a linha central, para ver o resultado do combate na mesa: quem cai fica com uma caveira, e ataque e vida mostram como ficam depois do combate.']],
       ['Celular', ['A carta ampliada durante a partida ficou bem maior no celular.', 'A tela tremendo quando sua Alma é atingida não pesa mais: antes a mesa inteira era redesenhada.']],
-      ['Correções', ['Pular uma animação (como a cura da poção) não faz mais as cartas da mão parecerem compradas de novo.', 'Carta que tem fala ao ser abatida em combate termina a frase antes de se despedaçar.']]
-    ]],
-    ['Alpha 0.1.7', [
+      ['Correções', ['Pular uma animação (como a cura da poção) não faz mais as cartas da mão parecerem compradas de novo.', 'Carta que tem fala ao ser abatida em combate termina a frase antes de se despedaçar.']],
       ['Campeões novos', ['Rüdiguer Beenfrost (Fordoho): Fúria; antes do ataque se resolver, pode trocar de posição com outro aliado. Sobe ao atingir 9 de mana. No nível 2 tem Temporal e pode emprestá-lo a um aliado a cada rodada. Magia de campeão: Remanejo Temporal, que traz de volta os aliados abatidos na rodada e dá a ficha de ataque.', 'Cleiton (Garia): Ataque Rápido; cria um Disparo de Magma (2 de dano num inimigo) no início de cada rodada. Sobe depois de 3 disparos e passa a criá-los com custo 0.']],
       ['Magias novas', ['Lanças de Terra (Garia): até 3 lanças de 1 de dano, podendo repetir o alvo.', 'Fissura no Ar (Fordoho): causa a um inimigo dano igual ao ataque de um aliado.']],
       ['Animações e sons', ['Subida de nível do Rüdiguer: um relógio rúnico gira para trás e a carta volta no tempo. Subida do Cleiton: uma explosão de fogo.', 'Disparo de Magma sai do Cleiton e explode no alvo; cada Lança de Terra voa até o inimigo escolhido; a Fissura no Ar é uma lâmina de vento que sai do aliado e corta o inimigo.', 'Quando o Temporal cura uma unidade, a carta volta no tempo, com som de relógio.', 'Fúria: as chamas sobem da base da carta, com brasas.', 'Cartas fugazes na mão brilham em violeta e soltam partículas, lembrando que somem no fim da rodada.']],
