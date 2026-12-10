@@ -799,6 +799,8 @@
       ['Previsão do combate', ['Como no LoR: com um ataque ou um bloqueio montado, cada Alma mostra quanto vai perder (selo vermelho) ou ganhar (verde).', 'Segure o olho na borda do painel da esquerda, sobre a linha central, para ver o resultado do combate na mesa (ao soltar, ele fecha): quem cai aparece rachado, com fragmentos flutuando, e ataque e vida mostram como ficam depois do combate.']],
       ['Música', ['As músicas da tela inicial agora também estão na lista da batalha: escolha pelo tocador.']],
       ['Fim de partida', ['Vitória e derrota agora aparecem num estandarte sobre a própria mesa: coroa com a gema, haste com pontas de lança, pano de couro e chamas atrás (douradas na vitória; violeta, com a coroa rachando, na derrota).', 'O fim de partida ficou sem som: só a animação.']],
+      ['Cartas novas', ['Escudo Pétreo (Garia, rápida, 3): um aliado recebe Esquiva 2 até o início da próxima rodada.', 'Marcus Willians (Fordoho, 4 de mana, 4/3): ao ser invocado, paralisa um inimigo até o fim da rodada.', 'Soldados de Fordoho (Fordoho, 2 de mana, 2/2): Ataque Rápido.', 'Disparo de Magma com o texto corrigido na carta.']],
+      ['Esquiva (palavra-chave nova)', ['Ao atacar, a unidade não recebe dano de unidades com poder igual ou menor que o número da Esquiva: ela sai de lado e o golpe passa pelo vazio. Magias ainda a atingem.']],
       ['Carta fugaz', ['Carta fugaz que sobra na mão no fim da rodada agora brilha em violeta e se desfaz em fragmentos, em vez de sumir de repente.']],
       ['Celular', ['A carta ampliada durante a partida ficou bem maior no celular.', 'A tela tremendo quando sua Alma é atingida não pesa mais: antes a mesa inteira era redesenhada.']],
       ['Correções', ['O olho de exemplo nas Regras (Mesa e símbolos) não cobre mais a tela com um anel gigante.', 'Pular uma animação (como a cura da poção) não faz mais as cartas da mão parecerem compradas de novo.', 'Carta que tem fala ao ser abatida em combate termina a frase antes de se despedaçar.']],
@@ -1074,16 +1076,18 @@
     elusivo: ['Elusivo', '<path d="M21 2.5c-6.6.2-12.2 4.4-14.3 10.6l-.9 2.7 2.5-1c.3 1 1.2 1.6 2.4 1.5l-1.1 1.3c4.7-.4 8.6-3.7 10-8.3l-2.5.6 2.1-2.5C20.4 6 20.9 4.4 21 2.5z"/><path d="M2.5 21.5 15 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M15 9 9.8 14.2" stroke="#1a0509" stroke-width="1" stroke-linecap="round"/>'],
     temporal: ['Temporal', '<path d="M4.5 1.8h15v2.4h-15zM4.5 19.8h15v2.4h-15z"/><path d="M6.8 4.2h10.4c0 4.2-3 6-4.3 7.8 1.3 1.8 4.3 3.6 4.3 7.8H6.8c0-4.2 3-6 4.3-7.8-1.3-1.8-4.3-3.6-4.3-7.8z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M8.7 6.3h6.6c-.6 1.7-2.1 2.8-3.3 4.1-1.2-1.3-2.7-2.4-3.3-4.1zM8.5 18.6c.5-1.9 2.1-3.1 3.5-4 1.4.9 3 2.1 3.5 4z"/>'],
     desafiador: ['Desafiador', '<path d="M7.2 2.2h3.4v7.4h1.2V3.4h3.2v6.2h1.1V5.2h3v8.6c0 4.6-3.2 8-7.6 8-3.4 0-6.1-2-7.2-5.3L2.2 11l2.9-1.2 2.1 3.6z"/><path d="M8.4 15.6c1.6.9 4.5.9 6.4-.4" fill="none" stroke="#1a0509" stroke-width="1.3" stroke-linecap="round"/>'],
-    escudo_feitico: ['Escudo de Feitiço', '<path d="M12 1.5a10.5 10.5 0 1 1 0 21 10.5 10.5 0 0 1 0-21zm0 2.2a8.3 8.3 0 1 0 0 16.6 8.3 8.3 0 0 0 0-16.6z"/><path d="M12 5.2l1.6 5.2 5.2 1.6-5.2 1.6-1.6 5.2-1.6-5.2L5.2 12l5.2-1.6z"/>']
+    escudo_feitico: ['Escudo de Feitiço', '<path d="M12 1.5a10.5 10.5 0 1 1 0 21 10.5 10.5 0 0 1 0-21zm0 2.2a8.3 8.3 0 1 0 0 16.6 8.3 8.3 0 0 0 0-16.6z"/><path d="M12 5.2l1.6 5.2 5.2 1.6-5.2 1.6-1.6 5.2-1.6-5.2L5.2 12l5.2-1.6z"/>'],
+    esquiva: ['Esquiva', '<path d="M13.6 2.2c4.6 1 7.9 5 7.9 9.8s-3.3 8.8-7.9 9.8c2.6-2.5 4.1-6 4.1-9.8s-1.5-7.3-4.1-9.8z"/><path d="M2 19.5c4.2 0 6.6-2 8.2-5.4 1-2.2 2-3.9 4.3-4.7M11.8 7.4l2.9 2-2 2.9M2.5 14.5h3.2M2.5 10.5h4.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>'],
   };
   function keywordsOf(u) {
     const all = (C[u.id].keywords || []).concat(u.extra || [], u.tf ? ['atropelar'] : [], ...(u.equip || []).map(id => C[id].grants || []));
     /* o ícone da Fúria fica sempre à mostra; as chamas (aura) só enquanto ataca: ver auraOf */
     const list = Object.keys(KEYWORDS).filter(k => k !== 'barreira' && all.includes(k) && !(k === 'escudo_feitico' && u.shieldGone));
     if (u.barrier) list.unshift('barreira');
+    if (u.esquiva) list.push('esquiva');
     return list;
   }
-  const keywordIcon = (k, u) => `<span class="kw ${k}" title="${KEYWORDS[k][0]}"><svg viewBox="0 0 24 24" aria-hidden="true">${KEYWORDS[k][1]}</svg>${k === 'barreira' && u.barrier ? `<b>${u.barrier}</b>` : ''}</span>`;
+  const keywordIcon = (k, u) => `<span class="kw ${k}" title="${KEYWORDS[k][0]}"><svg viewBox="0 0 24 24" aria-hidden="true">${KEYWORDS[k][1]}</svg>${k === 'barreira' && u.barrier ? `<b>${u.barrier}</b>` : k === 'esquiva' && u.esquiva ? `<b>${u.esquiva}</b>` : ''}</span>`;
 
   /* quanto falta para o campeão subir de nível (seta como no LoR) */
   const levelProg = u => u.id === 'baldric' ? [u.seen || 0, 3] : u.id === 'amalia' ? [u.kills || 0, 2]
@@ -1425,7 +1429,7 @@
     if (ask) {
       hint = {
         barrier: 'Timur: toque num aliado para dar Barreira 1.',
-        stun: 'Timur: toque num inimigo para paralisar até a próxima rodada.',
+        stun: (E.findUnit(state, ask.source) || {}).id === 'marcus' ? 'Marcus: toque num inimigo para paralisar até o fim da rodada.' : 'Timur: toque num inimigo para paralisar até a próxima rodada.',
         taunt: 'Carlos Martel: se quiser, toque no inimigo que será obrigado a bloqueá-lo (ou Não usar).',
         filipe: 'Filipe: toque no inimigo que vai sofrer 2 de dano.',
         amalia: 'Amalia: toque na criatura inimiga que ela vai atacar.',
@@ -1790,6 +1794,7 @@
     amalia_up: [['amalia', 'Antes de subir de nível'], ['resiliencia', 'Cópia na mão vira']],
     resiliencia: [['amalia', 'Coloca no baralho']],
     escudo_roch: [['amalia', 'Combina com']],
+    escudo_petreo: [['marko', 'Combina com'], ['cleiton', 'Combina com']],
     filipe: [['lobo', 'Invoca']],
     lobo: [['filipe', 'Invocado por']],
     machado: [['victor', 'Frase de']],
@@ -1999,7 +2004,8 @@
     furia: '+1/+1 enquanto ataca (o ícone e as chamas aparecem durante o ataque; no fim do combate o +1 de vida some sem matar a unidade).',
     temporal: 'Recupera toda a vida no início de cada rodada.',
     desafiador: 'Ao atacar, escolhe qual inimigo é obrigado a bloqueá-lo.',
-    escudo_feitico: 'Anula a primeira magia ou efeito do inimigo que o mirar; depois some.'
+    escudo_feitico: 'Anula a primeira magia ou efeito do inimigo que o mirar; depois some.',
+    esquiva: 'Ao atacar, não recebe dano de unidades com poder igual ou menor que o número da Esquiva.'
   };
   const RULE_TABS = [['partida', 'Partida'], ['mesa', 'Mesa e símbolos'], ['combate', 'Combate'], ['magias', 'Magias'], ['palavras', 'Palavras-chave'], ['equip', 'Equipamentos'], ['cartas', 'Como o jogo lê as cartas']];
   function rules() {
@@ -2042,7 +2048,7 @@
       ${sim('<span class="vel inst">Instantânea</span>', 'Instantânea', 'Também em combate. Resolve na hora.')}
       ${sim('<span class="vel reacao">Reação</span>', 'Reação', 'O jogo oferece quando a condição acontece.')}
       </div>${lista(['Para lançar, arraste a magia para o campo; se precisar de alvo, toque nele.', 'Antes de confirmar, arraste o ícone da magia de volta para a mão para desistir.', 'Com o campeão em campo, as outras cópias dele na mão viram a magia dele.'])}`;
-    else if (tab === 'palavras') body = `<div class="simbolos">${Object.keys(KEYWORDS).map(k => sim(keywordIcon(k, { barrier: 2 }), KEYWORDS[k][0], KW_DESC[k] || '')).join('')}
+    else if (tab === 'palavras') body = `<div class="simbolos">${Object.keys(KEYWORDS).map(k => sim(keywordIcon(k, { barrier: 2, esquiva: 2 }), KEYWORDS[k][0], KW_DESC[k] || '')).join('')}
       ${sim('<span class="kw-txt">Paralisado</span>', 'Paralisado', 'Não ataca nem bloqueia até a próxima rodada.')}
       ${sim('<span class="kw-txt">Fugaz</span>', 'Fugaz', 'Sai da mão no fim da rodada.')}
       ${sim('<span class="kw-txt">Consumível</span>', 'Consumível', 'Usado uma vez. Outros equipamentos ficam na unidade até ela sair do campo.')}</div>`;
@@ -2052,6 +2058,7 @@
       <h3>Marko (Garia, ainda sem deck pronto)</h3>${lista(['Marko nível 1: no início de cada rodada, o adversário começa com 1 de mana a menos (só naquela rodada).', 'Sobe de nível depois de ver 3 magias conjuradas, suas ou do inimigo, enquanto está em campo. Poções não contam.', 'Marko nível 2: ao subir de nível (ou ao ser jogado já no nível 2), a reserva de mana do adversário é destruída e não volta mais pelo resto da partida, mesmo que Marko saia do campo. O -1 de mana do nível 1 deixa de valer.', 'Desafiador: ao atacar, escolhe um inimigo que é obrigado a bloqueá-lo (opcional).', 'Escudo de Feitiço: anula a primeira magia ou efeito do inimigo que o mire (incluindo a Faelin e a Corrente de Trovões) e some. Efeitos sem alvo não o quebram.', 'Com Marko em campo, as cópias na mão viram Transfiguração Divina (magia lenta): +2/+2, Atropelar, Barreira 2 e imune a magias de custo 3 ou menor (dos dois lados) até o fim da rodada; ele troca de arte enquanto dura. No fim da rodada volta ao normal sem cair por perder os +2 de vida (fica com pelo menos 1). A Transfiguração custa 6 e coloca um Marko no baralho.'])}
       <h3>Rüdiguer Beenfrost (Fordoho)</h3>${lista(['Trocar de posição: depois das magias do combate, logo antes dos golpes, o dono de cada Rüdiguer no combate (ou no banco, com um aliado no combate) pode trocá-lo com outro aliado. Se os dois estão no combate, trocam de faixa; se um está no banco, quem estava no banco entra no lugar do outro. Quem entra no bloqueio precisa poder bloquear aquele atacante, e unidade paralisada não entra. Quem passa a atacar entra em Fúria; quem sai do ataque perde a Fúria (sem cair por isso). Quem ataca decide primeiro.', 'Sobe de nível quando a sua mana máxima chega a 9 (o limite), estando em campo; se já estiver em 9, sobe assim que entra.', 'Nível 2: no início de cada rodada pode emprestar o Temporal a um aliado. No início da rodada seguinte, quem recebeu ainda recupera a vida (o Temporal vale naquele momento) e só então o devolve; o Rüdiguer fica sem recuperar a vida nessa rodada.', 'Remanejo Temporal (magia do Rüdiguer, lenta, 6): os aliados abatidos nesta rodada voltam ao campo novos, sem efeitos de entrada e sem equipamentos, até encher o campo. Depois você recebe a ficha de ataque (como a do Luxan, sem tirar a do oponente) e um Rüdiguer vai para o baralho.'])}
       <h3>Cleiton (Garia)</h3>${lista(['No início de cada rodada, cria um Disparo de Magma (lento, fugaz) na mão; no nível 2, com custo 0.', 'Disparo de Magma: 2 de dano numa criatura ou campeão inimigo. Só pode ser usado com o Cleiton em campo (nível 1 ou 2).', 'Sobe de nível depois de 3 Disparos de Magma lançados (contam os criados e a magia de campeão).', 'Com o Cleiton em campo, as cópias na mão viram o Disparo de Magma de campeão, que também coloca um Cleiton no baralho.'])}
+      <h3>Esquiva, Escudo Pétreo e Marcus</h3>${lista(['Esquiva N vale só enquanto a unidade ataca: o golpe de quem a bloqueia não causa dano se o poder dele for N ou menor (o poder no momento do golpe). Magias, efeitos e golpes de poder maior que N causam dano normal.', 'Escudo Pétreo: Esquiva 2 até o início da próxima rodada. Duas Esquivas não somam: vale a maior.', 'Marcus Willians: ao ser invocado, escolhe um inimigo (obrigatório, se houver) e o paralisa até o fim da rodada: ele não ataca nem bloqueia nesta rodada.'])}
       <h3>Magias novas</h3>${lista(['Lanças de Terra (rápida, 4): escolha até 3 inimigos, podendo repetir; cada lança causa 1 de dano, uma depois da outra. Um Escudo de Feitiço anula só a primeira lança que o atingir.', 'Fissura no Ar (rápida, 4): escolha um aliado e depois um inimigo; o inimigo sofre dano igual ao ataque do aliado no momento em que a magia resolve. O aliado não sofre nada.'])}`;
     const abas = RULE_TABS.map(([k, l]) => btn('ruletab', l, `class="aba ${tab === k ? 'on' : ''}" data-v="${k}" aria-current="${tab === k}"`)).join('');
     return overlay(`<div class="opcoes regras"><h2>Regras</h2><nav class="abas" aria-label="Capítulos">${abas}</nav>

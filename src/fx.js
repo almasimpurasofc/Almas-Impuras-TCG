@@ -1162,7 +1162,7 @@
     put(el, null, 420);
   }
 
-  const KW_NAMES = { ataque_rapido: 'Ataque Rápido', ataque_duplo: 'Ataque Duplo', atropelar: 'Atropelar', oculto: 'Oculto', barreira: 'Barreira', furia: 'Fúria', roubo_de_vida: 'Roubo de Vida', elusivo: 'Elusivo', temporal: 'Temporal', desafiador: 'Desafiador', escudo_feitico: 'Escudo de Feitiço' };
+  const KW_NAMES = { ataque_rapido: 'Ataque Rápido', ataque_duplo: 'Ataque Duplo', atropelar: 'Atropelar', oculto: 'Oculto', barreira: 'Barreira', furia: 'Fúria', roubo_de_vida: 'Roubo de Vida', elusivo: 'Elusivo', temporal: 'Temporal', desafiador: 'Desafiador', escudo_feitico: 'Escudo de Feitiço', esquiva: 'Esquiva' };
   const kwsOf = el => (el.dataset.kws || '').split(' ').filter(Boolean);
 
   /* nome da palavra-chave saltando sobre a carta */
@@ -1504,7 +1504,7 @@
     el.solta = () => { el.animate([{ transform: 'scale(1)', opacity: 1, filter: 'brightness(1)' }, { transform: 'scale(1.3)', opacity: .9, filter: 'brightness(2)', offset: .3 }, { transform: 'scale(.4)', opacity: 0, filter: 'brightness(2)' }], { duration: 420, easing: 'ease-in', fill: 'both' }); setTimeout(() => el.remove(), 440); };
     return el;
   }
-  const COR = { mun_fogo: 'fogo', mun_veneno: 'veneno', mun_incap: 'arcano', criar_mun: 'fogo', escudo_roch: 'terra', pocao: 'cura', pocao_mana: 'raio', ritmo: 'raio', corrente: 'raio', comprar_equip: 'luz', espada_escudo: 'luz', resiliencia: 'luz', troca: 'arcano', transfiguracao: 'luz', magma: 'fogo', magma_campeao: 'fogo', lancas: 'terra', fissura: 'ar', remanejo: 'luz' };
+  const COR = { mun_fogo: 'fogo', mun_veneno: 'veneno', mun_incap: 'arcano', criar_mun: 'fogo', escudo_roch: 'terra', escudo_petreo: 'terra', pocao: 'cura', pocao_mana: 'raio', ritmo: 'raio', corrente: 'raio', comprar_equip: 'luz', espada_escudo: 'luz', resiliencia: 'luz', troca: 'arcano', transfiguracao: 'luz', magma: 'fogo', magma_campeao: 'fogo', lancas: 'terra', fissura: 'ar', remanejo: 'luz' };
   const MUNICAO = ['mun_fogo', 'mun_veneno', 'mun_incap'];
 
   const SPEAR = '<svg viewBox="0 0 120 30" aria-hidden="true"><defs><linearGradient id="lt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9a06a"/><stop offset=".5" stop-color="#7a5230"/><stop offset="1" stop-color="#3d2615"/></linearGradient></defs><path d="M0 13 10 9 22 12 34 8 48 11 60 6 72 9 84 3 120 15 84 27 72 21 60 24 48 19 34 22 22 18 10 21 0 17Z" fill="url(#lt)" stroke="#2a180c" stroke-width="1.2"/><path d="M84 6 114 15 84 12 74 10Z" fill="#e6cfa2" opacity=".75"/><path d="M14 12 30 11M40 13 56 10M62 12 78 8" stroke="#e6cfa2" stroke-width="1.2" opacity=".55"/></svg>';
@@ -1651,7 +1651,7 @@
       ic.animate([{ transform: 'translate(0,0) scale(.3) rotate(-20deg)', opacity: 0 }, { transform: 'translate(0,-34px) scale(1.25) rotate(8deg)', opacity: 1, offset: .35 }, { transform: 'translate(' + dx * .5 + 'px,' + (dy * .5 - 60) + 'px) scale(1) rotate(0)', opacity: 1, offset: .7 }, { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(.45)', opacity: 0 }], { duration: 1300, easing: 'ease-in-out', fill: 'both' });
       puff(src, isFlask ? SPARK.fogo : SPARK.luz, 14, 56, 'up', 6);
       await pause(1250);
-    } else if (id === 'escudo_roch') {
+    } else if (id === 'escudo_roch' || id === 'escudo_petreo') {
       go(); play('attack'); await comet(src, at, SPARK.terra, fly, 26, 50);
       play('quake'); const r = els[0] && rect(els[0]);
       if (r) {
@@ -1921,6 +1921,29 @@
       return;
     }
 
+    if (kind === 'esquiva') {
+      /* Esquiva: a unidade sai de lado, deixa ecos e o golpe passa pelo vazio */
+      play('wind');
+      const lado = r.left + r.width / 2 < innerWidth / 2 ? 1 : -1, dx = r.width * .42 * lado;
+      for (const [k, op] of [[.35, .45], [.7, .28]]) {
+        const eco = make('fx-ghost');
+        eco.appendChild(el.cloneNode(true));
+        put(eco, rect, 900);
+        eco.animate([{ transform: 'none', opacity: 0 }, { transform: 'translateX(' + dx * k + 'px)', opacity: op, offset: .3 }, { transform: 'translateX(' + dx * k + 'px)', opacity: 0 }], { duration: 800, easing: 'ease-out', fill: 'both' });
+      }
+      el.animate([{ transform: 'none' }, { transform: 'translateX(' + dx + 'px) rotate(' + 6 * lado + 'deg)', offset: .3 }, { transform: 'translateX(' + dx + 'px) rotate(' + 6 * lado + 'deg)', offset: .6 }, { transform: 'none' }], { duration: 900, easing: 'cubic-bezier(.2,.8,.3,1)' });
+      const tag = make('fx-kw esquiva', 'Esquiva');
+      tag.style.left = (r.left + r.width / 2) + 'px'; tag.style.top = (r.top + r.height * .3) + 'px';
+      put(tag, null, 1000);
+      for (let i = 0; i < 10; i++) {
+        const d = dot({ x: r.left + r.width / 2, y: r.top + r.height * .85 }, rnd(5, 9), SPARK.terra);
+        put(d, null, 900);
+        d.animate([{ transform: 'translate(0,0)', opacity: .9 }, { transform: 'translate(' + (-lado * rnd(20, 70)) + 'px,' + -rnd(5, 30) + 'px) scale(1.6)', opacity: 0 }], { duration: rnd(500, 850), easing: 'ease-out', fill: 'both' });
+      }
+      await pause(950);
+      swap();
+      return;
+    }
     swap();
     if (kind === 'resiliencia') {
       play('barrier');

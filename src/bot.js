@@ -294,6 +294,12 @@
       const x = best(inCombat(s, p).filter(u => { const f = foeOf(s, u); return k.targets.includes(u.uid) && f && E.power(f) >= E.health(u) + u.barrier && E.power(f) < E.health(u) + 2; }), unitValue);
       if (!x) return null;
       target = x.uid;
+    } else if (id === 'escudo_petreo') {
+      /* Esquiva 2: no atacante que levaria um golpe de poder 2 ou menor */
+      if (!s.combat || s.combat.attacker !== p) return null;
+      const x = best(inCombat(s, p).filter(u => { const f = foeOf(s, u); return k.targets.includes(u.uid) && !(u.esquiva >= 2) && f && E.power(f) > 0 && E.power(f) <= 2; }), u => unitValue(u) + (E.power(foeOf(s, u)) >= E.health(u) + u.barrier ? 3 : 0));
+      if (!x) return null;
+      target = x.uid;
     } else if (id === 'ritmo') {
       if (!E.canAttack(s, p)) return null;
       const x = best(me.board.filter(u => k.targets.includes(u.uid) && !u.stun && !u.extra.includes('ataque_duplo') && E.power(u) >= 3), unitValue);
@@ -391,7 +397,7 @@
 
   /* alvos com sentido: carta que ajuda vai só em aliado, carta que fere só em inimigo (ou na Alma dele).
      Sem isso a busca às vezes "achava" bom dar Ritmo Acelerado a uma unidade do oponente. */
-  const AJUDA = ['ritmo', 'escudo_roch', 'machado', 'espadas', 'espada', 'escudo', 'pocao'], FERE = ['mun_fogo', 'mun_incap', 'mun_veneno', 'magma', 'magma_campeao'];
+  const AJUDA = ['ritmo', 'escudo_roch', 'escudo_petreo', 'machado', 'espadas', 'espada', 'escudo', 'pocao'], FERE = ['mun_fogo', 'mun_incap', 'mun_veneno', 'magma', 'magma_campeao'];
   function sane(s, p, id, target) {
     if (target === undefined || Array.isArray(target)) return true;
     if (target === 'alma') return !FERE.includes(id);

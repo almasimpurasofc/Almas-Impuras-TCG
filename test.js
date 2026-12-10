@@ -23,7 +23,7 @@ const alive = (s, u) => !!E.findUnit(s, u.uid);
 
 test('baralho padrão válido e sem cartas criadas', () => {
   assert(E.checkDeck(E.DEFAULT_DECK).ok);
-  assert.strictEqual(E.deckable().length, 32);
+  assert.strictEqual(E.deckable().length, 35);
   assert(!E.checkDeck(Object.assign({}, E.DEFAULT_DECK, { criar_mun: 1 })).ok);
 });
 test('ava custa 2', () => assert.strictEqual(E.CARDS.ava.cost, 2));
@@ -833,6 +833,28 @@ test('Fissura no Ar: dano igual ao ataque do aliado', () => {
   assert(!E.apply(s, { type: 'play', player: 0, card: c.uid, target: [x.uid, v.uid] }).ok, 'aliado primeiro');
   act(s, { type: 'play', player: 0, card: c.uid, target: [v.uid, x.uid] }); settle(s);
   assert(!alive(s, x)); assert.strictEqual(v.damage, 0);
+});
+test('Esquiva: atacante não recebe dano de poder igual ou menor; Escudo Pétreo dá Esquiva 2 até a rodada seguinte', () => {
+  const s = game(), a = unit(s, 0, 'gorrion'), b = unit(s, 1, 'sold_crimson');
+  const c = card(s, 0, 'escudo_petreo'); s.priority = 0;
+  act(s, { type: 'play', player: 0, card: c.uid, target: a.uid }); settle(s);
+  assert.strictEqual(a.esquiva, 2); s.priority = 0;
+  fight(s, [a], { 0: b.uid });
+  if (s.combat) { act(s, { type: 'ok', player: s.priority }); settle(s); }
+  assert.strictEqual(a.damage, 0); assert(!alive(s, b));
+  const t = game(), x = unit(t, 0, 'gorrion'), y = unit(t, 1, 'isabel'); x.esquiva = 2;
+  fight(t, [x], { 0: y.uid });
+  if (t.combat) { act(t, { type: 'ok', player: t.priority }); settle(t); }
+  assert(!alive(t, x), 'poder 3 passa da Esquiva 2');
+  const r = game(), z = unit(r, 1, 'gorrion'); z.esquiva = 2; endRound(r); assert(!z.esquiva);
+});
+test('Marcus paralisa um inimigo ao ser invocado, até o fim da rodada', () => {
+  const s = game(), x = unit(s, 1, 'gorrion'); const c = card(s, 0, 'marcus'); s.priority = 0;
+  act(s, { type: 'play', player: 0, card: c.uid }); settle(s);
+  assert.strictEqual(s.prompt && s.prompt.kind, 'stun');
+  act(s, { type: 'answer', player: 0, choice: x.uid }); assert(x.stun);
+  endRound(s); assert(!x.stun);
+  assert(E.CARDS.sold_fordoho.keywords.includes('ataque_rapido'));
 });
 test('Transfiguração Divina custa 6 e coloca um Marko no baralho', () => {
   const s = game(); unit(s, 0, 'marko');

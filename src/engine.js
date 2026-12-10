@@ -68,6 +68,9 @@
     cleiton_up:    { name: 'Cleiton (nível 2)', short: 'Cleiton II', type: 'campeao', cost: 4, power: 4, health: 4, keywords: ['ataque_rapido', 'furia'], elements: ['Fogo'], region: 'Garia', created: true },
     magma:         { name: 'Disparo de Magma', short: 'Disparo de Magma', type: 'magia', cost: 2, speed: 'lento', fleeting: true, target: 'enemy', elements: ['Fogo'], region: 'Garia', created: true },
     magma_campeao: { name: 'Disparo de Magma (magia de campeão)', short: 'Disparo de Magma', type: 'magia', cost: 2, speed: 'lento', target: 'enemy', elements: ['Fogo'], region: 'Garia', created: true },
+    escudo_petreo: { name: 'Escudo Pétreo', short: 'Escudo Pétreo', type: 'magia', cost: 3, speed: 'rapido', target: 'ally', elements: ['Terra'], region: 'Garia' },
+    marcus:        { name: 'Marcus Willians', short: 'Marcus', type: 'criatura', cost: 4, power: 4, health: 3, elements: ['Eletricidade'], region: 'Fordoho' },
+    sold_fordoho:  { name: 'Soldados de Fordoho', short: 'Sold. Fordoho', type: 'criatura', cost: 2, power: 2, health: 2, keywords: ['ataque_rapido'], elements: ['Neutro'], region: 'Fordoho' },
     lancas:        { name: 'Lanças de Terra', short: 'Lanças de Terra', type: 'magia', cost: 4, speed: 'rapido', target: 'lancas', elements: ['Terra'], region: 'Garia' }
   };
 
@@ -76,6 +79,7 @@
   const MAGMA = ['magma', 'magma_campeao'];
   const isCleiton = id => id === 'cleiton' || id === 'cleiton_up';
   const CLEITON_MAGMAS = 3;
+  const ESQUIVA_PETREO = 2;
 
   const MUNITIONS = ['mun_fogo', 'mun_incap', 'mun_veneno'];
   const ELDRAC = ['baldric', 'baldric_up', 'isabel', 'fusao'];
@@ -506,6 +510,10 @@
       case 'filipe':
         s.queue.unshift({ op: 'ask', kind: 'filipe', source: uid });
         break;
+      case 'marcus':
+        /* paralisa um inimigo até o fim da rodada */
+        s.queue.unshift({ op: 'ask', kind: 'stun', source: uid });
+        break;
       case 'amalia':
       case 'amalia_up':
         s.queue.unshift({ op: 'ask', kind: 'amalia', source: uid });
@@ -845,6 +853,8 @@
         else s.queue.unshift({ op: 'damage', hits: [{ src: null, srcOwner: owner, tgt: unit.uid, amt: 1, kind: 'spell', overwhelm: true, stage: 0 }] });
       }
       if (id === 'escudo_roch') giveBarrier(unit, 2);
+      /* Escudo Pétreo: Esquiva 2 até o início da próxima rodada (não soma: vale a maior) */
+      if (id === 'escudo_petreo') unit.esquiva = Math.max(unit.esquiva || 0, ESQUIVA_PETREO);
       if (id === 'mun_veneno') reducePower(s, unit);
       if (id === 'criar_mun') {
         const pl = s.players[owner];
@@ -1111,6 +1121,7 @@
         u.tempPower = 0;
         u.stun = false;
         u.taunt = null;
+        u.esquiva = 0;
         if (hasKw(u, 'temporal')) { u.damage = 0; updateFury(u); }
       }
       /* Temporal: a tela mostra a carta voltando no tempo */
@@ -1177,9 +1188,13 @@
     };
   }
 
+  /* Esquiva N: quem ataca não recebe dano de unidades com poder N ou menor */
+  const dodges = (a, b) => (a.esquiva || 0) > 0 && power(b) > 0 && power(b) <= a.esquiva;
+
   function counterHit(a, b) {
+    const dodged = dodges(a, b);
     return {
-      src: b.uid, srcOwner: b.owner, tgt: a.uid, amt: power(b), kind: 'strike', fromAttacker: false,
+      src: b.uid, srcOwner: b.owner, tgt: a.uid, amt: dodged ? 0 : power(b), dodged, kind: 'strike', fromAttacker: false,
       lifesteal: hasKw(b, 'roubo_de_vida'), stage: 0
     };
   }
@@ -1204,6 +1219,7 @@
         applyHits(s, op.hits);
         if (before) record(s, { type: 'strike', before, after: snap(s), hits: strikes.map(h => ({ src: h.src, tgt: h.tgt, through: h.through || 0, side: 1 - h.srcOwner, effect: h.kind === 'effect' })) });
         for (const h of op.hits) if (h.resilient && findUnit(s, h.tgt)) record(s, { type: 'effect', kind: 'resiliencia', uid: h.tgt, after: snap(s) });
+        for (const h of op.hits) if (h.dodged && findUnit(s, h.tgt)) { record(s, { type: 'effect', kind: 'esquiva', uid: h.tgt, src: h.src, after: snap(s) }); log(s, def(findUnit(s, h.tgt)).short + ' esquiva do golpe.'); }
       } else {
         s.queue.shift();
         OPS[op.op](s, op);

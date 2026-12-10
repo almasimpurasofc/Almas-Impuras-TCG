@@ -69,6 +69,8 @@
     ['sold_crimson', 'A defesa de Crimson é impenetrável, provaremos com nosso sangue!'],
     ['sold_panko', 'Somos movidos pela honra, só cairemos lutando!'],
     ['sold_valandur', 'Somos poucos... Mas somos Valandur!'],
+    ['sold_fordoho', 'Levantem a cabeça, nós somos a maior potência do mundo!'],
+    ['marcus', 'Abrirei caminho para vocês homens, mostrem a força de Fordoho!'],
     ['transfiguracao', 'SEU DEUS CHEGOU!'],
     ['remanejo', 'Enquanto houver tempo, haverá outra chance. — Rüdiguer Beenfrost'],
     ['magma', 'Não preciso de uma segunda chance para acertar. — Cleiton'],
