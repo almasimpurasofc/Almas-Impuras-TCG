@@ -2652,12 +2652,28 @@ body.leve .unit .prev-cacos{display:none}
   background:radial-gradient(ellipse at 50% 45%,#d9c2ff55,#8a5cff33 55%,#0000 75%);box-shadow:inset 0 0 18px 6px #b48cffd0,0 0 22px 8px #8a5cffaa}
 .fx-fugaz-faisca{position:absolute;width:6px;height:6px;margin:-3px;border-radius:50%;background:radial-gradient(circle,#fff,#c9a6ff 45%,#8a5cff00 70%);will-change:transform,opacity}
 body.leve .est-chamas .chama,body.leve .fim-part{animation:none}body.leve .fim-part{display:none}
+
+/* telas baixas (celular deitado): dica, orbe e botões secundários cabem na coluna da direita
+   sem subir sobre a barra do alto (escolha de vários alvos: dica + Desfazer + Cancelar) */
+@media (orientation:landscape) and (max-height:500px){
+  .lado-acao{justify-content:safe center}
+  .mesa .actions .secs{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:4px}
+  .mesa .actions .secs{flex-wrap:nowrap}
+  .mesa .actions .secs button{min-width:0;padding:3px 6px;font-size:10px;white-space:nowrap}
+  .dica-acao,.aviso-acao{font-size:10px;padding:2px 6px;line-height:1.25}
+  .mesa:has(.feitico.planejada) .dica-acao{display:none} /* a frase vai na legenda da magia, no centro */
+}
+/* a mesa recorta sem virar área de rolagem: com "hidden", abrir a mão (foco no botão) rolava a mesa
+   ~45 px para cima no celular deitado e a coluna da direita subia sobre a barra do alto */
+@supports (overflow:clip){ .mesa{overflow:clip} }
+/* magia de verso no círculo do centro (escondida ou sendo preparada pelo oponente) */
+.feitico.deles .back.stackback{width:100%;height:100%;border-radius:50%;background-position:center 40%;background-size:cover}
 </style>
 </head>
 <body>
 <div id="app"></div>
 <script>
-const BUILD='32cab301';
+const BUILD='29d6c07c';
 const VERSAO={"numero": "0.1.8", "fase": "Alpha", "nome": "Alpha 0.1.8"};
 </script>
 <script>
@@ -8762,7 +8778,7 @@ window.ARTES=["alfred", "amalia", "amalia_up", "amanda", "arthon", "ava", "baldr
     const n = ui.net;
     if (!state || ui.screen !== 'game' || state.phase !== 'play' || !myTurn()) return;
     const blocking = !state.prompt && E.context(state) === 'block' && state.combat.attacker !== n.me;
-    const msg = { t: 'preview', n: state.logCount, attackers: stagedNow(), desafios: desafiosNow(), blocks: blocking ? blocksNow() : {} };
+    const msg = { t: 'preview', n: state.logCount, attackers: stagedNow(), desafios: desafiosNow(), blocks: blocking ? blocksNow() : {}, spell: !!planejada() };
     const text = JSON.stringify(msg);
     if (text === n.sent) return;
     n.sent = text;
@@ -8771,8 +8787,9 @@ window.ARTES=["alfred", "amalia", "amalia_up", "amanda", "arthon", "ava", "baldr
 
   /* o que o oponente está escolhendo agora, conferido contra a mesa */
   function foePreview() {
-    const out = { attackers: [], blocks: {}, desafios: {} }, n = ui.net, m = n && n.foe;
+    const out = { attackers: [], blocks: {}, desafios: {}, spell: false }, n = ui.net, m = n && n.foe;
     if (!m || !state || state.phase !== 'play' || state.prompt || m.n !== state.logCount || E.whoActs(state) === n.me) return out;
+    out.spell = m.spell === true;
     const theirs = new Set(state.players[1 - n.me].board.map(u => u.uid));
     if (!state.combat) out.attackers = [...new Set(Array.isArray(m.attackers) ? m.attackers : [])].filter(uid => theirs.has(uid)).slice(0, 5);
     if (!state.combat && m.desafios && typeof m.desafios === 'object') {
@@ -9274,7 +9291,8 @@ window.ARTES=["alfred", "amalia", "amalia_up", "amanda", "arthon", "ava", "baldr
       ['Esquiva (palavra-chave nova)', ['Ao atacar, a unidade não recebe dano de unidades com poder igual ou menor que o número da Esquiva: ela sai de lado e o golpe passa pelo vazio. Magias ainda a atingem.']],
       ['Cleiton corrigido', ['Cleiton (níveis 1 e 2) agora custa 3 de mana, como na carta nova.', 'Disparo de Magma com o texto corrigido na carta.', 'Fissura no Ar com o texto corrigido na carta.']],
       ['Deck pronto', ['Deck do Rüdiguer e Cleiton (Fordoho e Garia): Disparos de Magma e Lanças tiram os bloqueadores, Marcus paralisa o que sobra, Escudo Pétreo e Ritmo Acelerado fazem o Cleiton atacar sem levar dano e duas vezes; Fissura no Ar aproveita o ataque alto do Rüdiguer.']],
-      ['Tapete e abertura', ['Tapete novo: Marcha de Lúmen (Templários de Lúmen).', 'As cartas novas aparecem na tela de verificar atualizações com a arte e a frase delas.']]
+      ['Tapete e abertura', ['Tapete novo: Marcha de Lúmen (Templários de Lúmen).', 'As cartas novas aparecem na tela de verificar atualizações com a arte e a frase delas.']],
+      ['Correções (revisão 2)', ['Lanças de Terra durante o combate: o marcador de quantas lanças cada inimigo vai receber agora aparece também nas unidades que estão nas faixas de combate.', 'Como no LoR: enquanto você escolhe os alvos de uma magia, ela aparece no círculo do centro; online, o oponente vê a magia de verso no círculo e o aviso de que você está preparando uma magia.', 'Celular deitado: abrir a mão não empurra mais a mesa para cima, e a coluna da direita (dica, Desfazer e Cancelar) não cobre mais a barra do alto.']]
     ]],
     ['Alpha 0.1.7', [
       ['Previsão do combate', ['Como no LoR: com um ataque ou um bloqueio montado, cada Alma mostra quanto vai perder (selo vermelho) ou ganhar (verde).', 'Segure o olho na borda do painel da esquerda, sobre a linha central, para ver o resultado do combate na mesa (ao soltar, ele fecha): quem cai aparece rachado, com fragmentos flutuando, e ataque e vida mostram como ficam depois do combate.']],
@@ -9788,10 +9806,15 @@ window.ARTES=["alfred", "amalia", "amalia_up", "amanda", "arthon", "ava", "baldr
     stagedNow().concat(foe.attackers).forEach(uid => inLane.add(uid));
     Object.values(desafiosNow()).concat(Object.values(foe.desafios)).forEach(uid => inLane.add(uid));
     const units = state.players[p].board.filter(u => !inLane.has(u.uid));
-    let out = units.map(u => unitHTML(u, { cls: unitClass(u) + ((ui.pick || []).includes(u.uid) ? ' escolhida' : ''), order: ui.targeting && ui.targeting.multi ? 0 : ui.attackers.indexOf(u.uid) + 1, hits: ui.targeting && ui.targeting.multi ? multiOrder(u.uid) : '' })).join('');
+    let out = units.map(u => unitHTML(u, { cls: unitClass(u) + ((ui.pick || []).includes(u.uid) ? ' escolhida' : ''), order: ui.targeting && ui.targeting.multi ? 0 : ui.attackers.indexOf(u.uid) + 1, hits: hitsOf(u.uid) })).join('');
     for (let i = units.length; i < 5; i++) out += '<div class="slot"></div>';
     return `<div class="bench ${p === ui.viewer ? 'mine' : ''}">${out}</div>`;
   }
+
+  /* selo com a ordem (ou ×N) dos alvos de uma magia de vários alvos, no banco e nas faixas de combate */
+  const hitsOf = uid => ui.targeting && ui.targeting.multi ? multiOrder(uid) : '';
+  /* magia sendo preparada (escolhendo alvos): a minha aparece no centro; a do oponente, online, de verso */
+  const planejada = () => ui.targeting && myTurn() && C[ui.targeting.id] && C[ui.targeting.id].type === 'magia' && !ui.targeting.replace ? ui.targeting.id : null;
 
   function arena() {
     let out = '';
@@ -9804,10 +9827,10 @@ window.ARTES=["alfred", "amalia", "amalia_up", "amanda", "arthon", "ava", "baldr
         const a = E.findUnit(state, l.a);
         const bUid = l.b || marked[i];
         const b = bUid ? E.findUnit(state, bUid) : null;
-        const top = a ? unitHTML(a, { lane: 1, cls: unitClass(a) + ' atacante' }) : '<div class="slot">saiu</div>';
+        const top = a ? unitHTML(a, { lane: 1, cls: unitClass(a) + ' atacante', hits: hitsOf(a.uid) }) : '<div class="slot">saiu</div>';
         const open = blocking && ui.blocker && !marked[i] && E.canBlock(state, ui.blocker, l.a);
         let bot;
-        if (b) bot = unitHTML(b, { lane: 1, cls: unitClass(b) + (theirs[i] === b.uid ? ' previa' : '') });
+        if (b) bot = unitHTML(b, { lane: 1, cls: unitClass(b) + (theirs[i] === b.uid ? ' previa' : ''), hits: hitsOf(b.uid) });
         else if (open) bot = btn('lane', 'bloquear aqui', `class="slot open" data-i="${i}"`);
         else bot = `<div class="slot">${l.blocked ? 'bloqueador saiu' : 'sem bloqueio'}</div>`;
         return `<div class="lane">${c.attacker === me ? bot + top : top + bot}</div>`;
@@ -9819,10 +9842,10 @@ window.ARTES=["alfred", "amalia", "amalia_up", "amanda", "arthon", "ava", "baldr
       const des = desafiosNow();
       const lanes = staged.map((uid, i) => {
         const alvo = des[uid] ? E.findUnit(state, des[uid]) : null;
-        const topo = alvo ? unitHTML(alvo, { lane: 1, cls: 'desafiado' })
+        const topo = alvo ? unitHTML(alvo, { lane: 1, cls: 'desafiado', hits: hitsOf(alvo.uid) })
           : desafiador(uid) ? `<div class="slot desafio" data-i="${i}"><b>${i + 1}º golpe</b><small>Arraste um inimigo para desafiar</small></div>`
           : `<div class="slot">${i + 1}º golpe</div>`;
-        return `<div class="lane">${topo}${unitHTML(E.findUnit(state, uid), { lane: 1, cls: 'sel' })}</div>`;
+        return `<div class="lane">${topo}${unitHTML(E.findUnit(state, uid), { lane: 1, cls: 'sel', hits: hitsOf(uid) })}</div>`;
       }).join('');
       out += `<div class="lanes staged" style="--n:${staged.length}">${lanes}</div>`;
     }
@@ -9831,7 +9854,7 @@ window.ARTES=["alfred", "amalia", "amalia_up", "amanda", "arthon", "ava", "baldr
       const fdes = foePreview().desafios;
       const lanes = coming.map((uid, i) => {
         const alvo = fdes[uid] ? E.findUnit(state, fdes[uid]) : null;
-        return `<div class="lane">${unitHTML(E.findUnit(state, uid), { lane: 1, cls: 'previa' })}${alvo ? unitHTML(alvo, { lane: 1, cls: 'previa desafiado' }) : `<div class="slot">${i + 1}º golpe</div>`}</div>`;
+        return `<div class="lane">${unitHTML(E.findUnit(state, uid), { lane: 1, cls: 'previa', hits: hitsOf(uid) })}${alvo ? unitHTML(alvo, { lane: 1, cls: 'previa desafiado', hits: hitsOf(alvo.uid) }) : `<div class="slot">${i + 1}º golpe</div>`}</div>`;
       }).join('');
       out += `<div class="lanes staged" style="--n:${coming.length}">${lanes}</div>`;
     }
@@ -9842,17 +9865,25 @@ window.ARTES=["alfred", "amalia", "amalia_up", "amanda", "arthon", "ava", "baldr
       const alvoNome = alvoU ? C[alvoU.id].short : escolha === 'alma' ? 'sua Alma' : 'Alma inimiga';
       out += `<div class="centro efeito" aria-live="polite"><div class="feiticos">${btn('zoomid', `<img src="${IMG_ART[fonte.id] || IMG_FULL[fonte.id]}" alt="" draggable="false">`, `class="feitico meu prox" data-id="${fonte.id}" aria-label="Ler ${esc(C[fonte.id].name)}"`)}</div><div class="stackcap">${esc(C[fonte.id].short)} em ${esc(alvoNome)}</div></div>`;
     }
+    const plano = planejada(), planoDeles = !plano && foePreview().spell;
+    const chipPlano = plano ? btn('zoomid', `<img src="${IMG_ART[plano] || IMG_FULL[plano]}" alt="" draggable="false">`, `class="feitico meu prox planejada" data-id="${plano}" aria-label="Ler ${esc(C[plano].name)}"`)
+      : planoDeles ? `<span class="feitico deles prox planejada" role="img" aria-label="${esc(state.players[1 - ui.viewer].name)} está preparando uma magia"><i class="back stackback" style="background-image:url(${IMG_BACK})" aria-hidden="true"></i></span>` : '';
+    const mt = plano && ui.targeting.multi, mFoes = mt ? ui.targeting.picked.length - (mt.ally ? 1 : 0) : 0;
+    const capPlano = mt && mt.repeat && !(mt.ally && mFoes < 0) ? `${esc(C[plano].short)}: toque nos inimigos (${Math.max(0, mFoes)}/${mt.max}, pode repetir)`
+      : plano ? `Escolha os alvos de ${esc(C[plano].short)}` : planoDeles ? `${esc(state.players[1 - ui.viewer].name)} está preparando uma magia` : '';
+    if (chipPlano && !state.stack.length) out += `<div class="centro" aria-live="polite"><div class="feiticos">${chipPlano}</div><div class="stackcap">${capPlano}</div></div>`;
     if (state.stack.length) {
       const next = state.stack[state.stack.length - 1];
       const chips = state.stack.slice().reverse().map((it, i) => {
-        if (!seenSpell(it)) return `<span class="feitico deles ${i === 0 ? 'prox' : ''}" title="${esc(state.players[it.owner].name)} posicionou uma magia" role="img" aria-label="Magia de ${esc(state.players[it.owner].name)} ainda escondida"><i class="back stackback" aria-hidden="true"></i><b>${i + 1}</b></span>`;
+        if (!seenSpell(it)) return `<span class="feitico deles ${i === 0 ? 'prox' : ''}" title="${esc(state.players[it.owner].name)} posicionou uma magia" role="img" aria-label="Magia de ${esc(state.players[it.owner].name)} ainda escondida"><i class="back stackback" style="background-image:url(${IMG_BACK})" aria-hidden="true"></i><b>${i + 1}</b></span>`;
         const mineTop = i === 0 && it.owner === ui.viewer && !it.shown && state.added && myTurn() && !state.prompt;
         return btn('zoomid', `<img src="${IMG_ART[it.id] || IMG_FULL[it.id]}" alt="" draggable="false"><b>${i + 1}</b>`, `class="feitico ${it.owner === ui.viewer ? 'meu' : 'deles'} ${i === 0 ? 'prox' : ''} ${mineTop ? 'retiravel' : ''}" data-id="${it.id}" aria-label="Ler ${esc(C[it.id].name)}, de ${esc(state.players[it.owner].name)}"`);
       }).join('');
       const t0 = seenSpell(next) ? E.findUnit(state, Array.isArray(next.target) ? next.target[0] : next.target) : null;
       const cap = seenSpell(next) ? `${esc(state.players[next.owner].name)}: ${esc(C[next.id].short)}${t0 ? ' em ' + esc(C[t0.id].short) : ''}` : `${esc(state.players[next.owner].name)} posicionou uma magia`;
       const retr = state.added && next.id && next.owner === ui.viewer && !next.shown && myTurn() && !state.prompt ? '<small>Arraste para a mão para retirar</small>' : '';
-      out += `<div class="centro" aria-live="polite"><div class="feiticos">${chips}</div><div class="stackcap">${cap}${retr}</div></div>`;
+      out += chipPlano ? `<div class="centro" aria-live="polite"><div class="feiticos">${chipPlano}${chips.replace(/ prox /, ' ')}</div><div class="stackcap">${capPlano}</div></div>`
+        : `<div class="centro" aria-live="polite"><div class="feiticos">${chips}</div><div class="stackcap">${cap}${retr}</div></div>`;
     }
     return `<section class="arena">${out}</section>`;
   }

@@ -2641,3 +2641,19 @@ body.leve .unit .prev-cacos{display:none}
   background:radial-gradient(ellipse at 50% 45%,#d9c2ff55,#8a5cff33 55%,#0000 75%);box-shadow:inset 0 0 18px 6px #b48cffd0,0 0 22px 8px #8a5cffaa}
 .fx-fugaz-faisca{position:absolute;width:6px;height:6px;margin:-3px;border-radius:50%;background:radial-gradient(circle,#fff,#c9a6ff 45%,#8a5cff00 70%);will-change:transform,opacity}
 body.leve .est-chamas .chama,body.leve .fim-part{animation:none}body.leve .fim-part{display:none}
+
+/* telas baixas (celular deitado): dica, orbe e botões secundários cabem na coluna da direita
+   sem subir sobre a barra do alto (escolha de vários alvos: dica + Desfazer + Cancelar) */
+@media (orientation:landscape) and (max-height:500px){
+  .lado-acao{justify-content:safe center}
+  .mesa .actions .secs{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:4px}
+  .mesa .actions .secs{flex-wrap:nowrap}
+  .mesa .actions .secs button{min-width:0;padding:3px 6px;font-size:10px;white-space:nowrap}
+  .dica-acao,.aviso-acao{font-size:10px;padding:2px 6px;line-height:1.25}
+  .mesa:has(.feitico.planejada) .dica-acao{display:none} /* a frase vai na legenda da magia, no centro */
+}
+/* a mesa recorta sem virar área de rolagem: com "hidden", abrir a mão (foco no botão) rolava a mesa
+   ~45 px para cima no celular deitado e a coluna da direita subia sobre a barra do alto */
+@supports (overflow:clip){ .mesa{overflow:clip} }
+/* magia de verso no círculo do centro (escondida ou sendo preparada pelo oponente) */
+.feitico.deles .back.stackback{width:100%;height:100%;border-radius:50%;background-position:center 40%;background-size:cover}
