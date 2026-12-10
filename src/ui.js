@@ -798,6 +798,7 @@
     ['Alpha 0.1.7', [
       ['Previsão do combate', ['Como no LoR: com um ataque ou um bloqueio montado, cada Alma mostra quanto vai perder (selo vermelho) ou ganhar (verde).', 'Segure o olho na borda do painel da esquerda, sobre a linha central, para ver o resultado do combate na mesa (ao soltar, ele fecha): quem cai aparece rachado, com fragmentos flutuando, e ataque e vida mostram como ficam depois do combate.']],
       ['Música', ['As músicas da tela inicial agora também estão na lista da batalha: escolha pelo tocador.']],
+      ['Carta fugaz', ['Carta fugaz que sobra na mão no fim da rodada agora brilha em violeta e se desfaz em fragmentos, em vez de sumir de repente.']],
       ['Celular', ['A carta ampliada durante a partida ficou bem maior no celular.', 'A tela tremendo quando sua Alma é atingida não pesa mais: antes a mesa inteira era redesenhada.']],
       ['Correções', ['O olho de exemplo nas Regras (Mesa e símbolos) não cobre mais a tela com um anel gigante.', 'Pular uma animação (como a cura da poção) não faz mais as cartas da mão parecerem compradas de novo.', 'Carta que tem fala ao ser abatida em combate termina a frase antes de se despedaçar.']],
       ['Campeões novos', ['Rüdiguer Beenfrost (Fordoho): Fúria; antes do ataque se resolver, pode trocar de posição com outro aliado. Sobe ao atingir 9 de mana. No nível 2 tem Temporal e pode emprestá-lo a um aliado a cada rodada. Magia de campeão: Remanejo Temporal, que traz de volta os aliados abatidos na rodada e dá a ficha de ataque.', 'Cleiton (Garia): Ataque Rápido; cria um Disparo de Magma (2 de dano num inimigo) no início de cada rodada. Sobe depois de 3 disparos e passa a criá-los com custo 0.']],
@@ -2102,10 +2103,12 @@
       ui.viewer = viewer;
       ui.blocks = {};
       try {
+        const fz = fugazMede();
         app.innerHTML = board();
         /* a fala de despedida é registrada antes: assim a carta abatida espera a frase acabar para se despedaçar */
         window.Talk.watch(state);
         window.Fx.table(app, state, viewer);
+        fugazes(fz);
         for (const uid of hidden) { const el = app.querySelector(`.unit[data-uid="${uid}"]`); if (el) el.style.visibility = 'hidden'; }
       } finally { state = real; ui.viewer = mine; }
     };
@@ -2382,6 +2385,28 @@
       }
     };
   }
+  /* fugazes da mão: mede onde estava cada uma antes de redesenhar (a mão parada, sem o FLIP);
+     se a rodada virou e ela sumiu da mão, desfaz-se no lugar (Fx.fugaz) */
+  let fugazMem = null;
+  function fugazMede() {
+    if (!fugazMem) return null;
+    const out = [];
+    app.querySelectorAll('.mesa>.hand .hcard.fugaz').forEach(hc => {
+      const b = hc.querySelector('[data-uid]'), id = b && fugazMem.ids.get(+b.dataset.uid);
+      if (!id || !hc.offsetWidth) return;
+      const r = hc.getBoundingClientRect(), m = new DOMMatrix(getComputedStyle(hc).transform), k = Math.hypot(m.a, m.b);
+      out.push({ uid: +b.dataset.uid, id, x: r.left + r.width / 2, y: r.top + r.height / 2, w: hc.offsetWidth * k, h: hc.offsetHeight * k, ang: Math.atan2(m.b, m.a) * 180 / Math.PI });
+    });
+    return out;
+  }
+  function fugazes(antes) {
+    if (ui.screen !== 'game' || !state || !app.querySelector('.mesa>.hand')) { fugazMem = null; return; }
+    const me = ui.viewer, hand = state.players[me].hand;
+    if (antes && fugazMem && fugazMem.viewer === me && state.round > fugazMem.round)
+      for (const c of antes) if (!hand.some(h => h.uid === c.uid)) window.Fx.fugaz(c, c.id);
+    fugazMem = { viewer: me, round: state.round, ids: new Map(hand.filter(h => C[h.id] && C[h.id].fleeting).map(h => [h.uid, h.id])) };
+  }
+
   /* na primeira vez a tela é montada do zero */
   function paint(html) {
     if (!app.firstChild) { app.innerHTML = html; return; }
@@ -2473,8 +2498,10 @@
     if (ui.amigosOpen && ui.screen !== 'game') out += amigosView();
     if (ui.desafioIn && ui.screen !== 'game') out += desafioView();
     if (ui.amigoAviso && ui.screen !== 'game') out += avisoView();
+    const fz = fugazMede();
     paint(out);
     document.body.classList.toggle('jogo', !!app.querySelector('.mesa'));
+    fugazes(fz);
     paintTapete();
     if (!ui.net) window.Chat.reset();
     const hand1 = app.querySelector('.hand');

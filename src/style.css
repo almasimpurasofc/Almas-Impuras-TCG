@@ -2633,3 +2633,13 @@ body.leve .unit .prev-cacos{display:none}
 
 .simbolos .prev-alma.demo{position:static;display:inline-block;font-size:16px;animation:none}
 .simbolos .olho-prev.demo{position:relative;right:auto;top:auto;margin:6px;--o:34px;flex:none}
+
+/* carta fugaz desfazendo-se da mão no fim da rodada (Fx.fugaz): só transform e opacidade */
+.fx-fugaz{position:fixed;z-index:72;pointer-events:none;transform-origin:50% 50%}
+@media (prefers-reduced-motion:reduce){.fx-fugaz{display:none}}
+.fx-fugaz>img{width:100%;height:100%;border-radius:6%}
+.fx-fugaz-inteira{position:absolute;inset:0;background:center/100% 100% no-repeat;will-change:opacity}
+.fx-fugaz-caco{position:absolute;background-repeat:no-repeat;will-change:transform,opacity}
+.fx-fugaz-luz{position:absolute;inset:-4%;border-radius:8%;pointer-events:none;will-change:opacity;
+  background:radial-gradient(ellipse at 50% 45%,#d9c2ff55,#8a5cff33 55%,#0000 75%);box-shadow:inset 0 0 18px 6px #b48cffd0,0 0 22px 8px #8a5cffaa}
+.fx-fugaz-faisca{position:absolute;width:6px;height:6px;margin:-3px;border-radius:50%;background:radial-gradient(circle,#fff,#c9a6ff 45%,#8a5cff00 70%);will-change:transform,opacity}

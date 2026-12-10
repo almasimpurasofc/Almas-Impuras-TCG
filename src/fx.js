@@ -168,6 +168,7 @@
     rewind: t => { if (files.n_tempo) { file(t, 'n_tempo', 0.8); return; } tone(t, 1400, 1.4, { to: 200, type: 'triangle', vol: 0.06 }); },
     rewindsoft: t => { if (files.n_tempo2) { file(t, 'n_tempo2', 0.7); return; } tone(t, 1200, 0.7, { to: 300, type: 'triangle', vol: 0.05 }); },
     tick: t => { if (files.n_tique) { file(t, 'n_tique', 0.7); return; } for (let i = 0; i < 6; i++) tone(t + i * 0.25, 2200, 0.03, { type: 'square', vol: 0.04 }); },
+    vanish: t => { tone(t, 700, 0.9, { to: 1900, type: 'sine', vol: 0.035 }); tone(t + 0.12, 1050, 0.8, { to: 2600, type: 'triangle', vol: 0.02 }); if (files.n_vento) file(t, 'n_vento', 0.22, 1.6); },
     wind: t => { if (files.n_vento) { file(t, 'n_vento', 0.85); return; } hiss(t, 0.5, 800, { to: 4000, vol: 0.12 }); },
     boom: t => { if (files.n_explosao) { file(t, 'n_explosao', 0.9); return; } hiss(t, 1.2, 300, { to: 2000, vol: 0.25 }); tone(t, 80, 0.9, { to: 30, vol: 0.3 }); },
     fireball: t => { if (files.n_magma) { file(t, 'n_magma', 0.8); return; } hiss(t, 0.6, 500, { to: 2500, vol: 0.15 }); },
@@ -950,6 +951,53 @@
   const inView = r => ({ left: Math.max(0, Math.min(r.left, root.innerWidth - r.width)), top: Math.max(0, Math.min(r.top, root.innerHeight - r.height)), width: r.width, height: r.height });
   /* deslocamento e escala que levam o retângulo "to" a parecer o "from" */
   const from = (a, b) => 'translate(' + (a.left + a.width / 2 - b.left - b.width / 2) + 'px,' + (a.top + a.height / 2 - b.top - b.height / 2) + 'px) scale(' + Math.max(0.05, a.width / (b.width || 1)) + ')';
+
+  /* carta fugaz que some da mão no fim da rodada: brilha em violeta e se desfaz em fragmentos que sobem.
+     c = {x, y, w, h, ang} (centro, tamanho e giro da carta no leque) */
+  function fugaz(c, id) {
+    if (!c || !c.w || !IMG_FULL[id]) return;
+    /* fora da camada de efeitos, acima das cenas do início da rodada (Temporal, subida de nível) */
+    const life = 1900, box = make('fx-fugaz');
+    Object.assign(box.style, { left: c.x - c.w / 2 + 'px', top: c.y - c.h / 2 + 'px', width: c.w + 'px', height: c.h + 'px' });
+    box.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(box);
+    setTimeout(() => box.remove(), life);
+    box.style.transform = 'rotate(' + (c.ang || 0) + 'deg)';
+    play('vanish');
+    if (calm()) {
+      box.innerHTML = '<img alt="" src="' + IMG_FULL[id] + '">';
+      box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 700, fill: 'forwards' });
+      return;
+    }
+    const COLS = 5, ROWS = 7, rnd = Math.random;
+    /* a carta inteira por baixo esconde as emendas dos cacos até eles se soltarem */
+    const inteira = make('fx-fugaz-inteira'); inteira.style.backgroundImage = 'url(' + IMG_FULL[id] + ')';
+    box.appendChild(inteira);
+    inteira.animate([{ opacity: 1 }, { opacity: 1, offset: 0.75 }, { opacity: 0 }], { duration: 520, fill: 'forwards' });
+    for (let i = 0; i < COLS * ROWS; i++) {
+      const col = i % COLS, r = Math.floor(i / COLS), d = make('fx-fugaz-caco');
+      Object.assign(d.style, { left: col * 100 / COLS + '%', top: r * 100 / ROWS + '%', width: 100 / COLS + 0.4 + '%', height: 100 / ROWS + 0.4 + '%',
+        backgroundImage: 'url(' + IMG_FULL[id] + ')', backgroundSize: COLS * 100 + '% ' + ROWS * 100 + '%', backgroundPosition: col * 100 / (COLS - 1) + '% ' + r * 100 / (ROWS - 1) + '%' });
+      box.appendChild(d);
+      /* desfaz de cima para baixo, com um pouco de acaso */
+      const delay = 380 + r / (ROWS - 1) * 520 + rnd() * 180, dx = (rnd() - 0.5) * c.w * 0.7, dy = -c.h * (0.25 + rnd() * 0.45);
+      d.animate([{ transform: 'none', opacity: 1 }, { transform: 'translate(' + dx * 0.3 + 'px,' + dy * 0.2 + 'px) rotate(' + (rnd() - 0.5) * 60 + 'deg) scale(.85)', opacity: 1, offset: 0.25 },
+        { transform: 'translate(' + dx + 'px,' + dy + 'px) rotate(' + (rnd() - 0.5) * 240 + 'deg) scale(.15)', opacity: 0 }],
+        { duration: 650 + rnd() * 350, delay, easing: 'cubic-bezier(.25,.6,.4,1)', fill: 'both' });
+    }
+    /* o brilho violeta que acende antes de desfazer */
+    const luz = make('fx-fugaz-luz');
+    box.appendChild(luz);
+    luz.animate([{ opacity: 0 }, { opacity: 1, offset: 0.3 }, { opacity: 0.8, offset: 0.55 }, { opacity: 0 }], { duration: 1300, fill: 'both' });
+    /* faíscas violeta subindo */
+    for (let i = 0; i < 12; i++) {
+      const m = make('fx-fugaz-faisca');
+      m.style.left = 10 + rnd() * 80 + '%'; m.style.top = 20 + rnd() * 70 + '%';
+      box.appendChild(m);
+      m.animate([{ transform: 'translateY(0) scale(.4)', opacity: 0 }, { opacity: 1, offset: 0.2 }, { transform: 'translate(' + (rnd() - 0.5) * 30 + 'px,' + -(40 + rnd() * c.h * 0.6) + 'px) scale(1)', opacity: 0 }],
+        { duration: 900 + rnd() * 500, delay: 300 + rnd() * 700, easing: 'ease-out', fill: 'both' });
+    }
+  }
 
   function floater(target, text, kind) {
     const r = target.getBoundingClientRect(), el = make('fx-num ' + kind);
@@ -2079,5 +2127,5 @@
   /* alguns navegadores deixam tocar sem toque (site já visitado, atalho na tela inicial) */
   startMusic();
 
-  root.Fx = { dropAt, pousa, sound: (n, d) => play(n, d), setVolume, volume, dealIn, dealOut, chains, corner, clock, seek, pauseMusic, toggleRepeat, tokenIcon, playlist: () => LIST_().map(x => x.name), trackIndex: () => GI[track], pickTrack, onTrack: fn => { onTrack = fn; }, update, reset, table, strike, effect, showLevel, victory, endHTML: (mood, title, body, anim) => endHTML(mood, title, body, anim).replace('<b class="titulo"></b>', '<b class="titulo">' + title + '</b>'), cast, howl, arrow, fuse, temporal, calm, pull, shuffle: shuffleScene, dice: diceScene, burn: burnMana, toggle, music, error: () => play('error'), muted: () => muted, musicOff: () => noMusic, hasMusic: () => !!MUSIC };
+  root.Fx = { dropAt, pousa, sound: (n, d) => play(n, d), setVolume, volume, dealIn, dealOut, chains, corner, clock, seek, pauseMusic, toggleRepeat, tokenIcon, playlist: () => LIST_().map(x => x.name), trackIndex: () => GI[track], pickTrack, onTrack: fn => { onTrack = fn; }, update, reset, table, strike, effect, showLevel, victory, endHTML: (mood, title, body, anim) => endHTML(mood, title, body, anim).replace('<b class="titulo"></b>', '<b class="titulo">' + title + '</b>'), cast, howl, arrow, fuse, temporal, fugaz, calm, pull, shuffle: shuffleScene, dice: diceScene, burn: burnMana, toggle, music, error: () => play('error'), muted: () => muted, musicOff: () => noMusic, hasMusic: () => !!MUSIC };
 })(typeof window !== 'undefined' ? window : globalThis);

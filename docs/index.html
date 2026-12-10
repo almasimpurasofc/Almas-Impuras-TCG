@@ -2644,6 +2644,16 @@ body.leve .unit .prev-cacos{display:none}
 
 .simbolos .prev-alma.demo{position:static;display:inline-block;font-size:16px;animation:none}
 .simbolos .olho-prev.demo{position:relative;right:auto;top:auto;margin:6px;--o:34px;flex:none}
+
+/* carta fugaz desfazendo-se da mão no fim da rodada (Fx.fugaz): só transform e opacidade */
+.fx-fugaz{position:fixed;z-index:72;pointer-events:none;transform-origin:50% 50%}
+@media (prefers-reduced-motion:reduce){.fx-fugaz{display:none}}
+.fx-fugaz>img{width:100%;height:100%;border-radius:6%}
+.fx-fugaz-inteira{position:absolute;inset:0;background:center/100% 100% no-repeat;will-change:opacity}
+.fx-fugaz-caco{position:absolute;background-repeat:no-repeat;will-change:transform,opacity}
+.fx-fugaz-luz{position:absolute;inset:-4%;border-radius:8%;pointer-events:none;will-change:opacity;
+  background:radial-gradient(ellipse at 50% 45%,#d9c2ff55,#8a5cff33 55%,#0000 75%);box-shadow:inset 0 0 18px 6px #b48cffd0,0 0 22px 8px #8a5cffaa}
+.fx-fugaz-faisca{position:absolute;width:6px;height:6px;margin:-3px;border-radius:50%;background:radial-gradient(circle,#fff,#c9a6ff 45%,#8a5cff00 70%);will-change:transform,opacity}
 </style>
 </head>
 <body>
@@ -5612,6 +5622,7 @@ window.ARTES=["alfred", "amalia", "amalia_up", "amanda", "arthon", "ava", "baldr
     rewind: t => { if (files.n_tempo) { file(t, 'n_tempo', 0.8); return; } tone(t, 1400, 1.4, { to: 200, type: 'triangle', vol: 0.06 }); },
     rewindsoft: t => { if (files.n_tempo2) { file(t, 'n_tempo2', 0.7); return; } tone(t, 1200, 0.7, { to: 300, type: 'triangle', vol: 0.05 }); },
     tick: t => { if (files.n_tique) { file(t, 'n_tique', 0.7); return; } for (let i = 0; i < 6; i++) tone(t + i * 0.25, 2200, 0.03, { type: 'square', vol: 0.04 }); },
+    vanish: t => { tone(t, 700, 0.9, { to: 1900, type: 'sine', vol: 0.035 }); tone(t + 0.12, 1050, 0.8, { to: 2600, type: 'triangle', vol: 0.02 }); if (files.n_vento) file(t, 'n_vento', 0.22, 1.6); },
     wind: t => { if (files.n_vento) { file(t, 'n_vento', 0.85); return; } hiss(t, 0.5, 800, { to: 4000, vol: 0.12 }); },
     boom: t => { if (files.n_explosao) { file(t, 'n_explosao', 0.9); return; } hiss(t, 1.2, 300, { to: 2000, vol: 0.25 }); tone(t, 80, 0.9, { to: 30, vol: 0.3 }); },
     fireball: t => { if (files.n_magma) { file(t, 'n_magma', 0.8); return; } hiss(t, 0.6, 500, { to: 2500, vol: 0.15 }); },
@@ -6394,6 +6405,53 @@ window.ARTES=["alfred", "amalia", "amalia_up", "amanda", "arthon", "ava", "baldr
   const inView = r => ({ left: Math.max(0, Math.min(r.left, root.innerWidth - r.width)), top: Math.max(0, Math.min(r.top, root.innerHeight - r.height)), width: r.width, height: r.height });
   /* deslocamento e escala que levam o retângulo "to" a parecer o "from" */
   const from = (a, b) => 'translate(' + (a.left + a.width / 2 - b.left - b.width / 2) + 'px,' + (a.top + a.height / 2 - b.top - b.height / 2) + 'px) scale(' + Math.max(0.05, a.width / (b.width || 1)) + ')';
+
+  /* carta fugaz que some da mão no fim da rodada: brilha em violeta e se desfaz em fragmentos que sobem.
+     c = {x, y, w, h, ang} (centro, tamanho e giro da carta no leque) */
+  function fugaz(c, id) {
+    if (!c || !c.w || !IMG_FULL[id]) return;
+    /* fora da camada de efeitos, acima das cenas do início da rodada (Temporal, subida de nível) */
+    const life = 1900, box = make('fx-fugaz');
+    Object.assign(box.style, { left: c.x - c.w / 2 + 'px', top: c.y - c.h / 2 + 'px', width: c.w + 'px', height: c.h + 'px' });
+    box.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(box);
+    setTimeout(() => box.remove(), life);
+    box.style.transform = 'rotate(' + (c.ang || 0) + 'deg)';
+    play('vanish');
+    if (calm()) {
+      box.innerHTML = '<img alt="" src="' + IMG_FULL[id] + '">';
+      box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 700, fill: 'forwards' });
+      return;
+    }
+    const COLS = 5, ROWS = 7, rnd = Math.random;
+    /* a carta inteira por baixo esconde as emendas dos cacos até eles se soltarem */
+    const inteira = make('fx-fugaz-inteira'); inteira.style.backgroundImage = 'url(' + IMG_FULL[id] + ')';
+    box.appendChild(inteira);
+    inteira.animate([{ opacity: 1 }, { opacity: 1, offset: 0.75 }, { opacity: 0 }], { duration: 520, fill: 'forwards' });
+    for (let i = 0; i < COLS * ROWS; i++) {
+      const col = i % COLS, r = Math.floor(i / COLS), d = make('fx-fugaz-caco');
+      Object.assign(d.style, { left: col * 100 / COLS + '%', top: r * 100 / ROWS + '%', width: 100 / COLS + 0.4 + '%', height: 100 / ROWS + 0.4 + '%',
+        backgroundImage: 'url(' + IMG_FULL[id] + ')', backgroundSize: COLS * 100 + '% ' + ROWS * 100 + '%', backgroundPosition: col * 100 / (COLS - 1) + '% ' + r * 100 / (ROWS - 1) + '%' });
+      box.appendChild(d);
+      /* desfaz de cima para baixo, com um pouco de acaso */
+      const delay = 380 + r / (ROWS - 1) * 520 + rnd() * 180, dx = (rnd() - 0.5) * c.w * 0.7, dy = -c.h * (0.25 + rnd() * 0.45);
+      d.animate([{ transform: 'none', opacity: 1 }, { transform: 'translate(' + dx * 0.3 + 'px,' + dy * 0.2 + 'px) rotate(' + (rnd() - 0.5) * 60 + 'deg) scale(.85)', opacity: 1, offset: 0.25 },
+        { transform: 'translate(' + dx + 'px,' + dy + 'px) rotate(' + (rnd() - 0.5) * 240 + 'deg) scale(.15)', opacity: 0 }],
+        { duration: 650 + rnd() * 350, delay, easing: 'cubic-bezier(.25,.6,.4,1)', fill: 'both' });
+    }
+    /* o brilho violeta que acende antes de desfazer */
+    const luz = make('fx-fugaz-luz');
+    box.appendChild(luz);
+    luz.animate([{ opacity: 0 }, { opacity: 1, offset: 0.3 }, { opacity: 0.8, offset: 0.55 }, { opacity: 0 }], { duration: 1300, fill: 'both' });
+    /* faíscas violeta subindo */
+    for (let i = 0; i < 12; i++) {
+      const m = make('fx-fugaz-faisca');
+      m.style.left = 10 + rnd() * 80 + '%'; m.style.top = 20 + rnd() * 70 + '%';
+      box.appendChild(m);
+      m.animate([{ transform: 'translateY(0) scale(.4)', opacity: 0 }, { opacity: 1, offset: 0.2 }, { transform: 'translate(' + (rnd() - 0.5) * 30 + 'px,' + -(40 + rnd() * c.h * 0.6) + 'px) scale(1)', opacity: 0 }],
+        { duration: 900 + rnd() * 500, delay: 300 + rnd() * 700, easing: 'ease-out', fill: 'both' });
+    }
+  }
 
   function floater(target, text, kind) {
     const r = target.getBoundingClientRect(), el = make('fx-num ' + kind);
@@ -7523,7 +7581,7 @@ window.ARTES=["alfred", "amalia", "amalia_up", "amanda", "arthon", "ava", "baldr
   /* alguns navegadores deixam tocar sem toque (site já visitado, atalho na tela inicial) */
   startMusic();
 
-  root.Fx = { dropAt, pousa, sound: (n, d) => play(n, d), setVolume, volume, dealIn, dealOut, chains, corner, clock, seek, pauseMusic, toggleRepeat, tokenIcon, playlist: () => LIST_().map(x => x.name), trackIndex: () => GI[track], pickTrack, onTrack: fn => { onTrack = fn; }, update, reset, table, strike, effect, showLevel, victory, endHTML: (mood, title, body, anim) => endHTML(mood, title, body, anim).replace('<b class="titulo"></b>', '<b class="titulo">' + title + '</b>'), cast, howl, arrow, fuse, temporal, calm, pull, shuffle: shuffleScene, dice: diceScene, burn: burnMana, toggle, music, error: () => play('error'), muted: () => muted, musicOff: () => noMusic, hasMusic: () => !!MUSIC };
+  root.Fx = { dropAt, pousa, sound: (n, d) => play(n, d), setVolume, volume, dealIn, dealOut, chains, corner, clock, seek, pauseMusic, toggleRepeat, tokenIcon, playlist: () => LIST_().map(x => x.name), trackIndex: () => GI[track], pickTrack, onTrack: fn => { onTrack = fn; }, update, reset, table, strike, effect, showLevel, victory, endHTML: (mood, title, body, anim) => endHTML(mood, title, body, anim).replace('<b class="titulo"></b>', '<b class="titulo">' + title + '</b>'), cast, howl, arrow, fuse, temporal, fugaz, calm, pull, shuffle: shuffleScene, dice: diceScene, burn: burnMana, toggle, music, error: () => play('error'), muted: () => muted, musicOff: () => noMusic, hasMusic: () => !!MUSIC };
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
 <script>
@@ -9004,6 +9062,7 @@ window.ARTES=["alfred", "amalia", "amalia_up", "amanda", "arthon", "ava", "baldr
     ['Alpha 0.1.7', [
       ['Previsão do combate', ['Como no LoR: com um ataque ou um bloqueio montado, cada Alma mostra quanto vai perder (selo vermelho) ou ganhar (verde).', 'Segure o olho na borda do painel da esquerda, sobre a linha central, para ver o resultado do combate na mesa (ao soltar, ele fecha): quem cai aparece rachado, com fragmentos flutuando, e ataque e vida mostram como ficam depois do combate.']],
       ['Música', ['As músicas da tela inicial agora também estão na lista da batalha: escolha pelo tocador.']],
+      ['Carta fugaz', ['Carta fugaz que sobra na mão no fim da rodada agora brilha em violeta e se desfaz em fragmentos, em vez de sumir de repente.']],
       ['Celular', ['A carta ampliada durante a partida ficou bem maior no celular.', 'A tela tremendo quando sua Alma é atingida não pesa mais: antes a mesa inteira era redesenhada.']],
       ['Correções', ['O olho de exemplo nas Regras (Mesa e símbolos) não cobre mais a tela com um anel gigante.', 'Pular uma animação (como a cura da poção) não faz mais as cartas da mão parecerem compradas de novo.', 'Carta que tem fala ao ser abatida em combate termina a frase antes de se despedaçar.']],
       ['Campeões novos', ['Rüdiguer Beenfrost (Fordoho): Fúria; antes do ataque se resolver, pode trocar de posição com outro aliado. Sobe ao atingir 9 de mana. No nível 2 tem Temporal e pode emprestá-lo a um aliado a cada rodada. Magia de campeão: Remanejo Temporal, que traz de volta os aliados abatidos na rodada e dá a ficha de ataque.', 'Cleiton (Garia): Ataque Rápido; cria um Disparo de Magma (2 de dano num inimigo) no início de cada rodada. Sobe depois de 3 disparos e passa a criá-los com custo 0.']],
@@ -10308,10 +10367,12 @@ window.ARTES=["alfred", "amalia", "amalia_up", "amanda", "arthon", "ava", "baldr
       ui.viewer = viewer;
       ui.blocks = {};
       try {
+        const fz = fugazMede();
         app.innerHTML = board();
         /* a fala de despedida é registrada antes: assim a carta abatida espera a frase acabar para se despedaçar */
         window.Talk.watch(state);
         window.Fx.table(app, state, viewer);
+        fugazes(fz);
         for (const uid of hidden) { const el = app.querySelector(`.unit[data-uid="${uid}"]`); if (el) el.style.visibility = 'hidden'; }
       } finally { state = real; ui.viewer = mine; }
     };
@@ -10588,6 +10649,28 @@ window.ARTES=["alfred", "amalia", "amalia_up", "amanda", "arthon", "ava", "baldr
       }
     };
   }
+  /* fugazes da mão: mede onde estava cada uma antes de redesenhar (a mão parada, sem o FLIP);
+     se a rodada virou e ela sumiu da mão, desfaz-se no lugar (Fx.fugaz) */
+  let fugazMem = null;
+  function fugazMede() {
+    if (!fugazMem) return null;
+    const out = [];
+    app.querySelectorAll('.mesa>.hand .hcard.fugaz').forEach(hc => {
+      const b = hc.querySelector('[data-uid]'), id = b && fugazMem.ids.get(+b.dataset.uid);
+      if (!id || !hc.offsetWidth) return;
+      const r = hc.getBoundingClientRect(), m = new DOMMatrix(getComputedStyle(hc).transform), k = Math.hypot(m.a, m.b);
+      out.push({ uid: +b.dataset.uid, id, x: r.left + r.width / 2, y: r.top + r.height / 2, w: hc.offsetWidth * k, h: hc.offsetHeight * k, ang: Math.atan2(m.b, m.a) * 180 / Math.PI });
+    });
+    return out;
+  }
+  function fugazes(antes) {
+    if (ui.screen !== 'game' || !state || !app.querySelector('.mesa>.hand')) { fugazMem = null; return; }
+    const me = ui.viewer, hand = state.players[me].hand;
+    if (antes && fugazMem && fugazMem.viewer === me && state.round > fugazMem.round)
+      for (const c of antes) if (!hand.some(h => h.uid === c.uid)) window.Fx.fugaz(c, c.id);
+    fugazMem = { viewer: me, round: state.round, ids: new Map(hand.filter(h => C[h.id] && C[h.id].fleeting).map(h => [h.uid, h.id])) };
+  }
+
   /* na primeira vez a tela é montada do zero */
   function paint(html) {
     if (!app.firstChild) { app.innerHTML = html; return; }
@@ -10679,8 +10762,10 @@ window.ARTES=["alfred", "amalia", "amalia_up", "amanda", "arthon", "ava", "baldr
     if (ui.amigosOpen && ui.screen !== 'game') out += amigosView();
     if (ui.desafioIn && ui.screen !== 'game') out += desafioView();
     if (ui.amigoAviso && ui.screen !== 'game') out += avisoView();
+    const fz = fugazMede();
     paint(out);
     document.body.classList.toggle('jogo', !!app.querySelector('.mesa'));
+    fugazes(fz);
     paintTapete();
     if (!ui.net) window.Chat.reset();
     const hand1 = app.querySelector('.hand');
