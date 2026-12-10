@@ -612,7 +612,7 @@ button.alma.target{box-shadow:0 0 0 3px var(--gold),0 0 14px var(--gold)}
 #fundo{display:none;position:fixed;inset:0;z-index:0;overflow:hidden;background:#07020a}
 body.lor #fundo{display:block}
 #fundo .arte{position:absolute;inset:-5%;transform:translate3d(calc(var(--mx,0)*-34px),calc(var(--my,0)*-22px),0);transition:transform .7s cubic-bezier(.2,.7,.2,1)}
-#fundo .arte::before{content:'';position:absolute;inset:0;background:var(--img) center 22%/cover no-repeat;animation:respira 30s ease-in-out infinite alternate}
+#fundo .arte::before{content:'';position:absolute;inset:0;background:var(--img) var(--pos,center 22%)/cover no-repeat;animation:respira 30s ease-in-out infinite alternate}
 #fundo .arte.entra{animation:entra 1.2s ease-out}
 @keyframes entra{from{opacity:0}to{opacity:1}}
 @keyframes respira{from{transform:scale(1.02)}to{transform:scale(1.1) translate(-1.2%,-1%)}}

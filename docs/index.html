@@ -623,7 +623,7 @@ button.alma.target{box-shadow:0 0 0 3px var(--gold),0 0 14px var(--gold)}
 #fundo{display:none;position:fixed;inset:0;z-index:0;overflow:hidden;background:#07020a}
 body.lor #fundo{display:block}
 #fundo .arte{position:absolute;inset:-5%;transform:translate3d(calc(var(--mx,0)*-34px),calc(var(--my,0)*-22px),0);transition:transform .7s cubic-bezier(.2,.7,.2,1)}
-#fundo .arte::before{content:'';position:absolute;inset:0;background:var(--img) center 22%/cover no-repeat;animation:respira 30s ease-in-out infinite alternate}
+#fundo .arte::before{content:'';position:absolute;inset:0;background:var(--img) var(--pos,center 22%)/cover no-repeat;animation:respira 30s ease-in-out infinite alternate}
 #fundo .arte.entra{animation:entra 1.2s ease-out}
 @keyframes entra{from{opacity:0}to{opacity:1}}
 @keyframes respira{from{transform:scale(1.02)}to{transform:scale(1.1) translate(-1.2%,-1%)}}
@@ -2589,7 +2589,7 @@ body.leve .hcard .fugaz-fx b{display:none}
 <body>
 <div id="app"></div>
 <script>
-const BUILD='fa5de361';
+const BUILD='96d61399';
 const VERSAO={"numero": "0.1.7", "fase": "Alpha", "nome": "Alpha 0.1.7"};
 </script>
 <script>
@@ -8695,12 +8695,12 @@ window.ARTES=["alfred", "amalia", "amalia_up", "amanda", "arthon", "ava", "baldr
   /* para que lado o rosto de cada arte olha (e = esquerda, d = direita), para o VS deixar os dois se encarando */
   const FACING = { timur: 'e', timur_up: 'e', baldric: 'd', baldric_up: 'e', amalia: 'd', amalia_up: 'd', marko: 'c', marko_up: 'c', rudiguer: 'e', rudiguer_up: 'e', cleiton: 'c', cleiton_up: 'c' };
   const HEROES = [
-    ['timur', '#ffd98a', 'brasas'], ['timur_up', '#fff0b0', 'raios'],
-    ['baldric', '#ff9d4d', 'brasas'], ['baldric_up', '#ffc27a', 'petalas'],
-    ['amalia', '#ff5f7e', 'petalas'], ['amalia_up', '#ffc86b', 'petalas'],
-    ['marko', '#ff6a3d', 'brasas'], ['marko_up', '#ff9d6b', 'brasas'],
-    ['rudiguer', '#e8f4ff', 'petalas'], ['rudiguer_up', '#cfe6ff', 'petalas'],
-    ['cleiton', '#ff7a2a', 'brasas'], ['cleiton_up', '#ffb347', 'brasas']
+    ['timur', '#ffd98a', 'brasas'], ['timur_up', '#fff0b0', 'raios', 'center 8%'],
+    ['baldric', '#ff9d4d', 'brasas'], ['baldric_up', '#ffc27a', 'petalas', 'center 10%'],
+    ['amalia', '#ff5f7e', 'petalas'], ['amalia_up', '#ffc86b', 'petalas', 'center 12%'],
+    ['marko', '#ff6a3d', 'brasas'], ['marko_up', '#ff9d6b', 'brasas', 'center 6%'],
+    ['rudiguer', '#e8f4ff', 'petalas', 'center 0%'], ['rudiguer_up', '#cfe6ff', 'petalas', 'center 2%'],
+    ['cleiton', '#ff7a2a', 'brasas', 'center 8%'], ['cleiton_up', '#ffb347', 'brasas', 'center 54%']
   ];
   const heroNow = () => HEROES.find(h => h[0] === ui.hero) || HEROES[ui.heroRoll % HEROES.length];
 
@@ -8715,7 +8715,7 @@ window.ARTES=["alfred", "amalia", "amalia_up", "amanda", "arthon", "ava", "baldr
     if (fundoKey === h[0]) return;
     fundoKey = h[0];
     const arte = fundo.querySelector('.arte');
-    arte.style.setProperty('--img', `url(arte/${h[0]}.jpg)`);
+    arte.style.setProperty('--img', `url(arte/${h[0]}.jpg)`); arte.style.setProperty('--pos', h[3] || 'center 22%');
     fundo.dataset.fx = h[2]; fundo.style.setProperty('--cor', h[1]);
     arte.classList.remove('entra'); void arte.offsetWidth; arte.classList.add('entra');
     fundo.querySelector('.particulas').innerHTML = Array.from({ length: 24 }, (_, i) =>
@@ -8727,19 +8727,19 @@ window.ARTES=["alfred", "amalia", "amalia_up", "amanda", "arthon", "ava", "baldr
     ['classico', 'Mesa clássica', null, '#d3a85c', 'center', 'O couro carmesim de sempre.', 'center'],
     ['espadas', 'Lâminas Cruzadas', 'espadas', '#f1e6d2', 'center 45%', 'Duas espadas, um só juramento.', 'center 50%'],
     ['sold_valandur', 'Estandartes de Valandur', 'sold_valandur', '#e3343c', '68% 40%', 'Somos poucos... Mas somos Valandur!', '70% 18%'],
-    ['amalia', 'Exército de Crimson', 'amalia', '#ff5f7e', 'center 35%', 'A flecha que abre a guerra.', 'center 30%'],
-    ['amalia_up', 'Coroa de Crimson', 'amalia_up', '#ffb35c', 'center 30%', 'O poder define quem merece governar.', 'center 25%'],
+    ['amalia', 'Exército de Crimson', 'amalia', '#ff5f7e', 'center 25%', 'A flecha que abre a guerra.', 'center 22%'],
+    ['amalia_up', 'Coroa de Crimson', 'amalia_up', '#ffb35c', 'center 14%', 'O poder define quem merece governar.', 'center 14%'],
     ['baldric', 'Promessa de Baldric', 'baldric', '#c9506a', '30% 35%', 'Mais uma pra pilha.', '30% 30%'],
-    ['baldric_up', 'Pétalas de Valandur', 'baldric_up', '#ffc27a', 'center 30%', 'Uma profecia, não uma promessa.', 'center 30%'],
-    ['timur', 'Ruínas de Panko', 'timur', '#ffd98a', 'center 30%', 'O medo faz nascer as guerras.', 'center 16%'],
-    ['timur_up', 'Tempestade de Panko', 'timur_up', '#fff0b0', 'center 35%', 'Soldados eternos sob o trovão.', 'center 8%'],
-    ['sold_panko', 'Batalhão de Panko', 'sold_panko', '#9fc27a', 'center 40%', 'A linha de escudos não recua.', 'center 40%'],
+    ['baldric_up', 'Pétalas de Valandur', 'baldric_up', '#ffc27a', 'center 10%', 'Uma profecia, não uma promessa.', 'center 12%'],
+    ['timur', 'Ruínas de Panko', 'timur', '#ffd98a', 'center 16%', 'O medo faz nascer as guerras.', 'center 16%'],
+    ['timur_up', 'Tempestade de Panko', 'timur_up', '#fff0b0', 'center 8%', 'Soldados eternos sob o trovão.', 'center 6%'],
+    ['sold_panko', 'Batalhão de Panko', 'sold_panko', '#9fc27a', 'center 25%', 'A linha de escudos não recua.', 'center 28%'],
     ['marko', 'Avatar de Garia', 'marko', '#ff6a3d', 'center 30%', 'A força bruta de Garia.', 'center 35%'],
     ['marko_up', 'Correntes Partidas', 'marko_up', '#ff9d6b', 'center 12%', 'Hoje, pela primeira vez, existo por mim mesmo.', 'center 12%'],
-    ['rudiguer', 'Lar de Fordoho', 'rudiguer', '#cfe6ff', '65% 30%', 'Sua maior riqueza em uma única vida.', '65% 25%'],
-    ['rudiguer_up', 'Inverno do Tempo', 'rudiguer_up', '#e8f4ff', '55% 35%', 'Já não temo a morte.', '55% 30%'],
-    ['cleiton', 'Campos de Garia', 'cleiton', '#ff7a2a', 'center 35%', 'Não preciso de mil feitiços.', 'center 30%'],
-    ['cleiton_up', 'Fúria do Magma', 'cleiton_up', '#ffb347', 'center 40%', 'Mestre, finalmente compreendi.', 'center 20%'],
+    ['rudiguer', 'Lar de Fordoho', 'rudiguer', '#cfe6ff', '65% 0%', 'Sua maior riqueza em uma única vida.', '65% 4%'],
+    ['rudiguer_up', 'Inverno do Tempo', 'rudiguer_up', '#e8f4ff', '55% 4%', 'Já não temo a morte.', '55% 8%'],
+    ['cleiton', 'Campos de Garia', 'cleiton', '#ff7a2a', 'center 10%', 'Não preciso de mil feitiços.', 'center 12%'],
+    ['cleiton_up', 'Fúria do Magma', 'cleiton_up', '#ffb347', 'center 62%', 'Mestre, finalmente compreendi.', 'center 58%'],
     ['transfiguracao', 'Chamas Divinas', 'transfiguracao', '#ff8a2a', 'center 45%', 'O fogo que transfigura.', 'center 45%'],
     ['corrente', 'Desfiladeiro', 'corrente', '#ffd27a', 'center 55%', 'A corrente nunca solta.', 'center 55%'],
     ['machado', 'Floresta de Fordoho', 'machado', '#9be07a', 'center 60%', 'O machado à espera do colosso.', 'center 60%'],
@@ -8943,7 +8943,7 @@ window.ARTES=["alfred", "amalia", "amalia_up", "amanda", "arthon", "ava", "baldr
       ['Campeões novos', ['Rüdiguer Beenfrost (Fordoho): Fúria; antes do ataque se resolver, pode trocar de posição com outro aliado. Sobe ao atingir 9 de mana. No nível 2 tem Temporal e pode emprestá-lo a um aliado a cada rodada. Magia de campeão: Remanejo Temporal, que traz de volta os aliados abatidos na rodada e dá a ficha de ataque.', 'Cleiton (Garia): Ataque Rápido; cria um Disparo de Magma (2 de dano num inimigo) no início de cada rodada. Sobe depois de 3 disparos e passa a criá-los com custo 0.']],
       ['Magias novas', ['Lanças de Terra (Garia): até 3 lanças de 1 de dano, podendo repetir o alvo.', 'Fissura no Ar (Fordoho): causa a um inimigo dano igual ao ataque de um aliado.']],
       ['Animações e sons', ['Subida de nível do Rüdiguer: um relógio rúnico gira para trás e a carta volta no tempo. Subida do Cleiton: uma explosão de fogo.', 'Disparo de Magma sai do Cleiton e explode no alvo; cada Lança de Terra voa até o inimigo escolhido; a Fissura no Ar é uma lâmina de vento que sai do aliado e corta o inimigo.', 'Quando o Temporal cura uma unidade, a carta volta no tempo, com som de relógio.', 'Fúria: as chamas sobem da base da carta, com brasas.', 'Cartas fugazes na mão brilham em violeta e soltam partículas, lembrando que somem no fim da rodada.']],
-      ['Tapetes de duelo', ['Tapetes novos: Correntes Partidas (Marko nível 2), Lar de Fordoho e Inverno do Tempo (Rüdiguer), Campos de Garia e Fúria do Magma (Cleiton).', 'Rüdiguer e Cleiton (níveis 1 e 2) também podem ser escolhidos como campeão da tela inicial, e o Aleatório agora sorteia entre todos os campeões.']],
+      ['Tapetes de duelo', ['Tapetes novos: Correntes Partidas (Marko nível 2), Lar de Fordoho e Inverno do Tempo (Rüdiguer), Campos de Garia e Fúria do Magma (Cleiton).', 'Rüdiguer e Cleiton (níveis 1 e 2) também podem ser escolhidos como campeão da tela inicial, e o Aleatório agora sorteia entre todos os campeões.', 'Artes da tela inicial e dos tapetes reenquadradas para não cortar o rosto dos campeões no celular.']],
       ['Ajustes', ['Transfiguração Divina agora custa 6 e coloca um Marko no baralho.', 'O ataque e os bloqueios montados continuam no lugar depois de lançar uma magia, e quem o Marko desafia já aparece na frente dele ao confirmar o ataque.']]
     ]],
     ['Alpha 0.1.6', [
