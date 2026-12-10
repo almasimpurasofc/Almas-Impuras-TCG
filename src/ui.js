@@ -799,7 +799,7 @@
     ['Alpha 0.1.8', [
       ['Cartas novas', ['Escudo Pétreo (Garia, rápida, 3): um aliado recebe Esquiva 2 até o início da próxima rodada.', 'Marcus Willians (Fordoho, 4 de mana, 4/3): ao ser invocado, paralisa um inimigo até o fim da rodada.', 'Soldados de Fordoho (Fordoho, 2 de mana, 2/2): Ataque Rápido.', 'Dante, Templário de Lúmen (Garia, 2 de mana, 1/2, Fúria): ao ser invocado, cura 2 de uma Alma ou de uma unidade. Uma cruz de Lúmen se ergue sobre ele e uma coluna de luz desce sobre quem é curado.', 'Templários de Lúmen (Garia, 3 de mana, 2/3): ao ser invocado, compra duas cartas e depois descarta uma.']],
       ['Esquiva (palavra-chave nova)', ['Ao atacar, a unidade não recebe dano de unidades com poder igual ou menor que o número da Esquiva: ela sai de lado e o golpe passa pelo vazio. Magias ainda a atingem.']],
-      ['Cleiton corrigido', ['Cleiton (níveis 1 e 2) agora custa 3 de mana, como na carta nova.', 'Disparo de Magma com o texto corrigido na carta.']],
+      ['Cleiton corrigido', ['Cleiton (níveis 1 e 2) agora custa 3 de mana, como na carta nova.', 'Disparo de Magma com o texto corrigido na carta.', 'Fissura no Ar com o texto corrigido na carta.']],
       ['Deck pronto', ['Deck do Rüdiguer e Cleiton (Fordoho e Garia): Disparos de Magma e Lanças tiram os bloqueadores, Marcus paralisa o que sobra, Escudo Pétreo e Ritmo Acelerado fazem o Cleiton atacar sem levar dano e duas vezes; Fissura no Ar aproveita o ataque alto do Rüdiguer.']],
       ['Tapete e abertura', ['Tapete novo: Marcha de Lúmen (Templários de Lúmen).', 'As cartas novas aparecem na tela de verificar atualizações com a arte e a frase delas.']]
     ]],
