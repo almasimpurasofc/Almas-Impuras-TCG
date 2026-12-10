@@ -549,12 +549,14 @@
 
   /* heróis que aparecem ao fundo: [carta, cor das partículas, efeito] */
   /* para que lado o rosto de cada arte olha (e = esquerda, d = direita), para o VS deixar os dois se encarando */
-  const FACING = { timur: 'e', timur_up: 'e', baldric: 'd', baldric_up: 'e', amalia: 'd', amalia_up: 'd', marko: 'c', marko_up: 'c' };
+  const FACING = { timur: 'e', timur_up: 'e', baldric: 'd', baldric_up: 'e', amalia: 'd', amalia_up: 'd', marko: 'c', marko_up: 'c', rudiguer: 'e', rudiguer_up: 'e', cleiton: 'c', cleiton_up: 'c' };
   const HEROES = [
     ['timur', '#ffd98a', 'brasas'], ['timur_up', '#fff0b0', 'raios'],
     ['baldric', '#ff9d4d', 'brasas'], ['baldric_up', '#ffc27a', 'petalas'],
     ['amalia', '#ff5f7e', 'petalas'], ['amalia_up', '#ffc86b', 'petalas'],
-    ['marko', '#ff6a3d', 'brasas'], ['marko_up', '#ff9d6b', 'brasas']
+    ['marko', '#ff6a3d', 'brasas'], ['marko_up', '#ff9d6b', 'brasas'],
+    ['rudiguer', '#e8f4ff', 'petalas'], ['rudiguer_up', '#cfe6ff', 'petalas'],
+    ['cleiton', '#ff7a2a', 'brasas'], ['cleiton_up', '#ffb347', 'brasas']
   ];
   const heroNow = () => HEROES.find(h => h[0] === ui.hero) || HEROES[ui.heroRoll % HEROES.length];
 
@@ -788,6 +790,11 @@
 
   /* notas de atualização (a mais nova primeiro); o ponto dourado some depois de lidas */
   const NOTAS = [
+    ['Alpha 0.1.7', [
+      ['Campeões novos', ['Rüdiguer Beenfrost (Fordoho): Fúria; antes do ataque se resolver, pode trocar de posição com outro aliado. Sobe ao atingir 9 de mana. No nível 2 tem Temporal e pode emprestá-lo a um aliado a cada rodada. Magia de campeão: Remanejo Temporal, que traz de volta os aliados abatidos na rodada e dá a ficha de ataque.', 'Cleiton (Garia): Ataque Rápido; cria um Disparo de Magma (2 de dano num inimigo) no início de cada rodada. Sobe depois de 3 disparos e passa a criá-los com custo 0.']],
+      ['Magias novas', ['Lanças de Terra (Garia): até 3 lanças de 1 de dano, podendo repetir o alvo.', 'Fissura no Ar (Fordoho): causa a um inimigo dano igual ao ataque de um aliado.']],
+      ['Ajustes', ['Transfiguração Divina agora custa 6 e coloca um Marko no baralho.', 'O ataque e os bloqueios montados continuam no lugar depois de lançar uma magia, e quem o Marko desafia já aparece na frente dele ao confirmar o ataque.']]
+    ]],
     ['Alpha 0.1.6', [
       ['Cartas explicadas', ['Na carta ampliada, passe o mouse ou o dedo sobre uma palavra-chave (Ataque Rápido, Barreira, Fugaz, Subir de Nível…) para ler o que ela faz, como no LoR.', 'Cartas citadas no texto (como Escudo da Ignorância na carta do Timur) mostram a própria carta.']],
       ['Maestria na montagem', ['Ao ampliar um campeão na montagem do deck, a maestria dele aparece logo abaixo da carta, com a barra até o próximo nível.']],
@@ -1068,7 +1075,9 @@
   /* quanto falta para o campeão subir de nível (seta como no LoR) */
   const levelProg = u => u.id === 'baldric' ? [u.seen || 0, 3] : u.id === 'amalia' ? [u.kills || 0, 2]
     : u.id === 'timur' ? [['espada', 'escudo'].filter(e => (u.equip || []).includes(e)).length, 2]
-    : u.id === 'marko' ? [Math.min(E.MARKO_SPELLS, state.players[u.owner].markoSpells || 0), E.MARKO_SPELLS] : null;
+    : u.id === 'marko' ? [Math.min(E.MARKO_SPELLS, state.players[u.owner].markoSpells || 0), E.MARKO_SPELLS]
+    : u.id === 'rudiguer' ? [state.players[u.owner].maxMana || 0, E.RULES.maxMana]
+    : u.id === 'cleiton' ? [Math.min(3, state.players[u.owner].magmas || 0), 3] : null;
   /* arte alternativa: Marko transfigurado (Transfiguração Divina) até o fim da rodada */
   const skinOf = u => u.tf && IMG_FULL[u.id + '_tf'] ? u.id + '_tf' : u.id;
   const LVL_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l7-6 7 6M5 19l7-6 7 6"/></svg>';
@@ -1108,7 +1117,7 @@
     const fresh = !(ui.knownUnits || (ui.knownUnits = new Set())).has(u.uid + (opts.lane ? 'L' : ''));
     ui.knownUnits.add(u.uid + (opts.lane ? 'L' : ''));
     return `<div class="unit ${fresh ? 'novo' : ''} ${elClass(u.id)} ${opts.cls || ''} ${u.stun ? 'paralisado' : ''} ${kws.map(k => 'kw-' + k).join(' ')}" data-kws="${kws.join(' ')}" data-act="unit" data-uid="${u.uid}" tabindex="0" role="button" aria-label="${esc(d.short)}, ataque ${p}, vida ${h}${kws.map(k => ', ' + KEYWORDS[k][0]).join('')}">
-      <img src="${IMG_ART[skinOf(u)]}" alt="">${auraOf(u).map(k => `<span class="aura a-${k}" aria-hidden="true"><i></i></span>`).join('')}${u.stun ? BOLTS : ''}<div class="kws">${kws.map(k => keywordIcon(k, u)).join('')}</div><div class="tag">${tags.join('')}</div>${/(^|\s)alvo(\s|$)/.test(opts.cls || '') ? '<span class="mira" aria-hidden="true"></span>' : ''}${eqs.length ? `<span class="eqs">${eqs.join('')}</span>` : ''}
+      <img src="${IMG_ART[skinOf(u)]}" alt="">${auraOf(u).map(k => `<span class="aura a-${k}" aria-hidden="true"><i></i></span>`).join('')}${u.stun ? BOLTS : ''}<div class="kws">${kws.map(k => keywordIcon(k, u)).join('')}</div><div class="tag">${tags.join('')}</div>${/(^|\s)alvo(\s|$)/.test(opts.cls || '') ? '<span class="mira" aria-hidden="true"></span>' : ''}${opts.hits ? `<span class="mira-n" aria-hidden="true">${opts.hits}</span>` : ''}${eqs.length ? `<span class="eqs">${eqs.join('')}</span>` : ''}
       ${lvlBadge(u)}<div class="stat p ${pc}">${p}</div><div class="stat h ${hc}">${Math.max(0, h)}</div></div>`;
   }
 
@@ -1127,6 +1136,13 @@
   /* magia ainda não confirmada do outro jogador: só o verso, sem alvo (também no mesmo aparelho) */
   const seenSpell = it => it.id && !(it.owner !== ui.viewer && !it.shown && state.added);
   const spellTarget = u => state.stack.some(it => seenSpell(it) && it.target !== null && it.target !== undefined && [].concat(it.target).includes(u.uid));
+  /* número no alvo das magias de vários alvos: ordem dos golpes, ou quantas lanças (Lanças de Terra) */
+  function multiOrder(uid) {
+    const t = ui.targeting, n0 = t.multi.ally ? 1 : 0, foes = t.picked.slice(n0);
+    if (t.multi.repeat) { const n = foes.filter(x => x === uid).length; return n ? '×' + n : ''; }
+    const i = foes.indexOf(uid);
+    return i < 0 || t.multi.max === 1 ? '' : i + 1 + 'º';
+  }
   const unitClass = u => (spellTarget(u) ? 'alvo ' : '') + unitClass0(u);
   function unitClass0(u) {
     const me = ui.viewer;
@@ -1135,9 +1151,9 @@
     const ask = asking();
     if (ask) return (ask.source === u.uid ? 'efeito-fonte ' : '') + (askChoice() === u.uid ? 'alvo escolhido' : ask.targets.includes(u.uid) ? 'target' : '');
     if (ui.targeting) {
-      if (ui.targeting.picked.includes(u.uid)) return 'sel';
-      const full = ui.targeting.chain && ui.targeting.picked.length >= 4;
-      return !full && ui.targeting.targets.includes(u.uid) ? 'target' : '';
+      const t = ui.targeting, m = t.multi, full = m && t.picked.length >= (m.ally ? 1 : 0) + m.max;
+      if (t.picked.includes(u.uid)) return 'sel' + (m && m.repeat && !full ? ' target' : '');
+      return !full && t.targets.includes(u.uid) ? 'target' : '';
     }
     if (ui.attackers.includes(u.uid)) return 'sel';
     if (ui.blocker === u.uid) return 'sel';
@@ -1199,7 +1215,7 @@
     stagedNow().concat(foe.attackers).forEach(uid => inLane.add(uid));
     Object.values(desafiosNow()).concat(Object.values(foe.desafios)).forEach(uid => inLane.add(uid));
     const units = state.players[p].board.filter(u => !inLane.has(u.uid));
-    let out = units.map(u => unitHTML(u, { cls: unitClass(u) + ((ui.pick || []).includes(u.uid) ? ' escolhida' : ''), order: (ui.targeting && ui.targeting.chain ? ui.targeting.picked.slice(1).indexOf(u.uid) : ui.attackers.indexOf(u.uid)) + 1 })).join('');
+    let out = units.map(u => unitHTML(u, { cls: unitClass(u) + ((ui.pick || []).includes(u.uid) ? ' escolhida' : ''), order: ui.targeting && ui.targeting.multi ? 0 : ui.attackers.indexOf(u.uid) + 1, hits: ui.targeting && ui.targeting.multi ? multiOrder(u.uid) : '' })).join('');
     for (let i = units.length; i < 5; i++) out += '<div class="slot"></div>';
     return `<div class="bench ${p === ui.viewer ? 'mine' : ''}">${out}</div>`;
   }
@@ -1324,8 +1340,10 @@
         filipe: 'Filipe: toque no inimigo que vai sofrer 2 de dano.',
         amalia: 'Amalia: toque na criatura inimiga que ela vai atacar.',
         faelin: 'Faelin: toque numa unidade ou numa Alma para causar 1 de dano.',
-        desafio: 'Desafiador: toque no inimigo que será obrigado a bloqueá-lo.'
-      }[ask.kind];
+        desafio: 'Desafiador: toque no inimigo que será obrigado a bloqueá-lo.',
+        rudiguer: 'Rüdiguer: antes dos golpes, toque no aliado que vai trocar de posição com ele (ou Não usar).',
+        temporal: 'Rüdiguer: toque no aliado que recebe o Temporal até a próxima rodada (ou Não usar).'
+      }[ask.kind] || '';
       if (askChoice() !== null) { hint = 'Confira o alvo e confirme (toque em outro para trocar).'; buttons = btn('askok', 'Confirmar alvo', 'class="main"'); }
       if (ask.optional) buttons += btn('answer', 'Não usar', 'data-c="skip"');
     } else if (state.prompt) {
@@ -1335,10 +1353,15 @@
         hint = q.text ? q.text.replace(/&#39;/g, "'") : q.title;
         return `<div class="actions row center"><div class="hint">${hint}</div>${btn('unpeek', 'Voltar à decisão', 'class="main"')}</div>`;
       }
-    } else if (ui.targeting && ui.targeting.chain) {
-      const n = ui.targeting.picked.length;
-      hint = !n ? 'Corrente: toque no seu aliado.' : `Toque nos inimigos na ordem dos golpes (${n - 1}/3).`;
-      if (n > 1) buttons = btn('chain', `Lançar em ${n - 1}`, 'class="main"');
+    } else if (ui.targeting && ui.targeting.multi) {
+      const t = ui.targeting, m = t.multi, n0 = m.ally ? 1 : 0, n = t.picked.length, foes = n - n0;
+      const nome = C[t.id].short;
+      hint = m.ally && !n ? `${nome}: toque no seu aliado.`
+        : t.id === 'fissura' ? 'Toque no inimigo que recebe o dano.'
+        : m.repeat ? `Toque nos inimigos: cada toque é 1 de dano (${foes}/${m.max}; pode repetir).`
+        : `Toque nos inimigos na ordem dos golpes (${foes}/${m.max}).`;
+      if (foes >= m.min) buttons = btn('chain', m.max === 1 ? 'Lançar' : `Lançar em ${foes}`, 'class="main"');
+      if (m.repeat && foes) buttons += btn('desfaz', 'Desfazer');
       buttons += btn('cancel', 'Cancelar');
     } else if (ui.targeting) {
       hint = ui.targeting.replace ? 'Campo cheio: toque na unidade que será destruída para invocar ' + C[ui.targeting.id].short + '.' : 'Escolha o alvo de ' + C[ui.targeting.id].short + '.';
@@ -1556,7 +1579,7 @@
   /* ---------- carregamento, VS e entrada na arena ---------- */
 
   const champsOf = p => [...new Set(state.players[p].deck.concat(state.players[p].hand).map(c => c.id))].filter(id => id && C[id] && C[id].type === 'campeao' && !LEVEL_UP.has(id));
-  const LEVEL_UP = new Set(['baldric_up', 'timur_up', 'amalia_up', 'marko_up']);
+  const LEVEL_UP = new Set(['baldric_up', 'timur_up', 'amalia_up', 'marko_up', 'rudiguer_up', 'cleiton_up']);
   const regionsFor = p => { const n = {}; for (const c of state.players[p].deck.concat(state.players[p].hand)) if (c.id && C[c.id]) n[c.id] = (n[c.id] || 0) + 1; return E.regionsOf(n); };
   const modeLabel = () => ui.bot ? 'Contra o computador' : ui.net ? 'Partida online' : 'Partida local';
   const sideOf = (p, cls) => {
@@ -1683,7 +1706,14 @@
     victor: [['machado', 'Citado em']],
     marko: [['marko_up', 'Sobe de nível para'], ['transfiguracao', 'Cópia na mão vira']],
     marko_up: [['marko', 'Antes de subir de nível'], ['transfiguracao', 'Cópia na mão vira']],
-    transfiguracao: [['marko', 'Transfigura'], ['marko_up', 'Transfigura']]
+    transfiguracao: [['marko', 'Transfigura'], ['marko_up', 'Transfigura']],
+    rudiguer: [['rudiguer_up', 'Sobe de nível para'], ['remanejo', 'Cópia na mão vira']],
+    rudiguer_up: [['rudiguer', 'Antes de subir de nível'], ['remanejo', 'Cópia na mão vira']],
+    remanejo: [['rudiguer', 'Coloca no baralho']],
+    cleiton: [['cleiton_up', 'Sobe de nível para'], ['magma', 'Cria'], ['magma_campeao', 'Cópia na mão vira']],
+    cleiton_up: [['cleiton', 'Antes de subir de nível'], ['magma', 'Cria'], ['magma_campeao', 'Cópia na mão vira']],
+    magma: [['cleiton', 'Criado por'], ['cleiton_up', 'Criado por']],
+    magma_campeao: [['cleiton', 'Coloca no baralho'], ['magma', 'Mesmo efeito de']]
   };
 
   /* A carta e, ao lado dela, as relacionadas: desliza com o dedo ou pelas setas. */
@@ -1927,7 +1957,10 @@
     else if (tab === 'equip') body = lista(['Equipar é como invocar: fora de combate, e a vez passa para o oponente.', 'Uma unidade leva um equipamento; só Espada e Escudo vão juntos.', 'Se a unidade for abatida, os equipamentos voltam para a mão. O Escudo usado para salvá-la é destruído.', 'Poções somem ao usar. Poção de Cura e Poção de Mana não são equipáveis e não passam a vez.']);
     else body = `<h3>Deck de Baldric e Amalia</h3>${lista(['Troca Rápida vale quando um atacante vai acertar uma unidade sua. Basta Isabel estar em campo, no combate ou não.', 'Poção de Cura é usada fora de combate, sem passar a vez, em aliados ou na sua Alma (máximo 20).', 'Ava, Arthon, Criar Munição e Baldric nível 2 deixam você escolher a Munição. Baldric nível 1 cria uma sorteada.', 'Helena já entra equipada; se for abatida, as Espadas Luminosas voltam para a mão.', 'Comprar Equipamento compra um equipamento do baralho; se não houver, não compra nada.', 'Incapacitante acumula (+1 de mana por uso) e dura até o próximo ataque do lado da unidade.', 'Soldados de Valandur ganham +1/+1 só com um Eldrac aliado em campo (Baldric, Isabel ou Isabel e Amanda). Se perderem o bônus já feridos, podem cair.', 'Reduções de ataque e o bônus de Amalia nível 2 são permanentes.', 'Amalia: ao ser invocada, escolhe uma criatura ou campeão inimigo e o puxa com as correntes: começa um ataque só com ela, e o alvo é obrigado a bloqueá-la. O combate segue as regras normais (o oponente pode responder com magias rápidas; palavras-chave como Ataque Rápido e Atropelar valem) e não gasta a ficha de ataque. A Barreira 2 dura só esse ataque. Os abates dela contam em qualquer momento (2 para subir de nível).', 'Amalia nível 2 entra com Barreira 3 ao subir de nível. Resiliência vale para qualquer unidade com Barreira, inclusive campeões.', 'Munição Alquímica Flamejante: 1 de dano em unidade ou Alma de qualquer lado; o excesso de dano em unidade vai para a Alma inimiga de quem conjurou.', 'Baldric conta criaturas abatidas dos dois lados enquanto está em campo. Ao subir de nível, todas as cópias sobem.', 'Com o campeão em campo, as outras cópias na mão viram a magia dele: Baldric, Criar Munição Alquímica; Amalia, Resiliência; Timur, Espada da Honra e Escudo da Ignorância; Marko, Transfiguração Divina.', 'Com o campo cheio, escolha uma unidade sua para dar lugar à nova.'])}
       <h3>Deck do Timur</h3>${lista(['Espada e Escudo (magia do Timur) é lenta: compra do baralho o equipamento escolhido; se não houver, cria um na mão.', 'Paralisar (Timur nível 2) é obrigatório e só em inimigos. A Barreira 1 é opcional.', 'Luxan dá uma ficha de ataque se você não tiver uma pronta; o oponente não perde a dele.', 'Frederick: o +0/+1 é concedido quando ele ataca ou bloqueia, ao aliado que está à direita dele no combate (a próxima faixa ocupada do lado dele). É permanente e acumula. Receber o dano no lugar de um aliado vale em qualquer combate.', 'Faelin: no início de cada rodada, escolhe uma unidade ou uma Alma (de qualquer lado) para causar 1 de dano. Se o tempo acabar, acerta a Alma inimiga.', 'Machado do Colosso: equipamento comum (+1/+0 e Atropelar); volta para a mão se a unidade cair.', 'Oculto vale contra magias dos dois lados, incluindo Resiliência e Troca Rápida.', 'Lobo Atroz entra já atacando, ao lado de Filipe. Sem espaço, é destruído e não conta como criatura abatida.', 'Carlos: a escolha é opcional e vale na rodada; o bloqueio é obrigatório se a unidade puder bloquear.', 'Ritmo Acelerado dá Ataque Duplo para sempre.', 'Corrente de Trovões: golpes simultâneos, um inimigo por vez, até o aliado cair.'])}
-      <h3>Marko (Garia, ainda sem deck pronto)</h3>${lista(['Marko nível 1: no início de cada rodada, o adversário começa com 1 de mana a menos (só naquela rodada).', 'Sobe de nível depois de ver 3 magias conjuradas, suas ou do inimigo, enquanto está em campo. Poções não contam.', 'Marko nível 2: ao subir de nível (ou ao ser jogado já no nível 2), a reserva de mana do adversário é destruída e não volta mais pelo resto da partida, mesmo que Marko saia do campo. O -1 de mana do nível 1 deixa de valer.', 'Desafiador: ao atacar, escolhe um inimigo que é obrigado a bloqueá-lo (opcional).', 'Escudo de Feitiço: anula a primeira magia ou efeito do inimigo que o mire (incluindo a Faelin e a Corrente de Trovões) e some. Efeitos sem alvo não o quebram.', 'Com Marko em campo, as cópias na mão viram Transfiguração Divina (magia lenta): +2/+2, Atropelar, Barreira 2 e imune a magias de custo 3 ou menor (dos dois lados) até o fim da rodada; ele troca de arte enquanto dura. No fim da rodada volta ao normal sem cair por perder os +2 de vida (fica com pelo menos 1).'])}`;
+      <h3>Marko (Garia, ainda sem deck pronto)</h3>${lista(['Marko nível 1: no início de cada rodada, o adversário começa com 1 de mana a menos (só naquela rodada).', 'Sobe de nível depois de ver 3 magias conjuradas, suas ou do inimigo, enquanto está em campo. Poções não contam.', 'Marko nível 2: ao subir de nível (ou ao ser jogado já no nível 2), a reserva de mana do adversário é destruída e não volta mais pelo resto da partida, mesmo que Marko saia do campo. O -1 de mana do nível 1 deixa de valer.', 'Desafiador: ao atacar, escolhe um inimigo que é obrigado a bloqueá-lo (opcional).', 'Escudo de Feitiço: anula a primeira magia ou efeito do inimigo que o mire (incluindo a Faelin e a Corrente de Trovões) e some. Efeitos sem alvo não o quebram.', 'Com Marko em campo, as cópias na mão viram Transfiguração Divina (magia lenta): +2/+2, Atropelar, Barreira 2 e imune a magias de custo 3 ou menor (dos dois lados) até o fim da rodada; ele troca de arte enquanto dura. No fim da rodada volta ao normal sem cair por perder os +2 de vida (fica com pelo menos 1). A Transfiguração custa 6 e coloca um Marko no baralho.'])}
+      <h3>Rüdiguer Beenfrost (Fordoho)</h3>${lista(['Trocar de posição: depois das magias do combate, logo antes dos golpes, o dono de cada Rüdiguer no combate (ou no banco, com um aliado no combate) pode trocá-lo com outro aliado. Se os dois estão no combate, trocam de faixa; se um está no banco, quem estava no banco entra no lugar do outro. Quem entra no bloqueio precisa poder bloquear aquele atacante, e unidade paralisada não entra. Quem passa a atacar entra em Fúria; quem sai do ataque perde a Fúria (sem cair por isso). Quem ataca decide primeiro.', 'Sobe de nível quando a sua mana máxima chega a 9 (o limite), estando em campo; se já estiver em 9, sobe assim que entra.', 'Nível 2: no início de cada rodada pode emprestar o Temporal a um aliado. No início da rodada seguinte, quem recebeu ainda recupera a vida (o Temporal vale naquele momento) e só então o devolve; o Rüdiguer fica sem recuperar a vida nessa rodada.', 'Remanejo Temporal (magia do Rüdiguer, lenta, 6): os aliados abatidos nesta rodada voltam ao campo novos, sem efeitos de entrada e sem equipamentos, até encher o campo. Depois você recebe a ficha de ataque (como a do Luxan, sem tirar a do oponente) e um Rüdiguer vai para o baralho.'])}
+      <h3>Cleiton (Garia)</h3>${lista(['No início de cada rodada, cria um Disparo de Magma (lento, fugaz) na mão; no nível 2, com custo 0.', 'Disparo de Magma: 2 de dano numa criatura ou campeão inimigo. Só pode ser usado com o Cleiton em campo (nível 1 ou 2).', 'Sobe de nível depois de 3 Disparos de Magma lançados (contam os criados e a magia de campeão).', 'Com o Cleiton em campo, as cópias na mão viram o Disparo de Magma de campeão, que também coloca um Cleiton no baralho.'])}
+      <h3>Magias novas</h3>${lista(['Lanças de Terra (rápida, 4): escolha até 3 inimigos, podendo repetir; cada lança causa 1 de dano, uma depois da outra. Um Escudo de Feitiço anula só a primeira lança que o atingir.', 'Fissura no Ar (rápida, 4): escolha um aliado e depois um inimigo; o inimigo sofre dano igual ao ataque do aliado no momento em que a magia resolve. O aliado não sofre nada.'])}`;
     const abas = RULE_TABS.map(([k, l]) => btn('ruletab', l, `class="aba ${tab === k ? 'on' : ''}" data-v="${k}" aria-current="${tab === k}"`)).join('');
     return overlay(`<div class="opcoes regras"><h2>Regras</h2><nav class="abas" aria-label="Capítulos">${abas}</nav>
       <div class="conteudo">${body}</div><div class="rodape">${btn('closerules', 'Fechar', 'class="main"')}</div></div>`, 'tela', 'opc');
@@ -2014,6 +2047,22 @@
           await wait(160);
           if (!live()) break;
           await window.Fx.chains(app, f, hidden, f.after ? () => show(f.after) : null);
+          continue;
+        }
+        if (f.type === 'swap') {
+          /* Rüdiguer troca de lugar com o aliado: cada um desliza da posição antiga para a nova */
+          show(f.before);
+          await wait(200);
+          if (!live()) break;
+          const rect = uid => { const el = app.querySelector(`.unit[data-uid="${uid}"]`); return el && el.getBoundingClientRect(); };
+          const old = { [f.a]: rect(f.a), [f.b]: rect(f.b) };
+          show(f.after);
+          if (window.Fx.sound) window.Fx.sound('equip');
+          for (const uid of [f.a, f.b]) {
+            const el = app.querySelector(`.unit[data-uid="${uid}"]`), r = el && el.getBoundingClientRect(), o = old[uid];
+            if (el && r && o && el.animate) el.animate([{ transform: `translate(${o.left - r.left}px, ${o.top - r.top}px)` }, { transform: 'none' }], { duration: 520, easing: 'cubic-bezier(.3,.7,.2,1)' });
+          }
+          await wait(620);
           continue;
         }
         if (f.type === 'arrow') {
@@ -2377,14 +2426,17 @@
       else if (!ask && ui.peek) ui.zoom = { id: u.id, uid, from: 'board' };
       return;
     }
-    if (ui.targeting && ui.targeting.chain) {
-      const t = ui.targeting, at = t.picked.indexOf(uid);
-      if (at === 0) { t.picked = []; t.targets = t.allies; }
-      else if (at > 0) t.picked.splice(at, 1);
-      else if (t.targets.includes(uid) && t.picked.length < 4) {
+    if (ui.targeting && ui.targeting.multi) {
+      const t = ui.targeting, m = t.multi, n0 = m.ally ? 1 : 0, at = t.picked.indexOf(uid), cheio = t.picked.length >= n0 + m.max;
+      if (m.ally && at === 0) { t.picked = []; t.targets = t.allies; }
+      else if (m.repeat && t.targets.includes(uid) && !cheio) t.picked.push(uid);
+      else if (at >= n0) t.picked.splice(at, 1);
+      else if (t.targets.includes(uid) && !cheio) {
         t.picked.push(uid);
-        if (t.picked.length === 1) t.targets = t.chain;
+        if (m.ally && t.picked.length === 1) t.targets = t.chain;
       }
+      /* um alvo só (Fissura no Ar): lança assim que o inimigo é escolhido */
+      if (m.max === 1 && t.picked.length === n0 + 1) send({ type: 'play', card: t.card, target: t.picked.slice() });
       return;
     }
     if (ui.targeting) {
@@ -2546,6 +2598,7 @@
       ui.presets = null;
     },
     chain: () => send({ type: 'play', card: ui.targeting.card, target: ui.targeting.picked.slice() }),
+    desfaz: () => { if (ui.targeting && ui.targeting.picked.length) ui.targeting.picked.pop(); },
     filter: d => { const list = ui.filters[d.g], i = list.indexOf(d.v); if (i < 0) list.push(d.v); else list.splice(i, 1); },
     clearfilters: () => { for (const key of Object.keys(ui.filters)) ui.filters[key] = []; },
     togglefilters: () => { ui.showFilters = !ui.showFilters; },
@@ -2602,7 +2655,7 @@
       const card = state.players[ui.viewer].hand.find(c => c.uid === +d.uid);
       ui.zoom = null; ui.error = '';
       if (check.replace && !check.targets) ui.targeting = { card: card.uid, id: card.id, targets: check.replace, replace: true, picked: [] };
-      else if (check.targets) ui.targeting = { card: card.uid, id: card.id, targets: check.targets, allies: check.targets, chain: check.chain, picked: [] };
+      else if (check.targets) ui.targeting = { card: card.uid, id: card.id, targets: check.targets, allies: check.targets, chain: check.chain, multi: check.multi, picked: [] };
       else send({ type: 'play', card: card.uid });
     },
     unit: d => tapUnit(+d.uid),

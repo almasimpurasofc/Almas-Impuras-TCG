@@ -3,7 +3,7 @@
 (function (root) {
   'use strict';
   /* campeão -> carta de nível 2 */
-  const LEVEL = { baldric: 'baldric_up', timur: 'timur_up', amalia: 'amalia_up', marko: 'marko_up' };
+  const LEVEL = { baldric: 'baldric_up', timur: 'timur_up', amalia: 'amalia_up', marko: 'marko_up', rudiguer: 'rudiguer_up', cleiton: 'cleiton_up' };
 
   const snapshot = (s, actor) => ({
     names: s.players.map(p => p.name).join('|'), log: s.logCount, round: s.round, winner: s.winner,
@@ -1227,7 +1227,7 @@
   }
 
   /* ---------- magias e munições ---------- */
-  const SPARK = { fogo: ['#fff1b0', '#ff9a2e', '#ff4d1f'], veneno: ['#e4ffb0', '#8ee04a', '#3c9a2a'], raio: ['#f4ffff', '#78d6ff', '#7a5cff'], luz: ['#ffffff', '#ffe99b', '#f0b94a'], terra: ['#e0c9a0', '#a7794a', '#6b4a2a'], cura: ['#f4fff0', '#8cf0a0', '#3ccf7a'], arcano: ['#ffffff', '#c9a8ff', '#7a4fd0'] };
+  const SPARK = { fogo: ['#fff1b0', '#ff9a2e', '#ff4d1f'], veneno: ['#e4ffb0', '#8ee04a', '#3c9a2a'], raio: ['#f4ffff', '#78d6ff', '#7a5cff'], luz: ['#ffffff', '#ffe99b', '#f0b94a'], terra: ['#e0c9a0', '#a7794a', '#6b4a2a'], cura: ['#f4fff0', '#8cf0a0', '#3ccf7a'], arcano: ['#ffffff', '#c9a8ff', '#7a4fd0'], ar: ['#ffffff', '#d8eef5', '#8fb6c4'] };
   const dot = (c, size, color, extra) => {
     const d = make('fx-dot');
     d.style.cssText = 'left:' + (c.x - size / 2) + 'px;top:' + (c.y - size / 2) + 'px;width:' + size + 'px;height:' + size + 'px;background:radial-gradient(circle,' + color[0] + ' 0,' + color[1] + ' 45%,' + color[2] + '00 75%);box-shadow:0 0 ' + size * .8 + 'px ' + color[1] + (extra || '');
@@ -1341,7 +1341,7 @@
     el.solta = () => { el.animate([{ transform: 'scale(1)', opacity: 1, filter: 'brightness(1)' }, { transform: 'scale(1.3)', opacity: .9, filter: 'brightness(2)', offset: .3 }, { transform: 'scale(.4)', opacity: 0, filter: 'brightness(2)' }], { duration: 420, easing: 'ease-in', fill: 'both' }); setTimeout(() => el.remove(), 440); };
     return el;
   }
-  const COR = { mun_fogo: 'fogo', mun_veneno: 'veneno', mun_incap: 'arcano', criar_mun: 'fogo', escudo_roch: 'terra', pocao: 'cura', pocao_mana: 'raio', ritmo: 'raio', corrente: 'raio', comprar_equip: 'luz', espada_escudo: 'luz', resiliencia: 'luz', troca: 'arcano', transfiguracao: 'luz' };
+  const COR = { mun_fogo: 'fogo', mun_veneno: 'veneno', mun_incap: 'arcano', criar_mun: 'fogo', escudo_roch: 'terra', pocao: 'cura', pocao_mana: 'raio', ritmo: 'raio', corrente: 'raio', comprar_equip: 'luz', espada_escudo: 'luz', resiliencia: 'luz', troca: 'arcano', transfiguracao: 'luz', magma: 'fogo', magma_campeao: 'fogo', lancas: 'terra', fissura: 'ar', remanejo: 'luz' };
   const MUNICAO = ['mun_fogo', 'mun_veneno', 'mun_incap'];
 
   async function cast(app, f, viewer, hidden) {
@@ -1359,7 +1359,9 @@
     /* para onde vai o que é criado: a mão de quem conjurou */
     const handOf = () => { const h = app.querySelector(f.owner === viewer ? '.mesa>.hand' : '.mesa>.foehand'); if (!h) return null; const r = h.getBoundingClientRect(); return { x: r.left + r.width / 2, y: f.owner === viewer ? r.bottom - 30 : r.top + 30 }; };
     /* munições: com Baldric em campo, saem dele; senão, do círculo da magia no centro */
-    const baldric = MUNICAO.includes(id) && [...app.querySelectorAll('.unit[data-uid]')].find(u => { const x = (f.before && f.before.units ? f.before.units[f.owner] : []).find(v => String(v.uid) === u.dataset.uid); return x && /^baldric/.test(x.id); });
+    /* Disparo de Magma sai do Cleiton */
+    const dono = MUNICAO.includes(id) ? /^baldric/ : /^magma/.test(id) ? /^cleiton/ : null;
+    const baldric = dono && [...app.querySelectorAll('.unit[data-uid]')].find(u => { const x = (f.before && f.before.units ? f.before.units[f.owner] : []).find(v => String(v.uid) === u.dataset.uid); return x && dono.test(x.id); });
     let src = mid, o = null;
     if (baldric) {
       src = center(baldric.getBoundingClientRect());
@@ -1373,7 +1375,35 @@
     }
     const go = () => { if (o) o.solta(); };
     const dist = Math.hypot(at.x - src.x, at.y - src.y), fly = Math.round(Math.max(380, Math.min(620, 300 + dist * .6)));
-    if (id === 'mun_fogo') {
+    if (id === 'magma' || id === 'magma_campeao') {
+      /* bola de magma: sai do Cleiton (se estiver em campo) e explode no alvo */
+      play('attack'); go(); await comet(src, at, SPARK.fogo, fly, 40, 90);
+      play('burnbig'); burst(at); puff(at, SPARK.fogo, 28, 100); if (els[0]) tint(rect(els[0]), 'radial-gradient(circle,#ff5a1ecc,transparent 72%)', 800); shake(first);
+      await pause(650);
+    } else if (id === 'lancas') {
+      /* uma lança de terra por alvo, uma depois da outra */
+      go();
+      for (const e of els) {
+        const c = center(e.getBoundingClientRect()), r = rect(e);
+        play('quake');
+        const sp = make('fx-earth', '<svg viewBox="0 0 40 120" preserveAspectRatio="none"><path d="M20 0 36 120H4Z" fill="#a7794a" stroke="#e0c9a0" stroke-width="3"/><path d="M20 10 26 120" stroke="#6b4a2a" stroke-width="3" opacity=".7"/></svg>');
+        put(sp, { left: c.x - r.width * .18, top: r.top + r.height * .25, width: r.width * .36, height: r.height * .9 }, 900);
+        sp.animate([{ transform: 'translateY(70%) scaleY(.1)', opacity: 0 }, { transform: 'translateY(0) scaleY(1.05)', opacity: 1, offset: .3 }, { transform: 'scaleY(1)', opacity: 1, offset: .7 }, { transform: 'translateY(40%) scaleY(.3)', opacity: 0 }], { duration: 820, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'both' });
+        setTimeout(() => { play('hit'); puff(c, SPARK.terra, 12, 50); shake(e); }, 220);
+        await pause(420);
+      }
+      await pause(450);
+    } else if (id === 'fissura') {
+      /* o ar se rasga do aliado até o inimigo: o golpe tem a força do aliado */
+      go();
+      const ally = els[0], foe = els[1] || els[0];
+      const a = ally ? center(ally.getBoundingClientRect()) : src, b = foe ? center(foe.getBoundingClientRect()) : at;
+      if (ally) { ally.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.08)', offset: .5 }, { transform: 'scale(1)' }], { duration: 520 }); puff(a, SPARK.ar, 14, 50, 'up', 6); }
+      play('slash'); await comet(a, b, SPARK.ar, fly, 30, 20);
+      bolt({ x: b.x - 50, y: b.y - 40 }, { x: b.x + 50, y: b.y + 40 }, SPARK.ar, 520);
+      play('hit'); puff(b, SPARK.ar, 20, 70); if (foe) { tint(rect(foe), 'linear-gradient(135deg,transparent 40%,#ffffffcc 50%,transparent 60%)', 600); shake(foe); }
+      await pause(650);
+    } else if (id === 'mun_fogo') {
       play('attack'); go(); await comet(src, at, SPARK.fogo, fly, 30, 70);
       play('hit'); burst(at); puff(at, SPARK.fogo, 18, 80); if (els[0]) tint(rect(els[0]), 'radial-gradient(circle,#ff7a2e99,transparent 70%)', 600); shake(first);
       await pause(520);

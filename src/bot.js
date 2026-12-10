@@ -128,6 +128,8 @@
       else if (u.id === 'amalia') v += (u.kills || 0) / 2;
       else if (u.id === 'timur') v += ['espada', 'escudo'].filter(e => (u.equip || []).includes(e)).length / 2;
       else if (u.id === 'marko') v += Math.min(E.MARKO_SPELLS, pl.markoSpells || 0) / E.MARKO_SPELLS;
+      else if (u.id === 'cleiton') v += Math.min(3, pl.magmas || 0) / 3;
+      else if (u.id === 'rudiguer') v += (pl.maxMana || 0) / 9;
     }
     return v * W.prog;
   }
@@ -183,6 +185,12 @@
       if (pr.type === 'target' && pr.kind === 'faelin') {
         const kill = best(pr.targets.map(uid => E.findUnit(s, uid)).filter(u => u && u.owner !== p && E.health(u) + u.barrier <= 1 && !E.hasKw(u, 'escudo_feitico')), unitValue);
         return { type: 'answer', choice: kill ? kill.uid : 'foe_alma' };
+      }
+      /* Rüdiguer: nas regras simples não troca de lugar; empresta o Temporal ao aliado valioso mais ferido */
+      if (pr.type === 'target' && pr.kind === 'rudiguer') return { type: 'answer', choice: 'skip' };
+      if (pr.type === 'target' && pr.kind === 'temporal') {
+        const src = E.findUnit(s, pr.source), hurt = best(pr.targets.map(uid => E.findUnit(s, uid)).filter(u => u && u.damage > (src ? src.damage : 0)), u => u.damage + unitValue(u) * 0.2);
+        return { type: 'answer', choice: hurt ? hurt.uid : 'skip' };
       }
       if (pr.type === 'target' && pr.kind === 'desafio') {
         const src = E.findUnit(s, pr.source), atk = src ? E.power(src) : 0, hp = src ? E.health(src) + src.barrier : 0;
@@ -264,6 +272,7 @@
     else if (id === 'pocao_mana') { if (me.noReserve || (me.spellMana || 0) >= 2) return null; }
     else if (id === 'comprar_equip') { if (!me.deck.some(c => C[c.id].type === 'equipamento')) return null; }
     else if (id === 'transfiguracao') { if (!me.board.some(u => u.id === 'marko' || u.id === 'marko_up')) return null; }
+    else if (id === 'remanejo') { if (!(me.fallen || []).length || me.board.length >= 5) return null; }
     else if (id === 'machado' || id === 'espadas') {
       /* equipamento de ataque: na unidade que mais aproveita (forte, viva, que pode atacar) */
       const x = best(me.board.filter(u => k.targets.includes(u.uid) && !u.stun), u => E.power(u) + E.health(u) * 0.6 + (C[u.id].type === 'campeao' ? 2 : 0) - (id === 'machado' && E.hasKw(u, 'atropelar') ? 3 : 0) - (id === 'espadas' && E.hasKw(u, 'ataque_duplo') ? 4 : 0));
@@ -294,6 +303,9 @@
       if (!me.board.length || !op.board.length) return null;
       const ally = best(me.board, unitValue);
       target = [ally.uid].concat(op.board.slice().sort((a, b) => unitValue(a) - unitValue(b)).slice(0, 3).map(u => u.uid));
+    } else if (id === 'lancas' || id === 'fissura') {
+      target = multiPlan(s, p, id, k);
+      if (!target) return null;
     } else if (id === 'mun_fogo') {
       const foes = op.board.filter(u => k.targets.includes(u.uid) && E.health(u) + u.barrier <= 1);
       if (foes.length) target = best(foes, unitValue).uid;
@@ -305,6 +317,26 @@
       target = best(foes, unitValue).uid;
     }
     return { card, target, replace };
+  }
+
+  /* Lanças de Terra: lanças em quem morre com elas (mais valioso primeiro), o resto no mais valioso.
+     Fissura no Ar: o aliado mais forte no inimigo mais valioso que ele derruba (ou no mais valioso). */
+  function multiPlan(s, p, id, k) {
+    const foes = (k.chain || []).map(uid => E.findUnit(s, uid)).filter(Boolean);
+    if (!foes.length) return null;
+    const hp = u => E.health(u) + u.barrier + (E.hasKw(u, 'escudo_feitico') ? 1 : 0);
+    if (id === 'lancas') {
+      const out = [];
+      for (const u of foes.slice().sort((a, b) => unitValue(b) - unitValue(a))) if (out.length + hp(u) <= 3) for (let i = 0; i < hp(u); i++) out.push(u.uid);
+      if (!out.length) return null;
+      while (out.length < 3) out.push(best(foes, unitValue).uid);
+      return out;
+    }
+    const ally = best(s.players[p].board.filter(u => (k.targets || []).includes(u.uid)), u => E.power(u));
+    if (!ally || E.power(ally) < 2) return null;
+    const kill = foes.filter(u => hp(u) <= E.power(ally));
+    if (!kill.length) return null;
+    return [ally.uid, best(kill, unitValue).uid];
   }
 
   /* planos de bloqueio: do mais cauteloso ao mais agressivo; o primeiro é o "padrão" */
@@ -359,7 +391,7 @@
 
   /* alvos com sentido: carta que ajuda vai só em aliado, carta que fere só em inimigo (ou na Alma dele).
      Sem isso a busca às vezes "achava" bom dar Ritmo Acelerado a uma unidade do oponente. */
-  const AJUDA = ['ritmo', 'escudo_roch', 'machado', 'espadas', 'espada', 'escudo', 'pocao'], FERE = ['mun_fogo', 'mun_incap', 'mun_veneno'];
+  const AJUDA = ['ritmo', 'escudo_roch', 'machado', 'espadas', 'espada', 'escudo', 'pocao'], FERE = ['mun_fogo', 'mun_incap', 'mun_veneno', 'magma', 'magma_campeao'];
   function sane(s, p, id, target) {
     if (target === undefined || Array.isArray(target)) return true;
     if (target === 'alma') return !FERE.includes(id);
@@ -386,6 +418,7 @@
     if (!u) return true;
     if (pr.kind === 'barrier') return u.owner === p;
     if (['filipe', 'stun', 'taunt', 'amalia', 'desafio'].includes(pr.kind)) return u.owner !== p;
+    if (pr.kind === 'temporal' || pr.kind === 'rudiguer') return u.owner === p;
     return true;
   }
 
@@ -417,6 +450,12 @@
         if (!me.board.length || !op.board.length) continue;
         const ally = best(me.board, unitValue), foes = op.board.slice().sort((a, b) => unitValue(b) - unitValue(a));
         targets = [[ally.uid].concat(foes.slice(0, 3).map(u => u.uid)), [ally.uid].concat(foes.slice(-3).map(u => u.uid))];
+      } else if (id === 'lancas' || id === 'fissura') {
+        const plan = multiPlan(s, p, id, k), foes = (k.chain || []).map(uid => E.findUnit(s, uid)).filter(Boolean).sort((a, b) => unitValue(b) - unitValue(a));
+        targets = plan ? [plan] : [];
+        if (id === 'lancas' && foes.length) targets.push([foes[0].uid, foes[0].uid, foes[0].uid]);
+        if (id === 'fissura' && foes.length) { const ally = best(me.board.filter(u => (k.targets || []).includes(u.uid)), u => E.power(u)); if (ally) targets.push([ally.uid, foes[0].uid]); }
+        if (!targets.length) continue;
       } else if (k.targets) {
         targets = k.targets.filter(t => sane(s, p, id, t)).slice(0, 12);
         if (!targets.length) continue;
@@ -490,7 +529,7 @@
       if (!k.ok) continue;
       const pl = playFor(s, p, card, k);
       const tries = pl ? [pl.target] : [];
-      if (k.targets && !['pocao', 'corrente', 'espada', 'escudo'].includes(card.id)) for (const t of k.targets.filter(t => sane(s, p, card.id, t)).slice(0, 3)) if (!tries.includes(t)) tries.push(t);
+      if (k.targets && !['pocao', 'corrente', 'lancas', 'fissura', 'espada', 'escudo'].includes(card.id)) for (const t of k.targets.filter(t => sane(s, p, card.id, t)).slice(0, 3)) if (!tries.includes(t)) tries.push(t);
       for (const target of tries.slice(0, 4)) {
         const a = Object.assign({ type: 'play', card: card.uid, player: p }, target !== undefined ? { target } : {}, pl && pl.replace ? { replace: pl.replace } : k.replace ? { replace: k.replace[0] } : {});
         const c = clone(s);

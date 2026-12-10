@@ -23,7 +23,7 @@ const alive = (s, u) => !!E.findUnit(s, u.uid);
 
 test('baralho padrão válido e sem cartas criadas', () => {
   assert(E.checkDeck(E.DEFAULT_DECK).ok);
-  assert.strictEqual(E.deckable().length, 28);
+  assert.strictEqual(E.deckable().length, 32);
   assert(!E.checkDeck(Object.assign({}, E.DEFAULT_DECK, { criar_mun: 1 })).ok);
 });
 test('ava custa 2', () => assert.strictEqual(E.CARDS.ava.cost, 2));
@@ -726,5 +726,137 @@ test('histórico guarda as cartas jogadas com a rodada', () => {
     assert(E.apply(s, a).ok);
   }
   assert(s.hist.length >= 3 && s.hist.every(h => h.id && h.round >= 1 && (h.p === 0 || h.p === 1)), 'histórico vazio');
+});
+test('Rüdiguer troca de posição antes do ataque se resolver', () => {
+  const s = game(); s.players[0].maxMana = 5;
+  const r = unit(s, 0, 'rudiguer'), a = unit(s, 0, 'alfred'), b = unit(s, 0, 'amanda'), x = unit(s, 1, 'victor');
+  act(s, { type: 'attack', player: 0, units: [r.uid, a.uid] });
+  act(s, { type: 'block', player: 1, blocks: { 0: x.uid } });
+  if (!s.prompt) act(s, { type: 'ok', player: 0 });
+  assert.strictEqual(s.prompt && s.prompt.kind, 'rudiguer');
+  assert(s.prompt.optional && s.prompt.targets.includes(a.uid) && s.prompt.targets.includes(b.uid));
+  answer(s, b.uid);
+  /* Amanda (do banco) entra no lugar do Rüdiguer e leva o golpe do Victor; ele volta ao banco sem a Fúria */
+  assert(!s.combat || s.combat.lanes[0].a === b.uid);
+  while (s.combat || s.prompt) { if (s.prompt) answer(s, s.prompt.optional ? 'skip' : (s.prompt.targets || ['no'])[0]); else act(s, { type: 'ok', player: s.priority }); }
+  assert(alive(s, r) && !r.fury && r.damage === 0, 'Rüdiguer ficou no banco');
+  assert(!alive(s, b), 'Amanda bloqueada pelo Victor');
+});
+test('Rüdiguer troca de faixa com outro atacante e pode recusar', () => {
+  const s = game(); s.players[0].maxMana = 5;
+  const r = unit(s, 0, 'rudiguer'), a = unit(s, 0, 'alfred'), x = unit(s, 1, 'victor');
+  act(s, { type: 'attack', player: 0, units: [r.uid, a.uid] });
+  act(s, { type: 'block', player: 1, blocks: { 1: x.uid } });
+  if (!s.prompt) act(s, { type: 'ok', player: 0 });
+  answer(s, a.uid);
+  assert(!alive(s, x) || x.damage >= 5, 'Victor bloqueou o Rüdiguer (6/6 com Fúria)');
+  assert(alive(s, a), 'Alfred passou para a faixa livre');
+  const s2 = game(); s2.players[0].maxMana = 5;
+  const r2 = unit(s2, 0, 'rudiguer'), a2 = unit(s2, 0, 'alfred');
+  act(s2, { type: 'attack', player: 0, units: [r2.uid] });
+  if (s2.combat && s2.combat.step === 'block') act(s2, { type: 'block', player: 1, blocks: {} });
+  if (!s2.prompt) act(s2, { type: 'ok', player: 0 });
+  answer(s2, 'skip');
+  assert.strictEqual(s2.players[1].alma, 14, 'Rüdiguer com Fúria acerta 6');
+});
+test('Rüdiguer sobe de nível com 9 de mana máxima e empresta o Temporal', () => {
+  const s = game(), r = unit(s, 0, 'rudiguer'), a = unit(s, 0, 'amanda');
+  E._internal.run(s);
+  assert.strictEqual(r.id, 'rudiguer_up');
+  assert(E.hasKw(r, 'temporal') && E.hasKw(r, 'furia'));
+  endRound(s);
+  assert.strictEqual(s.prompt && s.prompt.kind, 'temporal');
+  answer(s, a.uid);
+  assert(E.hasKw(a, 'temporal') && !E.hasKw(r, 'temporal'));
+  a.damage = 2; r.damage = 3;
+  endRound(s);
+  assert.strictEqual(a.damage, 0, 'quem recebeu cura no início da rodada');
+  assert.strictEqual(r.damage, 3, 'o Rüdiguer não cura nessa rodada');
+  assert(!E.hasKw(a, 'temporal') && E.hasKw(r, 'temporal'), 'o Temporal voltou');
+  assert.strictEqual(s.prompt && s.prompt.kind, 'temporal');
+});
+test('Remanejo Temporal: aliados abatidos na rodada voltam, ficha de ataque e Rüdiguer no baralho', () => {
+  const s = game(), r = unit(s, 0, 'rudiguer'), a = unit(s, 0, 'alfred'), x = unit(s, 1, 'victor');
+  s.players[0].maxMana = 5;
+  act(s, { type: 'attack', player: 0, units: [a.uid] });
+  act(s, { type: 'block', player: 1, blocks: { 0: x.uid } });
+  while (s.combat || s.prompt) { if (s.prompt) answer(s, 'skip'); else act(s, { type: 'ok', player: s.priority }); }
+  assert(!alive(s, a));
+  const c = card(s, 0, 'rudiguer'); E._internal.run(s);
+  assert.strictEqual(s.players[0].hand.find(h => h.uid === c.uid).id, 'remanejo');
+  assert.strictEqual(E.CARDS.remanejo.cost, 6);
+  const deck = s.players[0].deck.length;
+  s.priority = 0;
+  act(s, { type: 'play', player: 0, card: c.uid });
+  settle(s);
+  assert(s.players[0].board.some(u => u.id === 'alfred'), 'Alfred voltou');
+  assert(E.hasToken(s, 0), 'recebeu a ficha');
+  assert.strictEqual(s.players[0].deck.length, deck + 1);
+  assert(s.players[0].deck.some(d => d.id === 'rudiguer'));
+});
+test('Cleiton: Disparo de Magma no início da rodada, só com ele em campo, sobe com 3 e cria com custo 0', () => {
+  const s = game(), cl = unit(s, 0, 'cleiton'), x = unit(s, 1, 'victor'), y = unit(s, 1, 'gorrion');
+  endRound(s);
+  const mg = s.players[0].hand.find(h => h.id === 'magma');
+  assert(mg && E.CARDS.magma.fleeting, 'criou o Disparo');
+  s.priority = 0;
+  assert.deepStrictEqual(E.canPlay(s, 0, mg.uid).targets, [x.uid, y.uid], 'só inimigos');
+  for (let i = 0; i < 3; i++) {
+    s.priority = 0; s.players[0].mana = 9;
+    const m = i ? card(s, 0, 'magma') : mg;
+    act(s, { type: 'play', player: 0, card: m.uid, target: i < 2 ? x.uid : y.uid }); settle(s);
+  }
+  assert(!alive(s, x), 'Victor (4 de vida) caiu com 2 disparos');
+  assert.strictEqual(cl.id, 'cleiton_up');
+  assert(E.hasKw(cl, 'furia'));
+  endRound(s); while (s.prompt) answer(s, s.prompt.optional ? 'skip' : s.prompt.targets[0]);
+  const m0 = s.players[0].hand.find(h => h.id === 'magma');
+  assert.strictEqual(E.costOf(m0), 0);
+  const s2 = game(), m2 = card(s2, 0, 'magma'); unit(s2, 1, 'alfred');
+  assert(!E.canPlay(s2, 0, m2.uid).ok, 'sem Cleiton não pode');
+  const c2 = card(s2, 0, 'cleiton'); unit(s2, 0, 'cleiton'); E._internal.run(s2);
+  assert.strictEqual(s2.players[0].hand.find(h => h.uid === c2.uid).id, 'magma_campeao');
+});
+test('Lanças de Terra: até 3 lanças de 1, podendo repetir; Escudo de Feitiço para só uma', () => {
+  const s = game(), a = unit(s, 1, 'alfred'), b = unit(s, 1, 'amanda'), m = unit(s, 1, 'marko');
+  const c = card(s, 0, 'lancas'); s.priority = 0;
+  assert(!E.apply(s, { type: 'play', player: 0, card: c.uid, target: [a.uid, a.uid, b.uid, b.uid] }).ok, 'no máximo 3');
+  act(s, { type: 'play', player: 0, card: c.uid, target: [b.uid, b.uid, a.uid] }); settle(s);
+  assert(!alive(s, a)); assert.strictEqual(b.damage, 2);
+  const c2 = card(s, 0, 'lancas'); s.priority = 0;
+  act(s, { type: 'play', player: 0, card: c2.uid, target: [m.uid, m.uid] }); settle(s);
+  assert(m.shieldGone); assert.strictEqual(m.damage, 1);
+});
+test('Fissura no Ar: dano igual ao ataque do aliado', () => {
+  const s = game(), v = unit(s, 0, 'victor'), x = unit(s, 1, 'gorrion');
+  const c = card(s, 0, 'fissura'); s.priority = 0;
+  assert(!E.apply(s, { type: 'play', player: 0, card: c.uid, target: [x.uid, v.uid] }).ok, 'aliado primeiro');
+  act(s, { type: 'play', player: 0, card: c.uid, target: [v.uid, x.uid] }); settle(s);
+  assert(!alive(s, x)); assert.strictEqual(v.damage, 0);
+});
+test('Transfiguração Divina custa 6 e coloca um Marko no baralho', () => {
+  const s = game(); unit(s, 0, 'marko');
+  assert.strictEqual(E.CARDS.transfiguracao.cost, 6);
+  const c = card(s, 0, 'transfiguracao'), n = s.players[0].deck.length; s.priority = 0;
+  act(s, { type: 'play', player: 0, card: c.uid }); settle(s);
+  assert.strictEqual(s.players[0].deck.length, n + 1);
+});
+test('bots jogam com Rüdiguer, Cleiton, Lanças e Fissura', () => {
+  const Bot = require('./src/bot.js');
+  const deck = Object.assign({}, E.PRESETS[1].cards, { timur: 0, rudiguer: 3, machado: 0, fissura: 2 });
+  const deckC = { cleiton: 3, marko: 3, lancas: 3, barbaros_deserto: 3, sold_panko: 3, luxan: 3, frederick: 3, carlos: 3, filipe: 3, faelin: 3 };
+  assert(E.checkDeck(deck).ok, JSON.stringify(E.checkDeck(deck)));
+  assert(E.checkDeck(deckC).ok, JSON.stringify(E.checkDeck(deckC)));
+  for (const [lv, seed] of [['comum', 11], ['incomum', 12], ['sagrado', 13], ['comum', 14]]) {
+    const s = E.createGame({ names: ['A', 'B'], decks: seed % 2 ? [deck, deckC] : [deckC, deck], autoPass: true, swap: true, seed });
+    let n = 0;
+    while (s.phase !== 'over' && n++ < 3000) {
+      const p = E.whoActs(s);
+      const a = Bot.chooseSync(s, p, lv); a.player = p;
+      const r = E.apply(s, a);
+      assert(r.ok, lv + ' ' + JSON.stringify(a) + ' ' + r.error);
+    }
+    assert(s.phase === 'over', lv + ' não terminou');
+  }
 });
 console.log(passed + ' testes ok; ' + finished + ' partidas aleatórias terminadas');

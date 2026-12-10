@@ -2490,3 +2490,8 @@ body.tapete-dividido #tapete .divisa{display:block;position:absolute;left:0;righ
   border:1px solid #c9a35a;background:rgba(20,6,10,.75);color:#f3d58c;font-size:18px}
 @keyframes arte-entra{from{opacity:0;transform:scale(1.04)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.arte-tela{animation:none}}
+
+/* magias de vários alvos (Corrente, Lanças de Terra): ordem ou número de golpes em cada inimigo */
+.unit .mira-n{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);z-index:6;min-width:2.1em;padding:.1em .45em;border-radius:999px;
+  background:radial-gradient(circle at 50% 35%,#7a1f1f,#3a0a0a);border:2px solid #e8c46a;color:#ffe9a8;font:700 clamp(13px,2.2vh,22px)/1.3 var(--titulo,serif);
+  text-align:center;box-shadow:0 2px 8px #000a;pointer-events:none}

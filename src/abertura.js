@@ -41,6 +41,10 @@
     ['amalia_up', 'Não é o poder que nos torna dignos de governar, mas aquilo que somos capazes de proteger.'],
     ['marko', 'Diante de Clock, o Deus da Força, até os mais poderosos se curvam. Nada neste mundo será capaz de detê-lo!'],
     ['marko_up', 'Passei minha vida acreditando que existia para servir a um deus. Hoje, pela primeira vez, existo por mim mesmo!'],
+    ['rudiguer', 'Um homem pode conquistar reinos e ainda assim encontrar sua maior riqueza em uma única vida.'],
+    ['rudiguer_up', 'Já não temo a morte. Temo tudo aquilo que ela levará enquanto permaneço.'],
+    ['cleiton', 'Não preciso de mil feitiços. Você me ensinou aquele de que precisava.'],
+    ['cleiton_up', 'Mestre, finalmente compreendi o que você tentou me ensinar.'],
     ['alfred', 'Esse chapéu... Ele me traz tantas lembranças, Vossa Alteza, cuide bem dele.'],
     ['amanda', 'Prometi minha vida como sua defensora. Não cairei sem lutar.'],
     ['arthon', 'Nós somos a alquimia do Criador, seres mutáveis em evolução.'],
@@ -66,6 +70,9 @@
     ['sold_panko', 'Somos movidos pela honra, só cairemos lutando!'],
     ['sold_valandur', 'Somos poucos... Mas somos Valandur!'],
     ['transfiguracao', 'SEU DEUS CHEGOU!'],
+    ['remanejo', 'Enquanto houver tempo, haverá outra chance. — Rüdiguer Beenfrost'],
+    ['magma', 'Não preciso de uma segunda chance para acertar. — Cleiton'],
+    ['magma_campeao', 'Não preciso de uma segunda chance para acertar. — Cleiton'],
     ['barbaros_deserto', 'No deserto, não existe pertencer. Apenas resistir.'],
     ['victor', 'O verdadeiro homem mede a sua força quando se defronta com o obstáculo.']
   ].filter(([id]) => C[id]);

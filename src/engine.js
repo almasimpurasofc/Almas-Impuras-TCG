@@ -58,13 +58,29 @@
 
     marko:         { name: 'Marko, Avatar de Clock', short: 'Marko', type: 'campeao', cost: 5, power: 4, health: 4, keywords: ['desafiador', 'escudo_feitico'], elements: ['Fogo'], region: 'Garia' },
     marko_up:      { name: 'Marko (nível 2)', short: 'Marko II', type: 'campeao', cost: 5, power: 5, health: 5, keywords: ['desafiador', 'escudo_feitico'], elements: ['Fogo'], region: 'Garia', created: true },
-    transfiguracao: { name: 'Transfiguração Divina', short: 'Transfiguração', type: 'magia', cost: 7, speed: 'lento', elements: ['Fogo'], region: 'Garia', created: true }
+    transfiguracao: { name: 'Transfiguração Divina', short: 'Transfiguração', type: 'magia', cost: 6, speed: 'lento', elements: ['Fogo'], region: 'Garia', created: true },
+
+    rudiguer:      { name: 'Rüdiguer Beenfrost', short: 'Rüdiguer', type: 'campeao', cost: 6, power: 5, health: 5, keywords: ['furia'], elements: ['Ar'], region: 'Fordoho' },
+    rudiguer_up:   { name: 'Rüdiguer Beenfrost, Guardião do Tempo', short: 'Rüdiguer II', type: 'campeao', cost: 6, power: 5, health: 5, keywords: ['furia', 'temporal'], elements: ['Ar'], region: 'Fordoho', created: true },
+    remanejo:      { name: 'Remanejo Temporal', short: 'Remanejo', type: 'magia', cost: 6, speed: 'lento', elements: ['Ar'], region: 'Fordoho', created: true },
+    fissura:       { name: 'Fissura no Ar', short: 'Fissura no Ar', type: 'magia', cost: 4, speed: 'rapido', target: 'fissura', elements: ['Ar'], region: 'Fordoho' },
+    cleiton:       { name: 'Cleiton', short: 'Cleiton', type: 'campeao', cost: 4, power: 3, health: 3, keywords: ['ataque_rapido'], elements: ['Fogo'], region: 'Garia' },
+    cleiton_up:    { name: 'Cleiton (nível 2)', short: 'Cleiton II', type: 'campeao', cost: 4, power: 4, health: 4, keywords: ['ataque_rapido', 'furia'], elements: ['Fogo'], region: 'Garia', created: true },
+    magma:         { name: 'Disparo de Magma', short: 'Disparo de Magma', type: 'magia', cost: 2, speed: 'lento', fleeting: true, target: 'enemy', elements: ['Fogo'], region: 'Garia', created: true },
+    magma_campeao: { name: 'Disparo de Magma (magia de campeão)', short: 'Disparo de Magma', type: 'magia', cost: 2, speed: 'lento', target: 'enemy', elements: ['Fogo'], region: 'Garia', created: true },
+    lancas:        { name: 'Lanças de Terra', short: 'Lanças de Terra', type: 'magia', cost: 4, speed: 'rapido', target: 'lancas', elements: ['Terra'], region: 'Garia' }
   };
+
+  /* Magias com vários alvos: primeiro um aliado (ally) e depois até max inimigos (repeat: o mesmo pode ser escolhido de novo) */
+  const MULTI = { corrente: { ally: true, min: 1, max: 3 }, fissura: { ally: true, min: 1, max: 1 }, lancas: { ally: false, min: 1, max: 3, repeat: true } };
+  const MAGMA = ['magma', 'magma_campeao'];
+  const isCleiton = id => id === 'cleiton' || id === 'cleiton_up';
+  const CLEITON_MAGMAS = 3;
 
   const MUNITIONS = ['mun_fogo', 'mun_incap', 'mun_veneno'];
   const ELDRAC = ['baldric', 'baldric_up', 'isabel', 'fusao'];
   const REGIONS = ['Valandur', 'Crimson', 'Panko', 'Fordoho', 'Artemísia', 'Garia'];
-  const LEVEL = { baldric: 'baldric_up', timur: 'timur_up', amalia: 'amalia_up', marko: 'marko_up' };
+  const LEVEL = { baldric: 'baldric_up', timur: 'timur_up', amalia: 'amalia_up', marko: 'marko_up', rudiguer: 'rudiguer_up', cleiton: 'cleiton_up' };
   /* Marko sobe de nível depois de ver 3 magias conjuradas (dele ou do inimigo) */
   const MARKO_SPELLS = 3;
   const isTimur = id => id === 'timur' || id === 'timur_up';
@@ -155,7 +171,8 @@
 
   const def = x => CARDS[x.id];
   const isUnitCard = id => CARDS[id].type === 'criatura' || CARDS[id].type === 'campeao';
-  const hasKw = (u, kw) => (kw === 'atropelar' && !!u.tf) || !(kw === 'escudo_feitico' && u.shieldGone) && ((def(u).keywords || []).includes(kw) || (u.extra || []).includes(kw) ||
+  /* Rüdiguer nível 2 pode emprestar o Temporal: quem recebe fica com u.borrowed, ele fica com u.lent */
+  const hasKw = (u, kw) => kw === 'temporal' ? !!u.borrowed || (!u.lent && (def(u).keywords || []).includes(kw)) : (kw === 'atropelar' && !!u.tf) || !(kw === 'escudo_feitico' && u.shieldGone) && ((def(u).keywords || []).includes(kw) || (u.extra || []).includes(kw) ||
     (u.equip || []).some(id => (CARDS[id].grants || []).includes(kw)));
   /* Transfiguração Divina: Marko fica imune a magias de custo 3 ou menor até o fim da rodada */
   const immune = (u, id) => !!u && !!u.tf && CARDS[id].type === 'magia' && CARDS[id].cost <= 3;
@@ -314,16 +331,24 @@
     if (t === 'ally') return s.players[p].board.filter(u => !hidden(s, u) && !immune(u, id)).map(u => u.uid);
     if (t === 'ally_or_alma') return s.players[p].board.map(u => u.uid).concat('alma');
     if (t === 'equip') return s.players[p].board.filter(u => canEquip(u, id)).map(u => u.uid);
-    /* Corrente de Trovões: primeiro o aliado; precisa haver pelo menos um inimigo */
-    if (t === 'chain') return s.players[1 - p].board.length ? s.players[p].board.map(u => u.uid) : [];
+    if (t === 'enemy') return s.players[1 - p].board.filter(u => !hidden(s, u) && !immune(u, id)).map(u => u.uid);
+    /* Corrente de Trovões e Fissura no Ar: primeiro o aliado; precisa haver pelo menos um inimigo */
+    if (t === 'chain' || t === 'fissura') return foesFor(s, p, id).length ? s.players[p].board.filter(u => !hidden(s, u) && !immune(u, id)).map(u => u.uid) : [];
+    /* Lanças de Terra: só inimigos */
+    if (t === 'lancas') return foesFor(s, p, id);
     return [];
   }
 
+  const foesFor = (s, p, id) => s.players[1 - p].board.filter(u => !hidden(s, u) && !immune(u, id)).map(u => u.uid);
+
   const canEquip = (u, id) => !u.equip.length || (PAIR.includes(id) && u.equip.every(e => e !== id && PAIR.includes(e)));
 
-  function validChain(s, p, list) {
-    if (!Array.isArray(list) || list.length < 2 || list.length > 4 || new Set(list).size !== list.length) return false;
-    return s.players[p].board.some(u => u.uid === list[0]) && list.slice(1).every(uid => s.players[1 - p].board.some(u => u.uid === uid));
+  function validChain(s, p, id, list) {
+    const m = MULTI[id], n = m.ally ? 1 : 0;
+    if (!Array.isArray(list) || list.length < n + m.min || list.length > n + m.max) return false;
+    if (!m.repeat && new Set(list).size !== list.length) return false;
+    const foes = foesFor(s, p, id);
+    return (!m.ally || validTargets(s, p, id).includes(list[0])) && list.slice(n).every(uid => foes.includes(uid));
   }
 
   const manaFor = (pl, id) => pl.mana + (CARDS[id].type === 'magia' ? pl.spellMana : 0);
@@ -344,7 +369,10 @@
     if (full && !s.swap) return no('Seu campo está cheio.');
     const targets = d.target ? validTargets(s, p, card.id) : null;
     if (targets && !targets.length) return no('Não há alvo disponível.');
-    return { ok: true, targets, replace: full ? pl.board.map(u => u.uid) : null, chain: d.target === 'chain' ? s.players[1 - p].board.map(u => u.uid) : null };
+    /* Disparo de Magma: só com o Cleiton em campo */
+    if (MAGMA.includes(card.id) && !pl.board.some(u => isCleiton(u.id))) return no('Só pode ser usada com o Cleiton em campo.');
+    const m = MULTI[card.id];
+    return { ok: true, targets, replace: full ? pl.board.map(u => u.uid) : null, chain: m ? foesFor(s, p, card.id) : null, multi: m || null };
   }
 
   function hasCastable(s, p) {
@@ -393,7 +421,7 @@
   }
 
   /* Com o campeão em campo, as cópias na mão viram a magia dele; sem ele, voltam a ser o campeão. */
-  const CHAMPION_SPELL = { baldric: 'criar_mun', timur: 'espada_escudo', amalia: 'resiliencia', marko: 'transfiguracao' };
+  const CHAMPION_SPELL = { baldric: 'criar_mun', timur: 'espada_escudo', amalia: 'resiliencia', marko: 'transfiguracao', rudiguer: 'remanejo', cleiton: 'magma_campeao' };
   const CHAMPION_BASES = Object.keys(CHAMPION_SPELL);
   function syncChampionSpells(s) {
     for (const pl of s.players) {
@@ -629,6 +657,8 @@
   /* Timur sobe de nível quando está com a Espada e o Escudo. */
   function syncLevels(s) {
     for (let p = 0; p < 2; p++) {
+      /* Rüdiguer sobe ao atingir o limite máximo de mana */
+      if (s.players[p].maxMana >= RULES.maxMana && s.players[p].board.some(u => u.id === 'rudiguer')) levelUp(s, p, 'rudiguer');
       if (s.players[p].board.some(u => u.id === 'timur' && PAIR.every(e => u.equip.includes(e)))) levelUp(s, p, 'timur');
     }
   }
@@ -676,7 +706,7 @@
     if (!dying.length) return;
     const gone = new Set(dying.map(u => u.uid));
     for (const pl of s.players) {
-      for (const u of pl.board) if (gone.has(u.uid)) { pl.graveyard.push(u.id); log(s, def(u).short + ' de ' + pl.name + ' foi abatido(a).'); }
+      for (const u of pl.board) if (gone.has(u.uid)) { pl.graveyard.push(u.id); (pl.fallen || (pl.fallen = [])).push(u.id); log(s, def(u).short + ' de ' + pl.name + ' foi abatido(a).'); }
       pl.board = pl.board.filter(u => !gone.has(u.uid));
     }
     for (const u of dying) for (const id of u.equip) returnToHand(s, u.owner, id);
@@ -727,6 +757,41 @@
     }
   }
 
+  /* posição de uma unidade no combate: {i: faixa, side: 'a' (ataca) ou 'b' (bloqueia)}, ou null no banco */
+  function laneOf(s, uid) {
+    if (!s.combat) return null;
+    const i = s.combat.lanes.findIndex(l => l.a === uid || (l.blocked && l.b === uid));
+    return i < 0 ? null : { i, side: s.combat.lanes[i].a === uid ? 'a' : 'b' };
+  }
+  /* quem entra no lugar do outro precisa poder estar ali: sem paralisia e, no bloqueio, podendo bloquear aquele atacante */
+  function fits(s, u, pos) {
+    if (!pos) return true;
+    if (u.stun) return false;
+    return pos.side === 'a' || canBlock(s, u.uid, s.combat.lanes[pos.i].a);
+  }
+  function canSwap(s, r, x) {
+    if (!s.combat || r.owner !== x.owner || r.uid === x.uid) return false;
+    const pr = laneOf(s, r.uid), px = laneOf(s, x.uid);
+    if (!pr && !px) return false;
+    return fits(s, x, pr) && fits(s, r, px);
+  }
+  function doSwap(s, r, x) {
+    const c = s.combat, pr = laneOf(s, r.uid), px = laneOf(s, x.uid);
+    const put = (pos, u) => { if (pos) c.lanes[pos.i][pos.side] = u.uid; };
+    put(pr, x);
+    put(px, r);
+    /* no banco também trocam de lugar */
+    const board = s.players[r.owner].board, ir = board.indexOf(r), ix = board.indexOf(x);
+    board[ir] = x; board[ix] = r;
+    /* Fúria: vale enquanto ataca */
+    for (const [u, pos] of [[r, px], [x, pr]]) {
+      const attacking = !!pos && pos.side === 'a' && c.attacker === u.owner;
+      if (attacking && hasKw(u, 'furia') && !u.fury) u.fury = true;
+      if (!attacking && u.fury) { u.fury = false; u.damage = Math.min(u.damage, Math.max(0, maxHealth(u) - 1)); }
+      if (attacking) u.attacked = true;
+    }
+  }
+
   const OPS = {
     summon: (s, op) => onSummon(s, op.uid),
 
@@ -744,6 +809,13 @@
       const before = snap(s), { id, owner, target } = op.item;
       noteHist(s, owner, id);
       OPS.spellBody(s, op);
+      if (MAGMA.includes(id)) {
+        /* Cleiton sobe depois de 3 Disparos de Magma (contam mesmo se o alvo se protegeu) */
+        const pl = s.players[owner];
+        pl.magmas = (pl.magmas || 0) + 1;
+        if (pl.magmas >= CLEITON_MAGMAS) levelUp(s, owner, 'cleiton');
+        if (id === 'magma_campeao') { insertInDeck(s, owner, championId(pl, 'cleiton')); log(s, pl.name + ' coloca um Cleiton no próprio baralho.'); }
+      }
       record(s, { type: 'cast', id, owner, tgts: Array.isArray(target) ? target.slice() : typeof target === 'number' ? [target] : [], soul: target === 'alma' || target === 'foe_alma' ? target : null, before, after: snap(s) });
       if (CARDS[id].type === 'magia') markoSeesSpell(s);
     },
@@ -753,8 +825,8 @@
       const d = CARDS[id];
       const unit = Array.isArray(target) ? findUnit(s, target[0]) : typeof target === 'number' ? findUnit(s, target) : null;
       if (d.target && target !== 'alma' && target !== 'foe_alma' && !unit) { log(s, d.short + ' não encontrou o alvo.'); return; }
-      if (d.target !== 'chain' && immune(unit, id)) { log(s, def(unit).short + ' está imune a ' + d.short + '.'); return; }
-      if (d.target !== 'chain' && spellShield(s, unit, owner)) return;
+      if (!MULTI[id] && immune(unit, id)) { log(s, def(unit).short + ' está imune a ' + d.short + '.'); return; }
+      if (!MULTI[id] && spellShield(s, unit, owner)) return;
       if (id === 'transfiguracao') {
         const markos = s.players[owner].board.filter(u => u.id === 'marko' || u.id === 'marko_up');
         if (!markos.length) log(s, 'Marko não está em campo: a Transfiguração Divina não tem efeito.');
@@ -763,6 +835,8 @@
           giveBarrier(u, 2);
           log(s, def(u).short + ' se transfigura: +2/+2, Atropelar, Barreira 2 e imune a magias de custo 3 ou menor até o fim da rodada.');
         }
+        insertInDeck(s, owner, championId(s.players[owner], 'marko'));
+        log(s, name(s, owner) + ' coloca um Marko no próprio baralho.');
       }
       log(s, d.short + ' de ' + name(s, owner) + ' resolve' + (unit ? ' em ' + def(unit).short : '') + '.');
       if (id === 'mun_fogo') {
@@ -787,6 +861,38 @@
         const ops = [];
         for (const b of target.slice(1)) if (!spellShield(s, findUnit(s, b), owner)) ops.push({ op: 'duel', a: target[0], b }, { op: 'deaths' });
         s.queue.unshift(...ops);
+      }
+      if (MAGMA.includes(id)) {
+        s.queue.unshift({ op: 'damage', hits: [{ src: null, srcOwner: owner, tgt: unit.uid, amt: 2, kind: 'spell', stage: 0 }] });
+      }
+      if (id === 'fissura') {
+        /* dano no inimigo igual ao ataque do aliado escolhido */
+        const foe = findUnit(s, target[1]);
+        if (!foe) log(s, 'Fissura no Ar não encontrou o inimigo.');
+        else if (!immune(foe, id) && !spellShield(s, foe, owner)) s.queue.unshift({ op: 'damage', hits: [{ src: null, srcOwner: owner, tgt: foe.uid, amt: power(unit), kind: 'spell', stage: 0 }] });
+      }
+      if (id === 'lancas') {
+        /* 1 de dano por lança, uma de cada vez (o mesmo inimigo pode receber mais de uma) */
+        const ops = [];
+        for (const uid of target) ops.push({ op: 'lanca', uid, owner }, { op: 'deaths' });
+        s.queue.unshift(...ops);
+      }
+      if (id === 'remanejo') {
+        const pl = s.players[owner], back = [];
+        for (const fid of pl.fallen || []) {
+          if (pl.board.length >= RULES.boardSize) { log(s, 'O campo de ' + pl.name + ' está cheio: nem todos voltaram.'); break; }
+          const gi = pl.graveyard.lastIndexOf(fid);
+          if (gi >= 0) pl.graveyard.splice(gi, 1);
+          const u = makeUnit(s, fid, owner);
+          pl.board.push(u);
+          back.push(fid);
+          log(s, def(u).short + ' volta ao campo de ' + pl.name + '.');
+        }
+        pl.fallen = (pl.fallen || []).slice(back.length);
+        if (!back.length) log(s, 'Nenhum aliado de ' + pl.name + ' morreu nesta rodada.');
+        if (!hasToken(s, owner)) { pl.rally = true; log(s, pl.name + ' recebe a ficha de ataque.'); }
+        insertInDeck(s, owner, championId(pl, 'rudiguer'));
+        log(s, pl.name + ' coloca um Rüdiguer no próprio baralho.');
       }
       if (id === 'comprar_equip') {
         const pl = s.players[owner];
@@ -815,6 +921,12 @@
 
     municao: (s, op) => { askMunition(s, op.player); },
 
+    lanca: (s, op) => {
+      const u = findUnit(s, op.uid);
+      if (!u || spellShield(s, u, op.owner)) return;
+      s.queue.unshift({ op: 'damage', hits: [{ src: null, srcOwner: op.owner, tgt: u.uid, amt: 1, kind: 'spell', stage: 0 }] });
+    },
+
     ask: (s, op) => {
       const u = findUnit(s, op.source);
       if (!u) return;
@@ -825,11 +937,24 @@
         : op.kind === 'amalia' ? foes.filter(x => !hidden(s, x))
         : op.kind === 'desafio' ? (s.combat && s.combat.step === 'block' ? foes.filter(x => !x.stun && !x.taunt && canBlock(s, x.uid, u.uid)) : [])
         : op.kind === 'faelin' ? foes.concat(own)
+        : op.kind === 'temporal' ? own.filter(x => x.uid !== u.uid)
+        : op.kind === 'rudiguer' ? own.filter(x => x.uid !== u.uid && canSwap(s, u, x))
         : foes;
       /* Faelin pode mirar as Almas também; a do oponente vem primeiro (é a escolha quando o tempo acaba) */
       const targets = (op.kind === 'faelin' ? ['foe_alma'] : []).concat(list.map(x => x.uid), op.kind === 'faelin' ? ['alma'] : []);
       if (!targets.length) return;
-      s.prompt = { type: 'target', kind: op.kind, player: u.owner, source: u.uid, targets, optional: op.kind === 'barrier' || op.kind === 'desafio' || op.kind === 'taunt' };
+      s.prompt = { type: 'target', kind: op.kind, player: u.owner, source: u.uid, targets, optional: ['barrier', 'desafio', 'taunt', 'temporal', 'rudiguer'].includes(op.kind) };
+    },
+
+    /* Rüdiguer: antes do ataque se resolver, o dono pode trocá-lo de posição com outro aliado (quem ataca primeiro) */
+    swaps: s => {
+      const c = s.combat;
+      if (!c || c.duel) return;
+      const asks = [];
+      for (const p of [c.attacker, 1 - c.attacker]) {
+        for (const u of s.players[p].board) if ((u.id === 'rudiguer' || u.id === 'rudiguer_up') && s.players[p].board.some(x => x !== u && canSwap(s, u, x))) asks.push({ op: 'ask', kind: 'rudiguer', source: u.uid });
+      }
+      s.queue.unshift(...asks);
     },
 
     /* Corrente de Trovões: o aliado e um inimigo se golpeiam ao mesmo tempo */
@@ -980,12 +1105,19 @@
         foe.mana = Math.max(0, foe.mana - 1);
         log(s, 'Marko tira 1 runa de mana de ' + foe.name + ' nesta rodada.');
       }
-      for (const pl of s.players) pl.rally = false;
+      for (const pl of s.players) { pl.rally = false; pl.fallen = []; }
       for (const u of allUnits(s)) {
         u.tempPower = 0;
         u.stun = false;
         u.taunt = null;
         if (hasKw(u, 'temporal')) { u.damage = 0; updateFury(u); }
+      }
+      /* o Temporal emprestado pelo Rüdiguer volta para ele (depois de curar quem o recebeu) */
+      for (const u of allUnits(s)) {
+        if (u.borrowed) { u.borrowed = false; log(s, def(u).short + ' devolve o Temporal.'); }
+        if (u.lent) { u.lent = false; log(s, def(u).short + ' recupera o Temporal.'); }
+      }
+      for (const u of allUnits(s)) {
         if (u.id === 'amalia_up') {
           if (u.barrier > 0) { u.powerMod += 1; log(s, 'Amalia ganha +1 de ataque.'); }
           else { giveBarrier(u, 1); log(s, 'Amalia recebe Barreira 1.'); }
@@ -1001,6 +1133,11 @@
       for (let p = 0; p < 2; p++) {
         for (const u of s.players[p].board) {
           if (u.id === 'baldric') createCard(s, p, pick(s, MUNITIONS), 'uma Munição Alquímica');
+          if (isCleiton(u.id)) {
+            const n = s.players[p].hand.length;
+            createCard(s, p, 'magma', 'um Disparo de Magma' + (u.id === 'cleiton_up' ? ' com custo 0' : ''));
+            if (u.id === 'cleiton_up' && s.players[p].hand.length > n) s.players[p].hand[n].discount = CARDS.magma.cost;
+          }
         }
       }
       /* escolhas de início de rodada: Timur dos dois lados, depois Carlos de quem ataca */
@@ -1014,6 +1151,7 @@
           if (isTimur(u.id)) asks.push({ op: 'ask', kind: 'barrier', source: u.uid });
           if (u.id === 'timur_up') asks.push({ op: 'ask', kind: 'stun', source: u.uid });
           if (u.id === 'faelin') asks.push({ op: 'ask', kind: 'faelin', source: u.uid });
+          if (u.id === 'rudiguer_up') asks.push({ op: 'ask', kind: 'temporal', source: u.uid });
         }
       }
       for (const u of s.players[s.attackToken].board) if (u.id === 'carlos') asks.push({ op: 'ask', kind: 'taunt', source: u.uid });
@@ -1094,7 +1232,7 @@
       return;
     }
     if (s.combat) {
-      s.queue.push({ op: 'resolveStack' });
+      s.queue.push({ op: 'resolveStack' }, { op: 'swaps' });
       s.combat.lanes.forEach((_, i) => s.queue.push({ op: 'lane', i }));
       s.queue.push({ op: 'endCombat' });
       return;
@@ -1216,6 +1354,14 @@
       }
       const t = findUnit(s, a.choice), src = findUnit(s, pr.source);
       if (!t || !src) return;
+      if (pr.kind === 'temporal') { src.lent = true; t.borrowed = true; log(s, def(src).short + ' concede Temporal a ' + def(t).short + ' até o início da próxima rodada.'); }
+      if (pr.kind === 'rudiguer') {
+        if (!canSwap(s, src, t)) return;
+        const before = snap(s);
+        doSwap(s, src, t);
+        record(s, { type: 'swap', a: src.uid, b: t.uid, before, after: snap(s) });
+        log(s, def(src).short + ' troca de posição com ' + def(t).short + '.');
+      }
       if (pr.kind === 'barrier') { giveBarrier(t, 1); log(s, def(src).short + ' concede Barreira 1 a ' + def(t).short + '.'); }
       if (pr.kind === 'stun') { t.stun = true; log(s, def(src).short + ' paralisa ' + def(t).short + '.'); }
       if (pr.kind === 'taunt') { t.taunt = src.uid; log(s, def(t).short + ' fica obrigado(a) a bloquear ' + def(src).short + '.'); }
@@ -1286,6 +1432,8 @@
     }
   }
 
+  const card0 = (s, a) => { const c = s.players[a.player].hand.find(x => x.uid === a.card); return c && c.id; };
+
   function apply(s, a) {
     const fail = error => ({ ok: false, error });
     if (s.phase === 'over') return fail('A partida acabou.');
@@ -1320,7 +1468,7 @@
     } else if (a.type === 'play') {
       const check = canPlay(s, a.player, a.card);
       if (!check.ok) return fail(check.reason);
-      if (check.chain ? !validChain(s, a.player, a.target) : check.targets && !check.targets.includes(a.target)) return fail('Alvo inválido.');
+      if (check.multi ? !validChain(s, a.player, card0(s, a), a.target) : check.targets && !check.targets.includes(a.target)) return fail('Alvo inválido.');
       if (check.replace && !check.replace.includes(a.replace)) return fail('Campo cheio: escolha uma unidade para destruir e dar lugar à nova.');
       const pl = s.players[a.player];
       const card = pl.hand.find(c => c.uid === a.card);

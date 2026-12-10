@@ -27,6 +27,10 @@ TERMOS = {
     'c:helena': ['Helena Crispin'],
     'c:victor': ['Victor Reynard'],
     'c:marko': ['Marko'],
+    'c:cleiton': ['Cleiton'],
+    'c:magma': ['Disparo de Magma'],
+    'c:rudiguer': ['Rüdiguer Beenfrost'],
+    'k:temporal': ['Temporal'],
     'k:ataque_rapido': ['Ataque Rápido'],
     'k:ataque_duplo': ['Ataque Duplo'],
     'k:escudo_feitico': ['Escudo de Feitiço'],
@@ -53,7 +57,8 @@ TERMOS = {
 PROPRIA = {'timur': 'timur', 'timur_up': 'timur', 'marko': 'marko', 'marko_up': 'marko', 'marko_tf': 'marko', 'marko_up_tf': 'marko',
            'troca': 'troca', 'isabel': 'isabel', 'amanda': 'amanda', 'espadas': 'espadas', 'helena': 'helena', 'victor': 'victor',
            'pocao': 'pocao', 'lobo': 'lobo', 'espada': 'espada', 'escudo': 'escudo', 'fusao': 'fusao', 'baldric': 'baldric', 'baldric_up': 'baldric',
-           'amalia': 'amalia', 'amalia_up': 'amalia'}
+           'amalia': 'amalia', 'amalia_up': 'amalia', 'cleiton': 'cleiton', 'cleiton_up': 'cleiton', 'magma': 'magma',
+           'rudiguer': 'rudiguer', 'rudiguer_up': 'rudiguer'}
 
 CAIXA = (100, 1230, 1400, 1880)   # caixa de texto das cartas (1500 x 2100)
 norm = lambda s: re.sub(r'[^a-z0-9]', '', unicodedata.normalize('NFD', s.lower()).encode('ascii', 'ignore').decode())
