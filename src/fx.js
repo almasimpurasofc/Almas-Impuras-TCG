@@ -1786,13 +1786,12 @@
     await pause(260);
   }
 
-  /* fim da partida: a Alma de quem perdeu se parte e o resultado aparece */
+  /* fim da partida: a Alma de quem perdeu se parte (sem som) e o estandarte desce sobre a mesa */
   async function victory(app, text, loser, viewer, mood) {
     const hud = app.querySelectorAll('.hud')[loser === viewer ? 1 : 0], orb = hud && hud.querySelector('.orb');
     if (orb) {
       const r = orb.getBoundingClientRect(), c = center(r), light = !!hud.querySelector('.alma.luz');
       orb.style.visibility = 'hidden';
-      play('death');
       const ring = make('fx-ring');
       ring.style.cssText = 'left:' + c.x + 'px;top:' + c.y + 'px';
       put(ring, null, 900);
@@ -1807,22 +1806,72 @@
       shake(app);
       await pause(900);
     }
-    /* a cena final: trevas tomando a tela (derrota) ou luz se abrindo (vitória), com a placa ornamentada */
     const scene = make('fx-fim', endHTML(mood || 'vitoria', text, '', true));
     scene.querySelector('.titulo').textContent = text;
     put(scene, null, 6500);
-    play(mood === 'derrota' ? 'death' : 'rise');
-    if (mood === 'derrota') setTimeout(() => play('quake'), 1500); else setTimeout(() => play('barrier'), 1500);
-    await pause(3900);
-    scene.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 500, delay: 250, fill: 'forwards' });
+    await pause(4200);
+    scene.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 450, delay: 200, fill: 'forwards' });
   }
 
-  /* tela de fim de partida (também usada parada, depois da animação) */
+  /* o estandarte do fim (como nos jogos de cartas): coroa com a gema, haste com pontas de lança,
+     pano de couro com bordas de ouro e franjas, chamas atrás. Vitória: carmesim e ouro, chamas douradas;
+     derrota: pano de trevas, ferro, coroa rachada e chamas violeta; empate: carmesim e ouro, gema de prata. */
+  function estandarte(mood) {
+    const m = mood === 'derrota' ? 'd' : mood === 'empate' ? 'e' : 'v', id = k => k + '-' + m;
+    const C = {
+      v: { m1: '#fff3c4', m2: '#d9a94e', m3: '#6e4618', p1: '#9a1428', p2: '#3e0612', g1: '#fffbe8', g2: '#ffd36a', g3: '#a8641a', f1: '#fff1b0', f2: '#ffb030', f3: '#c2410c' },
+      e: { m1: '#fff3c4', m2: '#d9a94e', m3: '#6e4618', p1: '#7a1424', p2: '#2e060e', g1: '#ffffff', g2: '#c9d3e0', g3: '#56627a', f1: '#fff1b0', f2: '#e0a040', f3: '#8a3a0c' },
+      d: { m1: '#e6dcf2', m2: '#8a7a9c', m3: '#2e2238', p1: '#3a1450', p2: '#0c0414', g1: '#e8c8ff', g2: '#8a4cff', g3: '#2a0a4a', f1: '#d9b8ff', f2: '#7a3ad0', f3: '#2a0a40' }
+    }[m];
+    const met = 'url(#' + id('met') + ')';
+    const B = 215, chama = (x, h, w, d, l) => { l = l || 0; return '<path class="chama" style="--d:' + d + 's" d="M' + x + ' ' + B + ' C' + (x - w) + ' ' + (B - h * 0.35) + ' ' + (x - w * 0.3 + l * 0.5) + ' ' + (B - h * 0.6) + ' ' + (x + l) + ' ' + (B - h) + ' C' + (x + w * 0.1 + l * 0.6) + ' ' + (B - h * 0.7) + ' ' + (x + w) + ' ' + (B - h * 0.45) + ' ' + (x + w * 0.6) + ' ' + (B - h * 0.15) + ' C' + (x + w * 0.45) + ' ' + (B - h * 0.05) + ' ' + (x + w * 0.2) + ' ' + B + ' ' + x + ' ' + B + 'Z"/>'; };
+    const borla = x => '<g class="borla"><path d="M' + x + ' 136 V176" stroke="' + C.m3 + '" stroke-width="2"/><circle cx="' + x + '" cy="180" r="6" fill="' + met + '" stroke="#1a0408"/><path d="M' + (x - 7) + ' 184 L' + (x - 10) + ' 222 Q' + x + ' 230 ' + (x + 10) + ' 222 L' + (x + 7) + ' 184Z" fill="' + met + '" stroke="#1a0408" stroke-width="1"/><path d="M' + (x - 4) + ' 190 V222M' + x + ' 190 V225M' + (x + 4) + ' 190 V222" stroke="' + C.m3 + '" stroke-width="1" opacity=".7"/></g>';
+    return '<svg class="est-svg" viewBox="0 0 600 420" aria-hidden="true"><defs>'
+      + '<linearGradient id="' + id('met') + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + C.m1 + '"/><stop offset=".5" stop-color="' + C.m2 + '"/><stop offset="1" stop-color="' + C.m3 + '"/></linearGradient>'
+      + '<linearGradient id="' + id('pano') + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + C.p1 + '"/><stop offset="1" stop-color="' + C.p2 + '"/></linearGradient>'
+      + '<radialGradient id="' + id('brilho') + '" cx=".5" cy=".35" r=".6"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>'
+      + '<linearGradient id="' + id('gema') + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + C.g1 + '"/><stop offset=".45" stop-color="' + C.g2 + '"/><stop offset="1" stop-color="' + C.g3 + '"/></linearGradient>'
+      + '<linearGradient id="' + id('fogo') + '" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="' + C.f3 + '"/><stop offset=".55" stop-color="' + C.f2 + '"/><stop offset=".85" stop-color="' + C.f1 + '" stop-opacity=".55"/><stop offset="1" stop-color="' + C.f1 + '" stop-opacity="0"/></linearGradient>'
+      + '<linearGradient id="' + id('nucleo') + '" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="' + C.f2 + '" stop-opacity="0"/><stop offset=".5" stop-color="' + C.f1 + '" stop-opacity=".8"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>'
+      + '<linearGradient id="' + id('ponta') + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f4f8"/><stop offset=".5" stop-color="#b8bcc8"/><stop offset="1" stop-color="#5a5e6a"/></linearGradient>'
+      + '</defs>'
+      /* chamas atrás de tudo */
+      + '<g class="est-chamas"><g fill="url(#' + id('fogo') + ')">' + [[150, 140, 40, .9, -22], [192, 195, 48, 0, 16], [232, 240, 52, .6, -26], [266, 270, 50, .3, 20], [300, 310, 58, .5, -12], [336, 265, 50, .8, 24], [370, 240, 52, .1, -20], [410, 195, 48, .45, 18], [452, 140, 40, .7, 22]].map(f => chama(...f)).join('') + '</g>'
+      + '<g fill="url(#' + id('nucleo') + ')">' + [[240, 160, 30, .4, 12], [300, 215, 36, .1, -10], [360, 160, 30, .8, -14]].map(f => chama(...f)).join('') + '</g></g>'
+      + '<g class="est-cai">'
+      /* fitas laterais (atrás do pano) */
+      + '<g class="est-fitas" fill="url(#' + id('pano') + ')" stroke="' + met + '" stroke-width="2.5" stroke-linejoin="round"><path d="M146 150 L52 162 L78 200 L44 242 L146 226Z"/><path d="M454 150 L548 162 L522 200 L556 242 L454 226Z"/></g>'
+      /* o pano */
+      + '<g class="est-pano"><path d="M130 136 H470 V292 Q470 314 446 324 L300 380 L154 324 Q130 314 130 292Z" fill="url(#' + id('pano') + ')" stroke="#1a0408" stroke-width="7" stroke-linejoin="round"/>'
+      + '<path d="M130 136 H470 V292 Q470 314 446 324 L300 380 L154 324 Q130 314 130 292Z" fill="url(#' + id('brilho') + ')" stroke="' + met + '" stroke-width="4" stroke-linejoin="round"/>'
+      + '<path d="M144 152 H456 V288 Q456 304 436 312 L300 364 L164 312 Q144 304 144 288Z" fill="none" stroke="' + met + '" stroke-width="1.4" opacity=".75"/>'
+      + '<g fill="none" stroke="' + met + '" stroke-width="1.6" opacity=".9"><path d="M186 186 H282M318 186 H414M186 300 H282M318 300 H414"/></g>'
+      + '<g fill="' + met + '" stroke="#1a0408" stroke-width=".8"><path d="M300 178 308 186 300 194 292 186Z"/><path d="M300 292 308 300 300 308 292 300Z"/><path d="M300 330 310 342 300 354 290 342Z"/></g>'
+      + '<path d="M300 334 306 342 300 350 294 342Z" fill="url(#' + id('gema') + ')"/></g>'
+      /* a haste com pontas de lança e anéis */
+      + '<g class="est-haste"><rect x="56" y="127" width="488" height="11" rx="5.5" fill="' + met + '" stroke="#1a0408" stroke-width="2"/>'
+      + '<path d="M58 132.5 L26 124 L6 132.5 L26 141Z" fill="url(#' + id('ponta') + ')" stroke="#1a0408" stroke-width="1.5"/><path d="M542 132.5 L574 124 L594 132.5 L574 141Z" fill="url(#' + id('ponta') + ')" stroke="#1a0408" stroke-width="1.5"/>'
+      + '<g fill="' + met + '" stroke="#1a0408" stroke-width="1.5"><rect x="122" y="122" width="16" height="21" rx="3"/><rect x="462" y="122" width="16" height="21" rx="3"/><rect x="50" y="124" width="10" height="17" rx="2"/><rect x="540" y="124" width="10" height="17" rx="2"/></g></g>'
+      + borla(112) + borla(488)
+      /* a coroa com a gema */
+      + '<g class="est-coroa" stroke="#1a0408" stroke-width="2" stroke-linejoin="round">'
+      + '<path d="M232 122 Q200 118 190 100 Q206 110 226 104Z M368 122 Q400 118 410 100 Q394 110 374 104Z" fill="' + met + '"/>'
+      + '<path d="M222 126 L232 96 H368 L378 126Z" fill="' + met + '"/>'
+      + '<path d="M236 98 L226 46 L262 78Z M364 98 L374 46 L338 78Z" fill="' + met + '"/>'
+      + '<path d="M300 8 L336 62 L300 104 L264 62Z" fill="' + met + '"/>'
+      + '<path d="M300 26 L322 62 L300 90 L278 62Z" fill="url(#' + id('gema') + ')" stroke-width="1.5"/>'
+      + '<path d="M300 26 L322 62 L300 62Z" fill="#fff" opacity=".28" stroke="none"/>'
+      + '<path d="M240 108 H360M244 116 H356" stroke="' + C.m3 + '" stroke-width="1.5" fill="none"/>'
+      + (m === 'd' ? '<path class="racha-coroa" d="M300 8 L306 34 L294 52 L304 70 L296 90 L302 104 M306 34 L318 40 M294 52 L282 58" fill="none" stroke="#0a020e" stroke-width="2.6" stroke-linecap="round"/>' : '')
+      + '</g></g></svg>';
+  }
+
+  /* tela de fim de partida (também usada parada, depois da animação), sobre a mesa */
   function endHTML(mood, title, body, anim) {
-    const bits = Array.from({ length: 28 }, () => '<i style="--x:' + rnd(0, 100).toFixed(1) + '%;--d:' + rnd(0, 4).toFixed(2) + 's;--t:' + rnd(3.5, 7).toFixed(2) + 's;--s:' + rnd(3, 9).toFixed(1) + 'px"></i>').join('');
+    const bits = Array.from({ length: 22 }, () => '<i style="--x:' + rnd(20, 80).toFixed(1) + '%;--d:' + rnd(0, 4).toFixed(2) + 's;--t:' + rnd(3, 6).toFixed(2) + 's;--s:' + rnd(3, 7).toFixed(1) + 'px"></i>').join('');
     const sub = mood === 'derrota' ? 'As trevas tomaram a sua Alma.' : mood === 'empate' ? 'Nenhuma Alma prevaleceu.' : 'A luz prevalece sobre as trevas.';
-    return '<div class="fim ' + mood + (anim ? ' anim' : '') + '"><div class="fim-fundo"></div><div class="fim-veu"></div><div class="fim-raios"></div><div class="fim-nevoa"></div><div class="fim-part">' + bits + '</div>'
-      + '<div class="fim-centro"><div class="placa"><span class="orn o-cima"></span><span class="gema g-esq"></span><span class="gema g-dir"></span><b class="titulo"></b><small>' + sub + '</small><span class="orn o-baixo"></span></div>' + (body || '') + '</div></div>';
+    return '<div class="fim ' + mood + (anim ? ' anim' : '') + (body ? ' com-info' : '') + '"><div class="fim-veu"></div>'
+      + '<div class="fim-centro"><div class="estandarte"><div class="fim-part">' + bits + '</div>' + estandarte(mood) + '<div class="est-texto"><b class="titulo"></b><small>' + sub + '</small></div></div>' + (body || '') + '</div></div>';
   }
 
   const GEM = '<svg viewBox="0 0 100 100" aria-hidden="true">';
@@ -2091,7 +2140,9 @@
       if (name === 'level') { levelUp(extra, state.players[detail].name, E.CARDS); continue; }
       if (name === 'fusion') { fuse(state.players[detail].name); continue; }
       if (name === 'prompt' && viewer !== null && detail !== viewer) continue;
-      let sound = name === 'end' ? (viewer !== null && detail !== viewer ? 'lose' : 'win') : name;
+      /* fim de partida: sem som (só a animação); a música abaixa durante a cena */
+      if (name === 'end') { abafa(6500); continue; }
+      let sound = name;
       /* online, avisa quando a vez chega em você */
       if (name === 'pass' && viewer !== null && detail === viewer) sound = 'turn';
       if (done.has(sound)) continue;

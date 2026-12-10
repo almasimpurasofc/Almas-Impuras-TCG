@@ -798,6 +798,7 @@
     ['Alpha 0.1.7', [
       ['Previsão do combate', ['Como no LoR: com um ataque ou um bloqueio montado, cada Alma mostra quanto vai perder (selo vermelho) ou ganhar (verde).', 'Segure o olho na borda do painel da esquerda, sobre a linha central, para ver o resultado do combate na mesa (ao soltar, ele fecha): quem cai aparece rachado, com fragmentos flutuando, e ataque e vida mostram como ficam depois do combate.']],
       ['Música', ['As músicas da tela inicial agora também estão na lista da batalha: escolha pelo tocador.']],
+      ['Fim de partida', ['Vitória e derrota agora aparecem num estandarte sobre a própria mesa: coroa com a gema, haste com pontas de lança, pano de couro e chamas atrás (douradas na vitória; violeta, com a coroa rachando, na derrota).', 'O fim de partida ficou sem som: só a animação.']],
       ['Carta fugaz', ['Carta fugaz que sobra na mão no fim da rodada agora brilha em violeta e se desfaz em fragmentos, em vez de sumir de repente.']],
       ['Celular', ['A carta ampliada durante a partida ficou bem maior no celular.', 'A tela tremendo quando sua Alma é atingida não pesa mais: antes a mesa inteira era redesenhada.']],
       ['Correções', ['O olho de exemplo nas Regras (Mesa e símbolos) não cobre mais a tela com um anel gigante.', 'Pular uma animação (como a cura da poção) não faz mais as cartas da mão parecerem compradas de novo.', 'Carta que tem fala ao ser abatida em combate termina a frase antes de se despedaçar.']],
@@ -2458,7 +2459,7 @@
       if (ui.intro && ui.intro.stage !== 'arena') out = introView();
       else if (ui.covered && state.phase !== 'over') out = cover();
       else if (state.phase === 'over') {
-        if (ui.overDone === state.logCount || window.Fx.calm()) out = gameOver();
+        if (ui.overDone === state.logCount || window.Fx.calm()) out = board() + gameOver(); /* o estandarte fica sobre a mesa */
         else { out = board(); ui.overNow = true; }
       }
       else if (ui.mullAfter && state.phase === 'play' && state.round <= 1) out = board() + mulligan();
