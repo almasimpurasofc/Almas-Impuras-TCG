@@ -8173,7 +8173,7 @@ window.ARTES=["alfred", "amalia", "amalia_up", "amanda", "arthon", "ava", "baldr
     hide: store.get('hide', true),
     bot: null, botTries: {}, botLevel: window.Bot.levelKey(store.get('botlevel', 'incomum')),
     tab: invited ? 'jogar' : 'inicio', mode: invited ? 'online' : null, deckSel: null, covers: store.get('covers', {}), coverFor: false,
-    hero: store.get('hero', 'random'), heroRoll: Math.floor(Math.random() * 6), heroPick: false, contaOpen: false, ctEmail: '', ctPass: '',
+    hero: store.get('hero', 'random'), heroRoll: Math.floor(Math.random() * 1e6), heroPick: false, contaOpen: false, ctEmail: '', ctPass: '',
     net: null, roomName: '', roomPass: '', rooms: null, roomsBusy: false, passes: {}, joinCode: invited, notice: '', copied: false,
     /* no aplicativo (Android/Windows) o som toca sem precisar de um toque: não há "Toque para entrar" */
     splash: !(window.APP && window.APP.nativo) && !(window.Fx.muted() && window.Fx.musicOff()), presets: null,
@@ -8735,6 +8735,11 @@ window.ARTES=["alfred", "amalia", "amalia_up", "amanda", "arthon", "ava", "baldr
     ['timur_up', 'Tempestade de Panko', 'timur_up', '#fff0b0', 'center 35%', 'Soldados eternos sob o trovão.', 'center 8%'],
     ['sold_panko', 'Batalhão de Panko', 'sold_panko', '#9fc27a', 'center 40%', 'A linha de escudos não recua.', 'center 40%'],
     ['marko', 'Avatar de Garia', 'marko', '#ff6a3d', 'center 30%', 'A força bruta de Garia.', 'center 35%'],
+    ['marko_up', 'Correntes Partidas', 'marko_up', '#ff9d6b', 'center 12%', 'Hoje, pela primeira vez, existo por mim mesmo.', 'center 12%'],
+    ['rudiguer', 'Lar de Fordoho', 'rudiguer', '#cfe6ff', '65% 30%', 'Sua maior riqueza em uma única vida.', '65% 25%'],
+    ['rudiguer_up', 'Inverno do Tempo', 'rudiguer_up', '#e8f4ff', '55% 35%', 'Já não temo a morte.', '55% 30%'],
+    ['cleiton', 'Campos de Garia', 'cleiton', '#ff7a2a', 'center 35%', 'Não preciso de mil feitiços.', 'center 30%'],
+    ['cleiton_up', 'Fúria do Magma', 'cleiton_up', '#ffb347', 'center 40%', 'Mestre, finalmente compreendi.', 'center 20%'],
     ['transfiguracao', 'Chamas Divinas', 'transfiguracao', '#ff8a2a', 'center 45%', 'O fogo que transfigura.', 'center 45%'],
     ['corrente', 'Desfiladeiro', 'corrente', '#ffd27a', 'center 55%', 'A corrente nunca solta.', 'center 55%'],
     ['machado', 'Floresta de Fordoho', 'machado', '#9be07a', 'center 60%', 'O machado à espera do colosso.', 'center 60%'],
@@ -8938,6 +8943,7 @@ window.ARTES=["alfred", "amalia", "amalia_up", "amanda", "arthon", "ava", "baldr
       ['Campeões novos', ['Rüdiguer Beenfrost (Fordoho): Fúria; antes do ataque se resolver, pode trocar de posição com outro aliado. Sobe ao atingir 9 de mana. No nível 2 tem Temporal e pode emprestá-lo a um aliado a cada rodada. Magia de campeão: Remanejo Temporal, que traz de volta os aliados abatidos na rodada e dá a ficha de ataque.', 'Cleiton (Garia): Ataque Rápido; cria um Disparo de Magma (2 de dano num inimigo) no início de cada rodada. Sobe depois de 3 disparos e passa a criá-los com custo 0.']],
       ['Magias novas', ['Lanças de Terra (Garia): até 3 lanças de 1 de dano, podendo repetir o alvo.', 'Fissura no Ar (Fordoho): causa a um inimigo dano igual ao ataque de um aliado.']],
       ['Animações e sons', ['Subida de nível do Rüdiguer: um relógio rúnico gira para trás e a carta volta no tempo. Subida do Cleiton: uma explosão de fogo.', 'Disparo de Magma sai do Cleiton e explode no alvo; cada Lança de Terra voa até o inimigo escolhido; a Fissura no Ar é uma lâmina de vento que sai do aliado e corta o inimigo.', 'Quando o Temporal cura uma unidade, a carta volta no tempo, com som de relógio.', 'Fúria: as chamas sobem da base da carta, com brasas.', 'Cartas fugazes na mão brilham em violeta e soltam partículas, lembrando que somem no fim da rodada.']],
+      ['Tapetes de duelo', ['Tapetes novos: Correntes Partidas (Marko nível 2), Lar de Fordoho e Inverno do Tempo (Rüdiguer), Campos de Garia e Fúria do Magma (Cleiton).', 'Rüdiguer e Cleiton (níveis 1 e 2) também podem ser escolhidos como campeão da tela inicial, e o Aleatório agora sorteia entre todos os campeões.']],
       ['Ajustes', ['Transfiguração Divina agora custa 6 e coloca um Marko no baralho.', 'O ataque e os bloqueios montados continuam no lugar depois de lançar uma magia, e quem o Marko desafia já aparece na frente dele ao confirmar o ataque.']]
     ]],
     ['Alpha 0.1.6', [
