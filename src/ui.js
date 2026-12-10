@@ -796,7 +796,7 @@
   /* notas de atualização (a mais nova primeiro); o ponto dourado some depois de lidas */
   const NOTAS = [
     ['Alpha 0.1.7', [
-      ['Previsão do combate', ['Como no LoR: com um ataque ou um bloqueio montado, cada Alma mostra quanto vai perder (selo vermelho) ou ganhar (verde).', 'Toque no olho na borda do painel da esquerda, sobre a linha central, para ver o resultado do combate na mesa: quem cai fica com uma caveira, e ataque e vida mostram como ficam depois do combate.']],
+      ['Previsão do combate', ['Como no LoR: com um ataque ou um bloqueio montado, cada Alma mostra quanto vai perder (selo vermelho) ou ganhar (verde).', 'Segure o olho na borda do painel da esquerda, sobre a linha central, para ver o resultado do combate na mesa (ao soltar, ele fecha): quem cai aparece rachado, com fragmentos flutuando, e ataque e vida mostram como ficam depois do combate.']],
       ['Celular', ['A carta ampliada durante a partida ficou bem maior no celular.', 'A tela tremendo quando sua Alma é atingida não pesa mais: antes a mesa inteira era redesenhada.']],
       ['Correções', ['Pular uma animação (como a cura da poção) não faz mais as cartas da mão parecerem compradas de novo.', 'Carta que tem fala ao ser abatida em combate termina a frase antes de se despedaçar.']],
       ['Campeões novos', ['Rüdiguer Beenfrost (Fordoho): Fúria; antes do ataque se resolver, pode trocar de posição com outro aliado. Sobe ao atingir 9 de mana. No nível 2 tem Temporal e pode emprestá-lo a um aliado a cada rodada. Magia de campeão: Remanejo Temporal, que traz de volta os aliados abatidos na rodada e dá a ficha de ataque.', 'Cleiton (Garia): Ataque Rápido; cria um Disparo de Magma (2 de dano num inimigo) no início de cada rodada. Sobe depois de 3 disparos e passa a criá-los com custo 0.']],
@@ -1098,6 +1098,15 @@
     return `<span class="lvl ${f >= 1 ? 'pronto' : ''}" style="--p:${f}" title="Subir de nível: ${Math.min(lp[0], lp[1])}/${lp[1]}"><i class="v">${LVL_SVG}</i><i class="c">${LVL_SVG}</i><b>${Math.min(lp[0], lp[1])}/${lp[1]}</b></span>`;
   }
   const EYE_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 5C6.5 5 2.6 9.2 1.2 12c1.4 2.8 5.3 7 10.8 7s9.4-4.2 10.8-7C21.4 9.2 17.5 5 12 5zm0 11.5a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9zm0-2.3a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4z"/></svg>';
+  // o olho da previsão: gravado em ouro, com a íris de rubi (medalhão na borda do painel)
+  const OLHO_ORNADO = '<svg viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="olho-ouro" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1c4"/><stop offset=".5" stop-color="#d9a94e"/><stop offset="1" stop-color="#7a5220"/></linearGradient><radialGradient id="olho-iris" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#ff8a7a"/><stop offset=".45" stop-color="#b0182c"/><stop offset="1" stop-color="#3a040c"/></radialGradient></defs>' +
+    // aberto (previsão ligada): cílios em raio, amêndoa de ouro, íris de rubi
+    '<g class="aberto"><g fill="url(#olho-ouro)" stroke="#1a0408" stroke-width=".6"><path d="M20 5.5 21.4 10.2 20 11.4 18.6 10.2z"/><path d="M11.2 8.4 14 12.6 13.1 14 11.4 13.3z"/><path d="M28.8 8.4 28.6 13.3 26.9 14 26 12.6z"/><path d="M4.8 13.4 9 15.8 8.8 17.3 7 17.2z"/><path d="M35.2 13.4 33 17.2 31.2 17.3 31 15.8z"/>' +
+    '<path d="M2 21Q20 4 38 21 20 38 2 21zM6.4 21Q20 33.4 33.6 21 20 8.6 6.4 21z"/></g>' +
+    '<circle cx="20" cy="21" r="6.6" fill="url(#olho-iris)" stroke="url(#olho-ouro)" stroke-width="1.1"/><path d="M20 16.2Q22 21 20 25.8 18 21 20 16.2z" fill="#14020a"/><circle cx="17.8" cy="18.8" r="1.3" fill="#fff" opacity=".85"/></g>' +
+    // fechado: pálpebra de ouro em arco, cílios para baixo
+    '<g class="fechado" fill="url(#olho-ouro)" stroke="#1a0408" stroke-width=".6"><path d="M2 18.5Q20 33 38 18.5 20 27.6 2 18.5z"/><path d="M11 25.6 9.6 30.4 8.2 30 9.2 25.2z"/><path d="M20 27.8 21 32.6 20 33.6 19 32.6z"/><path d="M29 25.6 30.8 25.2 31.8 30 30.4 30.4z"/><path d="M4.6 22.4 2.4 26 1.6 25 3.2 21.4z"/><path d="M35.4 22.4 36.8 21.4 38.4 25 37.6 26z"/></g>' +
+    '<path d="M20 34.6 21.2 37 20 38.8 18.8 37z" fill="url(#olho-ouro)" stroke="#1a0408" stroke-width=".5"/></svg>';
   const EQ_SVG = {
     espada: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.5 2 21 3.5 12.6 12l1.6 1.6-1.4 1.4-1.3-1.3-3 3 .9 2.5-1.4 1.4-1.9-2.5L3.9 20l-1-1 1.9-2.1-2.5-1.9 1.4-1.4 2.5.9 3-3L7.9 10.2 9.3 8.8l1.6 1.6z"/></svg>',
     escudo: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2 20 5v6c0 5-3.4 9.3-8 11-4.6-1.7-8-6-8-11V5zm0 2.2L6 6.4V11c0 3.9 2.5 7.3 6 8.8z"/></svg>',
@@ -1109,7 +1118,7 @@
   /* mira com corrente: obrigado a bloquear */
   EQ_SVG.obrigado = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zm0 2.4a7.6 7.6 0 1 0 0 15.2 7.6 7.6 0 0 0 0-15.2zM11 1h2v5h-2zM11 18h2v5h-2zM1 11h5v2H1zM18 11h5v2h-5z"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>';
   const auraOf = u => keywordsOf(u).filter(k => k !== 'furia' || u.fury);
-  /* atributos da unidade; com o olho da previsão ligado, os de depois do combate (e a caveira de quem cai) */
+  /* atributos da unidade; com o olho da previsão ligado, os de depois do combate (e a carta rachada de quem cai) */
   function prevStats(u, p, h, pc, hc) {
     const v = ui.prevOn && previsao(), f = v && v.units.get(u.uid);
     if (!f) return `<div class="stat p ${pc}">${p}</div><div class="stat h ${hc}">${Math.max(0, h)}</div>`;
@@ -1117,7 +1126,11 @@
     const cp = f.p > p ? 'up' : f.p < p ? 'down' : pc, ch = f.h < h ? 'down' : f.h > h ? 'up' : hc;
     return `<div class="stat p ${cp} ${f.p !== p ? 'previsto' : ''}">${f.p}</div><div class="stat h ${ch} ${f.h !== h ? 'previsto' : ''}">${Math.max(0, f.h)}</div>`;
   }
-  const CAVEIRA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2C6.9 2 3 5.7 3 10.5c0 2.8 1.3 5 3.5 6.4V20a1 1 0 0 0 1 1h1.5v-2h2v2h2v-2h2v2h1.5a1 1 0 0 0 1-1v-3.1c2.2-1.4 3.5-3.6 3.5-6.4C21 5.7 17.1 2 12 2zM8.5 14a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5zm7 0a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5zM12 15.2l-1.3 2h2.6z"/></svg>';
+  // carta que cai no combate: rachada, com fragmentos soltando-se e flutuando (só transform/opacity)
+  const RACHADA = '<svg class="racha-carta" viewBox="0 0 100 140" preserveAspectRatio="none" aria-hidden="true">' +
+    ['M58 0 52 18 61 31 49 47 55 60 44 76', 'M44 76 30 84 24 102 12 110', 'M44 76 58 88 63 106 56 124 60 140', 'M49 47 70 42 84 52 100 49', 'M52 18 36 14 22 24 0 20', 'M55 60 74 70 88 66', 'M30 84 14 80 0 88', 'M63 106 80 112 100 108']
+      .map(d => '<path class="r1" d="' + d + '"/><path class="r2" d="' + d + '"/>').join('') + '</svg>';
+  const CAVEIRA = '<span class="prev-cacos" aria-hidden="true">' + '<i></i>'.repeat(7) + '</span>' + RACHADA;
   function unitHTML(u, opts) {
     const d = C[u.id], p = E.power(u), h = E.health(u);
     const pc = p > d.power ? 'up' : p < d.power ? 'down' : '';
@@ -1275,7 +1288,7 @@
   }
   /* selo sobre a Alma (−3 vermelho, +2 verde) e o olho que mostra o resultado na mesa */
   const prevAlma = p => { const v = previsao(), d = v && v.alma[p]; return d ? `<em class="prev-alma ${d < 0 ? 'perde' : 'ganha'}" aria-label="Previsão: ${d < 0 ? 'perde' : 'ganha'} ${Math.abs(d)}">${d > 0 ? '+' : '−'}${Math.abs(d)}</em>` : ''; };
-  const prevOlho = () => previsao() ? btn('prevolho', EYE_SVG, `class="olho-prev ${ui.prevOn ? 'on' : ''}" aria-pressed="${ui.prevOn ? 'true' : 'false'}" aria-label="Ver o resultado previsto do combate" title="Ver o resultado previsto do combate"`) : '';
+  const prevOlho = () => previsao() ? btn('prevolho', OLHO_ORNADO, `class="olho-prev ${ui.prevOn ? 'on' : ''}" aria-pressed="${ui.prevOn ? 'true' : 'false'}" aria-label="Ver o resultado previsto do combate" title="Ver o resultado previsto do combate"`) : '';
 
   function bench(p) {
     if (ui.knownUnits) for (const k of [...ui.knownUnits]) if (/L$/.test(k) && !(state.combat || stagedNow().length || foePreview().attackers.length)) ui.knownUnits.delete(k);
@@ -2000,7 +2013,7 @@
       ${sim('<i class="orbe-demo luz"></i>', 'Sua Alma', 'Esfera de luz no lado esquerdo, logo abaixo da linha central. O número é a vida que resta; ela racha conforme cai.')}
       ${sim('<i class="orbe-demo trevas"></i>', 'Alma do oponente', 'Esfera de trevas, logo acima da linha central.')}
       ${sim('<em class="prev-alma perde demo">−3</em>', 'Previsão do combate', 'Com um ataque ou um bloqueio montado, o selo vermelho mostra quanto cada Alma vai perder (verde: quanto vai ganhar).')}
-      ${sim(`<i class="olho-prev demo">${EYE_SVG}</i>`, 'Ver o resultado', 'Toque no olho na borda do painel, sobre a linha central: a mesa mostra como fica o combate. Quem cai ganha uma caveira; ataque e vida mudados ficam marcados. Toque de novo para voltar.')}
+      ${sim(`<i class="olho-prev demo">${OLHO_ORNADO}</i>`, 'Ver o resultado', 'Segure o olho na borda do painel, sobre a linha central: enquanto ele está aberto, a mesa mostra como fica o combate. Quem cai aparece rachado, com fragmentos se soltando; ataque e vida mudados ficam marcados. Ao soltar, o olho fecha e a mesa volta.')}
       ${sim(gems(3, 5, 'azul'), 'Mana', 'Losangos azuis, à direita. Paga cartas; recarrega a cada rodada.')}
       ${sim(gems(2, 3, 'roxa'), 'Reserva de magia', 'Losangos roxos: até 3 de mana guardada, só para magias.')}
       ${sim(`<span class="tok">${window.Fx.tokenIcon('both')}</span>`, 'Ficha de ataque', 'Quem tem pode atacar nesta rodada. Muda de lado a cada rodada.')}
@@ -2757,7 +2770,7 @@
     },
     all: () => { ui.attackers = state.players[ui.viewer].board.filter(u => !u.lock && !u.stun && E.power(u) > 0).map(u => u.uid); },
     ok: () => send({ type: 'ok' }),
-    prevolho: () => { ui.prevOn = !ui.prevOn; },
+    prevolho: () => { if (olhoPonteiro) olhoPonteiro = false; else ui.prevOn = !ui.prevOn; }, /* teclado: alterna; ponteiro: segurar (abaixo) */
     foefan: () => { ui.foeOpen = !ui.foeOpen; },
     retract: () => send({ type: 'retract' }),
     answer: d => send({ type: 'answer', choice: d.c }),
@@ -3069,6 +3082,21 @@
      depois do toque e a carta ficava erguida tapando a mesa (html.rato liga o :hover no CSS) */
   const rato = ev => document.documentElement.classList.toggle('rato', ev.pointerType === 'mouse');
   for (const type of ['pointerdown', 'pointermove']) document.addEventListener(type, rato, { passive: true, capture: true });
+
+  /* olho da previsão: o resultado aparece só enquanto o olho é segurado; ao soltar, o olho fecha */
+  let olhoPonteiro = false;
+  app.addEventListener('pointerdown', ev => {
+    if (!ev.target.closest || !ev.target.closest('.olho-prev') || ev.button > 0) return;
+    ev.preventDefault();
+    olhoPonteiro = true; ui.prevOn = true; render();
+    const fecha = () => {
+      window.removeEventListener('pointerup', fecha, true); window.removeEventListener('pointercancel', fecha, true);
+      if (ui.prevOn) { ui.prevOn = false; render(); }
+      setTimeout(() => { olhoPonteiro = false; }, 400);
+    };
+    window.addEventListener('pointerup', fecha, true); window.addEventListener('pointercancel', fecha, true);
+  }, true);
+  app.addEventListener('contextmenu', ev => { if (ev.target.closest && ev.target.closest('.olho-prev')) ev.preventDefault(); }, true);
 
   /* segurar o dedo (ou o botão do mouse) numa unidade em campo amplia a carta, mesmo quando o toque escolhe atacantes ou bloqueios */
   let segura = null;
