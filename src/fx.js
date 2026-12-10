@@ -963,9 +963,10 @@
   let tremendo = 0;
   const shake = el => {
     const tela = el.id === 'app' || !!el.querySelector?.('.mesa');
-    if (tela) { tremendo++; document.documentElement.classList.add('tremendo'); }
+    /* na mesa a página já não rola (body.jogo) e #app já tem camada própria: tremer não recalcula nem repinta nada */
+    if (tela && !document.body.classList.contains('jogo')) { tremendo++; document.documentElement.classList.add('tremendo'); }
     const a = el.animate([0, -6, 5, -4, 3, 0].map(x => ({ transform: 'translateX(' + x + 'px)' })), { duration: 380 });
-    if (tela) { const fim = () => { if (--tremendo <= 0) { tremendo = 0; document.documentElement.classList.remove('tremendo'); } }; a.onfinish = fim; a.oncancel = fim; }
+    if (tela && !document.body.classList.contains('jogo')) { const fim = () => { if (--tremendo <= 0) { tremendo = 0; document.documentElement.classList.remove('tremendo'); } }; a.onfinish = fim; a.oncancel = fim; }
     return a;
   };
 
@@ -1980,7 +1981,8 @@
       const drawn = old && fresh.length <= 2 && state.players[viewer].deck.length < old.decks[viewer];
       /* quantas vieram do baralho; o resto foi criado do nada */
       const fromDeck = old ? Math.max(0, old.decks[viewer] - state.players[viewer].deck.length) : fresh.length;
-      if (state.phase !== 'mulligan') fresh.forEach((c, i) => {
+      /* sem memória da mesa (pulou a animação, recarregou a partida) a mão só aparece: nada de "comprar" tudo de novo */
+      if (state.phase !== 'mulligan' && old) fresh.forEach((c, i) => {
         const el = app.querySelector('.hcard [data-uid="' + c.uid + '"]');
         if (el && old && i >= fromDeck) { conjure(app, c.uid, c.id, el, (i - fromDeck) * 260); return; }
         if (el && deck) drawCard(app, c.uid, c.id, deck, el.getBoundingClientRect(), (old && state.round > old.round && drawn ? 1450 : 0) + i * (drawn ? 1500 : 160), i > 0, drawn);

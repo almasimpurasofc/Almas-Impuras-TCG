@@ -2414,6 +2414,10 @@ body.com-tapete .mesa .bench{background:rgba(10,4,8,.3);border-radius:12px;box-s
 
 /* a tela tremendo (Alma atingida) não pode criar barras de rolagem */
 html.tremendo,html.tremendo body{overflow:hidden!important}
+/* na mesa: a página nunca rola e #app (do tamanho da tela) fica numa camada própria, para o tremor da Alma
+   só mover a camada (antes ligava/desligava overflow no html e repintava a mesa inteira duas vezes) */
+html:has(>body.jogo),body.jogo{overflow:hidden}
+body.jogo #app{will-change:transform}
 
 /* Marko: correntes que enrolam a carta e quebram (subida de nível) */
 .mk-chains{position:absolute;inset:0;width:100%;height:100%;overflow:visible;z-index:4;opacity:0;will-change:clip-path}
@@ -2584,13 +2588,44 @@ body.leve .unit .a-furia>i::after,body.leve .unit .a-furia::after{animation:none
 @keyframes luz-pulsa-f{50%{opacity:.55}}
 body.leve .hcard .fugaz-fx b{display:none}
 @media (prefers-reduced-motion:reduce){.hcard .fugaz-fx b,.hcard .fugaz-fx::before{animation:none}}
+
+/* carta ampliada na partida, no celular deitado: maior, como no LoR (~80% da altura); as dicas longas saem */
+@media (orientation:landscape) and (max-height:560px){
+  body.jogo .zoomtela .carrossel{--cw:min(calc(var(--bh,100vh) * .72 * .714),320px)}
+  body.jogo .zoomtela .pilhalegenda{margin:0;font-size:12px}
+  body.jogo .overlay.zoomtela .box>img.bigcard{width:min(calc(var(--bh,100vh) * .8 * .714),320px)}
+  body.jogo .zoomtela .fechar-dica,body.jogo .zoomtela .dica-zoom{display:none}
+  body.jogo .zoomtela .box>p,body.jogo .zoomtela .legend{margin:2px 0 0;font-size:13px}
+}
+
+/* previsão do combate (como no LoR): selo na Alma, olho na borda do painel e o resultado na mesa */
+.mesa .alma{position:relative}
+.prev-alma{position:absolute;left:-3px;top:6%;z-index:4;min-width:2.1em;padding:.15em .35em;font:700 max(12px,calc(var(--uh,80px) * .17)) var(--display);font-style:normal;line-height:1;text-align:center;color:#fff;
+  clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);pointer-events:none;animation:prev-surge .3s ease-out}
+.prev-alma.perde{background:linear-gradient(#d4313a,#7a0d16);text-shadow:0 1px 2px #000}
+.prev-alma.ganha{background:linear-gradient(#3fae5a,#14592a);text-shadow:0 1px 2px #000}
+.hud.mine .prev-alma{top:auto;bottom:30%}
+@keyframes prev-surge{from{transform:scale(.4);opacity:0}}
+.mesa>.hud.mine{overflow:visible}
+.olho-prev{--o:max(30px,calc(var(--uh,80px) * .36));position:absolute;right:0;top:0;margin:calc(var(--o) / -2) calc(var(--o) / -2) 0 0;z-index:7;width:var(--o);height:var(--o);padding:0;border-radius:50%;display:grid;place-items:center;
+  color:#bfe1ff;background:radial-gradient(circle at 40% 35%,#3c6fb8,#14284f 70%);border:2px solid #c99a4c;box-shadow:0 2px 8px #000a;cursor:pointer}
+.olho-prev svg{width:62%;height:62%}
+.olho-prev.on{color:#fff;background:radial-gradient(circle at 40% 35%,#6fb0ff,#1f4f9a 70%);box-shadow:0 0 0 3px #6fb0ff55,0 2px 8px #000a}
+.mesa .hud.mine{position:relative}
+.hud .alma b.previsto.perde{color:#ff8a8a}.hud .alma b.previsto.ganha{color:#8fe3a0}
+.unit .stat.previsto{box-shadow:inset 0 0 0 1.5px #ffd76a}
+.unit .prev-morre{position:absolute;inset:0;z-index:4;display:grid;place-items:center;background:#000a;color:#e8dcc8;pointer-events:none}
+.unit .prev-morre svg{width:min(34%,46px);height:auto;filter:drop-shadow(0 2px 3px #000)}
+
+.simbolos .prev-alma.demo{position:static;display:inline-block;font-size:16px;animation:none}
+.simbolos .olho-prev.demo{position:static;margin:0;--o:34px}
 </style>
 </head>
 <body>
 <div id="app"></div>
 <script>
-const BUILD='96d61399';
-const VERSAO={"numero": "0.1.7", "fase": "Alpha", "nome": "Alpha 0.1.7"};
+const BUILD='4c310195';
+const VERSAO={"numero": "0.1.8", "fase": "Alpha", "nome": "Alpha 0.1.8"};
 </script>
 <script>
 const IMG_FULL={"alfred": "cartas/alfred.jpg?df81fd", "amalia": "cartas/amalia.jpg?3ee613", "amalia_up": "cartas/amalia_up.jpg?bd58c3", "amanda": "cartas/amanda.jpg?5abbc3", "arthon": "cartas/arthon.jpg?f760a3", "ava": "cartas/ava.jpg?4f1952", "baldric": "cartas/baldric.jpg?cc5258", "baldric_up": "cartas/baldric_up.jpg?d74220", "barbaros_deserto": "cartas/barbaros_deserto.jpg?240f7d", "carlos": "cartas/carlos.jpg?aa3798", "cleiton": "cartas/cleiton.jpg?feb8f5", "cleiton_up": "cartas/cleiton_up.jpg?5f29f6", "comprar_equip": "cartas/comprar_equip.jpg?fdcabf", "corrente": "cartas/corrente.jpg?2da521", "criar_mun": "cartas/criar_mun.jpg?6282c7", "escudo": "cartas/escudo.jpg?d297c0", "escudo_roch": "cartas/escudo_roch.jpg?fc25d2", "espada": "cartas/espada.jpg?d58e53", "espada_escudo": "cartas/espada_escudo.jpg?4a7ab1", "espadas": "cartas/espadas.jpg?284fd1", "faelin": "cartas/faelin.jpg?9a63bf", "filipe": "cartas/filipe.jpg?4cd126", "fissura": "cartas/fissura.jpg?7385f8", "frederick": "cartas/frederick.jpg?c27908", "fusao": "cartas/fusao.jpg?1fb30e", "gorrion": "cartas/gorrion.jpg?165594", "helena": "cartas/helena.jpg?c3a25b", "isabel": "cartas/isabel.jpg?7f6faf", "lancas": "cartas/lancas.jpg?eaa9a3", "lobo": "cartas/lobo.jpg?63dbf2", "luxan": "cartas/luxan.jpg?cc8f1d", "machado": "cartas/machado.jpg?b28ac5", "magma": "cartas/magma.jpg?3d1fe9", "magma_campeao": "cartas/magma_campeao.jpg?f79a6f", "marko": "cartas/marko.jpg?013c87", "marko_tf": "cartas/marko_tf.jpg?9082b2", "marko_up": "cartas/marko_up.jpg?523bd0", "marko_up_tf": "cartas/marko_up_tf.jpg?7c13fe", "mun_fogo": "cartas/mun_fogo.jpg?d70b8d", "mun_incap": "cartas/mun_incap.jpg?b06c6c", "mun_veneno": "cartas/mun_veneno.jpg?2c129f", "pocao": "cartas/pocao.jpg?27ff81", "pocao_mana": "cartas/pocao_mana.jpg?957d24", "remanejo": "cartas/remanejo.jpg?e9ac79", "resiliencia": "cartas/resiliencia.jpg?01dc0c", "ritmo": "cartas/ritmo.jpg?96dab0", "rudiguer": "cartas/rudiguer.jpg?7d6b09", "rudiguer_up": "cartas/rudiguer_up.jpg?8d0bde", "sold_crimson": "cartas/sold_crimson.jpg?4c666a", "sold_panko": "cartas/sold_panko.jpg?37947c", "sold_valandur": "cartas/sold_valandur.jpg?b7cdfa", "timur": "cartas/timur.jpg?ba7495", "timur_up": "cartas/timur_up.jpg?c5d7a3", "transfiguracao": "cartas/transfiguracao.jpg?c24655", "troca": "cartas/troca.jpg?32c61f", "victor": "cartas/victor.jpg?a54dd4"};
@@ -6347,9 +6382,10 @@ window.ARTES=["alfred", "amalia", "amalia_up", "amanda", "arthon", "ava", "baldr
   let tremendo = 0;
   const shake = el => {
     const tela = el.id === 'app' || !!el.querySelector?.('.mesa');
-    if (tela) { tremendo++; document.documentElement.classList.add('tremendo'); }
+    /* na mesa a página já não rola (body.jogo) e #app já tem camada própria: tremer não recalcula nem repinta nada */
+    if (tela && !document.body.classList.contains('jogo')) { tremendo++; document.documentElement.classList.add('tremendo'); }
     const a = el.animate([0, -6, 5, -4, 3, 0].map(x => ({ transform: 'translateX(' + x + 'px)' })), { duration: 380 });
-    if (tela) { const fim = () => { if (--tremendo <= 0) { tremendo = 0; document.documentElement.classList.remove('tremendo'); } }; a.onfinish = fim; a.oncancel = fim; }
+    if (tela && !document.body.classList.contains('jogo')) { const fim = () => { if (--tremendo <= 0) { tremendo = 0; document.documentElement.classList.remove('tremendo'); } }; a.onfinish = fim; a.oncancel = fim; }
     return a;
   };
 
@@ -7364,7 +7400,8 @@ window.ARTES=["alfred", "amalia", "amalia_up", "amanda", "arthon", "ava", "baldr
       const drawn = old && fresh.length <= 2 && state.players[viewer].deck.length < old.decks[viewer];
       /* quantas vieram do baralho; o resto foi criado do nada */
       const fromDeck = old ? Math.max(0, old.decks[viewer] - state.players[viewer].deck.length) : fresh.length;
-      if (state.phase !== 'mulligan') fresh.forEach((c, i) => {
+      /* sem memória da mesa (pulou a animação, recarregou a partida) a mão só aparece: nada de "comprar" tudo de novo */
+      if (state.phase !== 'mulligan' && old) fresh.forEach((c, i) => {
         const el = app.querySelector('.hcard [data-uid="' + c.uid + '"]');
         if (el && old && i >= fromDeck) { conjure(app, c.uid, c.id, el, (i - fromDeck) * 260); return; }
         if (el && deck) drawCard(app, c.uid, c.id, deck, el.getBoundingClientRect(), (old && state.round > old.round && drawn ? 1450 : 0) + i * (drawn ? 1500 : 160), i > 0, drawn);
@@ -8939,6 +8976,11 @@ window.ARTES=["alfred", "amalia", "amalia_up", "amanda", "arthon", "ava", "baldr
 
   /* notas de atualização (a mais nova primeiro); o ponto dourado some depois de lidas */
   const NOTAS = [
+    ['Alpha 0.1.8', [
+      ['Previsão do combate', ['Como no LoR: com um ataque ou um bloqueio montado, cada Alma mostra quanto vai perder (selo vermelho) ou ganhar (verde).', 'Toque no olho na borda do painel da esquerda, sobre a linha central, para ver o resultado do combate na mesa: quem cai fica com uma caveira, e ataque e vida mostram como ficam depois do combate.']],
+      ['Celular', ['A carta ampliada durante a partida ficou bem maior no celular.', 'A tela tremendo quando sua Alma é atingida não pesa mais: antes a mesa inteira era redesenhada.']],
+      ['Correções', ['Pular uma animação (como a cura da poção) não faz mais as cartas da mão parecerem compradas de novo.', 'Carta que tem fala ao ser abatida em combate termina a frase antes de se despedaçar.']]
+    ]],
     ['Alpha 0.1.7', [
       ['Campeões novos', ['Rüdiguer Beenfrost (Fordoho): Fúria; antes do ataque se resolver, pode trocar de posição com outro aliado. Sobe ao atingir 9 de mana. No nível 2 tem Temporal e pode emprestá-lo a um aliado a cada rodada. Magia de campeão: Remanejo Temporal, que traz de volta os aliados abatidos na rodada e dá a ficha de ataque.', 'Cleiton (Garia): Ataque Rápido; cria um Disparo de Magma (2 de dano num inimigo) no início de cada rodada. Sobe depois de 3 disparos e passa a criá-los com custo 0.']],
       ['Magias novas', ['Lanças de Terra (Garia): até 3 lanças de 1 de dano, podendo repetir o alvo.', 'Fissura no Ar (Fordoho): causa a um inimigo dano igual ao ataque de um aliado.']],
@@ -9250,6 +9292,15 @@ window.ARTES=["alfred", "amalia", "amalia_up", "amanda", "arthon", "ava", "baldr
   /* mira com corrente: obrigado a bloquear */
   EQ_SVG.obrigado = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zm0 2.4a7.6 7.6 0 1 0 0 15.2 7.6 7.6 0 0 0 0-15.2zM11 1h2v5h-2zM11 18h2v5h-2zM1 11h5v2H1zM18 11h5v2h-5z"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>';
   const auraOf = u => keywordsOf(u).filter(k => k !== 'furia' || u.fury);
+  /* atributos da unidade; com o olho da previsão ligado, os de depois do combate (e a caveira de quem cai) */
+  function prevStats(u, p, h, pc, hc) {
+    const v = ui.prevOn && previsao(), f = v && v.units.get(u.uid);
+    if (!f) return `<div class="stat p ${pc}">${p}</div><div class="stat h ${hc}">${Math.max(0, h)}</div>`;
+    if (f.dead) return `<span class="prev-morre" aria-label="Cai no combate">${CAVEIRA}</span><div class="stat p ${pc}">${p}</div><div class="stat h down">0</div>`;
+    const cp = f.p > p ? 'up' : f.p < p ? 'down' : pc, ch = f.h < h ? 'down' : f.h > h ? 'up' : hc;
+    return `<div class="stat p ${cp} ${f.p !== p ? 'previsto' : ''}">${f.p}</div><div class="stat h ${ch} ${f.h !== h ? 'previsto' : ''}">${Math.max(0, f.h)}</div>`;
+  }
+  const CAVEIRA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2C6.9 2 3 5.7 3 10.5c0 2.8 1.3 5 3.5 6.4V20a1 1 0 0 0 1 1h1.5v-2h2v2h2v-2h2v2h1.5a1 1 0 0 0 1-1v-3.1c2.2-1.4 3.5-3.6 3.5-6.4C21 5.7 17.1 2 12 2zM8.5 14a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5zm7 0a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5zM12 15.2l-1.3 2h2.6z"/></svg>';
   function unitHTML(u, opts) {
     const d = C[u.id], p = E.power(u), h = E.health(u);
     const pc = p > d.power ? 'up' : p < d.power ? 'down' : '';
@@ -9269,7 +9320,7 @@ window.ARTES=["alfred", "amalia", "amalia_up", "amanda", "arthon", "ava", "baldr
     ui.knownUnits.add(u.uid + (opts.lane ? 'L' : ''));
     return `<div class="unit ${fresh ? 'novo' : ''} ${elClass(u.id)} ${opts.cls || ''} ${u.stun ? 'paralisado' : ''} ${kws.map(k => 'kw-' + k).join(' ')}" data-kws="${kws.join(' ')}" data-act="unit" data-uid="${u.uid}" tabindex="0" role="button" aria-label="${esc(d.short)}, ataque ${p}, vida ${h}${kws.map(k => ', ' + KEYWORDS[k][0]).join('')}">
       <img src="${IMG_ART[skinOf(u)]}" alt="">${auraOf(u).map(k => `<span class="aura a-${k}" aria-hidden="true"><i></i></span>`).join('')}${u.stun ? BOLTS : ''}<div class="kws">${kws.map(k => keywordIcon(k, u)).join('')}</div><div class="tag">${tags.join('')}</div>${/(^|\s)alvo(\s|$)/.test(opts.cls || '') ? '<span class="mira" aria-hidden="true"></span>' : ''}${opts.hits ? `<span class="mira-n" aria-hidden="true">${opts.hits}</span>` : ''}${eqs.length ? `<span class="eqs">${eqs.join('')}</span>` : ''}
-      ${lvlBadge(u)}<div class="stat p ${pc}">${p}</div><div class="stat h ${hc}">${Math.max(0, h)}</div></div>`;
+      ${lvlBadge(u)}${prevStats(u, p, h, pc, hc)}</div>`;
   }
 
   /* escolha pedida por um efeito (Timur, Carlos, Filipe): feita tocando no campo */
@@ -9322,9 +9373,10 @@ window.ARTES=["alfred", "amalia", "amalia_up", "amanda", "arthon", "ava", "baldr
     const pick = asking() || ui.targeting;
     const targetAlma = pick && pick.targets.includes(mine ? 'alma' : 'foe_alma');
     const cracks = Math.min(6, Math.ceil((E.RULES.alma - Math.max(0, pl.alma)) / 3.4));
-    const orb = `<i class="orb" aria-hidden="true">${CRACKS.replace('data-n="0"', 'data-n="' + cracks + '"')}</i><span><small>Alma</small> <b>${pl.alma}</b></span>`;
+    const pv = ui.prevOn && previsao(), almaN = pv && pv.alma[p] ? `<b class="previsto ${pv.alma[p] < 0 ? 'perde' : 'ganha'}">${pv.almaFim[p]}</b>` : `<b>${pl.alma}</b>`;
+    const orb = `<i class="orb" aria-hidden="true">${CRACKS.replace('data-n="0"', 'data-n="' + cracks + '"')}</i><span><small>Alma</small> ${almaN}</span>${prevAlma(p)}`;
     const alma = targetAlma ? btn('almatarget', orb, `class="alma ${side} target ${askChoice() === (mine ? 'alma' : 'foe_alma') ? 'escolhido' : ''}" data-who="${mine ? 'me' : 'foe'}"`) : `<span class="alma ${side}">${orb}</span>`;
-    return `<div class="hud ${mine ? 'mine' : ''}">${alma}
+    return `<div class="hud ${mine ? 'mine' : ''}">${alma}${mine ? prevOlho() : ''}
       <div class="hinfo"><span class="who">${esc(pl.name)}</span></div>
       <span class="deckpile" aria-label="Baralho: ${pl.deck.length} cartas"><span class="back" style="background-image:url(${IMG_BACK})"></span>${pl.deck.length > 1 ? `<i class="sob s1" style="background-image:url(${IMG_BACK})"></i>` : ''}${pl.deck.length > 6 ? `<i class="sob s2" style="background-image:url(${IMG_BACK})"></i>` : ''}${pl.deck.length > 14 ? `<i class="sob s3" style="background-image:url(${IMG_BACK})"></i>` : ''}<b>${pl.deck.length}</b></span></div>`;
   }
@@ -9353,6 +9405,60 @@ window.ARTES=["alfred", "amalia", "amalia_up", "amanda", "arthon", "ava", "baldr
     for (const [k, v] of Object.entries(ui.desafios || {})) if (staged.includes(+k) && desafiador(+k) && podeDesafiar(v, +k) && !Object.values(out).includes(v)) out[k] = v;
     return out;
   }
+
+  /* Previsão do combate (como no LoR). O motor é determinístico: copia a partida, aplica o ataque ou os
+     bloqueios montados na tela e passa a vez dos dois até o combate acabar. Sem bloqueio montado, o
+     defensor bloqueia só o obrigatório. Devolve a variação de cada Alma e como fica cada unidade
+     (null se não há o que prever ou se algo pedir uma escolha que a tela não sabe). Só visual. */
+  let prevCache = { key: '', val: null };
+  function previsao() {
+    if (!state || state.phase !== 'play' || ui.playing || ui.replayV || ui.screen !== 'game' || ui.intro) return null;
+    if (ui.net && ui.net.espectador) return null;
+    const me = ui.viewer, c = state.combat, acts = [];
+    if (!c) {
+      const units = stagedNow();
+      if (!units.length || state.stack.length || E.whoActs(state) !== me) return null;
+      const des = desafiosNow(), challenges = {};
+      for (const uid of units) if (desafiador(uid)) challenges[uid] = des[uid] || 0;
+      acts.push(Object.keys(challenges).length ? { type: 'attack', player: me, units, challenges } : { type: 'attack', player: me, units });
+    } else if (c.step === 'block' && c.attacker !== me && E.whoActs(state) === me) acts.push({ type: 'block', player: me, blocks: blocksNow() });
+    const key = JSON.stringify([state.seq, state.logCount, state.stack.length, me, acts]);
+    if (prevCache.key === key) return prevCache.val;
+    let val = null;
+    try {
+      const s = typeof structuredClone === 'function' ? structuredClone(state) : JSON.parse(JSON.stringify(state));
+      s.sim = true;
+      let ok = acts.every(a => E.apply(s, a).ok);
+      for (let i = 0; ok && i < 60 && s.combat && s.phase === 'play'; i++) {
+        const who = E.whoActs(s), pr = s.prompt;
+        let a;
+        if (pr) {
+          /* escolhas no meio do combate: a mais neutra (não usar, primeira opção) */
+          const choice = pr.type === 'ava' || pr.type === 'municao' ? E.MUNITIONS[0] : pr.type === 'equip' ? pr.options[0]
+            : pr.type === 'target' ? (pr.optional ? 'skip' : pr.targets[0]) : 'no';
+          a = { type: 'answer', player: who, choice };
+        } else if (E.context(s) === 'block') a = { type: 'block', player: who, blocks: E.forcedBlocks(s) };
+        else a = { type: 'ok', player: who };
+        ok = E.apply(s, a).ok;
+      }
+      if (ok && !s.combat) {
+        const units = new Map();
+        state.players.forEach((pl, i) => pl.board.forEach(u => {
+          const v = s.players[i].board.find(x => x.uid === u.uid);
+          units.set(u.uid, v ? { p: E.power(v), h: E.health(v), dead: false } : { dead: true });
+        }));
+        const alma = s.players.map((pl, i) => pl.alma - state.players[i].alma);
+        const muda = alma.some(Boolean) || [...units].some(([uid, v]) => { const u = E.findUnit(state, uid); return v.dead || v.p !== E.power(u) || v.h !== E.health(u); });
+        if (muda) val = { alma, almaFim: s.players.map(pl => pl.alma), units };
+      }
+    } catch (e) { val = null; /* previsão é só ajuda: nunca atrapalha a partida */ }
+    prevCache = { key, val };
+    if (!val) ui.prevOn = false;
+    return val;
+  }
+  /* selo sobre a Alma (−3 vermelho, +2 verde) e o olho que mostra o resultado na mesa */
+  const prevAlma = p => { const v = previsao(), d = v && v.alma[p]; return d ? `<em class="prev-alma ${d < 0 ? 'perde' : 'ganha'}" aria-label="Previsão: ${d < 0 ? 'perde' : 'ganha'} ${Math.abs(d)}">${d > 0 ? '+' : '−'}${Math.abs(d)}</em>` : ''; };
+  const prevOlho = () => previsao() ? btn('prevolho', EYE_SVG, `class="olho-prev ${ui.prevOn ? 'on' : ''}" aria-pressed="${ui.prevOn ? 'true' : 'false'}" aria-label="Ver o resultado previsto do combate" title="Ver o resultado previsto do combate"`) : '';
 
   function bench(p) {
     if (ui.knownUnits) for (const k of [...ui.knownUnits]) if (/L$/.test(k) && !(state.combat || stagedNow().length || foePreview().attackers.length)) ui.knownUnits.delete(k);
@@ -10076,6 +10182,8 @@ window.ARTES=["alfred", "amalia", "amalia_up", "amanda", "arthon", "ava", "baldr
     else if (tab === 'mesa') body = `<div class="simbolos">
       ${sim('<i class="orbe-demo luz"></i>', 'Sua Alma', 'Esfera de luz no lado esquerdo, logo abaixo da linha central. O número é a vida que resta; ela racha conforme cai.')}
       ${sim('<i class="orbe-demo trevas"></i>', 'Alma do oponente', 'Esfera de trevas, logo acima da linha central.')}
+      ${sim('<em class="prev-alma perde demo">−3</em>', 'Previsão do combate', 'Com um ataque ou um bloqueio montado, o selo vermelho mostra quanto cada Alma vai perder (verde: quanto vai ganhar).')}
+      ${sim(`<i class="olho-prev demo">${EYE_SVG}</i>`, 'Ver o resultado', 'Toque no olho na borda do painel, sobre a linha central: a mesa mostra como fica o combate. Quem cai ganha uma caveira; ataque e vida mudados ficam marcados. Toque de novo para voltar.')}
       ${sim(gems(3, 5, 'azul'), 'Mana', 'Losangos azuis, à direita. Paga cartas; recarrega a cada rodada.')}
       ${sim(gems(2, 3, 'roxa'), 'Reserva de magia', 'Losangos roxos: até 3 de mana guardada, só para magias.')}
       ${sim(`<span class="tok">${window.Fx.tokenIcon('both')}</span>`, 'Ficha de ataque', 'Quem tem pode atacar nesta rodada. Muda de lado a cada rodada.')}
@@ -10164,8 +10272,9 @@ window.ARTES=["alfred", "amalia", "amalia_up", "amanda", "arthon", "ava", "baldr
       ui.blocks = {};
       try {
         app.innerHTML = board();
-        window.Fx.table(app, state, viewer);
+        /* a fala de despedida é registrada antes: assim a carta abatida espera a frase acabar para se despedaçar */
         window.Talk.watch(state);
+        window.Fx.table(app, state, viewer);
         for (const uid of hidden) { const el = app.querySelector(`.unit[data-uid="${uid}"]`); if (el) el.style.visibility = 'hidden'; }
       } finally { state = real; ui.viewer = mine; }
     };
@@ -10831,6 +10940,7 @@ window.ARTES=["alfred", "amalia", "amalia_up", "amanda", "arthon", "ava", "baldr
     },
     all: () => { ui.attackers = state.players[ui.viewer].board.filter(u => !u.lock && !u.stun && E.power(u) > 0).map(u => u.uid); },
     ok: () => send({ type: 'ok' }),
+    prevolho: () => { ui.prevOn = !ui.prevOn; },
     foefan: () => { ui.foeOpen = !ui.foeOpen; },
     retract: () => send({ type: 'retract' }),
     answer: d => send({ type: 'answer', choice: d.c }),
