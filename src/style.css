@@ -586,6 +586,9 @@ button.alma.target{box-shadow:0 0 0 3px var(--gold),0 0 14px var(--gold)}
 .fx-flask{position:absolute;width:36px;height:48px;filter:drop-shadow(0 0 8px #ffb347)}
 .fx-earth{position:absolute;transform-origin:50% 100%;filter:drop-shadow(0 4px 6px #000a)}
 .fx-earth svg{width:100%;height:100%}
+.fx-cruz{position:absolute;filter:drop-shadow(0 0 8px #ffe99b) drop-shadow(0 0 18px #f0b94a99)}
+.fx-cruz svg{width:100%;height:100%;display:block}
+.fx-coluna{position:absolute;transform-origin:50% 100%;background:linear-gradient(90deg,transparent,#fff6d055 22%,#fffbe8cc 50%,#fff6d055 78%,transparent),linear-gradient(180deg,transparent,#ffe99b33 30%,#fff3c0aa);mix-blend-mode:screen;border-radius:0 0 40% 40%/0 0 8% 8%}
 .fx-plus{position:absolute;width:32px;text-align:center;font:700 34px/1 var(--body,sans-serif);color:#b8ffc8;text-shadow:0 0 10px #3ccf7a}
 .fx-beam{position:absolute;background:linear-gradient(90deg,transparent,#ffe99b88 30%,#fff 50%,#ffe99b88 70%,transparent);filter:blur(1px);mix-blend-mode:screen}
 .fx-gear{position:absolute;width:48px;height:48px;filter:drop-shadow(0 0 8px #ffe99b)}

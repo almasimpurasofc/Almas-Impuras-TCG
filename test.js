@@ -23,7 +23,7 @@ const alive = (s, u) => !!E.findUnit(s, u.uid);
 
 test('baralho padrão válido e sem cartas criadas', () => {
   assert(E.checkDeck(E.DEFAULT_DECK).ok);
-  assert.strictEqual(E.deckable().length, 35);
+  assert.strictEqual(E.deckable().length, 37);
   assert(!E.checkDeck(Object.assign({}, E.DEFAULT_DECK, { criar_mun: 1 })).ok);
 });
 test('ava custa 2', () => assert.strictEqual(E.CARDS.ava.cost, 2));
@@ -855,6 +855,25 @@ test('Marcus paralisa um inimigo ao ser invocado, até o fim da rodada', () => {
   act(s, { type: 'answer', player: 0, choice: x.uid }); assert(x.stun);
   endRound(s); assert(!x.stun);
   assert(E.CARDS.sold_fordoho.keywords.includes('ataque_rapido'));
+});
+test('Dante cura 2 de uma unidade ou de uma Alma', () => {
+  const s = game(), x = unit(s, 0, 'gorrion'); x.damage = 2; s.players[0].alma = 15;
+  const c = card(s, 0, 'dante'); s.priority = 0;
+  act(s, { type: 'play', player: 0, card: c.uid }); settle(s);
+  assert.strictEqual(s.prompt && s.prompt.kind, 'dante'); assert(s.prompt.targets.includes('alma') && s.prompt.targets.includes('foe_alma'));
+  act(s, { type: 'answer', player: 0, choice: x.uid }); assert.strictEqual(x.damage, 0);
+  const t = game(); t.players[0].alma = 15; const d = card(t, 0, 'dante'); t.priority = 0;
+  act(t, { type: 'play', player: 0, card: d.uid }); settle(t);
+  act(t, { type: 'answer', player: 0, choice: 'alma' }); assert.strictEqual(t.players[0].alma, 17);
+});
+test('Templários compram duas cartas e descartam uma', () => {
+  const s = game(), c = card(s, 0, 'templarios'), keep = card(s, 0, 'ritmo'), n = s.players[0].deck.length; s.priority = 0;
+  act(s, { type: 'play', player: 0, card: c.uid }); settle(s);
+  assert.strictEqual(s.prompt && s.prompt.type, 'descarte');
+  assert.strictEqual(s.players[0].hand.length, 3); assert.strictEqual(s.players[0].deck.length, n - 2);
+  act(s, { type: 'answer', player: 0, choice: String(keep.uid) });
+  assert.strictEqual(s.players[0].hand.length, 2); assert(!s.players[0].hand.some(x => x.uid === keep.uid));
+  assert.strictEqual(E.CARDS.cleiton.cost, 3);
 });
 test('Transfiguração Divina custa 6 e coloca um Marko no baralho', () => {
   const s = game(); unit(s, 0, 'marko');

@@ -182,6 +182,16 @@
       const pr = s.prompt;
       if (pr.type === 'ava' || pr.type === 'municao') return { type: 'answer', choice: 'mun_fogo' };
       if (pr.type === 'equip') return { type: 'answer', choice: pr.options.find(id => !me.hand.some(c => c.id === id) && !me.board.some(u => isTimur(u) && u.equip.includes(id))) || pr.options[0] };
+      /* Templários: descarta a carta de menor valor (fugaz primeiro) */
+      if (pr.type === 'descarte') {
+        const c = best(me.hand.filter(c => pr.options.includes(String(c.uid))), c => -cardValue(c) + (C[c.id].fleeting ? 3 : 0));
+        return { type: 'answer', choice: c ? String(c.uid) : pr.options[0] };
+      }
+      /* Dante: cura o aliado mais ferido (que valha a pena); senão, a própria Alma */
+      if (pr.type === 'target' && pr.kind === 'dante') {
+        const hurt = best(pr.targets.map(uid => E.findUnit(s, uid)).filter(u => u && u.owner === p && u.damage > 0), u => Math.min(2, u.damage) * 2 + unitValue(u) * 0.2);
+        return { type: 'answer', choice: hurt ? hurt.uid : 'alma' };
+      }
       if (pr.type === 'target' && pr.kind === 'faelin') {
         const kill = best(pr.targets.map(uid => E.findUnit(s, uid)).filter(u => u && u.owner !== p && E.health(u) + u.barrier <= 1 && !E.hasKw(u, 'escudo_feitico')), unitValue);
         return { type: 'answer', choice: kill ? kill.uid : 'foe_alma' };
@@ -420,6 +430,7 @@
   function saneAnswer(s, p, pr, choice) {
     if (choice === 'skip') return true;
     if (pr.kind === 'faelin') { if (choice === 'alma') return false; const u = E.findUnit(s, choice); return !u || u.owner !== p; }
+    if (pr.kind === 'dante') { if (choice === 'foe_alma') return false; const u = E.findUnit(s, choice); return !u || (u.owner === p && u.damage > 0); }
     const u = E.findUnit(s, choice);
     if (!u) return true;
     if (pr.kind === 'barrier') return u.owner === p;
@@ -434,7 +445,7 @@
     if (s.prompt) {
       const pr = s.prompt;
       if (pr.type === 'ava' || pr.type === 'municao') return E.MUNITIONS.map(choice => ({ type: 'answer', choice }));
-      if (pr.type === 'equip') return pr.options.map(choice => ({ type: 'answer', choice }));
+      if (pr.type === 'equip' || pr.type === 'descarte') return pr.options.map(choice => ({ type: 'answer', choice }));
       if (pr.type === 'target') {
         const ok = pr.targets.filter(choice => saneAnswer(s, p, pr, choice));
         return (ok.length ? ok : pr.targets).map(choice => ({ type: 'answer', choice })).concat(pr.optional ? [{ type: 'answer', choice: 'skip' }] : []);
@@ -473,8 +484,9 @@
         out.push(Object.assign({ type: 'play', card: card.uid }, target !== undefined ? { target } : {}, replace !== undefined ? { replace } : {}));
       }
     }
-    if (E.canAttack(s, p)) {
-      const pool = me.board.filter(x => E.power(x) > 0 && !x.lock && !x.stun);
+    const pool0 = me.board.filter(x => E.power(x) > 0 && !x.lock && !x.stun);
+    if (E.canAttack(s, p) && pool0.length) {
+      const pool = pool0;
       const n = pool.length, masks = [];
       for (let m = 1; m < (1 << n); m++) masks.push(m);
       masks.sort((a, b) => bits(b) - bits(a));

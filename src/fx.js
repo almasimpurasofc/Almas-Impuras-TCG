@@ -1786,6 +1786,49 @@
     await pause(260);
   }
 
+  /* Dante, Templário de Lúmen: a cruz de Lúmen se ergue sobre ele, um raio de luz vai até o alvo,
+     uma coluna de luz desce sobre o alvo com a cruz gravada, faíscas sobem e o "+2" flutua */
+  const CRUZ_LUMEN = '<svg viewBox="0 0 60 90" aria-hidden="true"><defs><linearGradient id="cl-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffbe8"/><stop offset=".55" stop-color="#ffd76a"/><stop offset="1" stop-color="#c9902a"/></linearGradient></defs>'
+    + '<path d="M26 2h8v16h14v-5h6v16h-6v-5H34v12h20v-5h6v16h-6v-5H34v42h-8V44H6v5H0V33h6v5h20V26H12v5H6V15h6v5h14z" fill="url(#cl-g)" stroke="#fff6d0" stroke-width="1.2"/>'
+    + '<path d="M30 6v80" stroke="#c0392b" stroke-width="2.2" opacity=".55"/></svg>';
+  async function heal(app, f, mine, after) {
+    await settled();
+    const srcEl = f.src != null && app.querySelector('.unit[data-uid="' + f.src + '"]');
+    const tgtEl = f.tgt === 'alma' ? app.querySelector(mine ? '.hud.mine .alma' : '.hud:not(.mine) .alma') : app.querySelector('.unit[data-uid="' + f.tgt + '"]');
+    if (!tgtEl) { after(); return; }
+    const tr = tgtEl.getBoundingClientRect(), e = center(tr);
+    if (srcEl) {
+      const sr = srcEl.getBoundingClientRect(), s0 = center(sr);
+      play('rise');
+      tint({ left: sr.left, top: sr.top, width: sr.width, height: sr.height }, 'radial-gradient(circle,#fff3c0aa,transparent 70%)', 900);
+      const cruz = make('fx-cruz', CRUZ_LUMEN), w = Math.max(34, sr.width * .6);
+      put(cruz, { left: s0.x - w / 2, top: sr.top - w * 1.1, width: w, height: w * 1.5 }, 1300);
+      cruz.animate([{ transform: 'translateY(30%) scale(.3)', opacity: 0 }, { transform: 'translateY(0) scale(1.1)', opacity: 1, offset: .35 }, { transform: 'scale(1)', opacity: 1, offset: .7 }, { transform: 'translateY(-20%) scale(.8)', opacity: 0 }], { duration: 1200, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'both' });
+      puff({ x: s0.x, y: sr.top + sr.height * .3 }, SPARK.luz, 10, sr.width * .6, 'up', 6);
+      await pause(650);
+      if (f.src !== f.tgt) await comet({ x: s0.x, y: sr.top }, e, SPARK.luz, 520, 22, 70);
+    }
+    /* coluna de luz descendo sobre o alvo */
+    play('heal');
+    const colW = Math.max(40, tr.width * 1.1);
+    const col = make('fx-coluna');
+    put(col, { left: e.x - colW / 2, top: 0, width: colW, height: tr.bottom + 6 }, 1400);
+    col.animate([{ transform: 'scaleX(.1)', opacity: 0 }, { transform: 'scaleX(1)', opacity: 1, offset: .25 }, { transform: 'scaleX(.9)', opacity: .85, offset: .65 }, { transform: 'scaleX(.2)', opacity: 0 }], { duration: 1300, easing: 'ease-out', fill: 'both' });
+    const g = make('fx-cruz grande', CRUZ_LUMEN), gw = Math.max(30, tr.width * .55);
+    put(g, { left: e.x - gw / 2, top: e.y - gw * .8, width: gw, height: gw * 1.5 }, 1300);
+    g.animate([{ transform: 'scale(1.8)', opacity: 0 }, { transform: 'scale(1)', opacity: .95, offset: .3 }, { transform: 'scale(1)', opacity: .8, offset: .65 }, { transform: 'scale(.9) translateY(-12%)', opacity: 0 }], { duration: 1250, easing: 'ease-out', fill: 'both' });
+    tint({ left: tr.left, top: tr.top, width: tr.width, height: tr.height }, 'radial-gradient(circle,#8cf0a0aa,#ffe99b44 50%,transparent 75%)', 1000);
+    await pause(380);
+    after();
+    puff({ x: e.x, y: tr.bottom - 6 }, SPARK.cura, 16, tr.width * .8, 'up', 7);
+    puff({ x: e.x, y: tr.bottom - 6 }, SPARK.luz, 8, tr.width * .6, 'up', 5);
+    const plus = make('fx-plus', '+' + (f.amt || 2));
+    plus.style.cssText = 'left:' + (e.x - 30) + 'px;top:' + (e.y - 24) + 'px;width:60px';
+    put(plus, null, 1300);
+    plus.animate([{ transform: 'translateY(10px) scale(.4)', opacity: 0 }, { transform: 'translateY(-14px) scale(1.2)', opacity: 1, offset: .35 }, { transform: 'translateY(-50px) scale(1)', opacity: 0 }], { duration: 1200, fill: 'both' });
+    await pause(900);
+  }
+
   /* fim da partida: a Alma de quem perdeu se parte (sem som) e o estandarte desce sobre a mesa */
   async function victory(app, text, loser, viewer, mood) {
     const hud = app.querySelectorAll('.hud')[loser === viewer ? 1 : 0], orb = hud && hud.querySelector('.orb');
@@ -2201,5 +2244,5 @@
   /* alguns navegadores deixam tocar sem toque (site já visitado, atalho na tela inicial) */
   startMusic();
 
-  root.Fx = { dropAt, pousa, sound: (n, d) => play(n, d), setVolume, volume, dealIn, dealOut, chains, corner, clock, seek, pauseMusic, toggleRepeat, tokenIcon, playlist: () => LIST_().map(x => x.name), trackIndex: () => GI[track], pickTrack, onTrack: fn => { onTrack = fn; }, update, reset, table, strike, effect, showLevel, victory, endHTML: (mood, title, body, anim) => endHTML(mood, title, body, anim).replace('<b class="titulo"></b>', '<b class="titulo">' + title + '</b>'), cast, howl, arrow, fuse, temporal, fugaz, calm, pull, shuffle: shuffleScene, dice: diceScene, burn: burnMana, toggle, music, error: () => play('error'), muted: () => muted, musicOff: () => noMusic, hasMusic: () => !!MUSIC };
+  root.Fx = { dropAt, pousa, sound: (n, d) => play(n, d), setVolume, volume, dealIn, dealOut, chains, corner, clock, seek, pauseMusic, toggleRepeat, tokenIcon, playlist: () => LIST_().map(x => x.name), trackIndex: () => GI[track], pickTrack, onTrack: fn => { onTrack = fn; }, update, reset, table, strike, effect, showLevel, victory, endHTML: (mood, title, body, anim) => endHTML(mood, title, body, anim).replace('<b class="titulo"></b>', '<b class="titulo">' + title + '</b>'), cast, howl, arrow, heal, fuse, temporal, fugaz, calm, pull, shuffle: shuffleScene, dice: diceScene, burn: burnMana, toggle, music, error: () => play('error'), muted: () => muted, musicOff: () => noMusic, hasMusic: () => !!MUSIC };
 })(typeof window !== 'undefined' ? window : globalThis);

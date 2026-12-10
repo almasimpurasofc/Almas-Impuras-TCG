@@ -594,6 +594,7 @@
     ['marko_up', 'Correntes Partidas', 'marko_up', '#ff9d6b', 'center 12%', 'Hoje, pela primeira vez, existo por mim mesmo.', 'center 12%'],
     ['rudiguer', 'Lar de Fordoho', 'rudiguer', '#cfe6ff', '65% 0%', 'Sua maior riqueza em uma única vida.', '65% 4%'],
     ['rudiguer_up', 'Inverno do Tempo', 'rudiguer_up', '#e8f4ff', '55% 4%', 'Já não temo a morte.', '55% 8%'],
+    ['templarios', 'Marcha de Lúmen', 'templarios', '#f3ead6', 'center 40%', 'A luz que nos guiam é bem mais forte do que os olhos que nos cercam.', 'center 38%'],
     ['cleiton', 'Campos de Garia', 'cleiton', '#ff7a2a', 'center 10%', 'Não preciso de mil feitiços.', 'center 12%'],
     ['cleiton_up', 'Fúria do Magma', 'cleiton_up', '#ffb347', 'center 62%', 'Mestre, finalmente compreendi.', 'center 58%'],
     ['transfiguracao', 'Chamas Divinas', 'transfiguracao', '#ff8a2a', 'center 45%', 'O fogo que transfigura.', 'center 45%'],
@@ -795,12 +796,17 @@
 
   /* notas de atualização (a mais nova primeiro); o ponto dourado some depois de lidas */
   const NOTAS = [
+    ['Alpha 0.1.8', [
+      ['Cartas novas', ['Escudo Pétreo (Garia, rápida, 3): um aliado recebe Esquiva 2 até o início da próxima rodada.', 'Marcus Willians (Fordoho, 4 de mana, 4/3): ao ser invocado, paralisa um inimigo até o fim da rodada.', 'Soldados de Fordoho (Fordoho, 2 de mana, 2/2): Ataque Rápido.', 'Dante, Templário de Lúmen (Garia, 2 de mana, 1/2, Fúria): ao ser invocado, cura 2 de uma Alma ou de uma unidade. Uma cruz de Lúmen se ergue sobre ele e uma coluna de luz desce sobre quem é curado.', 'Templários de Lúmen (Garia, 3 de mana, 2/3): ao ser invocado, compra duas cartas e depois descarta uma.']],
+      ['Esquiva (palavra-chave nova)', ['Ao atacar, a unidade não recebe dano de unidades com poder igual ou menor que o número da Esquiva: ela sai de lado e o golpe passa pelo vazio. Magias ainda a atingem.']],
+      ['Cleiton corrigido', ['Cleiton (níveis 1 e 2) agora custa 3 de mana, como na carta nova.', 'Disparo de Magma com o texto corrigido na carta.']],
+      ['Deck pronto', ['Deck do Rüdiguer e Cleiton (Fordoho e Garia): Disparos de Magma e Lanças tiram os bloqueadores, Marcus paralisa o que sobra, Escudo Pétreo e Ritmo Acelerado fazem o Cleiton atacar sem levar dano e duas vezes; Fissura no Ar aproveita o ataque alto do Rüdiguer.']],
+      ['Tapete e abertura', ['Tapete novo: Marcha de Lúmen (Templários de Lúmen).', 'As cartas novas aparecem na tela de verificar atualizações com a arte e a frase delas.']]
+    ]],
     ['Alpha 0.1.7', [
       ['Previsão do combate', ['Como no LoR: com um ataque ou um bloqueio montado, cada Alma mostra quanto vai perder (selo vermelho) ou ganhar (verde).', 'Segure o olho na borda do painel da esquerda, sobre a linha central, para ver o resultado do combate na mesa (ao soltar, ele fecha): quem cai aparece rachado, com fragmentos flutuando, e ataque e vida mostram como ficam depois do combate.']],
       ['Música', ['As músicas da tela inicial agora também estão na lista da batalha: escolha pelo tocador.']],
       ['Fim de partida', ['Vitória e derrota agora aparecem num estandarte sobre a própria mesa: coroa com a gema, haste com pontas de lança, pano de couro e chamas atrás (douradas na vitória; violeta, com a coroa rachando, na derrota).', 'O fim de partida ficou sem som: só a animação.']],
-      ['Cartas novas', ['Escudo Pétreo (Garia, rápida, 3): um aliado recebe Esquiva 2 até o início da próxima rodada.', 'Marcus Willians (Fordoho, 4 de mana, 4/3): ao ser invocado, paralisa um inimigo até o fim da rodada.', 'Soldados de Fordoho (Fordoho, 2 de mana, 2/2): Ataque Rápido.', 'Disparo de Magma com o texto corrigido na carta.']],
-      ['Esquiva (palavra-chave nova)', ['Ao atacar, a unidade não recebe dano de unidades com poder igual ou menor que o número da Esquiva: ela sai de lado e o golpe passa pelo vazio. Magias ainda a atingem.']],
       ['Carta fugaz', ['Carta fugaz que sobra na mão no fim da rodada agora brilha em violeta e se desfaz em fragmentos, em vez de sumir de repente.']],
       ['Celular', ['A carta ampliada durante a partida ficou bem maior no celular.', 'A tela tremendo quando sua Alma é atingida não pesa mais: antes a mesa inteira era redesenhada.']],
       ['Correções', ['O olho de exemplo nas Regras (Mesa e símbolos) não cobre mais a tela com um anel gigante.', 'Pular uma animação (como a cura da poção) não faz mais as cartas da mão parecerem compradas de novo.', 'Carta que tem fala ao ser abatida em combate termina a frase antes de se despedaçar.']],
@@ -1434,6 +1440,7 @@
         filipe: 'Filipe: toque no inimigo que vai sofrer 2 de dano.',
         amalia: 'Amalia: toque na criatura inimiga que ela vai atacar.',
         faelin: 'Faelin: toque numa unidade ou numa Alma para causar 1 de dano.',
+        dante: 'Dante: toque numa Alma ou numa unidade para curar 2.',
         desafio: 'Desafiador: toque no inimigo que será obrigado a bloqueá-lo.',
         rudiguer: 'Rüdiguer: antes dos golpes, toque no aliado que vai trocar de posição com ele (ou Não usar).',
         temporal: 'Rüdiguer: toque no aliado que recebe o Temporal até a próxima rodada (ou Não usar).'
@@ -1745,6 +1752,10 @@
       const ids = pr.type === 'ava' ? E.MUNITIONS.concat('pocao') : E.MUNITIONS;
       return { title: pr.type === 'ava' ? `Ava: o que ${who} quer criar?` : `${who}: escolha a Munição Alquímica`, cards: ids, pickCards: true, options: ids.map(id => [id, esc(C[id].short)]) };
     }
+    if (pr.type === 'descarte') {
+      const hand = state.players[pr.player].hand, cs = pr.options.map(u => hand.find(c => String(c.uid) === u)).filter(Boolean);
+      return { title: `Templários de Lúmen: escolha uma carta para descartar`, cards: cs.map(c => c.id), pickCards: true, options: cs.map(c => [String(c.uid), esc(C[c.id].short), c.id]) };
+    }
     if (pr.type === 'equip') { const names = { escudo: 'Escudo da Ignorância', espada: 'Espada da Honra' }; return { title: `${who}: qual equipamento?`, cards: pr.options, options: pr.options.map(id => [id, names[id]]) }; }
     const tn = esc(C[E.findUnit(state, pr.target).id].short);
     const [text, card, yes] = {
@@ -1762,7 +1773,7 @@
     return overlay(`<h2>${q.title}</h2>
       ${q.pickCards
     /* escolha entre cartas: toca na própria carta */
-    ? `<div class="choices">${q.options.map(([c, label]) => btn('answer', `${img(c, 'mini')}<span>${label}</span>`, `class="choice" data-c="${c}"`)).join('')}</div>`
+    ? `<div class="choices">${q.options.map(([c, label, id]) => btn('answer', `${img(id || c, 'mini')}<span>${label}</span>`, `class="choice" data-c="${c}"`)).join('')}</div>`
     : `<div class="row center">${q.cards.map(id => img(id, 'mini')).join('')}</div>${reaction ? `<p>${q.text}</p>` : ''}
       <div class="row center">${q.options.map(([c, label], n) => btn('answer', label, `${n === 0 || !reaction ? 'class="main"' : ''} data-c="${c}"`)).join('')}</div>`}
       ${q.pickCards ? '' : btn('peek', 'Ver o campo', 'class="peek"')}`, q.pickCards ? 'clear tela escolha' : 'tela', q.pickCards ? 'cartas' : '');
@@ -2058,6 +2069,7 @@
       <h3>Marko (Garia, ainda sem deck pronto)</h3>${lista(['Marko nível 1: no início de cada rodada, o adversário começa com 1 de mana a menos (só naquela rodada).', 'Sobe de nível depois de ver 3 magias conjuradas, suas ou do inimigo, enquanto está em campo. Poções não contam.', 'Marko nível 2: ao subir de nível (ou ao ser jogado já no nível 2), a reserva de mana do adversário é destruída e não volta mais pelo resto da partida, mesmo que Marko saia do campo. O -1 de mana do nível 1 deixa de valer.', 'Desafiador: ao atacar, escolhe um inimigo que é obrigado a bloqueá-lo (opcional).', 'Escudo de Feitiço: anula a primeira magia ou efeito do inimigo que o mire (incluindo a Faelin e a Corrente de Trovões) e some. Efeitos sem alvo não o quebram.', 'Com Marko em campo, as cópias na mão viram Transfiguração Divina (magia lenta): +2/+2, Atropelar, Barreira 2 e imune a magias de custo 3 ou menor (dos dois lados) até o fim da rodada; ele troca de arte enquanto dura. No fim da rodada volta ao normal sem cair por perder os +2 de vida (fica com pelo menos 1). A Transfiguração custa 6 e coloca um Marko no baralho.'])}
       <h3>Rüdiguer Beenfrost (Fordoho)</h3>${lista(['Trocar de posição: depois das magias do combate, logo antes dos golpes, o dono de cada Rüdiguer no combate (ou no banco, com um aliado no combate) pode trocá-lo com outro aliado. Se os dois estão no combate, trocam de faixa; se um está no banco, quem estava no banco entra no lugar do outro. Quem entra no bloqueio precisa poder bloquear aquele atacante, e unidade paralisada não entra. Quem passa a atacar entra em Fúria; quem sai do ataque perde a Fúria (sem cair por isso). Quem ataca decide primeiro.', 'Sobe de nível quando a sua mana máxima chega a 9 (o limite), estando em campo; se já estiver em 9, sobe assim que entra.', 'Nível 2: no início de cada rodada pode emprestar o Temporal a um aliado. No início da rodada seguinte, quem recebeu ainda recupera a vida (o Temporal vale naquele momento) e só então o devolve; o Rüdiguer fica sem recuperar a vida nessa rodada.', 'Remanejo Temporal (magia do Rüdiguer, lenta, 6): os aliados abatidos nesta rodada voltam ao campo novos, sem efeitos de entrada e sem equipamentos, até encher o campo. Depois você recebe a ficha de ataque (como a do Luxan, sem tirar a do oponente) e um Rüdiguer vai para o baralho.'])}
       <h3>Cleiton (Garia)</h3>${lista(['No início de cada rodada, cria um Disparo de Magma (lento, fugaz) na mão; no nível 2, com custo 0.', 'Disparo de Magma: 2 de dano numa criatura ou campeão inimigo. Só pode ser usado com o Cleiton em campo (nível 1 ou 2).', 'Sobe de nível depois de 3 Disparos de Magma lançados (contam os criados e a magia de campeão).', 'Com o Cleiton em campo, as cópias na mão viram o Disparo de Magma de campeão, que também coloca um Cleiton no baralho.'])}
+      <h3>Dante e Templários de Lúmen</h3>${lista(['Dante: ao ser invocado, escolhe uma Alma ou uma unidade (sua ou do oponente) e cura 2. A Alma não passa de 20; a unidade não passa da vida máxima. Um inimigo com Escudo de Feitiço anula a cura.', 'Templários de Lúmen: ao ser invocado, compra duas cartas (com a mão cheia, a carta comprada é descartada, como sempre) e depois você escolhe uma carta da mão para descartar.'])}
       <h3>Esquiva, Escudo Pétreo e Marcus</h3>${lista(['Esquiva N vale só enquanto a unidade ataca: o golpe de quem a bloqueia não causa dano se o poder dele for N ou menor (o poder no momento do golpe). Magias, efeitos e golpes de poder maior que N causam dano normal.', 'Escudo Pétreo: Esquiva 2 até o início da próxima rodada. Duas Esquivas não somam: vale a maior.', 'Marcus Willians: ao ser invocado, escolhe um inimigo (obrigatório, se houver) e o paralisa até o fim da rodada: ele não ataca nem bloqueia nesta rodada.'])}
       <h3>Magias novas</h3>${lista(['Lanças de Terra (rápida, 4): escolha até 3 inimigos, podendo repetir; cada lança causa 1 de dano, uma depois da outra. Um Escudo de Feitiço anula só a primeira lança que o atingir.', 'Fissura no Ar (rápida, 4): escolha um aliado e depois um inimigo; o inimigo sofre dano igual ao ataque do aliado no momento em que a magia resolve. O aliado não sofre nada.'])}`;
     const abas = RULE_TABS.map(([k, l]) => btn('ruletab', l, `class="aba ${tab === k ? 'on' : ''}" data-v="${k}" aria-current="${tab === k}"`)).join('');
@@ -2172,6 +2184,13 @@
             if (el && r && o && el.animate) el.animate([{ transform: `translate(${o.left - r.left}px, ${o.top - r.top}px)` }, { transform: 'none' }], { duration: 520, easing: 'cubic-bezier(.3,.7,.2,1)' });
           }
           await wait(620);
+          continue;
+        }
+        if (f.type === 'heal') {
+          show(f.before);
+          await wait(120);
+          if (!live()) break;
+          await window.Fx.heal(app, f, f.side === ui.viewer, () => show(f.after));
           continue;
         }
         if (f.type === 'arrow') {

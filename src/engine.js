@@ -64,13 +64,15 @@
     rudiguer_up:   { name: 'Rüdiguer Beenfrost, Guardião do Tempo', short: 'Rüdiguer II', type: 'campeao', cost: 6, power: 5, health: 5, keywords: ['furia', 'temporal'], elements: ['Ar'], region: 'Fordoho', created: true },
     remanejo:      { name: 'Remanejo Temporal', short: 'Remanejo', type: 'magia', cost: 6, speed: 'lento', elements: ['Ar'], region: 'Fordoho', created: true },
     fissura:       { name: 'Fissura no Ar', short: 'Fissura no Ar', type: 'magia', cost: 4, speed: 'rapido', target: 'fissura', elements: ['Ar'], region: 'Fordoho' },
-    cleiton:       { name: 'Cleiton', short: 'Cleiton', type: 'campeao', cost: 4, power: 3, health: 3, keywords: ['ataque_rapido'], elements: ['Fogo'], region: 'Garia' },
-    cleiton_up:    { name: 'Cleiton (nível 2)', short: 'Cleiton II', type: 'campeao', cost: 4, power: 4, health: 4, keywords: ['ataque_rapido', 'furia'], elements: ['Fogo'], region: 'Garia', created: true },
+    cleiton:       { name: 'Cleiton', short: 'Cleiton', type: 'campeao', cost: 3, power: 3, health: 3, keywords: ['ataque_rapido'], elements: ['Fogo'], region: 'Garia' },
+    cleiton_up:    { name: 'Cleiton (nível 2)', short: 'Cleiton II', type: 'campeao', cost: 3, power: 4, health: 4, keywords: ['ataque_rapido', 'furia'], elements: ['Fogo'], region: 'Garia', created: true },
     magma:         { name: 'Disparo de Magma', short: 'Disparo de Magma', type: 'magia', cost: 2, speed: 'lento', fleeting: true, target: 'enemy', elements: ['Fogo'], region: 'Garia', created: true },
     magma_campeao: { name: 'Disparo de Magma (magia de campeão)', short: 'Disparo de Magma', type: 'magia', cost: 2, speed: 'lento', target: 'enemy', elements: ['Fogo'], region: 'Garia', created: true },
     escudo_petreo: { name: 'Escudo Pétreo', short: 'Escudo Pétreo', type: 'magia', cost: 3, speed: 'rapido', target: 'ally', elements: ['Terra'], region: 'Garia' },
     marcus:        { name: 'Marcus Willians', short: 'Marcus', type: 'criatura', cost: 4, power: 4, health: 3, elements: ['Eletricidade'], region: 'Fordoho' },
     sold_fordoho:  { name: 'Soldados de Fordoho', short: 'Sold. Fordoho', type: 'criatura', cost: 2, power: 2, health: 2, keywords: ['ataque_rapido'], elements: ['Neutro'], region: 'Fordoho' },
+    dante:         { name: 'Dante, Templário de Lúmen', short: 'Dante', type: 'criatura', cost: 2, power: 1, health: 2, keywords: ['furia'], elements: ['Água'], region: 'Garia' },
+    templarios:    { name: 'Templários de Lúmen', short: 'Templários', type: 'criatura', cost: 3, power: 2, health: 3, elements: ['Neutro'], region: 'Garia' },
     lancas:        { name: 'Lanças de Terra', short: 'Lanças de Terra', type: 'magia', cost: 4, speed: 'rapido', target: 'lancas', elements: ['Terra'], region: 'Garia' }
   };
 
@@ -80,6 +82,7 @@
   const isCleiton = id => id === 'cleiton' || id === 'cleiton_up';
   const CLEITON_MAGMAS = 3;
   const ESQUIVA_PETREO = 2;
+  const DANTE_CURA = 2;
 
   const MUNITIONS = ['mun_fogo', 'mun_incap', 'mun_veneno'];
   const ELDRAC = ['baldric', 'baldric_up', 'isabel', 'fusao'];
@@ -101,9 +104,18 @@
     filipe: 2, ritmo: 3, victor: 2, corrente: 3, faelin: 2, machado: 2
   };
 
+  /* Rüdiguer e Cleiton: Disparos de Magma e Lanças limpam bloqueadores, Marcus paralisa o que sobra;
+     Escudo Pétreo dá Esquiva aos atacantes (Cleiton com Ataque Rápido e Fúria), Ritmo dá Ataque Duplo,
+     Fissura usa o ataque alto do Rüdiguer; Dante cura (e ganha com a Fúria), Templários cavam as peças. */
+  const RUDIGUER_DECK = {
+    cleiton: 3, rudiguer: 3, barbaros_deserto: 3, sold_fordoho: 3, dante: 1, templarios: 3,
+    marcus: 3, escudo_petreo: 2, lancas: 3, fissura: 3, ritmo: 3
+  };
+
   const PRESETS = [
     { id: 'baldric', name: 'Deck do Baldric e Amalia', style: 'Controle', cards: DEFAULT_DECK },
-    { id: 'timur', name: 'Deck do Timur', style: 'Equipamentos e ataque', cards: TIMUR_DECK }
+    { id: 'timur', name: 'Deck do Timur', style: 'Equipamentos e ataque', cards: TIMUR_DECK },
+    { id: 'rudiguer', name: 'Deck do Rüdiguer e Cleiton', style: 'Fúria e ataque', cards: RUDIGUER_DECK }
   ];
 
   const regionsOf = deck => REGIONS.filter(r => Object.entries(deck || {}).some(([id, n]) => n && CARDS[id] && CARDS[id].region === r));
@@ -514,6 +526,18 @@
         /* paralisa um inimigo até o fim da rodada */
         s.queue.unshift({ op: 'ask', kind: 'stun', source: uid });
         break;
+      case 'dante':
+        /* cura 2 de uma Alma ou de uma unidade (qualquer lado) */
+        s.queue.unshift({ op: 'ask', kind: 'dante', source: uid });
+        break;
+      case 'templarios': {
+        /* compra duas cartas e depois descarta uma */
+        let n = 0;
+        for (let i = 0; i < 2; i++) if (draw(s, p)) n++;
+        log(s, name(s, p) + ' compra ' + n + (n === 1 ? ' carta' : ' cartas') + ' com os Templários de Lúmen.');
+        if (s.players[p].hand.length) s.prompt = { type: 'descarte', player: p, options: s.players[p].hand.map(c => String(c.uid)) };
+        break;
+      }
       case 'amalia':
       case 'amalia_up':
         s.queue.unshift({ op: 'ask', kind: 'amalia', source: uid });
@@ -947,11 +971,13 @@
         : op.kind === 'amalia' ? foes.filter(x => !hidden(s, x))
         : op.kind === 'desafio' ? (s.combat && s.combat.step === 'block' ? foes.filter(x => !x.stun && !x.taunt && canBlock(s, x.uid, u.uid)) : [])
         : op.kind === 'faelin' ? foes.concat(own)
+        : op.kind === 'dante' ? own.concat(foes)
         : op.kind === 'temporal' ? own.filter(x => x.uid !== u.uid)
         : op.kind === 'rudiguer' ? own.filter(x => x.uid !== u.uid && canSwap(s, u, x))
         : foes;
       /* Faelin pode mirar as Almas também; a do oponente vem primeiro (é a escolha quando o tempo acaba) */
-      const targets = (op.kind === 'faelin' ? ['foe_alma'] : []).concat(list.map(x => x.uid), op.kind === 'faelin' ? ['alma'] : []);
+      const targets = op.kind === 'dante' ? ['alma'].concat(list.map(x => x.uid), ['foe_alma'])
+        : (op.kind === 'faelin' ? ['foe_alma'] : []).concat(list.map(x => x.uid), op.kind === 'faelin' ? ['alma'] : []);
       if (!targets.length) return;
       s.prompt = { type: 'target', kind: op.kind, player: u.owner, source: u.uid, targets, optional: ['barrier', 'desafio', 'taunt', 'temporal', 'rudiguer'].includes(op.kind) };
     },
@@ -1302,7 +1328,7 @@
     if (s.phase === 'over') return [];
     if (s.prompt) {
       const pr = s.prompt;
-      const choice = pr.type === 'ava' || pr.type === 'municao' ? MUNITIONS[0] : pr.type === 'equip' ? pr.options[0]
+      const choice = pr.type === 'ava' || pr.type === 'municao' ? MUNITIONS[0] : pr.type === 'equip' || pr.type === 'descarte' ? pr.options[0]
         : pr.type === 'target' ? (pr.optional ? 'skip' : pr.targets[0]) : 'no';
       return [{ type: 'answer', player: pr.player, choice }];
     }
@@ -1371,6 +1397,23 @@
         s.queue.unshift({ op: 'damage', hits: [{ src: src.uid, srcOwner: p, tgt: t.uid, amt: 1, kind: 'effect', stage: 0 }] }, { op: 'deaths' });
         return;
       }
+      if (pr.kind === 'dante') {
+        const src = findUnit(s, pr.source), before = snap(s);
+        if (a.choice === 'alma' || a.choice === 'foe_alma') {
+          const side = a.choice === 'alma' ? p : 1 - p;
+          healAlma(s, side, DANTE_CURA);
+          record(s, { type: 'heal', src: src ? src.uid : null, tgt: 'alma', side, amt: DANTE_CURA, before, after: snap(s) });
+          return;
+        }
+        const t = findUnit(s, a.choice);
+        if (!t || (t.owner !== p && spellShield(s, t, p))) return;
+        const cura = Math.min(DANTE_CURA, t.damage);
+        t.damage -= cura;
+        updateFury(t);
+        log(s, 'Dante cura ' + cura + ' de ' + def(t).short + '.');
+        record(s, { type: 'heal', src: src ? src.uid : null, tgt: t.uid, amt: DANTE_CURA, before, after: snap(s) });
+        return;
+      }
       const t = findUnit(s, a.choice), src = findUnit(s, pr.source);
       if (!t || !src) return;
       if (pr.kind === 'temporal') { src.lent = true; t.borrowed = true; log(s, def(src).short + ' concede Temporal a ' + def(t).short + ' até o início da próxima rodada.'); }
@@ -1403,6 +1446,14 @@
       return;
     }
     if (pr.type === 'equip') { buyEquip(s, p, a.choice); return; }
+    if (pr.type === 'descarte') {
+      const pl = s.players[p], i = pl.hand.findIndex(c => String(c.uid) === a.choice);
+      if (i < 0) return;
+      const [c] = pl.hand.splice(i, 1);
+      pl.graveyard.push(c.id);
+      log(s, name(s, p) + ' descarta ' + def(c).short + '.');
+      return;
+    }
     if (pr.type === 'escudo') {
       const t = findUnit(s, pr.target);
       if (a.choice === 'yes') {
@@ -1464,7 +1515,7 @@
     if (s.prompt) {
       if (a.type !== 'answer') return fail('Responda ao aviso primeiro.');
       const pr = s.prompt;
-      const valid = pr.type === 'ava' ? MUNITIONS.concat('pocao') : pr.type === 'municao' ? MUNITIONS : pr.type === 'equip' ? pr.options
+      const valid = pr.type === 'ava' ? MUNITIONS.concat('pocao') : pr.type === 'municao' ? MUNITIONS : pr.type === 'equip' || pr.type === 'descarte' ? pr.options
         : pr.type === 'target' ? pr.targets.concat(pr.optional ? ['skip'] : []) : ['yes', 'no'];
       if (!valid.includes(a.choice)) return fail('Resposta inválida.');
       s.replay = [];

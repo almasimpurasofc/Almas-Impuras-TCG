@@ -29,7 +29,7 @@
   const regionIcon = r => `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="${REGION_ICONS[r] || REGION_ICONS.Neutro}"/></svg>`;
   root.REGION_ICONS = REGION_ICONS;
 
-  /* cartas com a frase impressa (o texto em itálico da carta), copiada como está na carta.
+  /* cartas com a frase impressa (o texto em itálico da carta), copiada como está na carta (sem frase: ''). 
      A arte de fundo é docs/arte/<id>.jpg: a dos campeões vem de assets/arte; a das outras
      cartas, o assets.py recorta da própria carta (ele lê os ids desta lista). */
   const FALAS = [
@@ -71,6 +71,9 @@
     ['sold_valandur', 'Somos poucos... Mas somos Valandur!'],
     ['sold_fordoho', 'Levantem a cabeça, nós somos a maior potência do mundo!'],
     ['marcus', 'Abrirei caminho para vocês homens, mostrem a força de Fordoho!'],
+    ['dante', 'As convicções são inimigas mais perigosas da verdade do que as mentiras.'],
+    ['templarios', 'A luz que nos guiam é bem mais forte do que os olhos que nos cercam.'],
+    ['escudo_petreo', ''],
     ['transfiguracao', 'SEU DEUS CHEGOU!'],
     ['remanejo', 'Enquanto houver tempo, haverá outra chance. — Rüdiguer Beenfrost'],
     ['magma', 'Não preciso de uma segunda chance para acertar. — Cleiton'],
@@ -102,7 +105,7 @@
           <span class="ab-regiao">${regionIcon(c.region)}</span>
           <span class="ab-mana" title="Custo de mana"><svg viewBox="0 0 40 46" aria-hidden="true"><path d="M20 1 38 11.5v23L20 45 2 34.5v-23Z"/></svg><b>${c.cost}</b></span>
           <figcaption><small>${esc(c.region)} · ${TIPO[c.type] || 'Carta'}${up ? ' · Nível 2' : ''}</small><strong>${esc(n)}</strong>${titulo ? `<em>${esc(titulo)}</em>` : ''}</figcaption>
-          <blockquote><q>${esc(frase)}</q>${autor ? `<cite>— ${esc(autor)}</cite>` : ''}</blockquote>
+          ${frase ? `<blockquote><q>${esc(frase)}</q>${autor ? `<cite>— ${esc(autor)}</cite>` : ''}</blockquote>` : ''}
         </figure>
       </div>
       <div class="ab-rodape">
