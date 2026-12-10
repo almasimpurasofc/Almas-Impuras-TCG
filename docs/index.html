@@ -7714,6 +7714,28 @@ window.ARTES=["alfred", "amalia", "amalia_up", "amanda", "arthon", "ava", "baldr
   let lastError = null;
 
   /* a carta ampliada continua aberta quando a vez passa ou algo acontece (só fecha tocando fora ou saindo da mesa) */
+  /* ataque, desafios e bloqueios montados (só na tela) continuam depois de lançar uma magia, responder
+     ou desistir dela: só saem quando o ataque/bloqueio é confirmado, a rodada acaba ou a unidade sai do campo */
+  const palcoDe = () => ({ round: state && state.round, attackers: ui.attackers, desafios: ui.desafios, blocks: ui.blocks, pick: ui.pick });
+  function limpaDepois(action, antes) {
+    const fica = state && antes && state.phase === 'play' && state.round === antes.round && !['attack', 'block', 'mulligan'].includes(action && action.type);
+    clearSelection();
+    if (fica) poePalco(antes);
+  }
+  function poePalco(p) {
+    const meu = new Set(state.players[ui.viewer].board.map(u => u.uid)), dele = new Set(state.players[1 - ui.viewer].board.map(u => u.uid));
+    if (!state.combat) {
+      ui.attackers = (p.attackers || []).filter(uid => meu.has(uid));
+      ui.pick = (p.pick || []).filter(uid => meu.has(uid) && !ui.attackers.includes(uid));
+      ui.desafios = {};
+      for (const [k, v] of Object.entries(p.desafios || {})) if (ui.attackers.includes(+k) && dele.has(v)) ui.desafios[k] = v;
+    } else if (state.combat.attacker !== ui.viewer && !state.combat.lanes.some(l => l.b || l.blocked)) {
+      ui.blocks = {};
+      for (const [i, uid] of Object.entries(p.blocks || {})) { const l = state.combat.lanes[i]; if (l && meu.has(uid) && E.findUnit(state, l.a)) ui.blocks[i] = uid; }
+    }
+  }
+  /* desafiados (Marko) e obrigados a bloquear (Carlos): já ficam na frente do atacante antes de o bloqueio ser confirmado */
+  const forcadosVisiveis = () => state && state.combat && !state.combat.lanes.some(l => l.b || l.blocked) ? E.forcedBlocks(state) : {};
   function clearSelection() { ui.pick = []; ui.attackers = []; ui.desafios = {}; ui.blocker = null; ui.blocks = {}; ui.targeting = null; ui.askPick = null; ui.mull = []; ui.error = ''; if (!state || ui.screen !== 'game') ui.zoom = null; }
 
   /* lugar fixo de quem joga: online ou contra o bot; null quando dois dividem o aparelho */
@@ -7724,7 +7746,12 @@ window.ARTES=["alfred", "amalia", "amalia_up", "amanda", "arthon", "ava", "baldr
     if (solo() !== null) { ui.viewer = solo(); ui.covered = false; return; }
     const actor = E.whoActs(state);
     if (actor === null) { ui.covered = false; return; }
-    if (actor !== ui.viewer) { clearSelection(); ui.viewer = actor; ui.covered = ui.hide; }
+    if (actor !== ui.viewer) {
+      ui.palcos = ui.palcos || {}; ui.palcos[ui.viewer] = palcoDe();
+      clearSelection(); ui.viewer = actor; ui.covered = ui.hide;
+      const p = ui.palcos[actor];
+      if (p && p.round === state.round && state.phase === 'play') poePalco(p);
+    }
   }
 
   const myTurn = () => !ui.playing && !ui.replayV && !(ui.net && ui.net.espectador) && (ui.bot ? !!state && E.whoActs(state) === 0 : !ui.net || (state && (state.phase === 'mulligan' && !state.prompt ? !state.players[ui.net.me].mulliganDone : E.whoActs(state) === ui.net.me) && ui.net.status === 'on' && !ui.net.waiting));
@@ -7733,11 +7760,11 @@ window.ARTES=["alfred", "amalia", "amalia_up", "amanda", "arthon", "ava", "baldr
     if (ui.replayV) return;
     if (ui.net) { sendOnline(action); return; }
     action.player = E.whoActs(state);
-    const before = state.logCount, copia = JSON.parse(JSON.stringify(action));
+    const before = state.logCount, copia = JSON.parse(JSON.stringify(action)), palco = palcoDe();
     const res = E.apply(state, action);
     if (!res.ok) { ui.error = res.error; render(); return; }
     grava(copia);
-    clearSelection();
+    limpaDepois(action, palco);
     ui.seen[action.player] = E.whoActs(state) === action.player ? state.logCount : before;
     syncViewer();
     save();
@@ -7784,8 +7811,9 @@ window.ARTES=["alfred", "amalia", "amalia_up", "amanda", "arthon", "ava", "baldr
   /* depois de qualquer mudança vinda da rede: limpa só as seleções que deixaram de valer */
   function refresh(changed) {
     if (changed) {
-      const z = ui.zoom;
-      clearSelection();
+      const z = ui.zoom, env = ui.palcoEnviado, palco = env ? env.palco : palcoDe();
+      ui.palcoEnviado = null;
+      limpaDepois(env ? { type: env.action } : null, palco);
       if (z && (z.from === undefined || (z.from === 'board' && state && E.findUnit(state, z.uid)))) ui.zoom = z;
     }
     render();
@@ -8044,9 +8072,10 @@ window.ARTES=["alfred", "amalia", "amalia_up", "amanda", "arthon", "ava", "baldr
     const n = ui.net;
     action.player = n.me;
     if (n.me === 0) {
-      const res = hostApply(action);
-      if (!res.ok) ui.error = res.error; else clearSelection();
+      const palco = palcoDe(), res = hostApply(action);
+      if (!res.ok) ui.error = res.error; else limpaDepois(action, palco);
     } else {
+      ui.palcoEnviado = { action: action.type, palco: palcoDe() };
       clearSelection();
       n.waiting = true;
       n.session.send({ t: 'action', action });
@@ -8785,6 +8814,7 @@ window.ARTES=["alfred", "amalia", "amalia_up", "amanda", "arthon", "ava", "baldr
     if (state.combat) state.combat.lanes.forEach(l => { inLane.add(l.a); if (l.b) inLane.add(l.b); });
     const mine = state.combat && E.context(state) === 'block' && state.combat.attacker !== ui.viewer && myTurn() ? blocksNow() : ui.blocks;
     Object.values(mine).forEach(uid => inLane.add(uid));
+    Object.values(forcadosVisiveis()).forEach(uid => inLane.add(uid));
     const foe = foePreview();
     Object.values(foe.blocks).forEach(uid => inLane.add(uid));
     stagedNow().concat(foe.attackers).forEach(uid => inLane.add(uid));
@@ -8801,7 +8831,7 @@ window.ARTES=["alfred", "amalia", "amalia_up", "amanda", "arthon", "ava", "baldr
     if (c) {
       const me = ui.viewer, blocking = E.context(state) === 'block' && c.attacker !== me && !state.prompt && myTurn();
       const theirs = foePreview().blocks;
-      const marked = blocking ? blocksNow() : Object.assign({}, ui.blocks, theirs);
+      const marked = blocking ? blocksNow() : Object.assign({}, forcadosVisiveis(), ui.blocks, theirs);
       const lanes = c.lanes.map((l, i) => {
         const a = E.findUnit(state, l.a);
         const bUid = l.b || marked[i];
@@ -10191,7 +10221,7 @@ window.ARTES=["alfred", "amalia", "amalia_up", "amanda", "arthon", "ava", "baldr
       const check = E.canPlay(state, ui.viewer, +d.uid);
       if (!check.ok || !myTurn()) return;
       const card = state.players[ui.viewer].hand.find(c => c.uid === +d.uid);
-      ui.zoom = null; ui.attackers = []; ui.error = '';
+      ui.zoom = null; ui.error = '';
       if (check.replace && !check.targets) ui.targeting = { card: card.uid, id: card.id, targets: check.replace, replace: true, picked: [] };
       else if (check.targets) ui.targeting = { card: card.uid, id: card.id, targets: check.targets, allies: check.targets, chain: check.chain, picked: [] };
       else send({ type: 'play', card: card.uid });
