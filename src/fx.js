@@ -2043,6 +2043,13 @@
   }
 
   /* chamada depois de cada redesenho em que a mesa aparece */
+  /* a magia vai ao cemitério já ao ser posicionada; enquanto não é confirmada, ela não conta
+     (senão a carta aparecia ampliada no centro antes da confirmação) */
+  function graveSeen(state, i) {
+    const escondidas = state.stack.filter(it => it.owner === i && it.id && !it.shown).length;
+    return Math.max(0, state.players[i].graveyard.length - escondidas);
+  }
+
   function table(app, state, viewer) {
     const E = root.Engine, key = state.players.map(p => p.name).join('|');
     if (mem && (mem.key !== key || state.round < mem.round || state.logCount < mem.log)) mem = null;
@@ -2113,7 +2120,7 @@
       state.players.forEach((p, i) => {
         const alma = hudOf(i) && hudOf(i).querySelector('.alma'), d = p.alma - old.alma[i];
         if (alma && d) { floater(alma, (d > 0 ? '+' : '−') + Math.abs(d), d > 0 ? 'good big' : 'bad big'); shake(d < 0 && i === viewer ? app : alma); }
-        for (const id of p.graveyard.slice(old.grave[i])) {
+        for (const id of p.graveyard.slice(old.grave[i], graveSeen(state, i))) {
           const type = E.CARDS[id].type;
           if (type === 'magia' || type === 'equipamento') spellFlash(id, p.name);
         }
@@ -2174,7 +2181,7 @@
       noRes: state.players.map(p => !!p.noReserve),
       key, round: state.round, log: state.logCount, viewer, actor: E.whoActs(state), combat: !!state.combat, units, hands,
       token: state.attackToken, rally: state.players.map(p => !!p.rally), decks: state.players.map(p => p.deck.length),
-      alma: state.players.map(p => p.alma), toDeckN: state.toDeckN || 0, grave: state.players.map(p => p.graveyard.length), count: state.players.map(p => p.hand.length)
+      alma: state.players.map(p => p.alma), toDeckN: state.toDeckN || 0, grave: state.players.map((p, i) => graveSeen(state, i)), count: state.players.map(p => p.hand.length)
     };
   }
 

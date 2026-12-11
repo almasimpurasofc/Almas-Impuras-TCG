@@ -1671,7 +1671,12 @@
     });
     if (s.added) {
       for (let i = v.stack.length - 1; i >= 0 && v.stack[i].owner === s.priority && !v.stack[i].shown; i--) {
-        if (v.stack[i].owner !== p) v.stack[i] = { uid: 0, id: null, owner: v.stack[i].owner, target: null, hidden: true };
+        if (v.stack[i].owner !== p) {
+          /* a carta não confirmada também sai do cemitério que o oponente recebe */
+          const g = v.players[v.stack[i].owner].graveyard, gi = g.lastIndexOf(v.stack[i].id);
+          if (gi >= 0) g.splice(gi, 1);
+          v.stack[i] = { uid: 0, id: null, owner: v.stack[i].owner, target: null, hidden: true };
+        }
       }
     }
     v.stack.forEach(it => { delete it.card; delete it.refund; delete it.prev; });
