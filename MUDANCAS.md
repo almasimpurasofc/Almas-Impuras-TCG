@@ -15,6 +15,11 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
+## 2026-12-12 · Claude (conta Pro) · direto no `main` · revisão 5
+- `src/conta.js`: a gravação na nuvem agora usa `{merge:true}`. O APP da Ficha (0.2.0) usa a mesma conta Firebase e guarda o campo `ficha`
+  no mesmo documento `users/{uid}`; sem o merge, cada salvamento do TCG apagava as fichas da nuvem.
+- `REVISAO` 4 → 5 no `build.py` (os apps instalados oferecem a atualização). `node test.js` ok (87 testes, 2000 partidas).
+
 ## 2026-12-12 · Claude (conta Pro) · branch `claude/fervent-maxwell-m8e15q`
 - Criado este arquivo e a seção "Registro entre contas" no `CLAUDE.md`.
 - Nenhuma mudança no jogo. Li o `CLAUDE.md`, o motor (`src/engine.js`), as cartas e as telas

@@ -56,7 +56,7 @@
   async function push() {
     if (!user || !bridge) return;
     const dados = JSON.stringify(bridge.get());
-    await ref().set({ dados, atualizado: Date.now() });
+    await ref().set({ dados, atualizado: Date.now() }, { merge: true }); // merge: o app da Ficha guarda o campo "ficha" no mesmo documento
     synced = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); emit();
   }
   const run = async f => { await init(); if (!auth) return; working = true; error = ''; emit(); try { await f(); working = false; emit(); } catch (e) { fail(e); } };
