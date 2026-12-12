@@ -24,6 +24,7 @@ Commit local no `main` da sessão, sem push. Ao publicar: subir `VERSAO` (ou `RE
   botão de ação (para magias); guia ao lado da magia (estilo LoR) com a instrução da etapa. Testado com mouse e toque (Playwright):
   escolhendo alvo, com 2 alvos escolhidos, antes do 1º alvo e posicionada (mana volta de 6 para 9).
 - **Central**: faixa com a arte grande do campeão (a do Rüdiguer estava borrada: era o recorte de 300 px); painel opaco.
+- **Cartas relacionadas**: tiradas as ligações "Combina com" (Espada↔Escudo, Escudo Rochoso→Amalia, Escudo Pétreo→Marko/Cleiton); só relações reais.
 - Pendente/opção: Esc e Voltar do Android não cancelam a magia (o dono pediu cancelar "exclusivamente" arrastando).
 
 ## 2026-12-12 · Claude (conta Pro) · direto no `main` · Alpha 0.1.9
