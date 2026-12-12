@@ -573,7 +573,28 @@
   /* o fundo vive fora de #app: redesenhar a tela não reinicia a animação */
   const fundo = document.createElement('div');
   fundo.id = 'fundo'; fundo.setAttribute('aria-hidden', 'true');
-  fundo.innerHTML = '<div class="arte"></div><div class="brilho"></div><div class="particulas"></div><div class="vinheta"></div>';
+  fundo.innerHTML = '<div class="arte"></div><div class="brilho"></div><div class="assinatura"></div><div class="particulas"></div><div class="vinheta"></div>';
+  /* assinatura de cada campeão na tela inicial (tirada da evolução, das habilidades e do elemento dele); só transform/opacidade.
+     n = quantos de cada peça; cada peça recebe --i (atraso/posição) para não se repetirem juntas */
+  const peca = (cls, n, svg) => Array.from({ length: n }, (_, i) => `<i class="${cls}" style="--i:${i}">${svg || ''}</i>`).join('');
+  const SVG_AS = {
+    corvo: '<svg viewBox="0 0 60 24"><path d="M30 14c-6-8-16-11-28-8 9 1 16 4 20 9-6-1-10 0-13 3 6-1 12 0 17 2 2 1 6 1 8 0 5-2 11-3 17-2-3-3-7-4-13-3 4-5 11-8 20-9-12-3-22 0-28 8z"/></svg>',
+    flecha: '<svg viewBox="0 0 120 10"><path d="M0 5h104"/><path d="M104 1l14 4-14 4z" class="ch"/><path d="M0 5l8-4M0 5l8 4M6 5l8-4M6 5l8 4"/></svg>',
+    raio: '<svg viewBox="0 0 40 120"><path d="M24 0 6 56h14L8 120 36 44H21L30 0z"/></svg>',
+    escudo: '<svg viewBox="0 0 100 100"><path d="M50 4 90 27V73L50 96 10 73V27Z"/><path d="M50 4V96M10 27 90 73M90 27 10 73" opacity=".45"/></svg>',
+    corrente: '<svg viewBox="0 0 20 200" preserveAspectRatio="none">' + Array.from({ length: 10 }, (_, k) => `<rect x="${k % 2 ? 7 : 3}" y="${k * 20}" width="${k % 2 ? 6 : 14}" height="24" rx="${k % 2 ? 3 : 7}"/>`).join('') + '</svg>',
+    elo: '<svg viewBox="0 0 24 34"><path d="M5 12a7 7 0 0114 0v10a7 7 0 01-14 0" /><path d="M5 12v3M19 12v8" /></svg>',
+    relogio: '<svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="94"/><circle cx="100" cy="100" r="78" opacity=".6"/>' + Array.from({ length: 12 }, (_, k) => `<path d="M100 10v14" transform="rotate(${k * 30} 100 100)"/>`).join('') + '<g class="ponteiro"><path d="M100 100V36"/><path d="M100 100l30 22" opacity=".8"/></g></svg>',
+    fenda: '<svg viewBox="0 0 400 60" preserveAspectRatio="none"><path d="M0 50 40 38 70 46 110 30 150 40 190 22 230 36 270 26 310 42 350 30 400 40"/><path d="M110 30 120 8M230 36 238 14M310 42 322 20" /></svg>'
+  };
+  const ASSINATURA = {
+    timur: up => up ? peca('as-raio', 3, SVG_AS.raio) + '<i class="as-nuvem"></i>' : '<i class="as-escudo">' + SVG_AS.escudo + '</i>' + peca('as-poeira', 8),
+    baldric: up => up ? '<i class="as-aura"></i>' + peca('as-pena', 5, SVG_AS.corvo) : peca('as-corvo', 4, SVG_AS.corvo),
+    amalia: up => up ? '<i class="as-escudo dourado">' + SVG_AS.escudo + '</i>' + peca('as-poeira', 6) : peca('as-flecha', 3, SVG_AS.flecha),
+    marko: up => up ? peca('as-elo', 6, SVG_AS.elo) + '<i class="as-calor"></i>' : peca('as-corrente', 2, SVG_AS.corrente) + peca('as-runa', 5),
+    rudiguer: up => '<i class="as-relogio">' + SVG_AS.relogio + '</i>' + (up ? peca('as-areia', 10) : peca('as-floco', 10)),
+    cleiton: up => '<i class="as-magma"></i>' + (up ? '<i class="as-fenda">' + SVG_AS.fenda + '</i>' : peca('as-bola', 2))
+  };
   document.body.insertBefore(fundo, app);
   let fundoKey = '';
   function paintFundo() {
@@ -583,6 +604,9 @@
     const arte = fundo.querySelector('.arte');
     arte.style.setProperty('--img', `url(arte/${h[0]}.jpg)`); arte.style.setProperty('--pos', h[3] || 'center 22%');
     fundo.dataset.fx = h[2]; fundo.style.setProperty('--cor', h[1]);
+    const base = h[0].replace(/_up$/, ''), sobe = h[0].endsWith('_up');
+    fundo.dataset.heroi = h[0];
+    fundo.querySelector('.assinatura').innerHTML = ASSINATURA[base] ? ASSINATURA[base](sobe) : '';
     arte.classList.remove('entra'); void arte.offsetWidth; arte.classList.add('entra');
     fundo.querySelector('.particulas').innerHTML = Array.from({ length: 24 }, (_, i) =>
       `<i style="left:${(i * 47 + 13) % 100}%;--d:${7 + (i * 7) % 9}s;--a:${-((i * 3) % 12)}s;--s:${3 + (i * 5) % 6}px;--x:${(i % 2 ? 1 : -1) * (10 + (i * 13) % 50)}px"></i>`).join('');
@@ -818,7 +842,8 @@
   const ROMANOS = ['I', 'II', 'III', 'IV', 'V', 'VI'];
   const TIPO_NOME = { campeao: 'Campeão', criatura: 'Criatura', magia: 'Magia', equipamento: 'Equipamento' };
   const VEL_NOME = { lento: 'Lenta', rapido: 'Rápida', foco: 'Foco', instantaneo: 'Instantânea', reacao: 'Reação' };
-  const arteFundo = id => id && IMG_ART[id] ? `style="--arte:url(${IMG_ART[id]})"` : '';
+  /* faixas da central: a arte grande do campeão (docs/arte, até 1600 px), não o recorte pequeno da carta (300 px), que ficava borrado */
+  const arteFundo = id => !id ? '' : (window.ARTES || []).includes(id) ? `style="--arte:url(arte/${id}.jpg)"` : IMG_ART[id] ? `style="--arte:url(${IMG_ART[id]})"` : '';
   function cartaNova(x) {
     const c = C[x.id];
     if (!c) return '';
@@ -1353,6 +1378,27 @@
   /* selo com a ordem (ou ×N) dos alvos de uma magia de vários alvos, no banco e nas faixas de combate */
   const hitsOf = uid => ui.targeting && ui.targeting.multi ? multiOrder(uid) : '';
   /* magia sendo preparada (escolhendo alvos): a minha aparece no centro; a do oponente, online, de verso */
+  /* guia ao lado da magia (como no LoR): o que fazer agora, em poucas palavras, e como cancelar.
+     posicionada = já está na pilha, ainda sem confirmar. */
+  const SETA_VOLTA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 5v6a5 5 0 0 1-5 5H6"/><path d="M10 12l-4 4 4 4"/></svg>';
+  function guiaMagia(id, posicionada) {
+    let txt = '';
+    if (posicionada) txt = 'Confirme no botão de ação.';
+    else {
+      const t = ui.targeting, m = t.multi;
+      if (m) {
+        const n0 = m.ally ? 1 : 0, foes = t.picked.length - n0;
+        if (m.ally && !t.picked.length) txt = 'Selecione um aliado.';
+        else if (t.id === 'fissura') txt = foes ? 'Confirme sua seleção.' : 'Selecione um inimigo.';
+        else if (foes >= m.max) txt = 'Confirme sua seleção.';
+        else txt = `${m.repeat ? `Escolha até ${m.max} alvos` : `Escolha até ${m.max} inimigos`} (${Math.max(0, foes)}/${m.max})${foes >= m.min ? ' ou confirme' : ''}.`;
+      } else {
+        const alvo = C[id].target;
+        txt = alvo === 'enemy' ? 'Selecione um inimigo.' : alvo === 'ally' ? 'Selecione um aliado.' : alvo === 'ally_or_alma' ? 'Selecione um aliado ou a sua Alma.' : alvo === 'unit' ? 'Selecione uma unidade.' : 'Selecione um alvo.';
+      }
+    }
+    return `<div class="guia-magia" role="status"><b class="gm-nome">${esc(C[id].short)}</b><span class="gm-txt">${esc(txt)}</span><span class="gm-volta">${SETA_VOLTA}Arraste de volta para a mão para cancelar</span></div>`;
+  }
   const planejada = () => ui.targeting && myTurn() && C[ui.targeting.id] && C[ui.targeting.id].type === 'magia' && !ui.targeting.replace ? ui.targeting.id : null;
 
   function arena() {
@@ -1407,10 +1453,8 @@
     const plano = planejada(), planoDeles = !plano && foePreview().spell;
     const chipPlano = plano ? btn('zoomid', `<img src="${IMG_ART[plano] || IMG_FULL[plano]}" alt="" draggable="false"><i class="volta" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 5v6a5 5 0 0 1-5 5H6"/><path d="M10 12l-4 4 4 4"/></svg></i>`, `class="feitico meu prox planejada retiravel" data-id="${plano}" aria-label="Ler ${esc(C[plano].name)}. Arraste de volta para a mão para cancelar"`)
       : planoDeles ? `<span class="feitico deles prox planejada" role="img" aria-label="${esc(state.players[1 - ui.viewer].name)} está preparando uma magia"><i class="back stackback" style="background-image:url(${IMG_BACK})" aria-hidden="true"></i></span>` : '';
-    const mt = plano && ui.targeting.multi, mFoes = mt ? ui.targeting.picked.length - (mt.ally ? 1 : 0) : 0;
-    const capPlano = mt && mt.repeat && !(mt.ally && mFoes < 0) ? `${esc(C[plano].short)}: toque nos inimigos (${Math.max(0, mFoes)}/${mt.max}, pode repetir)`
-      : plano ? `Escolha os alvos de ${esc(C[plano].short)}` : planoDeles ? `${esc(state.players[1 - ui.viewer].name)} está preparando uma magia` : '';
-    if (chipPlano && !state.stack.length) out += `<div class="centro" aria-live="polite"><div class="feiticos">${chipPlano}</div><div class="stackcap">${capPlano}</div></div>`;
+    const capPlano = plano ? guiaMagia(plano, false) : planoDeles ? `<div class="stackcap">${esc(state.players[1 - ui.viewer].name)} está preparando uma magia</div>` : '';
+    if (chipPlano && !state.stack.length) out += `<div class="centro" aria-live="polite"><div class="feiticos">${chipPlano}</div>${capPlano}</div>`;
     if (state.stack.length) {
       const next = state.stack[state.stack.length - 1];
       const chips = state.stack.slice().reverse().map((it, i) => {
@@ -1420,9 +1464,9 @@
       }).join('');
       const t0 = seenSpell(next) ? E.findUnit(state, Array.isArray(next.target) ? next.target[0] : next.target) : null;
       const cap = seenSpell(next) ? `${esc(state.players[next.owner].name)}: ${esc(C[next.id].short)}${t0 ? ' em ' + esc(C[t0.id].short) : ''}` : `${esc(state.players[next.owner].name)} posicionou uma magia`;
-      const retr = state.added && next.id && next.owner === ui.viewer && !next.shown && myTurn() && !state.prompt ? '<small>Arraste para a mão para retirar</small>' : '';
-      out += chipPlano ? `<div class="centro" aria-live="polite"><div class="feiticos">${chipPlano}${chips.replace(/ prox /, ' ')}</div><div class="stackcap">${capPlano}</div></div>`
-        : `<div class="centro" aria-live="polite"><div class="feiticos">${chips}</div><div class="stackcap">${cap}${retr}</div></div>`;
+      const minha = state.added && next.id && next.owner === ui.viewer && !next.shown && myTurn() && !state.prompt;
+      out += chipPlano ? `<div class="centro" aria-live="polite"><div class="feiticos">${chipPlano}${chips.replace(/ prox /, ' ')}</div>${capPlano}</div>`
+        : `<div class="centro" aria-live="polite"><div class="feiticos">${chips}</div>${minha ? guiaMagia(next.id, true) : `<div class="stackcap">${cap}</div>`}</div>`;
     }
     return `<section class="arena">${out}</section>`;
   }
@@ -1456,7 +1500,8 @@
     if (main) { main.classList.add('orbe', 'ativo'); main.classList.remove('main'); main.insertAdjacentHTML('afterbegin', '<i class="orbe-luz" aria-hidden="true"></i>'); }
     const orb = main ? main.outerHTML : `<span class="orbe apagado" role="status">${esc(label)}</span>`;
     const err = ui.error ? `<p class="aviso-acao">${esc(ui.error)}</p>` : '';
-    const tip = !err && hintEl && (ask || E.context(state) === 'block' && ui.blocker || ui.net && !myTurn()) ? `<p class="dica-acao">${hintEl.innerHTML}</p>` : '';
+    /* magia sendo preparada ou posicionada: a instrução fica no guia ao lado dela (guiaMagia), não aqui */
+    const tip = !err && hintEl && !planejada() && (ask || E.context(state) === 'block' && ui.blocker || ui.net && !myTurn()) ? `<p class="dica-acao">${hintEl.innerHTML}</p>` : '';
     return `<div class="actions orbecol">${tip}${err}${orb}${others ? `<div class="secs">${others}</div>` : ''}${dez ? dez.outerHTML : ''}</div>`;
   }
 
@@ -1506,10 +1551,11 @@
         : `Toque nos inimigos na ordem dos golpes (${foes}/${m.max}).`;
       if (foes >= m.min) buttons = btn('chain', m.max === 1 ? 'Lançar' : `Lançar em ${foes}`, 'class="main"');
       if (m.repeat && foes) buttons += btn('desfaz', 'Desfazer');
-      buttons += btn('cancel', 'Cancelar');
+      /* magia: cancela-se arrastando de volta à mão (guia ao lado da magia); o botão não cancela */
+      if (!planejada()) buttons += btn('cancel', 'Cancelar');
     } else if (ui.targeting) {
       hint = ui.targeting.replace ? 'Campo cheio: toque na unidade que será destruída para invocar ' + C[ui.targeting.id].short + '.' : 'Escolha o alvo de ' + C[ui.targeting.id].short + '.';
-      buttons = btn('cancel', 'Cancelar');
+      buttons = planejada() ? '' : btn('cancel', 'Cancelar');
     } else if (ctx === 'block') {
       const n = Object.keys(blocksNow()).length;
       hint = Object.keys(E.forcedBlocks(state)).length ? 'Há um bloqueio obrigatório já marcado. Arraste outras unidades até os atacantes e confirme.' : 'Defenda: arraste uma unidade sua até o espaço em frente ao atacante. Arraste de volta ao banco para tirar.';
@@ -1528,10 +1574,6 @@
       if (stuck() && myTurn()) hint = 'Sem jogadas possíveis: passando a vez…';
       if (state.added) { hint = 'Magia posicionada em segredo. Confirme para o oponente poder responder.'; buttons = btn('ok', 'Confirmar magia', 'class="main"'); }
       else buttons += btn('ok', state.passes ? 'Encerrar rodada' : 'Passar a vez', ui.attackers.length ? '' : 'class="main"');
-    }
-    if (myTurn() && state.added && !state.prompt) {
-      const top = state.stack[state.stack.length - 1];
-      if (top && top.owner === me && !top.shown) buttons += btn('retract', 'Retirar magia');
     }
     return `<div class="actions row center"><div class="hint">${ui.error ? `<b style="color:var(--bad)">${esc(ui.error)}</b>` : esc(hint)}</div>${buttons}${tenBar()}</div>`;
   }
@@ -2530,6 +2572,14 @@
     navAntes = chave; janelasAntes = janelas; centralAntes = central;
   }
 
+  /* o guia da magia troca de texto sem piscar: o novo texto surge suave no mesmo painel */
+  let guiaAntes = '';
+  function guiaAnima() {
+    const g = app.querySelector('.guia-magia .gm-txt'), txt = g ? g.textContent : '';
+    if (g && guiaAntes && txt !== guiaAntes && g.animate && !calmoUI()) g.animate([{ opacity: 0, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }], { duration: 220, easing: 'ease-out' });
+    guiaAntes = txt;
+  }
+
   function render() {
     renders++;
     /* durante a animação a mesa é dela; ao terminar, redesenha com o estado atual */
@@ -2611,6 +2661,7 @@
     const fz = fugazMede();
     paint(out);
     transicoes();
+    guiaAnima();
     document.body.classList.toggle('jogo', !!app.querySelector('.mesa'));
     fugazes(fz);
     paintTapete();

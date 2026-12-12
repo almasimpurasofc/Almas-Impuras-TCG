@@ -15,6 +15,17 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
+## 2026-12-12 · Claude (conta Pro) · `main` LOCAL, NÃO PUBLICADO (o dono pediu para não publicar ainda)
+Commit local no `main` da sessão, sem push. Ao publicar: subir `VERSAO` (ou `REVISAO`) no `build.py`, acrescentar a entrada em `src/notas.js` e dar push.
+- **Assinatura dos campeões na tela inicial**: efeito próprio por campeão e nível (Timur escudo/relâmpagos, Baldric corvos/aura e penas,
+  Amalia flechas/cúpula dourada, Marko correntes/elos partidos, Rüdiguer relógio rúnico com neve/areia, Cleiton magma/fendas de lava).
+- **Sem barras de rolagem nativas** em todas as telas; **sem destaque azul de toque** e sem seleção acidental (campos e códigos continuam selecionáveis).
+- **Magias**: cancelar só arrastando de volta à mão, em todas as etapas antes da confirmação; botões Cancelar e Retirar magia saíram do
+  botão de ação (para magias); guia ao lado da magia (estilo LoR) com a instrução da etapa. Testado com mouse e toque (Playwright):
+  escolhendo alvo, com 2 alvos escolhidos, antes do 1º alvo e posicionada (mana volta de 6 para 9).
+- **Central**: faixa com a arte grande do campeão (a do Rüdiguer estava borrada: era o recorte de 300 px); painel opaco.
+- Pendente/opção: Esc e Voltar do Android não cancelam a magia (o dono pediu cancelar "exclusivamente" arrastando).
+
 ## 2026-12-12 · Claude (conta Pro) · direto no `main` · Alpha 0.1.9
 Pedido grande do dono (8 itens). Resumo técnico (detalhes no `CLAUDE.md`, seção "Recursos recentes"):
 1. **Conta**: histórico, maestria, perfil, amigos (+ removidos) e código de amigo sincronizados (`SYNC`, `mesclaPerfil`, `mesclaAmigos`,
