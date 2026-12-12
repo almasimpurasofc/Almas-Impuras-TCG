@@ -85,11 +85,15 @@ def palavras(arq):
         out.append({'t': c[11], 'linha': (c[2], c[3], c[4]), 'x': int(c[6]) + x0, 'y': int(c[7]) + y0, 'w': int(c[8]), 'h': int(c[9])})
     return out, W, H
 
+# palavras que aparecem na frase da carta (itálico) e não são a palavra-chave: não marcar
+IGNORAR = {'percepcao': ('k:oculto',)}
+
 def procura(ws, W, H, eu):
     usada, achados = [False] * len(ws), []
     frases = sorted(((k, v) for k, vs in TERMOS.items() for v in vs), key=lambda kv: -len(kv[1].split()))
     for chave, frase in frases:
         if chave.startswith('c:') and PROPRIA.get(eu) == chave[2:]: continue
+        if chave in IGNORAR.get(eu, ()): continue
         alvo = [p for p in frase.split() if norm(p)]
         for i in range(len(ws)):
             j, ok = i, []

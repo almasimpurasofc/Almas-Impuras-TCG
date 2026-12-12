@@ -32,6 +32,95 @@ window.CENTRAL = {
  ],
  "notas": [
   {
+   "versao": "Alpha 0.2.0",
+   "numero": "0.2.0",
+   "titulo": "Imperatriz de Kurogane",
+   "data": "2026-12-12",
+   "arte": "maya_up",
+   "intro": "Maya Lazaya, a primeira campeã de Kurogane, chega com os fios dourados da percepção: ela vê o que vem do baralho e muda o futuro dos dois lados da mesa. Também nesta versão: cada campeão ganhou uma animação própria na tela inicial, as magias passam a ser canceladas arrastando de volta para a mão e o Escudo Pétreo recebeu a carta corrigida.",
+   "cartas": [
+    {
+     "id": "maya",
+     "texto": "Elusivo. No início da rodada, ao comprar sua primeira carta, você pode mantê-la ou embaralhá-la de volta no baralho e comprar outra. Subir de Nível: você comprou 10 ou mais cartas (a mão inicial e a troca do início não contam).",
+     "textoUp": "Elusivo. Continua podendo trocar a primeira carta comprada na rodada. Além disso, no início da rodada, quando o oponente compra a primeira carta dele, ela é revelada e você pode obrigá-lo a embaralhá-la de volta no baralho e comprar outra."
+    },
+    {
+     "id": "percepcao",
+     "texto": "Magia de campeão da Maya (Lenta). Revele a mão do seu oponente. Escolha uma das cartas reveladas para que ele a embaralhe de volta no baralho. Em seguida, compre uma carta."
+    }
+   ],
+   "balanceamento": [
+    {
+     "id": "escudo_petreo",
+     "antes": "Carta com erros de texto: \"criatua\" no efeito",
+     "depois": "Carta corrigida, com \"criatura\" e o título \"Escudo Pétreo\"",
+     "porque": "Só a carta mudou: o efeito continua o mesmo (Esquiva 2 num aliado até o início da próxima rodada). Os decks salvos com ela não mudam."
+    }
+   ],
+   "melhorias": [
+    [
+     "Liberação temporária de região",
+     [
+      "Temporariamente, a Maya Lazaya pode ser adicionada a qualquer deck, independentemente de sua região, e não conta no limite de 2 regiões por deck.",
+      "Um aviso ao lado da carta ampliada lembra que a liberação é temporária. As demais cartas continuam com o limite de regiões de sempre."
+     ]
+    ],
+    [
+     "Nova região: Kurogane",
+     [
+      "Kurogane ganhou brasão próprio, com a árvore dourada dos estandartes da Maya, nos filtros da montagem e nas capas dos decks."
+     ]
+    ],
+    [
+     "Magias",
+     [
+      "Para cancelar uma magia, arraste-a de volta para a mão, em qualquer etapa antes de confirmar: antes do primeiro alvo, escolhendo alvos ou já posicionada no centro. Os botões Cancelar e Retirar magia saíram do botão de ação.",
+      "As instruções da magia aparecem num guia ao lado dela, como no LoR, em vez de acima do botão de ação."
+     ]
+    ],
+    [
+     "Tela inicial e tapetes",
+     [
+      "A Maya Lazaya (níveis 1 e 2) pode ser escolhida como campeão da tela inicial.",
+      "Tapetes novos: Bosque de Kurogane, Trono de Kurogane e Percepção Divina."
+     ]
+    ],
+    [
+     "Interface",
+     [
+      "Sem barras de rolagem do navegador nas telas do jogo; a rolagem continua com a roda, o touchpad e o dedo.",
+      "No celular, tocar em botões e cartas não mostra mais o destaque azul do navegador nem seleciona texto sem querer.",
+      "A carta ampliada mostra só cartas realmente relacionadas a ela."
+     ]
+    ]
+   ],
+   "animacoes": [
+    [
+     "Maya Lazaya",
+     [
+      "Evolução: o tabuleiro escurece, folhas e partículas douradas giram em volta dela, dez cartas orbitam ligadas por fios dourados, as folhas viram de outono e a Imperatriz de Kurogane se revela.",
+      "Percepção Divina: uma onda dourada atravessa a mesa e tira a cor do ambiente; a mão inimiga aparece ligada por fios; o fio da carta escolhida se rompe, ela volta ao baralho inimigo, que é embaralhado, e um fio liga o seu baralho à sua mão.",
+      "Compra: um fio dourado liga a Maya à carta comprada, e ela absorve uma partícula dourada a cada compra até evoluir. Troca: o fio se rompe e uma nova ligação se forma. Revelação: um olho dourado aparece sobre a carta do oponente.",
+      "Sons de vento, sinos suaves e cordas orientais."
+     ]
+    ],
+    [
+     "Campeões na tela inicial",
+     [
+      "Cada campeão ganhou uma animação própria e sutil: o escudo e os relâmpagos do Timur, os corvos e a aura do Baldric, as flechas e a cúpula da Amalia, as correntes do Marko, o relógio do Rüdiguer, o magma do Cleiton e os fios e folhas da Maya."
+     ]
+    ]
+   ],
+   "correcoes": [
+    [
+     "Correções",
+     [
+      "A faixa das notas de atualização usa a arte do campeão em alta resolução (a do Rüdiguer aparecia borrada)."
+     ]
+    ]
+   ]
+  },
+  {
    "versao": "Alpha 0.1.9",
    "numero": "0.1.9",
    "titulo": "Conta Unificada",

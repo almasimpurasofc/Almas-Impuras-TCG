@@ -72,6 +72,9 @@
     marcus:        { name: 'Marcus Willians', short: 'Marcus', type: 'criatura', cost: 4, power: 4, health: 3, elements: ['Eletricidade'], region: 'Fordoho' },
     sold_fordoho:  { name: 'Soldados de Fordoho', short: 'Sold. Fordoho', type: 'criatura', cost: 2, power: 2, health: 2, keywords: ['ataque_rapido'], elements: ['Neutro'], region: 'Fordoho' },
     dante:         { name: 'Dante, Templário de Lúmen', short: 'Dante', type: 'criatura', cost: 2, power: 1, health: 2, keywords: ['furia'], elements: ['Água'], region: 'Garia' },
+    maya:          { name: 'Maya Lazaya', short: 'Maya', type: 'campeao', cost: 2, power: 3, health: 3, keywords: ['elusivo'], elements: ['Água'], region: 'Kurogane' },
+    maya_up:       { name: 'Maya Lazaya, Imperatriz de Kurogane', short: 'Maya II', type: 'campeao', cost: 2, power: 3, health: 3, keywords: ['elusivo'], elements: ['Água'], region: 'Kurogane', created: true },
+    percepcao:     { name: 'Percepção Divina', short: 'Percepção Divina', type: 'magia', cost: 5, speed: 'lento', elements: ['Água'], region: 'Kurogane', created: true },
     templarios:    { name: 'Templários de Lúmen', short: 'Templários', type: 'criatura', cost: 3, power: 2, health: 3, elements: ['Neutro'], region: 'Garia' },
     lancas:        { name: 'Lanças de Terra', short: 'Lanças de Terra', type: 'magia', cost: 4, speed: 'rapido', target: 'lancas', elements: ['Terra'], region: 'Garia' }
   };
@@ -86,8 +89,14 @@
 
   const MUNITIONS = ['mun_fogo', 'mun_incap', 'mun_veneno'];
   const ELDRAC = ['baldric', 'baldric_up', 'isabel', 'fusao'];
-  const REGIONS = ['Valandur', 'Crimson', 'Panko', 'Fordoho', 'Artemísia', 'Garia'];
-  const LEVEL = { baldric: 'baldric_up', timur: 'timur_up', amalia: 'amalia_up', marko: 'marko_up', rudiguer: 'rudiguer_up', cleiton: 'cleiton_up' };
+  const REGIONS = ['Valandur', 'Crimson', 'Panko', 'Fordoho', 'Artemísia', 'Garia', 'Kurogane'];
+  const LEVEL = { baldric: 'baldric_up', timur: 'timur_up', amalia: 'amalia_up', marko: 'marko_up', rudiguer: 'rudiguer_up', cleiton: 'cleiton_up', maya: 'maya_up' };
+  /* Exceção TEMPORÁRIA de região: estas cartas entram em qualquer deck e não contam no limite de regiões.
+     Para acabar com a exceção, basta tirar a carta daqui (o aviso na carta ampliada some junto). */
+  const REGIAO_LIVRE = { maya: 'Temporariamente, esta campeã pode ser adicionada a qualquer deck, independentemente de sua região.' };
+  /* Maya sobe de nível depois de o dono comprar 10 cartas na partida (sem contar a mão inicial e a troca) */
+  const MAYA_COMPRAS = 10;
+  const isMaya = id => id === 'maya' || id === 'maya_up';
   /* Marko sobe de nível depois de ver 3 magias conjuradas (dele ou do inimigo) */
   const MARKO_SPELLS = 3;
   const isTimur = id => id === 'timur' || id === 'timur_up';
@@ -118,7 +127,7 @@
     { id: 'rudiguer', name: 'Deck do Rüdiguer e Cleiton', style: 'Fúria e ataque', cards: RUDIGUER_DECK }
   ];
 
-  const regionsOf = deck => REGIONS.filter(r => Object.entries(deck || {}).some(([id, n]) => n && CARDS[id] && CARDS[id].region === r));
+  const regionsOf = deck => REGIONS.filter(r => Object.entries(deck || {}).some(([id, n]) => n && CARDS[id] && CARDS[id].region === r && !REGIAO_LIVRE[id]));
 
   const deckable = () => Object.keys(CARDS)
     .filter(id => !CARDS[id].created)
@@ -280,6 +289,12 @@
       pl.graveyard.push(card.id);
       log(s, 'A mão de ' + pl.name + ' está cheia: ' + def(card).name + ' foi descartada.');
     } else pl.hand.push(card);
+    /* compras da partida (a mão inicial e a troca não contam): requisito da Maya */
+    if (s.phase !== 'mulligan') {
+      pl.drawn = (pl.drawn || 0) + 1;
+      const maya = pl.board.find(u => isMaya(u.id));
+      if (maya) record(s, { type: 'maya', kind: 'compra', p, src: maya.uid, compras: pl.drawn, sobe: maya.id === 'maya' }); /* não usar 'n': é a sequência dos quadros */
+    }
     return true;
   }
 
@@ -437,7 +452,7 @@
   }
 
   /* Com o campeão em campo, as cópias na mão viram a magia dele; sem ele, voltam a ser o campeão. */
-  const CHAMPION_SPELL = { baldric: 'criar_mun', timur: 'espada_escudo', amalia: 'resiliencia', marko: 'transfiguracao', rudiguer: 'remanejo', cleiton: 'magma_campeao' };
+  const CHAMPION_SPELL = { baldric: 'criar_mun', timur: 'espada_escudo', amalia: 'resiliencia', marko: 'transfiguracao', rudiguer: 'remanejo', cleiton: 'magma_campeao', maya: 'percepcao' };
   const CHAMPION_BASES = Object.keys(CHAMPION_SPELL);
   function syncChampionSpells(s) {
     for (const pl of s.players) {
@@ -692,6 +707,8 @@
       /* Rüdiguer sobe ao atingir o limite máximo de mana */
       if (s.players[p].maxMana >= RULES.maxMana && s.players[p].board.some(u => u.id === 'rudiguer')) levelUp(s, p, 'rudiguer');
       if (s.players[p].board.some(u => u.id === 'timur' && PAIR.every(e => u.equip.includes(e)))) levelUp(s, p, 'timur');
+      /* Maya sobe depois de 10 compras */
+      if ((s.players[p].drawn || 0) >= MAYA_COMPRAS && s.players[p].board.some(u => u.id === 'maya')) levelUp(s, p, 'maya');
     }
   }
 
@@ -848,7 +865,9 @@
         if (pl.magmas >= CLEITON_MAGMAS) levelUp(s, owner, 'cleiton');
         if (id === 'magma_campeao') { insertInDeck(s, owner, championId(pl, 'cleiton')); log(s, pl.name + ' coloca um Cleiton no próprio baralho.'); }
       }
-      record(s, { type: 'cast', id, owner, tgts: Array.isArray(target) ? target.slice() : typeof target === 'number' ? [target] : [], soul: target === 'alma' || target === 'foe_alma' ? target : null, before, after: snap(s) });
+      record(s, { type: 'cast', id, owner, tgts: Array.isArray(target) ? target.slice() : typeof target === 'number' ? [target] : [], soul: target === 'alma' || target === 'foe_alma' ? target : null, before, after: snap(s),
+        /* Percepção Divina: as cartas reveladas da mão do oponente aparecem na cena */
+        revela: id === 'percepcao' && s.prompt && s.prompt.type === 'percepcao' ? s.prompt.cards.map(x => x[1]) : undefined });
       if (CARDS[id].type === 'magia') markoSeesSpell(s);
     },
 
@@ -877,6 +896,14 @@
         else s.queue.unshift({ op: 'damage', hits: [{ src: null, srcOwner: owner, tgt: unit.uid, amt: 1, kind: 'spell', overwhelm: true, stage: 0 }] });
       }
       if (id === 'escudo_roch') giveBarrier(unit, 2);
+      /* Percepção Divina: revela a mão do oponente, uma carta volta ao baralho dele (embaralhado) e quem lançou compra 1 */
+      if (id === 'percepcao') {
+        const foe = s.players[1 - owner];
+        if (foe.hand.length) {
+          log(s, name(s, owner) + ' vê a mão de ' + foe.name + '.');
+          s.prompt = { type: 'percepcao', player: owner, options: foe.hand.map(c => String(c.uid)), cards: foe.hand.map(c => [String(c.uid), c.id]) };
+        } else { log(s, foe.name + ' não tem cartas na mão.'); draw(s, owner); }
+      }
       /* Escudo Pétreo: Esquiva 2 até o início da próxima rodada (não soma: vale a maior) */
       if (id === 'escudo_petreo') unit.esquiva = Math.max(unit.esquiva || 0, ESQUIVA_PETREO);
       if (id === 'mun_veneno') reducePower(s, unit);
@@ -954,6 +981,21 @@
     },
 
     municao: (s, op) => { askMunition(s, op.player); },
+
+    /* Maya: manter a primeira compra da rodada ou embaralhá-la de volta e comprar outra */
+    maya: (s, op) => {
+      const c = s.players[op.player].hand.find(x => x.uid === op.uid);
+      if (c) s.prompt = { type: 'maya', player: op.player, card: c.uid, id: c.id };
+    },
+    /* Maya nível 2: revela a primeira compra do oponente; pode obrigá-lo a trocá-la */
+    mayaRevela: (s, op) => {
+      const c = s.players[1 - op.player].hand.find(x => x.uid === op.uid);
+      if (!c) return;
+      c.revealed = true;
+      log(s, 'Maya revela ' + def(c).name + ', que ' + name(s, 1 - op.player) + ' acabou de comprar.');
+      record(s, { type: 'maya', kind: 'revela', p: op.player, q: 1 - op.player, uid: c.uid, id: c.id });
+      s.prompt = { type: 'mayaRevela', player: op.player, card: c.uid, id: c.id };
+    },
 
     lanca: (s, op) => {
       const u = findUnit(s, op.uid);
@@ -1163,7 +1205,10 @@
           else { giveBarrier(u, 1); log(s, 'Amalia recebe Barreira 1.'); }
         }
       }
+      const antes = s.players.map(pl => pl.hand.length);
       const failed = [0, 1].filter(p => !draw(s, p));
+      /* a primeira carta comprada na rodada (se coube na mão), para a Maya */
+      const primeira = s.players.map((pl, p) => pl.hand.length > antes[p] ? pl.hand[pl.hand.length - 1].uid : null);
       if (failed.length) {
         s.phase = 'over';
         s.winner = failed.length === 2 ? 'draw' : 1 - failed[0];
@@ -1180,8 +1225,13 @@
           }
         }
       }
-      /* escolhas de início de rodada: Timur dos dois lados, depois Carlos de quem ataca */
+      /* escolhas de início de rodada: Maya primeiro (é sobre a carta recém-comprada), depois Timur dos dois lados, depois Carlos de quem ataca */
       const asks = [];
+      for (const p of [s.attackToken, 1 - s.attackToken]) {
+        const b = s.players[p].board;
+        if (b.some(u => isMaya(u.id)) && primeira[p]) asks.push({ op: 'maya', player: p, uid: primeira[p] });
+        if (b.some(u => u.id === 'maya_up') && primeira[1 - p]) asks.push({ op: 'mayaRevela', player: p, uid: primeira[1 - p] });
+      }
       /* Baldric nível 2 deixa escolher a Munição */
       for (const p of [s.attackToken, 1 - s.attackToken]) {
         for (const u of s.players[p].board) if (u.id === 'baldric_up') asks.push({ op: 'municao', player: p });
@@ -1329,7 +1379,7 @@
     if (s.phase === 'over') return [];
     if (s.prompt) {
       const pr = s.prompt;
-      const choice = pr.type === 'ava' || pr.type === 'municao' ? MUNITIONS[0] : pr.type === 'equip' || pr.type === 'descarte' ? pr.options[0]
+      const choice = pr.type === 'ava' || pr.type === 'municao' ? MUNITIONS[0] : pr.type === 'equip' || pr.type === 'descarte' || pr.type === 'percepcao' ? pr.options[0]
         : pr.type === 'target' ? (pr.optional ? 'skip' : pr.targets[0]) : 'no';
       return [{ type: 'answer', player: pr.player, choice }];
     }
@@ -1449,6 +1499,31 @@
       return;
     }
     if (pr.type === 'equip') { buyEquip(s, p, a.choice); return; }
+    if (pr.type === 'maya' || pr.type === 'mayaRevela') {
+      /* troca: a carta volta ao baralho, que é embaralhado, e o dono dela compra outra */
+      const q = pr.type === 'maya' ? p : 1 - p, pl = s.players[q], i = pl.hand.findIndex(c => c.uid === pr.card);
+      if (a.choice !== 'yes' || i < 0) { log(s, pr.type === 'maya' ? name(s, p) + ' mantém a carta comprada.' : name(s, q) + ' fica com a carta revelada.'); return; }
+      const [c] = pl.hand.splice(i, 1);
+      delete c.revealed;
+      pl.deck.push(c);
+      shuffle(s, pl.deck);
+      log(s, pr.type === 'maya' ? name(s, p) + ' embaralha a carta de volta e compra outra.' : 'Maya obriga ' + pl.name + ' a embaralhar ' + def(c).name + ' de volta e comprar outra.');
+      record(s, { type: 'maya', kind: 'troca', p, q, id: c.id });
+      draw(s, q);
+      return;
+    }
+    if (pr.type === 'percepcao') {
+      const foe = s.players[1 - p], i = foe.hand.findIndex(c => String(c.uid) === a.choice);
+      if (i < 0) return;
+      const [c] = foe.hand.splice(i, 1);
+      delete c.revealed;
+      foe.deck.push(c);
+      shuffle(s, foe.deck);
+      log(s, foe.name + ' embaralha ' + def(c).name + ' de volta no baralho.');
+      record(s, { type: 'maya', kind: 'percepcao', p, q: 1 - p, id: c.id, ids: pr.cards.map(x => x[1]) });
+      draw(s, p);
+      return;
+    }
     if (pr.type === 'descarte') {
       const pl = s.players[p], i = pl.hand.findIndex(c => String(c.uid) === a.choice);
       if (i < 0) return;
@@ -1518,7 +1593,7 @@
     if (s.prompt) {
       if (a.type !== 'answer') return fail('Responda ao aviso primeiro.');
       const pr = s.prompt;
-      const valid = pr.type === 'ava' ? MUNITIONS.concat('pocao') : pr.type === 'municao' ? MUNITIONS : pr.type === 'equip' || pr.type === 'descarte' ? pr.options
+      const valid = pr.type === 'ava' ? MUNITIONS.concat('pocao') : pr.type === 'municao' ? MUNITIONS : pr.type === 'equip' || pr.type === 'descarte' || pr.type === 'percepcao' ? pr.options
         : pr.type === 'target' ? pr.targets.concat(pr.optional ? ['skip'] : []) : ['yes', 'no'];
       if (!valid.includes(a.choice)) return fail('Resposta inválida.');
       s.replay = [];
@@ -1670,7 +1745,7 @@
     v.queue = [];
     v.players.forEach((pl, i) => {
       pl.deck = pl.deck.map(hidden);
-      if (i !== p) pl.hand = pl.hand.map(hidden);
+      if (i !== p) pl.hand = pl.hand.map(c => c.revealed ? { uid: 0, id: c.id, discount: 0, revealed: true } : hidden());
     });
     if (s.added) {
       for (let i = v.stack.length - 1; i >= 0 && v.stack[i].owner === s.priority && !v.stack[i].shown; i--) {
@@ -1689,7 +1764,7 @@
 
   const Engine = {
     viewFor,
-    RULES, CARDS, MUNITIONS, DEFAULT_DECK, PRESETS, REGIONS, LEVEL, CHAMPION_SPELL, regionsOf, deckCode, fromCode, cardHash, forcedBlocks, hasToken, deckable, checkDeck, createGame, apply, whoActs, context, idleActions, canDoAnything,
+    RULES, CARDS, MUNITIONS, DEFAULT_DECK, PRESETS, REGIONS, LEVEL, CHAMPION_SPELL, REGIAO_LIVRE, MAYA_COMPRAS, regionsOf, deckCode, fromCode, cardHash, forcedBlocks, hasToken, deckable, checkDeck, createGame, apply, whoActs, context, idleActions, canDoAnything,
     canPlay, canAttack, canBlock, lockCost, power, health, maxHealth, costOf, findUnit, isUnitCard, hasKw, MARKO_SPELLS,
     _internal: { makeUnit, makeCard, run, autoAdvance, giveBarrier }
   };

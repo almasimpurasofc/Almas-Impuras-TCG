@@ -24,6 +24,7 @@
     Fordoho: 'M14 1 4 13.5h6.2L8.6 23 20 9.6h-6.4L14 1Z',
     'Artemísia': 'M12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10ZM11 0h2v5h-2V0Zm0 19h2v5h-2v-5ZM0 11h5v2H0v-2Zm19 0h5v2h-5v-2ZM3.2 4.6l1.4-1.4 3.5 3.5-1.4 1.4-3.5-3.5Zm13.3 13.3 1.4-1.4 3.5 3.5-1.4 1.4-3.5-3.5ZM3.2 19.4l3.5-3.5 1.4 1.4-3.5 3.5-1.4-1.4ZM16.5 6.1 20 2.6l1.4 1.4-3.5 3.5-1.4-1.4Z',
     Garia: 'M12 1.5a10.5 10.5 0 1 1 0 21 10.5 10.5 0 0 1 0-21Zm0 2.4a8.1 8.1 0 1 0 0 16.2 8.1 8.1 0 0 0 0-16.2ZM6.5 6.5h11v4.2h-11V6.5Zm4.3 4.2h2.4v8.8h-2.4v-8.8Z',
+    Kurogane: 'M12 1.5c4.6 0 8 3 8 6.8 0 2.9-2.1 5.2-5 6l-.8-1.6c2.1-.7 3.6-2.4 3.6-4.4 0-2.8-2.6-5.1-5.8-5.1S6.2 5.5 6.2 8.3c0 2 1.5 3.7 3.6 4.4l-.8 1.6c-2.9-.8-5-3.1-5-6C4 4.5 7.4 1.5 12 1.5ZM11 7h2v6l2.4-2.2 1.2 1.3-3.6 3.3v5.8h2.5v1.8H8.5v-1.8H11v-5.8l-3.6-3.3 1.2-1.3L11 13Z',
     Neutro: 'M12 2 22 12 12 22 2 12 12 2Z'
   };
   const regionIcon = r => `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="${REGION_ICONS[r] || REGION_ICONS.Neutro}"/></svg>`;
@@ -45,6 +46,9 @@
     ['rudiguer_up', 'Já não temo a morte. Temo tudo aquilo que ela levará enquanto permaneço.'],
     ['cleiton', 'Não preciso de mil feitiços. Você me ensinou aquele de que precisava.'],
     ['cleiton_up', 'Mestre, finalmente compreendi o que você tentou me ensinar.'],
+    ['maya', 'De que serve enxergar tão longe, se não percebo quem está ao meu lado?'],
+    ['maya_up', 'De todos os futuros que imaginei, jamais pensei que caminharia sozinha.'],
+    ['percepcao', 'O invisível jamais esteve oculto para mim.'],
     ['alfred', 'Esse chapéu... Ele me traz tantas lembranças, Vossa Alteza, cuide bem dele.'],
     ['amanda', 'Prometi minha vida como sua defensora. Não cairei sem lutar.'],
     ['arthon', 'Nós somos a alquimia do Criador, seres mutáveis em evolução.'],

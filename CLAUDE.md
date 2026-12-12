@@ -124,6 +124,10 @@ Mesa: `hud` (Alma de luz para quem vê, de trevas para o oponente; baralho no ca
 - Molduras próprias (rascunho, não usadas no jogo; o dono preferiu manter as do Card Conjurer): `molduras/molde.html` + `node molduras/molduras.js [exemplos]`.
 - Imagens enviadas no chat ficam no transcript da sessão em base64 (dá para extrair e salvar em `assets/cartas/`).
 
+- Maya Lazaya (0.2.0, região nova Kurogane, Água, 2 de mana, 3/3 Elusivo): `maya`/`maya_up` e a magia de campeão `percepcao` (Lenta, 5). Motor: `draw()` conta `pl.drawn` (fora da troca inicial) e grava o quadro `maya` kind `compra` com a Maya em campo (campo `compras`; NUNCA usar `n` num quadro: é a sequência do `record` e a tela repetiria a animação sem parar); `syncLevels` sobe a Maya com `MAYA_COMPRAS` (10). No `roundStart`, depois da primeira compra, ops `maya` (prompt `maya`: sim = embaralhar e comprar outra) e, no nível 2, `mayaRevela` (marca `c.revealed`, que o `viewFor` mostra ao oponente; prompt `mayaRevela`: sim = obrigar a trocar). Percepção: prompt `percepcao` (`options` uids, `cards` [uid, id]); o quadro `cast` leva `revela` (ids) e a resposta grava `maya` kind `percepcao`. Bots: `basic`/`candidates` em `src/bot.js`. Animações em `src/fx.js`: `heroMaya` (evolução), ramo `percepcao` no `cast`, `Fx.maya` (compra/troca/revela/percepcao), `fio()` (fio dourado com `.rompe()`), sons `sino`, `cordas`, `fio`, `fiorompe`. Olho dourado na carta revelada da mão do oponente (`foeFan`, `OLHO_MAYA`).
+- Exceção de região TEMPORÁRIA: `REGIAO_LIVRE` em `src/engine.js` (hoje só `maya`): não conta em `regionsOf`/`checkDeck`, o catálogo não trava (`whyNot`) e a carta ampliada mostra o aviso `.aviso-livre`. Para acabar com ela, tirar a carta de `REGIAO_LIVRE`.
+- `termos.py` tem `IGNORAR` (palavra na frase da carta que não é palavra-chave, ex.: "oculto" na Percepção Divina).
+
 ## Decks prontos
 `E.PRESETS` (`src/engine.js`): Baldric (Valandur e Crimson), Timur (Panko e Fordoho; com 2 Faelin e 2 Machados) e Rüdiguer e Cleiton (Fordoho e Garia, sem poções). Subida de nível: `LEVEL` em `src/engine.js` e em `src/fx.js`.
 

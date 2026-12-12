@@ -3,7 +3,7 @@
 (function (root) {
   'use strict';
   /* campeão -> carta de nível 2 */
-  const LEVEL = { baldric: 'baldric_up', timur: 'timur_up', amalia: 'amalia_up', marko: 'marko_up', rudiguer: 'rudiguer_up', cleiton: 'cleiton_up' };
+  const LEVEL = { baldric: 'baldric_up', timur: 'timur_up', amalia: 'amalia_up', marko: 'marko_up', rudiguer: 'rudiguer_up', cleiton: 'cleiton_up', maya: 'maya_up' };
 
   const snapshot = (s, actor) => ({
     names: s.players.map(p => p.name).join('|'), log: s.logCount, round: s.round, winner: s.winner,
@@ -170,6 +170,11 @@
     tick: t => { if (files.n_tique) { file(t, 'n_tique', 0.7); return; } for (let i = 0; i < 6; i++) tone(t + i * 0.25, 2200, 0.03, { type: 'square', vol: 0.04 }); },
     vanish: t => { tone(t, 700, 0.9, { to: 1900, type: 'sine', vol: 0.035 }); tone(t + 0.12, 1050, 0.8, { to: 2600, type: 'triangle', vol: 0.02 }); if (files.n_vento) file(t, 'n_vento', 0.22, 1.6); },
     wind: t => { if (files.n_vento) { file(t, 'n_vento', 0.85); return; } hiss(t, 0.5, 800, { to: 4000, vol: 0.12 }); },
+    /* Maya: sino suave, cordas orientais (escala pentatônica, como um koto) e o fio dourado */
+    sino: t => { tone(t, 1568, 1.8, { vol: 0.05 }); tone(t, 2352, 1.3, { vol: 0.022 }); tone(t + 0.01, 3920, 0.7, { vol: 0.012 }); },
+    cordas: t => { [587, 659, 784, 880, 1175].forEach((f, i) => { tone(t + i * 0.13, f, 0.55, { type: 'triangle', vol: 0.05 }); tone(t + i * 0.13, f * 2, 0.25, { vol: 0.012 }); }); },
+    fio: t => { tone(t, 1400, 0.45, { to: 2600, vol: 0.025 }); hiss(t, 0.35, 3200, { to: 7000, vol: 0.03 }); },
+    fiorompe: t => { tone(t, 2200, 0.14, { to: 700, type: 'triangle', vol: 0.05 }); hiss(t, 0.12, 5000, { vol: 0.04 }); },
     boom: t => { if (files.n_explosao) { file(t, 'n_explosao', 0.9); return; } hiss(t, 1.2, 300, { to: 2000, vol: 0.25 }); tone(t, 80, 0.9, { to: 30, vol: 0.3 }); },
     fireball: t => { if (files.n_magma) { file(t, 'n_magma', 0.8); return; } hiss(t, 0.6, 500, { to: 2500, vol: 0.15 }); },
     magmahit: t => { if (files.n_magma_hit) { file(t, 'n_magma_hit', 0.85); return; } hiss(t, 0.7, 400, { to: 2000, vol: 0.2 }); },
@@ -340,6 +345,7 @@
     marko: { time: 7200, sounds: [['chain', 0.25], ['chain', 1.15], ['quake', 2.1], ['snap', 2.75], ['quake', 3.5], ['snap', 4.05], ['burnbig', 4.1], ['level', 4.5]], start: heroMarko },
     rudiguer: { time: 6600, sounds: [['tick', 0.1], ['rewind', 0.9], ['tick', 2.2], ['rewind', 2.6], ['level', 3.75]], start: heroRudiguer },
     cleiton: { time: 6400, sounds: [['burn', 0.2], ['fireball', 1.1], ['burn', 1.5], ['boom', 2.15], ['level', 3.1]], start: heroCleiton },
+    maya: { time: 7200, sounds: [['wind', 0.2], ['sino', 0.7], ['cordas', 1.5], ['fio', 2.2], ['sino', 2.9], ['cordas', 3.7], ['level', 4.6], ['sino', 5.1]], start: heroMaya },
     timur: { time: 6400, sounds: [['thunder', 0.2], ['zap', 0.5], ['zap', 0.9], ['thunder', 1.5], ['level', 2.5], ['zap', 3.2], ['zap', 4], ['crackle', 3.5], ['crackle', 4.6]], start: heroTimur }
   };
 
@@ -443,6 +449,79 @@
     Array.from({ length: 12 }, (_, i) => '<path class="rg-marca" d="M100 8 L104 22 L100 26 L96 22Z" transform="rotate(' + i * 30 + ' 100 100)"/>').join('') +
     Array.from({ length: 60 }, (_, i) => i % 5 ? '<rect class="rg-min" x="99.4" y="21" width="1.2" height="5" transform="rotate(' + i * 6 + ' 100 100)"/>' : '').join('') +
     '<g class="rg-hora"><path d="M97 100 L100 52 L103 100Z"/></g><g class="rg-minuto"><path d="M98.5 100 L100 30 L101.5 100Z"/></g><circle cx="100" cy="100" r="6" class="rg-eixo"/></svg>';
+  /* ---------- Maya Lazaya: fios dourados da percepção ----------
+     fio(a, b): curva dourada entre dois pontos, desenhada do início ao fim; .rompe() a parte ao meio. */
+  const NS = 'http://www.w3.org/2000/svg';
+  function fio(a, b, opt) {
+    opt = opt || {};
+    const svg = document.createElementNS(NS, 'svg'), path = document.createElementNS(NS, 'path');
+    svg.setAttribute('class', 'fx-fio'); svg.setAttribute('width', root.innerWidth); svg.setAttribute('height', root.innerHeight);
+    const arc = opt.arc == null ? -60 : opt.arc, mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2 + arc;
+    path.setAttribute('d', 'M' + a.x + ' ' + a.y + ' Q' + mx + ' ' + my + ' ' + b.x + ' ' + b.y);
+    svg.appendChild(path);
+    put(svg, null, opt.life || 1600);
+    const len = Math.max(1, path.getTotalLength ? path.getTotalLength() : Math.hypot(b.x - a.x, b.y - a.y));
+    path.style.strokeDasharray = len; path.style.strokeDashoffset = len;
+    path.animate([{ strokeDashoffset: len }, { strokeDashoffset: 0 }], { duration: opt.ms || 420, easing: 'cubic-bezier(.3,.6,.3,1)', fill: 'forwards' });
+    return {
+      svg, path,
+      some: ms => svg.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms || 400, fill: 'forwards' }),
+      /* rompe: o fio se divide em duas metades que caem e somem */
+      rompe: () => {
+        play('fiorompe');
+        const meio = { x: (a.x + 2 * mx + b.x) / 4, y: (a.y + 2 * my + b.y) / 4 };
+        puff(meio, SPARK.luz, 8, 30, 'down', 4);
+        path.style.strokeDasharray = (len / 2 - 6) + ' 12';
+        svg.animate([{ opacity: 1, transform: 'translateY(0)' }, { opacity: 0, transform: 'translateY(14px)' }], { duration: 520, easing: 'ease-in', fill: 'forwards' });
+      }
+    };
+  }
+  const OURO_MAYA = ['#fff6d8', '#f0c766', '#c8902a'];
+  const FOLHA = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1C15 5 17 11 10 19 3 11 5 5 10 1zM10 3v15"/></svg>';
+  /* evolução: o tabuleiro escurece, folhas e partículas douradas giram em volta dela, 10 cartas (as 10 compras) orbitam
+     ligadas por fios; os fios se fecham na carta, as folhas viram de outono e a Imperatriz se revela. Melancolia, não força. */
+  function heroMaya(el) {
+    const k = toolkit(el);
+    if (calm()) return calmEnd(k);
+    el.style.animationDuration = '7.2s';
+    const escuro = k.piece('my-escuro', {}, el);
+    k.go(escuro, [{ opacity: 0 }, { opacity: .82, offset: .15 }, { opacity: .82, offset: .85 }, { opacity: 0 }], { duration: 6800, easing: 'linear' });
+    /* folhas e partículas girando em volta da carta */
+    const giro = k.piece('my-giro', {}, k.stage);
+    for (let i = 0; i < 16; i++) {
+      const f = make('my-folha', FOLHA), a = i / 16 * 360, r = 34 + (i % 3) * 7;
+      f.style.setProperty('--a', a + 'deg'); f.style.setProperty('--r', r + '%'); f.style.animationDelay = -(i * .37) + 's';
+      giro.appendChild(f);
+    }
+    for (let i = 0; i < 18; i++) { const d = make('my-brilho'); d.style.setProperty('--a', (i * 20) + 'deg'); d.style.setProperty('--r', (40 + (i % 4) * 6) + '%'); giro.appendChild(d); }
+    k.go(giro, [{ transform: 'translate(-50%,-50%) rotate(0)', opacity: 0 }, { opacity: 1, offset: .12 }, { transform: 'translate(-50%,-50%) rotate(300deg)', opacity: 1, offset: .9 }, { transform: 'translate(-50%,-50%) rotate(340deg)', opacity: 0 }], { duration: 6800, easing: 'cubic-bezier(.35,.1,.35,1)' });
+    /* 10 cartas em órbita, surgindo uma a uma, ligadas pelos fios (um decágono dourado que se desenha) */
+    const orbita = k.piece('my-orbita', {}, k.stage);
+    const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('viewBox', '-100 -100 200 200'); svg.setAttribute('class', 'my-fios');
+    const pts = Array.from({ length: 10 }, (_, i) => { const a = -Math.PI / 2 + i / 10 * Math.PI * 2; return [Math.cos(a) * 92, Math.sin(a) * 92]; });
+    const poly = document.createElementNS(NS, 'polygon'); poly.setAttribute('points', pts.map(p => p.join(',')).join(' ')); svg.appendChild(poly);
+    pts.forEach(([x, y]) => { const l = document.createElementNS(NS, 'line'); l.setAttribute('x1', 0); l.setAttribute('y1', 0); l.setAttribute('x2', x); l.setAttribute('y2', y); svg.appendChild(l); });
+    orbita.appendChild(svg);
+    const cartas = pts.map(([x, y], i) => {
+      const c = make('my-carta'); c.style.backgroundImage = 'url(' + IMG_BACK + ')';
+      c.style.left = (50 + x / 2) + '%'; c.style.top = (50 + y / 2) + '%'; orbita.appendChild(c);
+      k.go(c, [{ opacity: 0, transform: 'translate(-50%,-50%) scale(.3) rotate(-30deg)' }, { opacity: 1, transform: 'translate(-50%,-50%) scale(1) rotate(0)' }], { duration: 420, delay: 700 + i * 200, easing: 'cubic-bezier(.2,1.3,.4,1)' });
+      return c;
+    });
+    k.go(poly, [{ strokeDashoffset: 1200 }, { strokeDashoffset: 0 }], { duration: 2200, delay: 900, easing: 'ease-in-out' });
+    k.go(orbita, [{ transform: 'translate(-50%,-50%) rotate(0)' }, { transform: 'translate(-50%,-50%) rotate(-140deg)' }], { duration: 4300, easing: 'ease-in-out' });
+    /* os fios se fecham na carta: as cartas são puxadas para o centro e somem num brilho */
+    k.at(3500, () => {
+      cartas.forEach((c, i) => k.go(c, [{ opacity: 1 }, { left: '50%', top: '50%', opacity: 0, transform: 'translate(-50%,-50%) scale(.2)' }], { duration: 700, delay: i * 30, easing: 'ease-in', fill: 'forwards' }));
+      k.go(svg, [{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(.15)' }], { duration: 800, easing: 'ease-in', fill: 'forwards' });
+    });
+    /* outono: as folhas mudam de cor; a carta vira para a Imperatriz */
+    k.at(4100, () => { giro.classList.add('outono'); k.flash('radial-gradient(circle,#fff6d8,#f0c76699 40%,transparent 72%)', .85, 900); });
+    k.flip(4200, 1100);
+    k.at(4300, () => k.tint([{ filter: 'brightness(1.25) sepia(.25)' }, { filter: 'none' }], { duration: 1400 }));
+    k.pop(4700);
+  }
+
   function heroRudiguer(el) {
     const k = toolkit(el);
     if (calm()) return calmEnd(k);
@@ -1492,7 +1571,7 @@
     el.solta = () => { el.animate([{ transform: 'scale(1)', opacity: 1, filter: 'brightness(1)' }, { transform: 'scale(1.3)', opacity: .9, filter: 'brightness(2)', offset: .3 }, { transform: 'scale(.4)', opacity: 0, filter: 'brightness(2)' }], { duration: 420, easing: 'ease-in', fill: 'both' }); setTimeout(() => el.remove(), 440); };
     return el;
   }
-  const COR = { mun_fogo: 'fogo', mun_veneno: 'veneno', mun_incap: 'arcano', criar_mun: 'fogo', escudo_roch: 'terra', escudo_petreo: 'terra', pocao: 'cura', pocao_mana: 'raio', ritmo: 'raio', corrente: 'raio', comprar_equip: 'luz', espada_escudo: 'luz', resiliencia: 'luz', troca: 'arcano', transfiguracao: 'luz', magma: 'fogo', magma_campeao: 'fogo', lancas: 'terra', fissura: 'ar', remanejo: 'luz' };
+  const COR = { percepcao: 'luz', mun_fogo: 'fogo', mun_veneno: 'veneno', mun_incap: 'arcano', criar_mun: 'fogo', escudo_roch: 'terra', escudo_petreo: 'terra', pocao: 'cura', pocao_mana: 'raio', ritmo: 'raio', corrente: 'raio', comprar_equip: 'luz', espada_escudo: 'luz', resiliencia: 'luz', troca: 'arcano', transfiguracao: 'luz', magma: 'fogo', magma_campeao: 'fogo', lancas: 'terra', fissura: 'ar', remanejo: 'luz' };
   const MUNICAO = ['mun_fogo', 'mun_veneno', 'mun_incap'];
 
   const SPEAR = '<svg viewBox="0 0 120 30" aria-hidden="true"><defs><linearGradient id="lt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9a06a"/><stop offset=".5" stop-color="#7a5230"/><stop offset="1" stop-color="#3d2615"/></linearGradient></defs><path d="M0 13 10 9 22 12 34 8 48 11 60 6 72 9 84 3 120 15 84 27 72 21 60 24 48 19 34 22 22 18 10 21 0 17Z" fill="url(#lt)" stroke="#2a180c" stroke-width="1.2"/><path d="M84 6 114 15 84 12 74 10Z" fill="#e6cfa2" opacity=".75"/><path d="M14 12 30 11M40 13 56 10M62 12 78 8" stroke="#e6cfa2" stroke-width="1.2" opacity=".55"/></svg>';
@@ -1573,7 +1652,26 @@
     }
     const go = () => { if (o) o.solta(); };
     const dist = Math.hypot(at.x - src.x, at.y - src.y), fly = Math.round(Math.max(380, Math.min(620, 300 + dist * .6)));
-    if (id === 'magma' || id === 'magma_campeao') {
+    if (id === 'percepcao') {
+      /* onda dourada atravessa a mesa e tira a cor do ambiente; a mão inimiga aparece, ligada por fios ao círculo */
+      go(); play('sino'); play('wind', 0.1);
+      const onda = make('fx-onda-maya'); put(onda, { left: mid.x - 20, top: mid.y - 20, width: 40, height: 40 }, 1500);
+      onda.animate([{ transform: 'scale(.2)', opacity: .9 }, { transform: 'scale(' + Math.max(root.innerWidth, root.innerHeight) / 18 + ')', opacity: 0 }], { duration: 1300, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'forwards' });
+      app.animate([{ filter: 'none' }, { filter: 'saturate(.35) brightness(.9)', offset: .25 }, { filter: 'saturate(.35) brightness(.9)', offset: .8 }, { filter: 'none' }], { duration: 2400, easing: 'ease-in-out' });
+      const ids = f.revela || [];
+      if (ids.length) {
+        play('cordas', 0.35);
+        const w = Math.min(86, root.innerWidth / (ids.length + 2)), top = mid.y - w * 1.4 - 24;
+        ids.forEach((cid, i) => {
+          const x = mid.x + (i - (ids.length - 1) / 2) * (w + 10);
+          const c = make('fx-revelada'); c.style.backgroundImage = 'url(' + IMG_FULL[cid] + ')';
+          put(c, { left: x - w / 2, top, width: w, height: w * 1.4 }, 2200);
+          c.animate([{ opacity: 0, transform: 'translateY(-30px) rotateY(90deg)' }, { opacity: 1, transform: 'none', offset: .3 }, { opacity: 1, offset: .85 }, { opacity: 0 }], { duration: 2100, delay: i * 90, easing: 'ease-out', fill: 'both' });
+          setTimeout(() => fio({ x: mid.x, y: mid.y }, { x, y: top + w * 1.4 }, { arc: 20, life: 1500, ms: 380 }).some(500), 300 + i * 90);
+        });
+      }
+      await pause(2200);
+    } else if (id === 'magma' || id === 'magma_campeao') {
       /* tiro de magma: sai do Cleiton (ou do círculo), pinga brasas pelo caminho e explode no alvo */
       go(); play('fireball');
       await shot('fx-magma', src, at, Math.round(fly * 1.05), SPARK.fogo, 26, { spin: 540 });
@@ -2040,6 +2138,71 @@
     await pause(800);
   }
 
+  /* quadros 'maya' do motor: compra (fio da Maya até a carta + partícula de progresso), troca (o fio se rompe e outro se liga),
+     revela (olho dourado sobre a carta do oponente) e percepcao (a carta escolhida volta ao baralho inimigo; fio do baralho até a mão) */
+  async function maya(app, f, viewer) {
+    await settled();
+    const ctr = el => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
+    const maoDe = side => { const h = app.querySelector(side === viewer ? '.mesa>.hand' : '.mesa>.foehand'); if (!h) return null; const r = h.getBoundingClientRect(); return { x: r.left + r.width / 2, y: side === viewer ? r.top + r.height * .35 : r.top + r.height * .6 }; };
+    const baralhoDe = side => { const d = app.querySelectorAll('.deckpile')[side === viewer ? 1 : 0]; return d ? ctr(d) : null; };
+    const mayaEl = f.src != null ? app.querySelector('.unit[data-uid="' + f.src + '"]') : [...app.querySelectorAll('.unit[data-uid]')].find(u => /maya/.test(u.querySelector('img') ? u.querySelector('img').getAttribute('src') || '' : ''));
+    if (f.kind === 'compra') {
+      const a = mayaEl ? ctr(mayaEl) : baralhoDe(f.p), b = maoDe(f.p);
+      if (!a || !b) return;
+      play('fio');
+      const l = fio(a, b, { arc: -50, ms: 360, life: 1100 });
+      await pause(420);
+      l.some(420);
+      if (f.sobe && mayaEl) {
+        /* progresso de evolução: uma partícula dourada volta da carta para a Maya, que a absorve */
+        await comet(b, a, OURO_MAYA, 420, 10, 30);
+        mayaEl.animate([{ filter: 'none' }, { filter: 'brightness(1.5) drop-shadow(0 0 10px #f0c766)', offset: .4 }, { filter: 'none' }], { duration: 520 });
+        const n = make('fx-plus my-conta', Math.min(f.compras, 10) + '/10'); n.style.cssText = 'left:' + (a.x - 30) + 'px;top:' + (a.y - 20) + 'px;width:60px';
+        put(n, null, 900); n.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'translateY(-10px)', offset: .3 }, { opacity: 0, transform: 'translateY(-26px)' }], { duration: 900, fill: 'both' });
+      }
+      await pause(200);
+    } else if (f.kind === 'troca') {
+      const quem = f.q, a = mayaEl ? ctr(mayaEl) : baralhoDe(quem), b = maoDe(quem), d = baralhoDe(quem);
+      if (!b || !d) return;
+      const l = fio(a || d, b, { arc: -40, ms: 260, life: 900 });
+      await pause(300);
+      l.rompe();
+      await pause(260);
+      play('fio');
+      fio(d, b, { arc: quem === viewer ? -70 : 70, ms: 380, life: 1000 }).some(500);
+      await pause(520);
+    } else if (f.kind === 'revela') {
+      const b = maoDe(f.q);
+      if (!b) return;
+      play('sino');
+      const c = make('fx-revelada'); c.style.backgroundImage = 'url(' + IMG_FULL[f.id] + ')';
+      const w = 84; put(c, { left: b.x - w / 2, top: b.y + 10, width: w, height: w * 1.4 }, 1500);
+      c.animate([{ opacity: 0, transform: 'scale(.6) rotateY(90deg)' }, { opacity: 1, transform: 'none', offset: .3 }, { opacity: 1, offset: .8 }, { opacity: 0, transform: 'scale(.8)' }], { duration: 1400, fill: 'both' });
+      const olho = make('fx-olho-maya', '<svg viewBox="0 0 40 24"><path d="M2 12C8 3 32 3 38 12 32 21 8 21 2 12z" fill="#1a0e04" stroke="#f0c766" stroke-width="2"/><circle cx="20" cy="12" r="6.5" fill="#f0c766"/><circle cx="20" cy="12" r="2.6" fill="#1a0e04"/></svg>');
+      put(olho, { left: b.x - 28, top: b.y + 10 + w * .45, width: 56, height: 34 }, 1500);
+      olho.animate([{ opacity: 0, transform: 'scale(.4)' }, { opacity: 1, transform: 'scale(1.1)', offset: .35 }, { opacity: 1, transform: 'scale(1)', offset: .8 }, { opacity: 0 }], { duration: 1400, fill: 'both' });
+      await pause(1300);
+    } else if (f.kind === 'percepcao') {
+      const d = baralhoDe(f.q), meuD = baralhoDe(f.p), minhaMao = maoDe(f.p);
+      const arena = app.querySelector('.arena'), mid = arena ? ctr(arena) : { x: root.innerWidth / 2, y: root.innerHeight / 2 };
+      const w = 92, c = make('fx-revelada'); c.style.backgroundImage = 'url(' + IMG_FULL[f.id] + ')';
+      put(c, { left: mid.x - w / 2, top: mid.y - w * .7, width: w, height: w * 1.4 }, 2400);
+      c.animate([{ opacity: 0, transform: 'scale(.7)' }, { opacity: 1, transform: 'none' }], { duration: 300, fill: 'forwards' });
+      const l = fio(mid, { x: mid.x, y: mid.y - 200 }, { arc: 0, ms: 300, life: 1200 });
+      await pause(450);
+      l.rompe();
+      if (d) {
+        /* a carta volta ao baralho inimigo, que treme embaralhando */
+        c.animate([{ transform: 'none', opacity: 1 }, { transform: 'translate(' + (d.x - mid.x) + 'px,' + (d.y - mid.y) + 'px) scale(.35) rotate(' + (d.x > mid.x ? 18 : -18) + 'deg)', opacity: .2 }], { duration: 620, easing: 'cubic-bezier(.4,.1,.3,1)', fill: 'forwards' });
+        await pause(640);
+        const pile = app.querySelectorAll('.deckpile')[f.q === viewer ? 1 : 0];
+        if (pile) pile.animate([{ transform: 'none' }, { transform: 'translateX(-4px) rotate(-3deg)' }, { transform: 'translateX(4px) rotate(3deg)' }, { transform: 'none' }], { duration: 420, iterations: 2 });
+        play('shuffle');
+      }
+      if (meuD && minhaMao) { await pause(300); play('fio'); fio(meuD, minhaMao, { arc: f.p === viewer ? -80 : 80, ms: 420, life: 1100 }).some(500); await pause(500); }
+    }
+  }
+
   const showLevel = (id, playerName) => new Promise(done => levelUp(id, playerName, root.Engine.CARDS, done));
 
   /* a carta abatida pisca, racha e os pedaços caem */
@@ -2293,5 +2456,5 @@
   /* alguns navegadores deixam tocar sem toque (site já visitado, atalho na tela inicial) */
   startMusic();
 
-  root.Fx = { dropAt, pousa, sound: (n, d) => play(n, d), setVolume, volume, dealIn, dealOut, chains, corner, clock, seek, pauseMusic, toggleRepeat, tokenIcon, playlist: () => LIST_().map(x => x.name), trackIndex: () => GI[track], pickTrack, onTrack: fn => { onTrack = fn; }, update, reset, emCenaFixa, kwNames: () => KW_NAMES, table, strike, effect, showLevel, victory, endHTML: (mood, title, body, anim) => endHTML(mood, title, body, anim).replace('<b class="titulo"></b>', '<b class="titulo">' + title + '</b>'), cast, howl, arrow, heal, fuse, temporal, fugaz, calm, pull, shuffle: shuffleScene, dice: diceScene, burn: burnMana, toggle, music, error: () => play('error'), muted: () => muted, musicOff: () => noMusic, hasMusic: () => !!MUSIC };
+  root.Fx = { dropAt, pousa, sound: (n, d) => play(n, d), setVolume, volume, dealIn, dealOut, chains, corner, clock, seek, pauseMusic, toggleRepeat, tokenIcon, playlist: () => LIST_().map(x => x.name), trackIndex: () => GI[track], pickTrack, onTrack: fn => { onTrack = fn; }, update, reset, emCenaFixa, maya, kwNames: () => KW_NAMES, table, strike, effect, showLevel, victory, endHTML: (mood, title, body, anim) => endHTML(mood, title, body, anim).replace('<b class="titulo"></b>', '<b class="titulo">' + title + '</b>'), cast, howl, arrow, heal, fuse, temporal, fugaz, calm, pull, shuffle: shuffleScene, dice: diceScene, burn: burnMana, toggle, music, error: () => play('error'), muted: () => muted, musicOff: () => noMusic, hasMusic: () => !!MUSIC };
 })(typeof window !== 'undefined' ? window : globalThis);

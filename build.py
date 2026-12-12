@@ -9,7 +9,7 @@ js=lambda t:'<script>\n'+t+'</script>\n'
 jsid=lambda t,i:'<script id="%s">\n'%i+t+'</script>\n'
 # quem tem versão diferente de regras ou cartas não pode jogar junto
 # versão do jogo (subir a cada atualização publicada; a primeira é a Alpha 0.1.0)
-VERSAO='0.1.9'; FASE='Alpha'
+VERSAO='0.2.0'; FASE='Alpha'
 # REVISAO: correção publicada sem mudar o número; entra no BUILD para os apps instalados oferecerem o arquivo novo
 REVISAO=0
 NOME_VERSAO='%s %s'%(FASE,VERSAO)

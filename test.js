@@ -23,7 +23,7 @@ const alive = (s, u) => !!E.findUnit(s, u.uid);
 
 test('baralho padrão válido e sem cartas criadas', () => {
   assert(E.checkDeck(E.DEFAULT_DECK).ok);
-  assert.strictEqual(E.deckable().length, 37);
+  assert.strictEqual(E.deckable().length, 38);
   assert(!E.checkDeck(Object.assign({}, E.DEFAULT_DECK, { criar_mun: 1 })).ok);
 });
 test('ava custa 2', () => assert.strictEqual(E.CARDS.ava.cost, 2));
@@ -893,6 +893,96 @@ test('bots jogam com Rüdiguer, Cleiton, Lanças e Fissura', () => {
     let n = 0;
     while (s.phase !== 'over' && n++ < 3000) {
       const p = E.whoActs(s);
+      const a = Bot.chooseSync(s, p, lv); a.player = p;
+      const r = E.apply(s, a);
+      assert(r.ok, lv + ' ' + JSON.stringify(a) + ' ' + r.error);
+    }
+    assert(s.phase === 'over', lv + ' não terminou');
+  }
+});
+/* ---------- Maya Lazaya (Kurogane) e Percepção Divina ---------- */
+test('Maya: cartas, magia de campeão e exceção de região', () => {
+  assert.strictEqual(E.CARDS.maya.cost, 2); assert.strictEqual(E.CARDS.maya.power, 3); assert.strictEqual(E.CARDS.maya.health, 3);
+  assert(E.CARDS.maya.keywords.includes('elusivo')); assert.strictEqual(E.CARDS.maya.region, 'Kurogane');
+  assert.strictEqual(E.LEVEL.maya, 'maya_up'); assert.strictEqual(E.CHAMPION_SPELL.maya, 'percepcao');
+  assert.strictEqual(E.CARDS.percepcao.cost, 5); assert.strictEqual(E.CARDS.percepcao.speed, 'lento');
+  assert(E.deckable().includes('maya') && !E.deckable().includes('maya_up') && !E.deckable().includes('percepcao'));
+  /* duas regiões + Maya continua válido; a Maya não conta como região */
+  const deck = Object.assign({}, E.PRESETS[2].cards, { rudiguer: 0, maya: 3 });
+  const r = E.checkDeck(deck);
+  assert(r.ok, JSON.stringify(r)); assert(!r.regions.includes('Kurogane'));
+  /* sem a exceção, as outras cartas continuam presas ao limite de regiões */
+  const outra = E.checkDeck(Object.assign({}, deck, { maya: 0, sold_crimson: 3 }));
+  assert(!outra.ok && outra.errors.some(x => /regiões/.test(x)), JSON.stringify(outra));
+  assert(E.REGIAO_LIVRE.maya && !E.REGIAO_LIVRE.percepcao);
+});
+test('Maya: no início da rodada, troca a primeira carta comprada', () => {
+  const s = game(); unit(s, 0, 'maya');
+  const deck0 = s.players[0].deck.length;
+  endRound(s);
+  assert.strictEqual(s.prompt && s.prompt.type, 'maya'); assert.strictEqual(s.prompt.player, 0);
+  const uid = s.prompt.card, drawn = s.players[0].drawn;
+  answer(s, 'yes');
+  assert(!s.players[0].hand.some(c => c.uid === uid) || s.players[0].deck.length === deck0 - 2, 'a carta voltou ao baralho');
+  assert.strictEqual(s.players[0].hand.length, 1); assert.strictEqual(s.players[0].deck.length, deck0 - 1);
+  assert.strictEqual(s.players[0].drawn, drawn + 1, 'a troca conta como compra');
+});
+test('Maya: manter a carta não troca nada; sem Maya não pergunta', () => {
+  const s = game(); unit(s, 0, 'maya'); endRound(s);
+  const uid = s.prompt.card; answer(s, 'no');
+  assert(s.players[0].hand.some(c => c.uid === uid));
+  const t = game(); endRound(t); assert(!t.prompt || t.prompt.type !== 'maya');
+});
+test('Maya sobe de nível com 10 compras', () => {
+  const s = game(); unit(s, 0, 'maya'); s.players[0].drawn = 9;
+  endRound(s); if (s.prompt && s.prompt.type === 'maya') answer(s, 'no');
+  assert(s.players[0].board.some(u => u.id === 'maya_up'), 'subiu');
+  assert(s.players[0].leveled.includes('maya'));
+});
+test('Maya nível 2: revela a primeira compra do oponente e pode obrigá-lo a trocar', () => {
+  const s = game(); unit(s, 0, 'maya_up');
+  endRound(s);
+  assert.strictEqual(s.prompt.type, 'maya'); answer(s, 'no');
+  assert.strictEqual(s.prompt.type, 'mayaRevela'); assert.strictEqual(s.prompt.player, 0);
+  const uid = s.prompt.card, c = s.players[1].hand.find(x => x.uid === uid);
+  assert(c.revealed, 'revelada');
+  const v = E.viewFor(s, 0); assert(v.players[1].hand.some(x => x.revealed && x.id === c.id), 'quem tem a Maya vê a carta');
+  assert.strictEqual(E.viewFor(s, 1).prompt.type, 'wait');
+  const n1 = s.players[1].hand.length, d1 = s.players[1].deck.length;
+  answer(s, 'yes');
+  assert(!s.players[1].hand.some(x => x.uid === uid), 'trocada');
+  assert.strictEqual(s.players[1].hand.length, n1); assert.strictEqual(s.players[1].deck.length, d1);
+});
+test('Percepção Divina: uma carta da mão do oponente volta ao baralho dele e você compra 1', () => {
+  const s = game(); s.priority = 0;
+  const a = card(s, 1, 'gorrion'), b = card(s, 1, 'ritmo'), c = card(s, 0, 'percepcao');
+  const d1 = s.players[1].deck.length, d0 = s.players[0].deck.length;
+  act(s, { type: 'play', player: 0, card: c.uid }); settle(s);
+  assert.strictEqual(s.prompt.type, 'percepcao'); assert.deepStrictEqual(s.prompt.cards.map(x => x[1]).sort(), ['gorrion', 'ritmo']);
+  answer(s, String(b.uid));
+  assert(!s.players[1].hand.some(x => x.uid === b.uid)); assert.strictEqual(s.players[1].deck.length, d1 + 1);
+  assert.strictEqual(s.players[0].hand.length, 1); assert.strictEqual(s.players[0].deck.length, d0 - 1);
+  /* mão do oponente vazia: só compra */
+  const t = game(); t.priority = 0; const e = card(t, 0, 'percepcao');
+  act(t, { type: 'play', player: 0, card: e.uid }); settle(t);
+  assert(!t.prompt); assert.strictEqual(t.players[0].hand.length, 1);
+});
+test('Escudo Pétreo: Esquiva 2 num aliado até o início da próxima rodada', () => {
+  const s = game(); s.priority = 0; const u = unit(s, 0, 'gorrion'), c = card(s, 0, 'escudo_petreo');
+  act(s, { type: 'play', player: 0, card: c.uid, target: u.uid }); settle(s);
+  assert.strictEqual(u.esquiva, 2);
+  endRound(s); assert.strictEqual(u.esquiva, 0);
+});
+test('bots jogam com a Maya (perguntas de troca e Percepção Divina)', () => {
+  const Bot = require('./src/bot.js');
+  const deck = Object.assign({}, E.PRESETS[2].cards, { rudiguer: 0, maya: 3 });
+  const deckB = Object.assign({}, E.PRESETS[0].cards, { amalia: 0, maya: 3 });
+  for (const [lv, seed] of [['comum', 21], ['incomum', 22], ['sagrado', 23]]) {
+    const s = E.createGame({ names: ['A', 'B'], decks: [deck, deckB], autoPass: true, swap: true, seed });
+    let n = 0, perguntas = 0;
+    while (s.phase !== 'over' && n++ < 3000) {
+      const p = E.whoActs(s);
+      if (s.prompt && /maya|percepcao/i.test(s.prompt.type)) perguntas++;
       const a = Bot.chooseSync(s, p, lv); a.player = p;
       const r = E.apply(s, a);
       assert(r.ok, lv + ' ' + JSON.stringify(a) + ' ' + r.error);

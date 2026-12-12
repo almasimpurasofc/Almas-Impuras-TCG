@@ -182,6 +182,14 @@
       const pr = s.prompt;
       if (pr.type === 'ava' || pr.type === 'municao') return { type: 'answer', choice: 'mun_fogo' };
       if (pr.type === 'equip') return { type: 'answer', choice: pr.options.find(id => !me.hand.some(c => c.id === id) && !me.board.some(u => isTimur(u) && u.equip.includes(id))) || pr.options[0] };
+      /* Maya: troca a carta comprada que vai demorar a ser jogada; no nível 2, obriga o oponente a trocar a que ele jogaria logo */
+      if (pr.type === 'maya') return { type: 'answer', choice: C[pr.id] && C[pr.id].cost > me.maxMana + 2 ? 'yes' : 'no' };
+      if (pr.type === 'mayaRevela') return { type: 'answer', choice: C[pr.id] && C[pr.id].cost <= op.maxMana + 1 ? 'yes' : 'no' };
+      /* Percepção Divina: devolve ao baralho a carta mais valiosa do oponente */
+      if (pr.type === 'percepcao') {
+        const c = best(pr.cards.filter(x => C[x[1]]).map(([uid, id]) => ({ uid, id, discount: 0 })), c => cardValue(c));
+        return { type: 'answer', choice: c ? c.uid : pr.options[0] };
+      }
       /* Templários: descarta a carta de menor valor (fugaz primeiro) */
       if (pr.type === 'descarte') {
         const c = best(me.hand.filter(c => pr.options.includes(String(c.uid))), c => -cardValue(c) + (C[c.id].fleeting ? 3 : 0));
@@ -445,7 +453,7 @@
     if (s.prompt) {
       const pr = s.prompt;
       if (pr.type === 'ava' || pr.type === 'municao') return E.MUNITIONS.map(choice => ({ type: 'answer', choice }));
-      if (pr.type === 'equip' || pr.type === 'descarte') return pr.options.map(choice => ({ type: 'answer', choice }));
+      if (pr.type === 'equip' || pr.type === 'descarte' || pr.type === 'percepcao') return pr.options.map(choice => ({ type: 'answer', choice }));
       if (pr.type === 'target') {
         const ok = pr.targets.filter(choice => saneAnswer(s, p, pr, choice));
         return (ok.length ? ok : pr.targets).map(choice => ({ type: 'answer', choice })).concat(pr.optional ? [{ type: 'answer', choice: 'skip' }] : []);

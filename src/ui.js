@@ -566,7 +566,8 @@
     ['amalia', '#ff5f7e', 'petalas'], ['amalia_up', '#ffc86b', 'petalas', 'center 12%'],
     ['marko', '#ff6a3d', 'brasas'], ['marko_up', '#ff9d6b', 'brasas', 'center 6%'],
     ['rudiguer', '#e8f4ff', 'petalas', 'center 0%'], ['rudiguer_up', '#cfe6ff', 'petalas', 'center 2%'],
-    ['cleiton', '#ff7a2a', 'brasas', 'center 8%'], ['cleiton_up', '#ffb347', 'brasas', 'center 54%']
+    ['cleiton', '#ff7a2a', 'brasas', 'center 8%'], ['cleiton_up', '#ffb347', 'brasas', 'center 54%'],
+    ['maya', '#f0c766', 'petalas', 'center 18%'], ['maya_up', '#e8a33c', 'petalas', 'center 22%']
   ];
   const heroNow = () => HEROES.find(h => h[0] === ui.hero) || HEROES[ui.heroRoll % HEROES.length];
 
@@ -593,7 +594,9 @@
     amalia: up => up ? '<i class="as-escudo dourado">' + SVG_AS.escudo + '</i>' + peca('as-poeira', 6) : peca('as-flecha', 3, SVG_AS.flecha),
     marko: up => up ? peca('as-elo', 6, SVG_AS.elo) + '<i class="as-calor"></i>' : peca('as-corrente', 2, SVG_AS.corrente) + peca('as-runa', 5),
     rudiguer: up => '<i class="as-relogio">' + SVG_AS.relogio + '</i>' + (up ? peca('as-areia', 10) : peca('as-floco', 10)),
-    cleiton: up => '<i class="as-magma"></i>' + (up ? '<i class="as-fenda">' + SVG_AS.fenda + '</i>' : peca('as-bola', 2))
+    cleiton: up => '<i class="as-magma"></i>' + (up ? '<i class="as-fenda">' + SVG_AS.fenda + '</i>' : peca('as-bola', 2)),
+    /* Maya: fios dourados da percepção que se acendem e somem; folhas verdes caindo (nível 1) ou de outono (nível 2) */
+    maya: up => peca('as-fio', 4, '<svg viewBox="0 0 400 120" preserveAspectRatio="none"><path d="M0 90C80 20 160 110 240 50S360 30 400 60"/></svg>') + peca(up ? 'as-folha outono' : 'as-folha', 7, '<svg viewBox="0 0 20 20"><path d="M10 1C15 5 17 11 10 19 3 11 5 5 10 1zM10 3v15"/></svg>')
   };
   document.body.insertBefore(fundo, app);
   let fundoKey = '';
@@ -631,6 +634,9 @@
     ['templarios', 'Marcha de Lúmen', 'templarios', '#f3ead6', 'center 40%', 'A luz que nos guiam é bem mais forte do que os olhos que nos cercam.', 'center 38%'],
     ['cleiton', 'Campos de Garia', 'cleiton', '#ff7a2a', 'center 10%', 'Não preciso de mil feitiços.', 'center 12%'],
     ['cleiton_up', 'Fúria do Magma', 'cleiton_up', '#ffb347', 'center 62%', 'Mestre, finalmente compreendi.', 'center 58%'],
+    ['maya', 'Bosque de Kurogane', 'maya', '#f0c766', 'center 30%', 'Enxergar longe, e ainda assim só.', 'center 26%'],
+    ['maya_up', 'Trono de Kurogane', 'maya_up', '#e8a33c', 'center 30%', 'Todos os futuros, um só caminho.', 'center 26%'],
+    ['percepcao', 'Percepção Divina', 'percepcao', '#f0c766', 'center 28%', 'O invisível jamais esteve oculto.', 'center 24%'],
     ['transfiguracao', 'Chamas Divinas', 'transfiguracao', '#ff8a2a', 'center 45%', 'O fogo que transfigura.', 'center 45%'],
     ['corrente', 'Desfiladeiro', 'corrente', '#ffd27a', 'center 55%', 'A corrente nunca solta.', 'center 55%'],
     ['machado', 'Floresta de Fordoho', 'machado', '#9be07a', 'center 60%', 'O machado à espera do colosso.', 'center 60%'],
@@ -858,7 +864,8 @@
       <div class="pn-info"><h4>${esc(c.name)}</h4><div class="pn-meta">${losango(c.cost, 'mini')}<span>${meta}</span></div>
         ${attrs || chips ? `<div class="pn-linha">${attrs}${chips}</div>` : ''}
         <p>${esc(x.texto || '')}</p>
-        ${up ? `<p class="pn-up"><b>Nível 2:</b> ${esc(C[up].name)}${C[up].power != null ? ` · ${C[up].power}/${C[up].health}` : ''}${(C[up].keywords || []).length ? ' · ' + C[up].keywords.map(k => esc(kw[k] || k)).join(', ') : ''}</p>` : ''}</div></article>`;
+        ${up ? `<p class="pn-up"><b>Nível 2:</b> ${esc(C[up].name)}${C[up].power != null ? ` · ${C[up].power}/${C[up].health}` : ''}${(C[up].keywords || []).length ? ' · ' + C[up].keywords.map(k => esc(kw[k] || k)).join(', ') : ''}</p>${x.textoUp ? `<p>${esc(x.textoUp)}</p>` : ''}` : ''}
+        ${E.REGIAO_LIVRE[x.id] ? `<p class="pn-livre">${esc(E.REGIAO_LIVRE[x.id])}</p>` : ''}</div></article>`;
   }
   function ajuste(x) {
     const c = C[x.id];
@@ -1062,7 +1069,8 @@
     if (n >= 3) return 'No máximo 3 cópias de cada carta.';
     if (check.total >= 30) return 'O baralho já tem 30 cartas.';
     /* cartas neutras (como as poções) não contam como região: entram em qualquer baralho */
-    if (C[id].region !== 'Neutro' && check.regions.length >= E.RULES.maxRegions && !check.regions.includes(C[id].region)) return 'No máximo 2 regiões por baralho.';
+    /* exceção temporária (E.REGIAO_LIVRE): a carta entra em qualquer deck */
+    if (C[id].region !== 'Neutro' && !E.REGIAO_LIVRE[id] && check.regions.length >= E.RULES.maxRegions && !check.regions.includes(C[id].region)) return 'No máximo 2 regiões por baralho.';
     if (C[id].type === 'campeao' && check.champions >= 6) return 'No máximo 6 campeões.';
     return null;
   }
@@ -1155,7 +1163,8 @@
     : u.id === 'timur' ? [['espada', 'escudo'].filter(e => (u.equip || []).includes(e)).length, 2]
     : u.id === 'marko' ? [Math.min(E.MARKO_SPELLS, state.players[u.owner].markoSpells || 0), E.MARKO_SPELLS]
     : u.id === 'rudiguer' ? [state.players[u.owner].maxMana || 0, E.RULES.maxMana]
-    : u.id === 'cleiton' ? [Math.min(3, state.players[u.owner].magmas || 0), 3] : null;
+    : u.id === 'cleiton' ? [Math.min(3, state.players[u.owner].magmas || 0), 3]
+    : u.id === 'maya' ? [Math.min(E.MAYA_COMPRAS, state.players[u.owner].drawn || 0), E.MAYA_COMPRAS] : null;
   /* arte alternativa: Marko transfigurado (Transfiguração Divina) até o fim da rodada */
   const skinOf = u => u.tf && IMG_FULL[u.id + '_tf'] ? u.id + '_tf' : u.id;
   const LVL_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l7-6 7 6M5 19l7-6 7 6"/></svg>';
@@ -1589,10 +1598,12 @@
     return `<div class="hand ${ui.handOpen ? 'aberta' : ''}" style="--n:${list.length}" aria-label="Sua mão">${cards || '<span class="muted">Mão vazia.</span>'}</div>`;
   }
 
+  /* olho dourado da Maya sobre a carta revelada do oponente */
+  const OLHO_MAYA = '<svg viewBox="0 0 40 24"><path d="M2 12C8 3 32 3 38 12 32 21 8 21 2 12z" fill="#1a0e04" stroke="#f0c766" stroke-width="2"/><circle cx="20" cy="12" r="6.5" fill="#f0c766"/><circle cx="20" cy="12" r="2.6" fill="#1a0e04"/><path d="M20 1v3M9 4l2 2.4M31 4l-2 2.4" stroke="#f0c766" stroke-width="1.6" stroke-linecap="round"/></svg>';
   /* a mão do oponente: só a ponta das costas das cartas aparecendo no alto da mesa, dá para contar */
   const foeFan = p => {
     const n = state.players[p].hand.length;
-    return `<button type="button" data-act="foefan" class="foehand ${ui.foeOpen ? 'aberta' : ''}" style="--n:${n};--bk:url(${IMG_BACK})" aria-label="${esc(state.players[p].name)} tem ${n} ${n === 1 ? 'carta' : 'cartas'} na mão. Toque para ${ui.foeOpen ? 'recolher' : 'ampliar'}">${Array.from({ length: n }, (_, i) => `<i style="--i:${i};--a:${((i - (n - 1) / 2) * 4).toFixed(1)}deg;background-image:url(${IMG_BACK})"></i>`).join('')}</button>`;
+    return `<button type="button" data-act="foefan" class="foehand ${ui.foeOpen ? 'aberta' : ''}" style="--n:${n};--bk:url(${IMG_BACK})" aria-label="${esc(state.players[p].name)} tem ${n} ${n === 1 ? 'carta' : 'cartas'} na mão. Toque para ${ui.foeOpen ? 'recolher' : 'ampliar'}">${state.players[p].hand.map((c, i) => c.revealed && c.id && IMG_FULL[c.id] ? `<i class="revelada" data-cid="${c.id}" style="--i:${i};--a:${((i - (n - 1) / 2) * 4).toFixed(1)}deg;background-image:url(${IMG_FULL[c.id]})"><b class="olho-maya" aria-hidden="true">${OLHO_MAYA}</b></i>` : `<i style="--i:${i};--a:${((i - (n - 1) / 2) * 4).toFixed(1)}deg;background-image:url(${IMG_BACK})"></i>`).join('')}</button>`;
   };
 
   /* cartas jogadas, da mais antiga (alto) à mais nova (embaixo), separadas por rodada */
@@ -1765,7 +1776,7 @@
   /* ---------- carregamento, VS e entrada na arena ---------- */
 
   const champsOf = p => [...new Set(state.players[p].deck.concat(state.players[p].hand).map(c => c.id))].filter(id => id && C[id] && C[id].type === 'campeao' && !LEVEL_UP.has(id));
-  const LEVEL_UP = new Set(['baldric_up', 'timur_up', 'amalia_up', 'marko_up', 'rudiguer_up', 'cleiton_up']);
+  const LEVEL_UP = new Set(['baldric_up', 'timur_up', 'amalia_up', 'marko_up', 'rudiguer_up', 'cleiton_up', 'maya_up']);
   const regionsFor = p => { const n = {}; for (const c of state.players[p].deck.concat(state.players[p].hand)) if (c.id && C[c.id]) n[c.id] = (n[c.id] || 0) + 1; return E.regionsOf(n); };
   const modeLabel = () => ui.bot ? 'Contra o computador' : ui.net ? 'Partida online' : 'Partida local';
   const sideOf = (p, cls) => {
@@ -1841,6 +1852,12 @@
       const hand = state.players[pr.player].hand, cs = pr.options.map(u => hand.find(c => String(c.uid) === u)).filter(Boolean);
       return { title: `Templários de Lúmen: escolha uma carta para descartar`, cards: cs.map(c => c.id), pickCards: true, options: cs.map(c => [String(c.uid), esc(C[c.id].short), c.id]) };
     }
+    if (pr.type === 'maya') return { title: `Maya: ${who}, manter a carta comprada?`, cards: [pr.id], text: 'Mantenha a carta ou embaralhe-a de volta no baralho e compre outra.', options: [['no', 'Manter'], ['yes', 'Embaralhar e comprar outra']] };
+    if (pr.type === 'mayaRevela') { const foe = esc(state.players[1 - pr.player].name); return { title: `Maya revela a carta de ${foe}`, cards: [pr.id], text: `${foe} acabou de comprar esta carta. Obrigar a embaralhá-la de volta e comprar outra?`, options: [['yes', 'Obrigar a trocar'], ['no', 'Deixar']] }; }
+    if (pr.type === 'percepcao') {
+      const foe = esc(state.players[1 - pr.player].name);
+      return { title: `Percepção Divina: a mão de ${foe}`, sub: 'Escolha a carta que volta ao baralho dele. Depois você compra uma carta.', cards: pr.cards.map(x => x[1]), pickCards: true, options: pr.cards.map(([u, id]) => [u, esc(C[id].short), id]) };
+    }
     if (pr.type === 'equip') { const names = { escudo: 'Escudo da Ignorância', espada: 'Espada da Honra' }; return { title: `${who}: qual equipamento?`, cards: pr.options, options: pr.options.map(id => [id, names[id]]) }; }
     const tn = esc(C[E.findUnit(state, pr.target).id].short);
     const [text, card, yes] = {
@@ -1855,7 +1872,7 @@
 
   function prompt() {
     const q = question(), reaction = !!q.text;
-    return overlay(`<h2>${q.title}</h2>
+    return overlay(`<h2>${q.title}</h2>${q.sub ? `<p class="sub-escolha">${q.sub}</p>` : ''}
       ${q.pickCards
     /* escolha entre cartas: toca na própria carta */
     ? `<div class="choices">${q.options.map(([c, label, id]) => btn('answer', `${img(id || c, 'mini')}<span>${label}</span>`, `class="choice" data-c="${c}"`)).join('')}</div>`
@@ -1899,6 +1916,9 @@
     rudiguer: [['rudiguer_up', 'Sobe de nível para'], ['remanejo', 'Cópia na mão vira']],
     rudiguer_up: [['rudiguer', 'Antes de subir de nível'], ['remanejo', 'Cópia na mão vira']],
     remanejo: [['rudiguer', 'Coloca no baralho']],
+    maya: [['maya_up', 'Sobe de nível para'], ['percepcao', 'Cópia na mão vira']],
+    maya_up: [['maya', 'Antes de subir de nível'], ['percepcao', 'Cópia na mão vira']],
+    percepcao: [['maya', 'Magia de campeão de'], ['maya_up', 'Magia de campeão de']],
     cleiton: [['cleiton_up', 'Sobe de nível para'], ['magma', 'Cria'], ['magma_campeao', 'Cópia na mão vira']],
     cleiton_up: [['cleiton', 'Antes de subir de nível'], ['magma', 'Cria'], ['magma_campeao', 'Cópia na mão vira']],
     magma: [['cleiton', 'Criado por'], ['cleiton_up', 'Criado por']],
@@ -1976,7 +1996,9 @@
     const mz = ui.screen === 'deck' && z.uid === undefined ? maestriaCarta(id) : '';
     const arte = arteDe(skin || id);
     const verArte = btn('verarte', `${EYE_SVG}<span>Ver arte</span>`, `class="ver-arte" data-id="${arte || ''}" ${arte ? '' : 'hidden'} aria-label="Ver a arte em tela cheia"`);
-    return overlay(`${gallery(id, skin)}${mz}${extra}${action ? `<div class="row center">${action}</div>` : ''}<p class="muted fechar-dica">Toque fora da carta para fechar · passe o dedo ou o mouse nas palavras-chave para ler o que fazem</p>${verArte}`, 'tela zoomtela');
+    /* exceção temporária de região: painel ao lado da carta (como as explicações do Gwent) */
+    const livre = E.REGIAO_LIVRE[id] ? `<aside class="aviso-livre" role="note"><b>Liberação temporária</b><p>${esc(E.REGIAO_LIVRE[id])}</p></aside>` : '';
+    return overlay(`${gallery(id, skin)}${livre}${mz}${extra}${action ? `<div class="row center">${action}</div>` : ''}<p class="muted fechar-dica">Toque fora da carta para fechar · passe o dedo ou o mouse nas palavras-chave para ler o que fazem</p>${verArte}`, 'tela zoomtela');
   }
 
   /* ---------- carta ampliada: termos (como no LoR), maestria e arte em tela cheia ----------
@@ -2275,6 +2297,14 @@
           await wait(120);
           if (!live()) break;
           await window.Fx.heal(app, f, f.side === ui.viewer, () => show(f.after));
+          continue;
+        }
+        if (f.type === 'maya') {
+          /* Maya: fios dourados (compra, troca, revelação, Percepção Divina) */
+          if (!live()) break;
+          /* a pergunta já respondida sai da frente enquanto os fios tocam (o redesenho final a refaz se ainda valer) */
+          app.querySelectorAll('.overlay.tela,.overlay.escolha').forEach(o => { o.style.visibility = 'hidden'; });
+          await window.Fx.maya(app, f, viewer);
           continue;
         }
         if (f.type === 'arrow') {

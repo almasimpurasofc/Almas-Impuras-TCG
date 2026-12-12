@@ -3005,3 +3005,60 @@ body.leve #fundo .assinatura{display:none}
 .overlay .box.central-box{background-color:#1a050b;background-image:var(--o-tl),var(--o-tr),var(--o-bl),var(--o-br),linear-gradient(180deg,#2a0a12,#14040a)}
 .pn-corpo{background:linear-gradient(180deg,#1c060cf7,#12030a)}
 .pn-menu{background:linear-gradient(180deg,#22070e,#120307)}
+/* Maya: fios dourados (percepção) e folhas caindo; no nível 2, folhas de outono */
+.as-fio{left:42%;right:-4%;top:calc(14% + var(--i) * 17%);height:min(14vh,110px);opacity:0;animation:as-fio calc(7s + var(--i) * 1.3s) ease-in-out calc(var(--i) * -1.9s) infinite}
+.as-fio svg{fill:none;stroke:#f0c766;stroke-width:1.4;stroke-dasharray:6 900;stroke-dashoffset:0;filter:drop-shadow(0 0 4px #f0c766);animation:as-fio-corre calc(7s + var(--i) * 1.3s) ease-in-out calc(var(--i) * -1.9s) infinite}
+@keyframes as-fio{0%,100%{opacity:0}30%,70%{opacity:.55}}
+@keyframes as-fio-corre{from{stroke-dasharray:0 900}to{stroke-dasharray:900 0}}
+.as-folha{top:-5%;left:calc(46% + var(--i) * 7.5%);width:16px;height:16px;opacity:0;animation:as-folha calc(11s + var(--i) * 1.4s) ease-in-out calc(var(--i) * -2.3s) infinite}
+.as-folha svg{fill:#8fae4a;stroke:#3a4a1a;stroke-width:.8;filter:drop-shadow(0 0 3px #f0c76655)}
+.as-folha.outono svg{fill:#d8742a;stroke:#6a2a10}
+.as-folha.outono:nth-child(odd) svg{fill:#c03a2a}
+@keyframes as-folha{0%{transform:translate(0,0) rotate(0);opacity:0}8%{opacity:.85}50%{transform:translate(-40px,52vh) rotate(200deg)}92%{opacity:.6}100%{transform:translate(10px,106vh) rotate(420deg);opacity:0}}
+/* mão do oponente: carta revelada pela Maya, com o olho dourado */
+.foehand i.revelada{box-shadow:0 0 0 2px #f0c766,0 0 12px #f0c76699}
+.foehand .olho-maya{position:absolute;left:50%;top:38%;translate:-50% -50%;width:62%;max-width:36px;aspect-ratio:40/24;filter:drop-shadow(0 0 6px #f0c766);animation:olho-maya 2.4s ease-in-out infinite}
+.foehand .olho-maya svg{width:100%;height:100%;display:block}
+@keyframes olho-maya{50%{opacity:.7;transform:scale(.92)}}
+body.leve .foehand .olho-maya{animation:none}
+/* aviso de liberação temporária ao lado da carta ampliada (estilo das explicações do Gwent: pergaminho e título carmesim) */
+.zoomtela .aviso-livre{position:fixed;z-index:3;top:16vh;left:calc(50% + min(calc(var(--bh,100vh) * .6 * .714),320px) / 2 + 22px);width:min(290px,calc(50vw - min(calc(var(--bh,100vh) * .6 * .714),320px) / 2 - 40px));
+  padding:12px 16px 14px;text-align:left;color:#2a1a0c;background:linear-gradient(180deg,#efe0bf,#dcc79b);border:1px solid #8a6a3a;border-radius:4px;
+  box-shadow:inset 0 0 0 3px #f6ead0,inset 0 0 18px #a8844a66,0 8px 20px #000c;animation:guia-entra .3s ease-out both}
+.zoomtela .aviso-livre b{display:block;font:700 15px var(--body);color:#9a1a1a;margin-bottom:4px}
+.zoomtela .aviso-livre p{margin:0;font:500 13.5px/1.45 var(--body)}
+.zoomtela .aviso-livre::after{content:"";display:block;height:1px;margin-top:10px;background:linear-gradient(90deg,transparent,#8a6a3a,transparent)}
+@media (max-width:760px),(max-height:520px){.zoomtela .aviso-livre{position:static;width:min(92vw,420px);margin:6px auto 0}}
+.sub-escolha{margin:-4px 0 10px;color:#e6cfa6;text-align:center}
+
+/* ===== Maya Lazaya: fios dourados, folhas de outono, cartas reveladas ===== */
+.fx-fio{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+.fx-fio path{fill:none;stroke:#f0c766;stroke-width:2.2;stroke-linecap:round;filter:drop-shadow(0 0 4px #f0c766) drop-shadow(0 0 10px #c8902a99)}
+.fx-revelada{position:absolute;border-radius:7px;background:center/cover no-repeat;box-shadow:0 0 0 2px #f0c766,0 0 18px #f0c766aa,0 8px 18px #000c}
+.fx-onda-maya{position:absolute;border-radius:50%;border:3px solid #f0c766;box-shadow:0 0 30px #f0c766,inset 0 0 20px #f0c76688;background:radial-gradient(circle,#fff6d822,transparent 70%)}
+.fx-olho-maya{position:absolute;filter:drop-shadow(0 0 10px #f0c766)}
+.fx-olho-maya svg{width:100%;height:100%;display:block}
+.my-conta{color:#f0c766!important;text-shadow:0 0 8px #c8902a,0 1px 2px #000!important}
+/* cena de evolução */
+.my-escuro{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,#1a120488,#050208f2 70%);pointer-events:none}
+.levelup.hero-maya .lv-stage{z-index:1}
+.my-giro,.my-orbita{position:absolute;left:50%;top:50%;width:min(150%,82vh);aspect-ratio:1;transform:translate(-50%,-50%);pointer-events:none}
+.my-orbita{width:min(130%,70vh);z-index:-1}
+.my-folha{position:absolute;left:50%;top:50%;width:18px;height:18px;transform:rotate(var(--a)) translateY(calc(var(--r) * -1)) rotate(calc(var(--a) * -1));animation:my-balanca 2.6s ease-in-out infinite alternate}
+.my-folha svg{width:100%;height:100%;fill:#8fae4a;stroke:#3a4a1a;stroke-width:.8;transition:fill 1.2s,stroke 1.2s;filter:drop-shadow(0 0 4px #f0c76688)}
+.my-giro.outono .my-folha svg{fill:#d8742a;stroke:#6a2a10}
+.my-giro.outono .my-folha:nth-child(3n) svg{fill:#c03a2a}
+@keyframes my-balanca{to{margin-top:6px;rotate:25deg}}
+.my-brilho{position:absolute;left:50%;top:50%;width:6px;height:6px;border-radius:50%;background:#fff6d8;box-shadow:0 0 8px 2px #f0c766;transform:rotate(var(--a)) translateY(calc(var(--r) * -1))}
+.my-fios{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.my-fios polygon{fill:none;stroke:#f0c766;stroke-width:1.2;stroke-dasharray:1200;stroke-dashoffset:1200;filter:drop-shadow(0 0 3px #f0c766)}
+.my-fios line{stroke:#f0c76655;stroke-width:.6}
+.my-carta{position:absolute;width:11%;aspect-ratio:5/7;border-radius:4px;background:center/cover no-repeat;box-shadow:0 0 0 1px #f0c766,0 0 10px #f0c76688;transform:translate(-50%,-50%);opacity:0}
+body.leve .my-giro,body.leve .my-folha{animation:none}
+.pn-livre{margin-top:8px!important;padding:6px 10px;border-left:3px solid #9a1a1a;background:#efe0bf;color:#2a1a0c!important;border-radius:3px;font-size:13px}
+/* órbita maior: as dez cartas e as folhas giram em volta da Maya, não escondidas atrás dela */
+.levelup.hero-maya .my-giro{width:min(260%,96vh)}
+.levelup.hero-maya .my-orbita{width:min(250%,88vh)}
+.levelup.hero-maya .my-carta{width:9%}
+.zoomtela .aviso-livre{top:auto;bottom:max(12vh,96px)}
+.zoomtela .aviso-livre{left:auto;right:max(24px,3vw);bottom:max(15vh,118px)}

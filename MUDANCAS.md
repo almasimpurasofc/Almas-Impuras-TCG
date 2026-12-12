@@ -15,7 +15,22 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
-## 2026-12-12 · Claude (conta Pro) · `main` LOCAL, NÃO PUBLICADO (o dono pediu para não publicar ainda)
+## 2026-12-12 · Claude (conta Pro) · direto no `main` · Alpha 0.2.0
+- **Maya Lazaya** (Kurogane) níveis 1 e 2 e **Percepção Divina** (magia de campeão): motor, bots, perguntas na tela, olho na carta revelada,
+  barra de nível (x/10 compras), relacionadas, abertura (frases), tela inicial e 3 tapetes. Artes em `assets/arte/maya*.jpg` e `percepcao.jpg`
+  (enviadas pelo dono); cartas em `assets/cartas/`. Região nova **Kurogane** (brasão em `src/icones.js` e `REGION_ICONS`).
+- **Exceção temporária de região** só para a Maya (`REGIAO_LIVRE`), com aviso estilo Gwent na carta ampliada.
+- **Escudo Pétreo**: imagem corrigida ("Escudo Pétreo", "criatura"); a lógica já era a da carta.
+- **Animações**: evolução (escurece, folhas e brilhos girando, 10 cartas em órbita com fios, outono, Imperatriz), Percepção Divina (onda
+  dourada, dessaturação, mão revelada com fios, fio rompido, carta volta ao baralho inimigo embaralhado, fio do baralho à mão), passivas
+  (fio na compra + partícula de progresso, troca com fio rompido, olho na revelação); sons sino/cordas/fio.
+- Notas da 0.2.0 na central (inclui também o que estava guardado: assinatura dos campeões, magia cancelada só arrastando, sem barras e sem
+  destaque de toque, "Combina com" removido). `node test.js`: 95 ok (7 testes novos da Maya, inclusive 3 partidas bot × bot com ela).
+- Testado no navegador: Percepção Divina, evolução, perguntas do nível 2, olho, montagem com a exceção e central. Multiplayer: só pelos
+  testes do motor (`viewFor` esconde/mostra o certo e a pergunta vai ao jogador certo); não houve partida online de verdade (sem PeerJS aqui).
+- Achado: na tela inicial (fora da partida), `Fx.reset()` a cada redesenho apaga cenas; por isso a cena de evolução só se testa em partida.
+
+## 2026-12-12 · Claude (conta Pro) · publicado na 0.2.0 (antes ficou local, sem publicar)
 Commit local no `main` da sessão, sem push. Ao publicar: subir `VERSAO` (ou `REVISAO`) no `build.py`, acrescentar a entrada em `src/notas.js` e dar push.
 - **Assinatura dos campeões na tela inicial**: efeito próprio por campeão e nível (Timur escudo/relâmpagos, Baldric corvos/aura e penas,
   Amalia flechas/cúpula dourada, Marko correntes/elos partidos, Rüdiguer relógio rúnico com neve/areia, Cleiton magma/fendas de lava).
