@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forja de Cartas · Almas Impuras TCG</title>
+<meta name="description" content="Editor de cartas do Almas Impuras TCG: molduras oficiais, posicionamento automático, campeões com evolução, biblioteca e exportação.">
+<link rel="icon" href="../icon-192.png">
+<link rel="stylesheet" href="../fontes/fontes.css">
+<link rel="stylesheet" href="css/forja.css">
+</head>
+<body>
+<header class="topo">
+  <div class="marca">
+    <img src="../icon-192.png" alt="">
+    <div><b>Forja de Cartas</b><small>Almas Impuras TCG</small></div>
+  </div>
+  <nav class="acoes-topo">
+    <button class="bt" data-acao="biblioteca" title="Biblioteca de cartas (Ctrl+O)"><i data-ic="livro"></i><span>Biblioteca</span></button>
+    <button class="bt" data-acao="nova" title="Nova carta"><i data-ic="mais"></i><span>Nova carta</span></button>
+    <span class="sep"></span>
+    <button class="bt ico" data-acao="desfazer" title="Desfazer (Ctrl+Z)"><i data-ic="desfazer"></i></button>
+    <button class="bt ico" data-acao="refazer" title="Refazer (Ctrl+Shift+Z)"><i data-ic="refazer"></i></button>
+    <span class="sep"></span>
+    <div class="alternar" role="group" aria-label="Modo de edição">
+      <button data-modo="simples" title="Modo simples: só escolher, preencher e exportar">Simples</button>
+      <button data-modo="avancado" title="Modo avançado: camadas, posições e estilos">Avançado</button>
+    </div>
+    <span class="sep"></span>
+    <button class="bt ouro" data-acao="salvar" title="Salvar (Ctrl+S)"><i data-ic="salvar"></i><span>Salvar</span></button>
+    <span class="estado-salvo" id="estadoSalvo" aria-live="polite"></span>
+  </nav>
+</header>
+
+<main class="forja">
+  <section class="previa moldurado" aria-label="Pré-visualização da carta">
+    <div class="previa-barra">
+      <div class="grupo-bt">
+        <button class="bt ico" data-acao="zoomMenos" title="Diminuir"><i data-ic="menos"></i></button>
+        <button class="bt zoom" data-acao="zoomAjustar" id="zoomTxt" title="Ajustar à tela">100%</button>
+        <button class="bt ico" data-acao="zoomMais" title="Aumentar"><i data-ic="mais"></i></button>
+        <button class="bt ico" data-acao="telaCheia" title="Tela cheia"><i data-ic="tela"></i></button>
+      </div>
+      <div class="alternar formas" id="formas" role="group" aria-label="Forma do campeão">
+        <button data-forma="base">Base</button>
+        <button data-forma="evoluida">Evoluída</button>
+        <button data-acao="comparar" class="comparar" title="Comparar as duas formas">⇄</button>
+      </div>
+    </div>
+    <div class="palco" id="palco">
+      <div class="folha" id="folha"><canvas id="tela" width="1500" height="2100"></canvas><div class="selecao" id="selecao" hidden><i class="alca"></i></div></div>
+    </div>
+    <div class="previa-rodape">
+      <span class="dim">1500 × 2100 px</span>
+      <span class="avisos" id="avisos"></span>
+      <button class="bt ouro" data-acao="exportarPNG" title="Exportar PNG em alta resolução"><i data-ic="baixar"></i><span>PNG</span></button>
+    </div>
+  </section>
+
+  <section class="ferramentas moldurado" aria-label="Ferramentas de edição">
+    <div class="abas" role="tablist">
+      <button role="tab" data-aba="info"><i data-ic="info"></i><span>Informações</span></button>
+      <button role="tab" data-aba="molduras"><i data-ic="moldura"></i><span>Molduras</span></button>
+      <button role="tab" data-aba="arte"><i data-ic="arte"></i><span>Arte</span></button>
+      <button role="tab" data-aba="textos"><i data-ic="texto"></i><span>Textos</span></button>
+      <button role="tab" data-aba="camadas" class="so-avancado"><i data-ic="camadas"></i><span>Camadas</span></button>
+      <button role="tab" data-aba="exportar"><i data-ic="baixar"></i><span>Exportação</span></button>
+    </div>
+    <div class="painel" id="painel" role="tabpanel"></div>
+  </section>
+</main>
+
+<dialog class="janela moldurado" id="dlgBiblioteca">
+  <div class="janela-topo"><h2>Biblioteca de cartas</h2><button class="bt ico" data-fechar title="Fechar"><i data-ic="x"></i></button></div>
+  <div class="biblio-barra">
+    <input type="search" id="busca" placeholder="Pesquisar pelo nome…" aria-label="Pesquisar pelo nome">
+    <select id="fTipo" aria-label="Tipo"></select><select id="fElemento" aria-label="Elemento"></select><select id="fRegiao" aria-label="Região"></select>
+    <button class="bt" data-acao="importar" title="Importar projeto (.json), carta do Card Conjurer ou backup"><i data-ic="subir"></i><span>Importar</span></button>
+    <button class="bt" data-acao="lote" id="btLote" disabled title="Exportar as cartas marcadas (ZIP com PNG e dados)"><i data-ic="baixar"></i><span>Exportar marcadas</span></button>
+  </div>
+  <div class="biblio-grade" id="grade"></div>
+</dialog>
+
+<dialog class="janela moldurado" id="dlgComparar">
+  <div class="janela-topo"><h2>Base e evoluída</h2><button class="bt ico" data-fechar title="Fechar"><i data-ic="x"></i></button></div>
+  <div class="comparar-grade"><figure><canvas id="cmpA"></canvas><figcaption>Forma base</figcaption></figure><figure><canvas id="cmpB"></canvas><figcaption>Forma evoluída</figcaption></figure></div>
+</dialog>
+
+<dialog class="janela moldurado pequena" id="dlgAviso">
+  <div class="janela-topo"><h2 id="avisoTitulo">Aviso</h2><button class="bt ico" data-fechar title="Fechar"><i data-ic="x"></i></button></div>
+  <div class="aviso-corpo" id="avisoCorpo"></div>
+  <div class="aviso-acoes" id="avisoAcoes"></div>
+</dialog>
+
+<input type="file" id="arquivo" hidden>
+<div class="soltar" id="soltar" hidden><div>Solte a arte ou o arquivo da carta aqui</div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="js/runas.js"></script>
+<script src="js/icones.js"></script>
+<script src="js/dados.js"></script>
+<script src="js/texto.js"></script>
+<script src="js/render.js"></script>
+<script src="js/armazem.js"></script>
+<script src="js/conjurer.js"></script>
+<script src="js/zip.js"></script>
+<script src="js/editor.js"></script>
+</body>
+</html>

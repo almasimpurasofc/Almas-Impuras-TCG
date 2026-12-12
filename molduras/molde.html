@@ -118,11 +118,13 @@ const ESCUDO = 'M0 -96 C40 -80 70 -78 96 -82 C98 -10 80 60 0 100 C-80 60 -98 -10
 /*
  * Monta a carta. c = {
  *   elemento, campeao (bool), tipo ('campeao'|'criatura'|'magia'|'equipamento'), velocidade ('Rápida'|'Lenta'|'Foco'),
- *   nome, custo, ataque, vida, regiao, texto (HTML), frase, autor, arte (url), foco ('50% 30%'), so ('moldura' = sem textos)
+ *   nome, custo, ataque, vida, regiao, texto (HTML), frase, autor, arte (url), foco ('50% 30%'), so ('moldura' = sem textos),
+ *   parte (camadas do Card Creator: 'base' = moldura sem números nem brasão; 'ataque' | 'vida' | 'brasao' = só aquela peça)
  * }
  */
 function montar(c) {
-  const e = EL[c.elemento] || EL.Neutro, camp = !!c.campeao, magia = c.tipo === 'magia', so = c.so === 'moldura';
+  const e = EL[c.elemento] || EL.Neutro, camp = !!c.campeao, magia = c.tipo === 'magia', so = c.so === 'moldura' || !!c.parte;
+  const P = c.parte, base = !P || P === 'base';
   const temNumeros = !magia && (so || c.ataque != null || c.vida != null);
   const ouroA = camp ? ['#fff6d2', '#f0c766', '#b07a26', '#5e3a0e'] : ['#ffeec0', '#d9a94e', '#9a6a2a', '#4a2d0e'];
   const placa = camp ? ['#c4923e', '#7a5418', '#3a2406'] : ['#2b1214', '#150709', '#0a0304'];
@@ -158,7 +160,9 @@ function montar(c) {
   /* arte (por baixo de tudo) */
   if (c.arte) s += '<g clip-path="url(#cjanela)"><image href="' + c.arte + '" x="' + AX + '" y="' + AY + '" width="' + AW + '" height="' + AH + '" preserveAspectRatio="xMidYMid slice"/></g>';
 
+  const cx = 150, cy = 150;
   /* placa da moldura com o motivo do elemento, com a janela da arte vazada */
+  if (base) {
   s += '<g mask="url(#buraco)">'
     + '<rect width="' + W + '" height="' + H + '" fill="url(#placa)"/>'
     + '<rect width="' + W + '" height="' + H + '" fill="url(#tinta)"/>'
@@ -219,7 +223,6 @@ function montar(c) {
       + '<circle cx="0" cy="-30" r="12" fill="url(#joia)" stroke="#2a0608" stroke-width="3"/><circle cx="-56" cy="-22" r="8" fill="url(#joia)"/><circle cx="56" cy="-22" r="8" fill="url(#joia)"/></g>';
 
   /* custo: medalhão em losango com a runa de mana gravada */
-  const cx = 150, cy = 150;
   s += '<g filter="url(#sombra)" transform="translate(' + cx + ' ' + cy + ')">'
     + '<path d="M0 -118 118 0 0 118 -118 0Z" fill="#14040a" stroke="url(#ouro)" stroke-width="14" stroke-linejoin="round"/>'
     + '<path d="M0 -98 98 0 0 98 -98 0Z" fill="url(#vermelho)"/>'
@@ -229,21 +232,23 @@ function montar(c) {
     + '</g>';
   if (!so && c.custo != null) s += '<text x="' + cx + '" y="' + (cy + 36) + '" text-anchor="middle" font-family="Marcellus" font-size="112" fill="#fff4dc" stroke="#2a0406" stroke-width="10" paint-order="stroke">' + zero(c.custo) + '</text>';
 
+  }
   /* brasão da região, à direita da faixa do nome */
-  if (so || crista) s += '<g transform="translate(' + (W - 150) + ' ' + cy + ')" filter="url(#sombra)"><circle r="96" fill="#14040a" stroke="url(#ouro)" stroke-width="12"/><circle r="82" fill="url(#couro)"/></g>';
-  if (crista) s += '<g transform="translate(' + (W - 150 - 64) + ' ' + (cy - 64) + ') scale(2)">' + crista.replace('<svg', '<svg width="64" height="64"') + '</g>';
+  if (P ? P === 'brasao' : (so || crista)) s += '<g transform="translate(' + (W - 150) + ' ' + cy + ')" filter="url(#sombra)"><circle r="96" fill="#14040a" stroke="url(#ouro)" stroke-width="12"/><circle r="82" fill="url(#couro)"/></g>';
+  if (crista && !P) s += '<g transform="translate(' + (W - 150 - 64) + ' ' + (cy - 64) + ') scale(2)">' + crista.replace('<svg', '<svg width="64" height="64"') + '</g>';
 
   /* números: espada (ataque) e escudo (vida) */
-  if (temNumeros && c.tipo !== 'magia') {
+  if (P ? (P === 'ataque' || P === 'vida') : (temNumeros && c.tipo !== 'magia')) {
     const num = (x, y, path, grad, v, marca) => '<g transform="translate(' + x + ' ' + y + ')" filter="url(#sombra)"><path d="' + path + '" transform="scale(1.32)" fill="#14040a" stroke="url(#ouro)" stroke-width="10" stroke-linejoin="round"/>'
       + '<path d="' + path + '" transform="scale(1.12)" fill="url(#' + grad + ')"/>' + (marca ? '<path d="' + marca + '" transform="rotate(45) scale(.95)" fill="#2a0e02" opacity=".35"/><path d="' + marca + '" transform="rotate(-45) scale(.95)" fill="#2a0e02" opacity=".35"/>' : '') + '<path d="' + path + '" transform="scale(1.12)" fill="none" stroke="#fff0c0" stroke-opacity=".4" stroke-width="3"/></g>'
       + (!so && v != null ? '<text x="' + x + '" y="' + (y + 40) + '" text-anchor="middle" font-family="Marcellus" font-size="' + (String(v).length > 2 ? 84 : 112) + '" fill="#fff4dc" stroke="#2a0406" stroke-width="10" paint-order="stroke">' + zero(v) + '</text>' : '');
-    s += num(200, 1960, MEDALHA, 'bronze', c.ataque, ESPADA) + num(W - 200, 1960, ESCUDO, 'vermelho', c.vida);
+    if (!P || P === 'ataque') s += num(200, 1960, MEDALHA, 'bronze', c.ataque, ESPADA);
+    if (!P || P === 'vida') s += num(W - 200, 1960, ESCUDO, 'vermelho', c.vida);
   }
 
   /* tipo da carta numa placa de couro, embaixo no centro */
   const ty = magia ? 2010 : 1930;
-  s += '<g filter="url(#sombra)"><path d="M' + (W / 2 - 300) + ' ' + (ty - 44) + 'H' + (W / 2 + 300) + 'L' + (W / 2 + 340) + ' ' + ty + 'L' + (W / 2 + 300) + ' ' + (ty + 44) + 'H' + (W / 2 - 300) + 'L' + (W / 2 - 340) + ' ' + ty + 'Z" fill="url(#couro)" stroke="url(#ouro)" stroke-width="8"/></g>';
+  if (base) s += '<g filter="url(#sombra)"><path d="M' + (W / 2 - 300) + ' ' + (ty - 44) + 'H' + (W / 2 + 300) + 'L' + (W / 2 + 340) + ' ' + ty + 'L' + (W / 2 + 300) + ' ' + (ty + 44) + 'H' + (W / 2 - 300) + 'L' + (W / 2 - 340) + ' ' + ty + 'Z" fill="url(#couro)" stroke="url(#ouro)" stroke-width="8"/></g>';
   if (!so) {
     const tipo = (TIPOS[c.tipo] || 'Criatura') + (magia && c.velocidade ? ' · ' + c.velocidade : '');
     s += '<text x="' + W / 2 + '" y="' + (ty + 18) + '" text-anchor="middle" font-family="Marcellus" font-size="54" letter-spacing="6" fill="#fbe9c0">' + tipo.toUpperCase() + '</text>';

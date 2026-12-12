@@ -5,7 +5,7 @@ name: Aplicativos (Android e Windows)
 
 on:
   push:
-    paths: ['docs/**', 'app/**', '.github/workflows/aplicativos.yml']
+    paths: ['docs/**', '!docs/criador/**', 'app/**', '.github/workflows/aplicativos.yml']
   workflow_dispatch:
 
 permissions:
@@ -45,9 +45,10 @@ jobs:
         with: { distribution: temurin, java-version: '21' }
       - uses: actions/setup-node@v4
         with: { node-version: '22' }
+      # a Forja de Cartas (docs/criador) é um site à parte: não vai dentro dos aplicativos
       - name: Copiar o jogo para o projeto Android
         working-directory: app/android
-        run: npm ci && npx cap sync android
+        run: rm -rf ../../docs/criador && npm ci && npx cap sync android
       - name: Montar o APK
         working-directory: app/android/android
         env:
@@ -81,6 +82,7 @@ jobs:
         working-directory: app/windows
         shell: bash
         run: |
+          rm -rf ../../docs/criador
           npm ci
           npm version "${{ needs.versao.outputs.semver }}" --no-git-tag-version --allow-same-version
           npx electron-builder --win nsis portable --publish never

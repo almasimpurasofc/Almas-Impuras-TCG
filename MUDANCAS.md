@@ -15,6 +15,20 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
+## 2026-12-12 · Claude (conta Pro) · direto no `main` · Forja de Cartas (Card Creator)
+- Site novo e separado do jogo em `docs/criador/` (https://almasimpurasofc.github.io/Almas-Impuras-TCG/criador/): editor de cartas com
+  as molduras do Almas Impuras (`molduras/molde.html`, 9 elementos × criatura/campeão/magia + espada, escudo e aro do brasão em
+  camadas, 3000 × 4200), posicionamento automático, arte com arrastar/zoom/rotação/recorte, palavras-chave, códigos do Card Conjurer,
+  camadas (reordenar, ocultar, travar, duplicar, grupos), desfazer/refazer, modos simples e avançado, campeão base/evoluída com
+  comparação e magia vinculada, biblioteca no IndexedDB (salvamento automático, busca, filtros, duplicar, excluir, ZIP em lote),
+  exportação PNG/WebP/JSON/dados para o jogo, importação e exportação do Card Conjurer.
+- Magias começam sem espada e escudo; "Mostrar ataque e vida" liga/desliga em qualquer carta.
+- `molduras/molde.html` ganhou a opção `parte` (sem mudar o desenho padrão). Workflow dos aplicativos ignora `docs/criador`.
+- Testado (Playwright): criar campeão/magia, arte, exportar PNG/WebP, Card Conjurer ida e volta com o "Rüdiguer Beenfrost.json"
+  (mesmas camadas e propriedades), projeto JSON reimportado em navegador limpo, biblioteca, ZIP, desfazer, celular 390 px.
+- Pendente: abrir os arquivos exportados no site do Card Conjurer (daqui não há acesso a cardconjurer.com); fontes Quango/Amanda do
+  Card Conjurer não existem aqui (usa Marcellus/Montserrat).
+
 ## 2026-12-12 · Claude (conta Pro) · direto no `main` · Alpha 0.2.1 revisão 1 (`REVISAO=1`)
 - Troca da Maya parecia comprar duas cartas: `maya()` (troca) puxava a carta nova e o quadro `compra` seguinte (gravado por `draw`)
   puxava de novo. Agora a troca só devolve e embaralha; puxa aqui só quando a troca é imposta ao oponente (`q !== f.p`).
