@@ -78,6 +78,7 @@
     google: () => run(() => { const fb = window.firebase; return auth.signInWithPopup(new fb.auth.GoogleAuthProvider()); }),
     email: (mail, pass, create) => run(() => create ? auth.createUserWithEmailAndPassword(mail, pass) : auth.signInWithEmailAndPassword(mail, pass)),
     reset: mail => run(async () => { await auth.sendPasswordResetEmail(mail); error = 'Enviei um e-mail para redefinir a senha.'; }),
+    sync: () => run(pull),
     out: () => run(() => auth.signOut())
   };
 })();

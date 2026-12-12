@@ -175,8 +175,8 @@
     magmahit: t => { if (files.n_magma_hit) { file(t, 'n_magma_hit', 0.85); return; } hiss(t, 0.7, 400, { to: 2000, vol: 0.2 }); },
     spike: t => { if (files.n_lanca) { file(t, 'n_lanca', 0.85); return; } tone(t, 140, 0.3, { to: 50, vol: 0.25 }); },
     burnbig: t => { if (files.n_queima2) { file(t, 'n_queima2', 0.85); return; } hiss(t, 1.1, 400, { to: 3000, vol: 0.22 }); tone(t, 90, 0.8, { to: 40, vol: 0.25 }); },
-    win: t => (abafa(5500), files.n_vitoria) ? file(t, 'n_vitoria', 0.85) : chord(t, [523, 659, 784, 1047], 0.15, 0.6, { type: 'triangle', vol: 0.14 }),
-    lose: t => (abafa(8000), files.n_derrota) ? file(t, 'n_derrota', 0.85) : chord(t, [392, 330, 262, 196], 0.2, 0.6, { type: 'triangle', vol: 0.12 })
+    win: t => files.n_vitoria ? file(t, 'n_vitoria', 0.85) : chord(t, [523, 659, 784, 1047], 0.15, 0.6, { type: 'triangle', vol: 0.14 }),
+    lose: t => files.n_derrota ? file(t, 'n_derrota', 0.85) : chord(t, [392, 330, 262, 196], 0.2, 0.6, { type: 'triangle', vol: 0.12 })
   };
 
   /* volumes 0..1 escolhidos nas Opções */
@@ -278,18 +278,6 @@
     const p = player.play();
     if (p) p.catch(() => {});
   }
-  /* abaixa a música enquanto toca a de vitória/derrota e depois volta aos poucos */
-  let abafada = null;
-  function abafa(ms) {
-    if (!player) return;
-    clearInterval(abafada && abafada.iv); clearTimeout(abafada && abafada.t);
-    const alvo = () => volMusic, baixo = () => volMusic * 0.15;
-    player.volume = baixo();
-    abafada = { t: setTimeout(() => {
-      let k = 0;
-      abafada.iv = setInterval(() => { k++; if (player) player.volume = Math.min(alvo(), baixo() + (alvo() - baixo()) * k / 20); if (k >= 20) { clearInterval(abafada.iv); abafada = null; } }, 100);
-    }, ms) };
-  }
   function music(name) {
     if (name === track) return;
     track = name;
@@ -305,19 +293,19 @@
   const waiting = [];
   let showing = null;
 
+  /* cena "fixa" (evolução de campeão): toca inteira, sem fechar ao tocar e sem ser pulada pelo "Pular animação" */
   function nextScene() {
     if (showing) { const done = showing.done; clearTimeout(showing.timer); showing.el.remove(); showing = null; if (done) done(); }
     const scene = waiting.shift();
     if (!scene) return;
-    const el = document.createElement('button');
-    el.type = 'button';
-    el.className = scene.kind;
-    el.setAttribute('aria-label', scene.label + '. Toque para fechar.');
+    const el = document.createElement(scene.fixa ? 'div' : 'button');
+    if (scene.fixa) { el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite'); el.setAttribute('aria-label', scene.label); el.classList.add('cena-fixa'); }
+    else { el.type = 'button'; el.setAttribute('aria-label', scene.label + '. Toque para fechar.'); el.addEventListener('click', nextScene); }
+    el.classList.add(...scene.kind.split(' ').filter(Boolean));
     el.innerHTML = scene.html;
-    el.addEventListener('click', nextScene);
     document.body.appendChild(el);
     if (scene.start) scene.start(el);
-    showing = { el, done: scene.done, timer: setTimeout(nextScene, scene.time) };
+    showing = { el, done: scene.done, fixa: !!scene.fixa, timer: setTimeout(nextScene, scene.time) };
     if (scene.sound) play(scene.sound, 0.15);
     for (const [n, d] of scene.sounds || []) play(n, d);
   }
@@ -336,7 +324,7 @@
     return new Promise(done => {
       const up = LEVEL[id] && to >= max;
       scene({
-        kind: 'cornerlv', label: name + (up ? ' subiu de nível' : ' avança'), time: up ? 4200 : 2600, done,
+        kind: 'cornerlv', label: name + (up ? ' subiu de nível' : ' avança'), time: up ? 4200 : 2600, done, fixa: up,
         html: '<span class="cn-card">' + picture('cn-front', id) + (up ? picture('cn-back', LEVEL[id]) : '') + '</span><span class="cn-info"><b>' + escape(name) + (up ? ' NÍVEL 2' : ' NÍVEL 1') + '</b><i class="cn-bar"><u style="--from:' + (from / max) + ';--to:' + Math.min(1, to / max) + '"></u></i><small>' + escape(who) + ' · ' + Math.min(to, max) + '/' + max + '</small></span>',
         sounds: up ? [['level', 1.6]] : [['soul', 0.1]],
         start: el => { if (up) setTimeout(() => el.classList.add('sobe'), 1700); }
@@ -724,7 +712,7 @@
     const hero = HERO[id];
     const stage = '<span class="lv-stage"><span class="lv-card">' + picture('lv-front', id) + picture('lv-back', LEVEL[id]) + '</span>' + (hero ? '<span class="lv-fx"></span>' : '') + '</span>';
     scene({
-      done,
+      done, fixa: true,
       kind: 'levelup' + (hero ? ' hero hero-' + id : ''), sound: hero ? '' : 'level', sounds: hero && hero.sounds, start: hero && hero.start,
       time: hero ? hero.time : 4200, label: cards[id].short + ' subiu de nível',
       html: '<span class="lv-title">Subiu de nível!</span>' + stage + '<span class="lv-who">' + escape(cards[id].short + ' de ' + playerName) + '</span>'
@@ -733,7 +721,7 @@
 
   function fuse(playerName) {
     scene({
-      kind: 'fusion', sounds: [['zap', 0.6], ['hit', 1.1], ['zap', 1.8], ['hit', 2.4], ['quake', 3.3], ['fusion', 2.4]], time: 6600, label: 'Isabel e Amanda se uniram',
+      kind: 'fusion', fixa: true, sounds: [['zap', 0.6], ['hit', 1.1], ['zap', 1.8], ['hit', 2.4], ['quake', 3.3], ['fusion', 2.4]], time: 6600, label: 'Isabel e Amanda se uniram',
       start: fusionStart,
       html: '<span class="lv-title fu-title">Unidas!</span><span class="fu-stage">' + picture('fu-a', 'isabel') + picture('fu-b', 'amanda') +
         '<span class="fu-wall"></span><span class="fu-flash"></span>' + picture('fu-new', 'fusao') + '</span><span class="lv-who">' + escape('Isabel e Amanda de ' + playerName) + '</span>'
@@ -1800,7 +1788,7 @@
     if (srcEl) {
       const sr = srcEl.getBoundingClientRect(), s0 = center(sr);
       play('rise');
-      tint({ left: sr.left, top: sr.top, width: sr.width, height: sr.height }, 'radial-gradient(circle,#fff3c0aa,transparent 70%)', 900);
+      tint({ left: sr.left, top: sr.top, width: sr.width, height: sr.height }, 'radial-gradient(circle,#fff3c066,transparent 65%)', 900);
       const cruz = make('fx-cruz', CRUZ_LUMEN), w = Math.max(34, sr.width * .6);
       put(cruz, { left: s0.x - w / 2, top: sr.top - w * 1.1, width: w, height: w * 1.5 }, 1300);
       cruz.animate([{ transform: 'translateY(30%) scale(.3)', opacity: 0 }, { transform: 'translateY(0) scale(1.1)', opacity: 1, offset: .35 }, { transform: 'scale(1)', opacity: 1, offset: .7 }, { transform: 'translateY(-20%) scale(.8)', opacity: 0 }], { duration: 1200, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'both' });
@@ -1808,20 +1796,20 @@
       await pause(650);
       if (f.src !== f.tgt) await comet({ x: s0.x, y: sr.top }, e, SPARK.luz, 520, 22, 70);
     }
-    /* coluna de luz descendo sobre o alvo */
+    /* feixe de luz curto, só sobre o alvo (antes descia do alto da tela e clareava a mesa inteira) */
     play('heal');
-    const colW = Math.max(40, tr.width * 1.1);
+    const colW = Math.max(28, tr.width * .7), colH = tr.height * 1.5;
     const col = make('fx-coluna');
-    put(col, { left: e.x - colW / 2, top: 0, width: colW, height: tr.bottom + 6 }, 1400);
-    col.animate([{ transform: 'scaleX(.1)', opacity: 0 }, { transform: 'scaleX(1)', opacity: 1, offset: .25 }, { transform: 'scaleX(.9)', opacity: .85, offset: .65 }, { transform: 'scaleX(.2)', opacity: 0 }], { duration: 1300, easing: 'ease-out', fill: 'both' });
+    put(col, { left: e.x - colW / 2, top: tr.bottom + 4 - colH, width: colW, height: colH }, 1400);
+    col.animate([{ transform: 'scaleX(.1)', opacity: 0 }, { transform: 'scaleX(1)', opacity: .7, offset: .25 }, { transform: 'scaleX(.9)', opacity: .55, offset: .65 }, { transform: 'scaleX(.2)', opacity: 0 }], { duration: 1300, easing: 'ease-out', fill: 'both' });
     const g = make('fx-cruz grande', CRUZ_LUMEN), gw = Math.max(30, tr.width * .55);
     put(g, { left: e.x - gw / 2, top: e.y - gw * .8, width: gw, height: gw * 1.5 }, 1300);
     g.animate([{ transform: 'scale(1.8)', opacity: 0 }, { transform: 'scale(1)', opacity: .95, offset: .3 }, { transform: 'scale(1)', opacity: .8, offset: .65 }, { transform: 'scale(.9) translateY(-12%)', opacity: 0 }], { duration: 1250, easing: 'ease-out', fill: 'both' });
-    tint({ left: tr.left, top: tr.top, width: tr.width, height: tr.height }, 'radial-gradient(circle,#8cf0a0aa,#ffe99b44 50%,transparent 75%)', 1000);
+    tint({ left: tr.left, top: tr.top, width: tr.width, height: tr.height }, 'radial-gradient(circle,#8cf0a066,#ffe99b22 50%,transparent 70%)', 1000);
     await pause(380);
     after();
-    puff({ x: e.x, y: tr.bottom - 6 }, SPARK.cura, 16, tr.width * .8, 'up', 7);
-    puff({ x: e.x, y: tr.bottom - 6 }, SPARK.luz, 8, tr.width * .6, 'up', 5);
+    puff({ x: e.x, y: tr.bottom - 6 }, SPARK.cura, 10, tr.width * .55, 'up', 6);
+    puff({ x: e.x, y: tr.bottom - 6 }, SPARK.luz, 5, tr.width * .45, 'up', 4);
     const plus = make('fx-plus', '+' + (f.amt || 2));
     plus.style.cssText = 'left:' + (e.x - 30) + 'px;top:' + (e.y - 24) + 'px;width:60px';
     put(plus, null, 1300);
@@ -1922,7 +1910,52 @@
   const SHIELD = ['M50 8 22 18V50C24 66 34 80 46 88L40 62 52 46 42 30Z', 'M50 8 78 18V50C76 70 62 86 50 92L46 88 40 62 52 46 42 30Z'];
 
   /* Efeitos que seguram uma unidade em campo. swap redesenha a mesa já com o resultado. */
-  async function effect(app, kind, uid, hidden, swap) {
+  /* efeitos de habilidades sem cena própria: da fonte sai um cometa até o alvo, que ganha o símbolo do efeito e o nome */
+  const SVG_MARCA = {
+    paralisa: '<svg viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="36" cy="50" rx="24" ry="14"/><ellipse cx="64" cy="50" rx="24" ry="14"/><path class="raio" d="M54 8 40 46h14L44 92 64 44H50z"/></svg>',
+    obriga: '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="34"/><circle cx="50" cy="50" r="16"/><path d="M50 4v22M50 74v22M4 50h22M74 50h22"/><circle class="cheio" cx="50" cy="50" r="5"/></svg>',
+    empresta: '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M28 8h44M28 92h44M32 8c0 22 36 24 36 42S32 70 32 92M68 8c0 22-36 24-36 42s36 20 36 42"/><path class="cheio" d="M40 84c4-8 16-8 20 0z"/></svg>',
+    forca: '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6 58 60H42z"/><path d="M30 62h40M50 62v20M42 90h16"/><path class="raio" d="M36 30c-8 10-6 22 2 28M64 30c8 10 6 22-2 28"/></svg>',
+    bencao: '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6 84 20v26c0 24-16 40-34 48-18-8-34-24-34-48V20z"/><path class="cheio" d="M46 30h8v14h14v8H54v18h-8V52H32v-8h14z"/></svg>'
+  };
+  SVG_MARCA.desafio = SVG_MARCA.obriga;
+  const MARCAS = {
+    paralisa: { cor: SPARK.raio, som: 'zap', txt: 'Paralisado', cls: 'paralisa' },
+    barreira: { cor: ['#ffffff', '#cfe8ff', '#7ab8ff'], som: 'barrier', txt: 'Barreira 1', cls: 'barreira' },
+    obriga: { cor: SPARK.fogo, som: 'chain', txt: 'Obrigado a bloquear', cls: 'desafiador' },
+    desafio: { cor: SPARK.fogo, som: 'chain', txt: 'Desafiado', cls: 'desafiador' },
+    empresta: { cor: SPARK.cura, som: 'tick', txt: 'Temporal', cls: 'temporal' },
+    forca: { cor: SPARK.fogo, som: 'burn', txt: f => '+' + (f && f.amt || 1) + ' de ataque', cls: 'furia' },
+    bencao: { cor: SPARK.luz, som: 'rise', txt: '+0/+1', cls: 'bencao' }
+  };
+  async function marca(app, kind, el, r, f, swap) {
+    const m = MARCAS[kind], c = center(r), rect = { left: r.left, top: r.top, width: r.width, height: r.height };
+    const srcEl = f && f.src != null && f.src !== f.uid && app.querySelector('.unit[data-uid="' + f.src + '"]');
+    if (srcEl) {
+      const sr = srcEl.getBoundingClientRect();
+      srcEl.animate([{ transform: 'none' }, { transform: 'translateY(-8%) scale(1.06)', offset: .4 }, { transform: 'none' }], { duration: 700, easing: 'ease-out' });
+      tint({ left: sr.left, top: sr.top, width: sr.width, height: sr.height }, 'radial-gradient(circle,' + m.cor[1] + '55,transparent 65%)', 700);
+      await pause(250);
+      await comet(center(sr), c, m.cor, 460, 16, 50);
+    }
+    play(m.som);
+    tint(rect, 'radial-gradient(circle,' + m.cor[1] + '55,transparent 68%)', 900);
+    if (kind === 'barreira') put(make('fx-dome', DOME), rect, 1100);
+    if (SVG_MARCA[kind]) {
+      const w = Math.max(30, Math.min(r.width, r.height) * .72), sv = make('fx-marca ' + kind, SVG_MARCA[kind]);
+      put(sv, { left: c.x - w / 2, top: c.y - w / 2, width: w, height: w }, 1300);
+      sv.animate([{ transform: 'scale(1.6)', opacity: 0 }, { transform: 'scale(1)', opacity: 1, offset: .3 }, { transform: 'scale(1)', opacity: 1, offset: .7 }, { transform: 'scale(.85)', opacity: 0 }], { duration: 1250, easing: 'ease-out', fill: 'both' });
+    }
+    if (kind === 'paralisa') el.animate([{ transform: 'none' }, { transform: 'translateX(-3px)' }, { transform: 'translateX(3px)' }, { transform: 'translateX(-2px)' }, { transform: 'none' }], { duration: 360, iterations: 2 });
+    swap();
+    puff(c, m.cor, 8, r.width * .6, kind === 'paralisa' ? null : 'up', 6);
+    const tag = make('fx-kw ' + m.cls, typeof m.txt === 'function' ? m.txt(f) : m.txt);
+    tag.style.left = c.x + 'px'; tag.style.top = (r.top + r.height * .22) + 'px';
+    put(tag, null, 1100);
+    await pause(950);
+  }
+
+  async function effect(app, kind, uid, hidden, swap, f) {
     const unit = () => app.querySelector('.unit[data-uid="' + uid + '"]');
     await settled();
     const el = unit();
@@ -1987,6 +2020,7 @@
       swap();
       return;
     }
+    if (MARCAS[kind]) { await marca(app, kind, el, r, f, swap); return; }
     swap();
     if (kind === 'resiliencia') {
       play('barrier');
@@ -2213,8 +2247,8 @@
       if (name === 'level') { levelUp(extra, state.players[detail].name, E.CARDS); continue; }
       if (name === 'fusion') { fuse(state.players[detail].name); continue; }
       if (name === 'prompt' && viewer !== null && detail !== viewer) continue;
-      /* fim de partida: sem som (só a animação); a música abaixa durante a cena */
-      if (name === 'end') { abafa(6500); continue; }
+      /* fim de partida: sem som (só a animação); a música segue no volume escolhido nas Opções */
+      if (name === 'end') continue;
       let sound = name;
       /* online, avisa quando a vez chega em você */
       if (name === 'pass' && viewer !== null && detail === viewer) sound = 'turn';
@@ -2225,14 +2259,22 @@
     }
   }
 
-  function reset() {
+  /* manterFixas: "Pular animação" na partida não corta a evolução que está tocando nem as que esperam */
+  function reset(manterFixas) {
     last = null;
     mem = null;
     flying.clear();
     if (layer) layer.textContent = '';
+    if (manterFixas) {
+      const fixas = waiting.filter(x => x.fixa);
+      waiting.length = 0; waiting.push(...fixas);
+      if (!(showing && showing.fixa)) nextScene();
+      return;
+    }
     waiting.length = 0;
     nextScene();
   }
+  const emCenaFixa = () => !!(showing && showing.fixa) || waiting.some(x => x.fixa);
 
   function toggle(kind) {
     if (kind === 'music') {
@@ -2251,5 +2293,5 @@
   /* alguns navegadores deixam tocar sem toque (site já visitado, atalho na tela inicial) */
   startMusic();
 
-  root.Fx = { dropAt, pousa, sound: (n, d) => play(n, d), setVolume, volume, dealIn, dealOut, chains, corner, clock, seek, pauseMusic, toggleRepeat, tokenIcon, playlist: () => LIST_().map(x => x.name), trackIndex: () => GI[track], pickTrack, onTrack: fn => { onTrack = fn; }, update, reset, table, strike, effect, showLevel, victory, endHTML: (mood, title, body, anim) => endHTML(mood, title, body, anim).replace('<b class="titulo"></b>', '<b class="titulo">' + title + '</b>'), cast, howl, arrow, heal, fuse, temporal, fugaz, calm, pull, shuffle: shuffleScene, dice: diceScene, burn: burnMana, toggle, music, error: () => play('error'), muted: () => muted, musicOff: () => noMusic, hasMusic: () => !!MUSIC };
+  root.Fx = { dropAt, pousa, sound: (n, d) => play(n, d), setVolume, volume, dealIn, dealOut, chains, corner, clock, seek, pauseMusic, toggleRepeat, tokenIcon, playlist: () => LIST_().map(x => x.name), trackIndex: () => GI[track], pickTrack, onTrack: fn => { onTrack = fn; }, update, reset, emCenaFixa, kwNames: () => KW_NAMES, table, strike, effect, showLevel, victory, endHTML: (mood, title, body, anim) => endHTML(mood, title, body, anim).replace('<b class="titulo"></b>', '<b class="titulo">' + title + '</b>'), cast, howl, arrow, heal, fuse, temporal, fugaz, calm, pull, shuffle: shuffleScene, dice: diceScene, burn: burnMana, toggle, music, error: () => play('error'), muted: () => muted, musicOff: () => noMusic, hasMusic: () => !!MUSIC };
 })(typeof window !== 'undefined' ? window : globalThis);

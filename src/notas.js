@@ -1,0 +1,691 @@
+/* Central de novidades: notas de atualização, novidades, eventos, anúncios e conteúdos futuros.
+   Só dados: a tela (centralView em src/ui.js) monta tudo a partir daqui. Para publicar uma versão nova,
+   acrescente a entrada dela no topo de "notas" com as seções na ordem: cartas novas, balanceamento,
+   melhorias, animações, correções (seções vazias não aparecem).
+   - cartas: [{id, texto}] (o id é o de Engine.CARDS; a arte, o custo, os atributos, as palavras-chave
+     e a forma evoluída vêm da própria carta)
+   - balanceamento: [{id, antes, depois, porque?}]
+   - melhorias / animacoes / correcoes: [[título, [itens]]]
+   - novidades / eventos / anuncios / futuro: [{titulo, data, arte?, texto, link?: [rótulo, url]}] */
+window.CENTRAL = {
+ "categorias": [
+  [
+   "notas",
+   "Notas de atualização"
+  ],
+  [
+   "novidades",
+   "Novidades"
+  ],
+  [
+   "eventos",
+   "Eventos"
+  ],
+  [
+   "anuncios",
+   "Anúncios"
+  ],
+  [
+   "futuro",
+   "Em breve"
+  ]
+ ],
+ "notas": [
+  {
+   "versao": "Alpha 0.1.9",
+   "numero": "0.1.9",
+   "titulo": "Conta Unificada",
+   "data": "2026-12-12",
+   "arte": "rudiguer",
+   "intro": "A conta agora guarda tudo: histórico de partidas, maestria, perfil e amigos seguem você em qualquer aparelho. A mana ganhou o losango de grimório em todo o jogo, as habilidades que faltavam ganharam animação própria e esta central de novidades chega ao Almas Impuras.",
+   "cartas": [],
+   "balanceamento": [],
+   "melhorias": [
+    [
+     "Conta",
+     [
+      "O histórico de partidas, a maestria, o perfil e a lista de amigos agora ficam salvos na sua conta e voltam quando você entra em outro aparelho.",
+      "Seu código de amigo passa a ser o da conta: em qualquer aparelho, os amigos encontram você pelo mesmo código (e são avisados sozinhos se o código mudar).",
+      "Amigo removido em um aparelho também sai dos outros."
+     ]
+    ],
+    [
+     "Central de novidades",
+     [
+      "Notas de atualização, novidades, eventos, anúncios e conteúdos futuros num só lugar, com as cartas novas em destaque.",
+      "Ela abre sozinha quando o jogo é atualizado e fica no botão Novidades da tela inicial, com o histórico de todas as versões."
+     ]
+    ],
+    [
+     "Interface",
+     [
+      "Transições suaves ao trocar de menu e ao abrir janelas.",
+      "Ícones e botões reagem ao passar o mouse, ao tocar e ao selecionar.",
+      "Telas de Amigos e Conta redesenhadas, com brasão, molduras e seções."
+     ]
+    ],
+    [
+     "Mana",
+     [
+      "O custo de mana usa o losango ornamentado em toda parte: montagem do deck, curva de mana, filtros e cartas na mão.",
+      "Na mão, o losango fica aceso quando há mana para jogar a carta e apagado quando não há. As runas de mana e de reserva ao lado do botão de ação continuam como eram."
+     ]
+    ],
+    [
+     "Magias",
+     [
+      "A magia que ainda está escolhendo os alvos pode ser cancelada arrastando-a de volta para a mão; o botão Desfazer continua valendo.",
+      "Um selo com a seta de volta mostra quais magias ainda podem voltar à mão."
+     ]
+    ]
+   ],
+   "animacoes": [
+    [
+     "Habilidades",
+     [
+      "Marcus Willians e Timur (nível 2): o alvo paralisado é envolvido por correntes de raio.",
+      "Timur: a Barreira concedida aparece como uma cúpula sobre o aliado.",
+      "Carlos Martel e Marko: uma mira vermelha marca quem fica obrigado a bloquear.",
+      "Rüdiguer (nível 2): uma ampulheta mostra o Temporal emprestado ao aliado.",
+      "Victor: uma lâmina em chamas mostra o ataque ganho ao entrar em campo.",
+      "Frederick: um escudo de luz mostra o +0/+1 concedido ao aliado."
+     ]
+    ],
+    [
+     "Cura do Dante",
+     [
+      "A luz da cura ficou mais suave e concentrada no alvo, sem clarear a mesa inteira."
+     ]
+    ],
+    [
+     "Evolução dos campeões",
+     [
+      "A cena de subida de nível agora toca inteira: não dá mais para pulá-la.",
+      "Online, o tempo da vez para nos dois aparelhos enquanto ela toca."
+     ]
+    ],
+    [
+     "Música",
+     [
+      "A música não abaixa mais na vitória ou na derrota: segue no volume escolhido nas Opções."
+     ]
+    ]
+   ],
+   "correcoes": [
+    [
+     "Correções",
+     [
+      "Pular a animação do combate não corta mais a subida de nível de um campeão que acontece em seguida."
+     ]
+    ]
+   ]
+  },
+  {
+   "versao": "Alpha 0.1.8",
+   "numero": "0.1.8",
+   "titulo": "Templários de Lúmen",
+   "data": "2026-12-10",
+   "arte": "dante",
+   "intro": "Garia recebe os Templários de Lúmen e a palavra-chave Esquiva; Fordoho ganha Marcus Willians e os Soldados de Fordoho.",
+   "cartas": [
+    {
+     "id": "escudo_petreo",
+     "texto": "Um aliado recebe Esquiva 2 até o início da próxima rodada."
+    },
+    {
+     "id": "marcus",
+     "texto": "Ao ser invocado, paralisa um inimigo até o fim da rodada."
+    },
+    {
+     "id": "sold_fordoho",
+     "texto": "Ataque Rápido."
+    },
+    {
+     "id": "dante",
+     "texto": "Fúria. Ao ser invocado, cura 2 de uma Alma ou de uma unidade."
+    },
+    {
+     "id": "templarios",
+     "texto": "Ao ser invocado, compra duas cartas e depois descarta uma."
+    }
+   ],
+   "balanceamento": [
+    {
+     "id": "cleiton",
+     "antes": "Custo 4 (níveis 1 e 2)",
+     "depois": "Custo 3 (níveis 1 e 2)",
+     "porque": "O custo segue a carta nova do Cleiton."
+    }
+   ],
+   "melhorias": [
+    [
+     "Esquiva (palavra-chave nova)",
+     [
+      "Ao atacar, a unidade não recebe dano de unidades com poder igual ou menor que o número da Esquiva: ela sai de lado e o golpe passa pelo vazio. Magias ainda a atingem."
+     ]
+    ],
+    [
+     "Deck pronto",
+     [
+      "Deck do Rüdiguer e Cleiton (Fordoho e Garia): Disparos de Magma e Lanças tiram os bloqueadores, Marcus paralisa o que sobra, Escudo Pétreo e Ritmo Acelerado fazem o Cleiton atacar sem levar dano e duas vezes; Fissura no Ar aproveita o ataque alto do Rüdiguer."
+     ]
+    ],
+    [
+     "Tapete e abertura",
+     [
+      "Tapete novo: Marcha de Lúmen (Templários de Lúmen).",
+      "As cartas novas aparecem na tela de verificar atualizações com a arte e a frase delas."
+     ]
+    ]
+   ],
+   "animacoes": [],
+   "correcoes": [
+    [
+     "Cartas corrigidas",
+     [
+      "Disparo de Magma com o texto corrigido na carta.",
+      "Fissura no Ar com o texto corrigido na carta."
+     ]
+    ],
+    [
+     "Correções (revisão 2)",
+     [
+      "Lanças de Terra durante o combate: o marcador de quantas lanças cada inimigo vai receber agora aparece também nas unidades que estão nas faixas de combate.",
+      "Como no LoR: enquanto você escolhe os alvos de uma magia, ela aparece no círculo do centro; online, o oponente vê a magia de verso no círculo e o aviso de que você está preparando uma magia.",
+      "Celular deitado: abrir a mão não empurra mais a mesa para cima, e a coluna da direita (dica, Desfazer e Cancelar) não cobre mais a barra do alto."
+     ]
+    ],
+    [
+     "Correções (revisão 3)",
+     [
+      "Fim de partida: no celular deitado, o ganho de maestria empurrava \"Jogar de novo\" e \"Início\" para fora da tela; agora tudo cabe.",
+      "A cena de vitória ou derrota não pode mais recomeçar sem parar: ela toca uma vez por partida e o resultado aparece em seguida.",
+      "Toque ou aperte uma tecla durante a cena de vitória ou derrota para ver o resultado na hora."
+     ]
+    ],
+    [
+     "Correções (revisão 4)",
+     [
+      "A magia que o oponente posiciona não aparece mais ampliada no centro antes de ser confirmada: até a confirmação, você vê só o verso no círculo."
+     ]
+    ]
+   ]
+  },
+  {
+   "versao": "Alpha 0.1.7",
+   "numero": "0.1.7",
+   "titulo": "Senhores do Tempo e do Magma",
+   "data": "2026-12-10",
+   "arte": "cleiton",
+   "intro": "Chegam Rüdiguer Beenfrost e Cleiton, com as magias Lanças de Terra e Fissura no Ar, e a previsão do combate como no LoR.",
+   "cartas": [
+    {
+     "id": "rudiguer",
+     "texto": "Fúria. Antes do ataque se resolver, pode trocar de posição com outro aliado. Sobe ao atingir 9 de mana. No nível 2 tem Temporal e pode emprestá-lo a um aliado a cada rodada. Magia de campeão: Remanejo Temporal, que traz de volta os aliados abatidos na rodada e dá a ficha de ataque."
+    },
+    {
+     "id": "cleiton",
+     "texto": "Ataque Rápido. Cria um Disparo de Magma (2 de dano num inimigo) no início de cada rodada. Sobe depois de 3 disparos e passa a criá-los com custo 0."
+    },
+    {
+     "id": "lancas",
+     "texto": "Até 3 lanças de 1 de dano, podendo repetir o alvo."
+    },
+    {
+     "id": "fissura",
+     "texto": "Causa a um inimigo dano igual ao ataque de um aliado."
+    }
+   ],
+   "balanceamento": [
+    {
+     "id": "transfiguracao",
+     "antes": "Custo 7",
+     "depois": "Custo 6 e coloca um Marko no baralho"
+    }
+   ],
+   "melhorias": [
+    [
+     "Previsão do combate",
+     [
+      "Como no LoR: com um ataque ou um bloqueio montado, cada Alma mostra quanto vai perder (selo vermelho) ou ganhar (verde).",
+      "Segure o olho na borda do painel da esquerda, sobre a linha central, para ver o resultado do combate na mesa (ao soltar, ele fecha): quem cai aparece rachado, com fragmentos flutuando, e ataque e vida mostram como ficam depois do combate."
+     ]
+    ],
+    [
+     "Música",
+     [
+      "As músicas da tela inicial agora também estão na lista da batalha: escolha pelo tocador."
+     ]
+    ],
+    [
+     "Celular",
+     [
+      "A carta ampliada durante a partida ficou bem maior no celular.",
+      "A tela tremendo quando sua Alma é atingida não pesa mais: antes a mesa inteira era redesenhada."
+     ]
+    ],
+    [
+     "Tapetes de duelo",
+     [
+      "Tapetes novos: Correntes Partidas (Marko nível 2), Lar de Fordoho e Inverno do Tempo (Rüdiguer), Campos de Garia e Fúria do Magma (Cleiton).",
+      "Rüdiguer e Cleiton (níveis 1 e 2) também podem ser escolhidos como campeão da tela inicial, e o Aleatório agora sorteia entre todos os campeões.",
+      "Artes da tela inicial e dos tapetes reenquadradas para não cortar o rosto dos campeões no celular."
+     ]
+    ],
+    [
+     "Ajustes",
+     [
+      "O ataque e os bloqueios montados continuam no lugar depois de lançar uma magia, e quem o Marko desafia já aparece na frente dele ao confirmar o ataque."
+     ]
+    ]
+   ],
+   "animacoes": [
+    [
+     "Fim de partida",
+     [
+      "Vitória e derrota agora aparecem num estandarte sobre a própria mesa: coroa com a gema, haste com pontas de lança, pano de couro e chamas atrás (douradas na vitória; violeta, com a coroa rachando, na derrota).",
+      "O fim de partida ficou sem som: só a animação."
+     ]
+    ],
+    [
+     "Carta fugaz",
+     [
+      "Carta fugaz que sobra na mão no fim da rodada agora brilha em violeta e se desfaz em fragmentos, em vez de sumir de repente."
+     ]
+    ],
+    [
+     "Animações e sons",
+     [
+      "Subida de nível do Rüdiguer: um relógio rúnico gira para trás e a carta volta no tempo. Subida do Cleiton: uma explosão de fogo.",
+      "Disparo de Magma sai do Cleiton e explode no alvo; cada Lança de Terra voa até o inimigo escolhido; a Fissura no Ar é uma lâmina de vento que sai do aliado e corta o inimigo.",
+      "Quando o Temporal cura uma unidade, a carta volta no tempo, com som de relógio.",
+      "Fúria: as chamas sobem da base da carta, com brasas.",
+      "Cartas fugazes na mão brilham em violeta e soltam partículas, lembrando que somem no fim da rodada."
+     ]
+    ]
+   ],
+   "correcoes": [
+    [
+     "Correções",
+     [
+      "O olho de exemplo nas Regras (Mesa e símbolos) não cobre mais a tela com um anel gigante.",
+      "Pular uma animação (como a cura da poção) não faz mais as cartas da mão parecerem compradas de novo.",
+      "Carta que tem fala ao ser abatida em combate termina a frase antes de se despedaçar."
+     ]
+    ]
+   ]
+  },
+  {
+   "versao": "Alpha 0.1.6",
+   "numero": "0.1.6",
+   "titulo": "",
+   "data": "2026-12-09",
+   "cartas": [],
+   "balanceamento": [],
+   "melhorias": [
+    [
+     "Cartas explicadas",
+     [
+      "Na carta ampliada, passe o mouse ou o dedo sobre uma palavra-chave (Ataque Rápido, Barreira, Fugaz, Subir de Nível…) para ler o que ela faz, como no LoR.",
+      "Cartas citadas no texto (como Escudo da Ignorância na carta do Timur) mostram a própria carta."
+     ]
+    ],
+    [
+     "Maestria na montagem",
+     [
+      "Ao ampliar um campeão na montagem do deck, a maestria dele aparece logo abaixo da carta, com a barra até o próximo nível."
+     ]
+    ],
+    [
+     "Arte em tela cheia",
+     [
+      "Campeões e magias de campeão têm o botão \"Ver arte\" na carta ampliada: a arte ocupa a tela toda, com o nome e a frase da carta."
+     ]
+    ]
+   ],
+   "animacoes": [],
+   "correcoes": []
+  },
+  {
+   "versao": "Alpha 0.1.5",
+   "numero": "0.1.5",
+   "titulo": "",
+   "data": "2026-12-09",
+   "cartas": [],
+   "balanceamento": [],
+   "melhorias": [
+    [
+     "Bots mais fortes",
+     [
+      "Os bots aprenderam a avaliar a mesa com milhares de partidas: em vez de uma conta feita à mão, cada posição recebe a chance real de vitória (vida das Almas, campo, mão, baralho, campeões, Elusivo, ameaça de ataque letal e muito mais).",
+      "Sagrado, Lendário, Divino e Profano agora pensam em paralelo, usando todos os núcleos do processador: no mesmo tempo de \"pensando\", simulam várias vezes mais futuros (o Divino passa de 60 mil por jogada no PC).",
+      "A tela não trava mais enquanto o bot pensa.",
+      "O Divino novo vence o antigo em cerca de 2 de cada 3 partidas, com o mesmo tempo para pensar."
+     ]
+    ],
+    [
+     "Jogadas mais espertas",
+     [
+      "Os bots agora usam equipamentos (Machado do Colosso, Espadas Luminosas) na unidade que mais aproveita; antes podiam ficar com eles na mão a partida toda.",
+      "Poção de Cura pode ir numa unidade valiosa ferida, não só na Alma.",
+      "Sem desperdício: Poção de Mana com a reserva cheia, Comprar Equipamento sem equipamento no baralho e Transfiguração sem o Marko em campo ficam na mão.",
+      "Incomum joga a carta de mais valor (não só a mais cara)."
+     ]
+    ]
+   ],
+   "animacoes": [],
+   "correcoes": []
+  },
+  {
+   "versao": "Alpha 0.1.4",
+   "numero": "0.1.4",
+   "titulo": "",
+   "data": "2026-12-09",
+   "cartas": [],
+   "balanceamento": [],
+   "melhorias": [
+    [
+     "Cartas na mesa",
+     [
+      "A carta ampliada continua aberta quando a vez passa ou algo acontece na mesa; ela só fecha quando você toca fora dela.",
+      "Segure o dedo (ou o botão do mouse) numa unidade em campo para ampliá-la, mesmo enquanto escolhe atacantes ou bloqueios.",
+      "Efeitos com alvo (como Amalia, Filipe, Timur e Faelin): a carta que vai agir se ergue para você ver, e o alvo escolhido fica marcado com a carta no centro, como uma magia, até você tocar em Confirmar alvo. Tocar em outro troca o alvo."
+     ]
+    ],
+    [
+     "Músicas",
+     [
+      "Novos temas de batalha: Tema do Timur, Tema de Kairos e Tema de Kanzai.",
+      "O menu agora tem a sua própria lista de músicas: começa numa faixa sorteada e você escolhe pelo tocador.",
+      "O tocador mostra a lista de onde você está (menu ou partida). Antes, na tela inicial, ele mostrava as músicas da partida e parecia tocar sem emitir som.",
+      "Windows: mexer na barra de tempo da música não volta mais ao início.",
+      "A música do menu continua tocando durante o carregamento e a abertura da partida; a música da arena começa só ao entrar na mesa.",
+      "Músicas novas de vitória (fanfarra de trompetes e tímpanos) e de derrota (orquestra fúnebre com sino); a música da arena abaixa enquanto elas tocam."
+     ]
+    ],
+    [
+     "Mão",
+     [
+      "Mudou de ideia? Arraste a carta de volta para cima das outras na mão e ela não é jogada (vale com a mão aberta ou fechada).",
+      "A sua mão e a do oponente agora deslizam suavemente ao abrir e ao fechar, em vez de pularem para o centro."
+     ]
+    ],
+    [
+     "Bots",
+     [
+      "Lendário, Divino e Profano agora pensam com uma árvore de jogadas (MCTS): imaginam as respostas do oponente várias jogadas à frente, em muitos futuros possíveis.",
+      "Os bots não usam mais cartas de ajuda (como Ritmo Acelerado) em unidades suas, nem munições e a flecha do Faelin nas próprias unidades.",
+      "Os bots preveem truques no meio do combate (como Ritmo Acelerado) antes de decidir bloquear.",
+      "Com o seu campo vazio, o bot ataca com todas as unidades."
+     ]
+    ],
+    [
+     "Combate",
+     [
+      "Recolher como no LoR: arrastando uma unidade, passe por cima de outras aliadas para juntá-las; todas vão juntas ao ataque ou de volta ao banco.",
+      "Marko: escolha quem desafiar arrastando o inimigo para a casa em frente a ele, ainda no posicionamento do ataque (online, o oponente vê na hora).",
+      "Bloquear agora é só arrastando, como no LoR: tocar numa unidade durante o bloqueio amplia a carta.",
+      "Marko: nova animação de subida de nível, com as correntes se enrolando nele e ele quebrando uma e depois a outra, com sons novos.",
+      "Marko: animações dele queimando uma runa de mana do oponente a cada rodada e destruindo para sempre a reserva de mana (a reserva fica em brasa)."
+     ]
+    ],
+    [
+     "Magias",
+     [
+      "As magias agora saem do centro da mesa: o círculo com a arte da carta aparece e lança o efeito no alvo.",
+      "Munições saem desse círculo; com Baldric em campo, ele mesmo dispara a munição contra o alvo.",
+      "Poções, Criar Munição, Comprar Equipamento e Escudo Rochoso também ganharam animações próprias."
+     ]
+    ],
+    [
+     "Tapetes de Duelo (teste)",
+     [
+      "Novo: escolha um tapete de duelo para a mesa, com a arte de uma carta ao fundo (Jogar › Tapete de duelo, ou Opções › Vídeo › Mesa).",
+      "15 tapetes, mais a Mesa clássica e o Aleatório (um diferente a cada partida).",
+      "Ver tapete inimigo: online, a mesa se divide ao meio, com o seu tapete embaixo e o do oponente em cima (enquadrados para mostrar o rosto de cada arte). Tapetes iguais não dividem a mesa. Liga e desliga na escolha do tapete ou em Opções › Vídeo › Mesa.",
+      "É uma opção em teste: pode mudar nas próximas versões."
+     ]
+    ],
+    [
+     "Cartas",
+     [
+      "Nova carta de Garia: Bárbaros do Deserto (1 de mana, 2/1, Fúria).",
+      "Fúria mudou: a unidade recebe +1/+1 enquanto ataca. No fim do combate o bônus some sem matar a unidade.",
+      "Bênção de Lúmen foi tirada do jogo (decks salvos com ela perdem a carta).",
+      "Soldados de Valandur com arte nova.",
+      "Carlos Martel: obrigar um inimigo a bloqueá-lo agora é opcional (dá para escolher Não usar), e a carta tem arte nova.",
+      "Fúria: o ícone fica sempre na carta; as chamas aparecem só enquanto a unidade ataca.",
+      "Unidade obrigada a bloquear (Carlos Martel ou desafio do Marko) ganha uma mira vermelha no canto.",
+      "Machado do Colosso e Espadas Luminosas agora aparecem como ícones na unidade equipada.",
+      "Artes de fundo em alta resolução para várias cartas (abertura e tela inicial)."
+     ]
+    ],
+    [
+     "Desempenho",
+     [
+      "Arrastar cartas e unidades no celular ficou muito mais leve: animações que redesenhavam a mesa inteira a cada quadro foram corrigidas.",
+      "Todas as animações contínuas (brilhos, auras das palavras-chave, ficha de ataque, botão de ação, relógio) foram refeitas para não redesenhar a mesa: menos uso do processador e da bateria.",
+      "Enquanto o bot pensa, a tela não trava."
+     ]
+    ]
+   ],
+   "animacoes": [
+    [
+     "Sons e dados",
+     [
+      "Efeitos sonoros novos: dado, embaralhar, início de rodada, decisão, jogada inválida, dano na Alma, cura, trovão, choque, terremoto, flecha, fusão, subida de nível e vitória.",
+      "Equipar (Espada, Machado) tem som próprio.",
+      "Os dados agora são arremessados de verdade: quicam cada vez mais baixo, perdem o giro a cada batida, balançam antes de parar e o vencedor ganha um anel de luz."
+     ]
+    ]
+   ],
+   "correcoes": [
+    [
+     "Correções",
+     [
+      "PC: a tela não mostra mais barras de rolagem quando treme ao acertar a Alma.",
+      "Windows: a resolução 1920 × 1080 (Full HD) aparece na lista, mesmo com a escala do Windows em 125% ou 150%.",
+      "Celular: agora dá para arrastar o inimigo até a casa de desafio do Marko.",
+      "Equipamentos (Espada e Escudo do Timur) aparecem como ícones pequenos no canto da carta, sem cobrir a arte.",
+      "Mão: ao abrir a mão no celular, a carta não fica mais erguida tapando a mesa.",
+      "Montagem: o X tira uma cópia da carta; o botão \"i\" do catálogo foi removido.",
+      "Poções (região Neutra) entram em qualquer deck, mesmo com duas regiões."
+     ]
+    ]
+   ]
+  },
+  {
+   "versao": "Alpha 0.1.3",
+   "numero": "0.1.3",
+   "titulo": "",
+   "data": "2026-12-08",
+   "cartas": [],
+   "balanceamento": [],
+   "melhorias": [
+    [
+     "Abertura",
+     [
+      "A tela de \"Verificando atualizações\" agora mostra a arte e a frase de todas as cartas que têm frase, não só dos campeões."
+     ]
+    ]
+   ],
+   "animacoes": [],
+   "correcoes": [
+    [
+     "Correção de bug emergencial",
+     [
+      "Nos aplicativos (Android e Windows), o jogo ficava preso para sempre na tela \"Fazendo login...\" logo depois da abertura e não chegava à tela inicial. Agora o login termina normalmente.",
+      "Proteção extra: se o login demorar, o jogo segue depois de alguns segundos e avisa que o progresso fica salvo só no aparelho.",
+      "A tela de login não sai mais da moldura em celulares: em telas baixas ela se divide em duas colunas."
+     ]
+    ]
+   ]
+  },
+  {
+   "versao": "Alpha 0.1.2",
+   "numero": "0.1.2",
+   "titulo": "",
+   "data": "2026-12-08",
+   "cartas": [],
+   "balanceamento": [],
+   "melhorias": [
+    [
+     "Login",
+     [
+      "Ao abrir o jogo, a tela \"Fazendo login...\" confere sua conta e sincroniza o progresso.",
+      "Sem conta conectada: tela para entrar, criar conta ou entrar como convidado (convidado salva só neste aparelho).",
+      "Avisos quando o login falha ou não há internet."
+     ]
+    ],
+    [
+     "Bots",
+     [
+      "Novos níveis: Comum, Incomum, Sagrado, Lendário, Divino e Profano, cada um com uma descrição da sua força.",
+      "Bots mais fortes: leem as palavras-chave e o efeito de cada carta antes de jogar, comparam mais grupos de ataque e jeitos de bloquear e simulam mais futuros possíveis."
+     ]
+    ],
+    [
+     "Perfil",
+     [
+      "Seu perfil no canto superior esquerdo da tela inicial (no lugar do logotipo).",
+      "Foto de perfil com qualquer arte do jogo, separada do campeão da tela inicial (que agora se escolhe no perfil).",
+      "Carta favorita e deck favorito.",
+      "Histórico das partidas: contra quem, vitória ou derrota, campeões e replay das 12 mais recentes.",
+      "Maestria dos campeões: Comum, Incomum, Sagrado, Lendário, Divino e Profano. Vitória dá 100 pontos, derrota só 10 (contra o bot e online): Incomum pede 10 vitórias, Sagrado 40, Lendário 100, Divino 250 e Profano 500.",
+      "Amigos e oponentes da sala veem seu perfil; o histórico pode ser ocultado."
+     ]
+    ],
+    [
+     "Amigos",
+     [
+      "Novo ícone de amigos no alto da tela inicial: cada jogador tem um código de amigo de 6 letras.",
+      "Adicione pelo código; o amigo aceita ou recusa o pedido.",
+      "Veja quem está Online, Offline ou Em partida.",
+      "Desafiar: o amigo vê quem o desafia e escolhe Aceitar ou Recusar; aceitando, os dois vão para uma sala fechada.",
+      "Adicionar pelo e-mail: cadastre o seu em Amigos e seus amigos o encontram digitando o mesmo e-mail."
+     ]
+    ],
+    [
+     "Assistir",
+     [
+      "Partidas em andamento aparecem em Procurar salas com o botão Assistir.",
+      "Assista o seu amigo: com ele Em partida online, toque em Assistir na lista de amigos.",
+      "Quem cria a sala escolhe se permite espectadores e vê quantos estão assistindo."
+     ]
+    ],
+    [
+     "Opções organizadas",
+     [
+      "As abas Geral, Vídeo, Áudio e Partida agora têm seções.",
+      "Windows: escolha entre Tela cheia, Tela cheia em janela e Janela, e a resolução da janela.",
+      "F11 entra e sai da tela cheia; Esc fica só para voltar."
+     ]
+    ],
+    [
+     "Desempenho",
+     [
+      "As cartas agora são arquivos separados: o jogo abre mais rápido e usa menos memória."
+     ]
+    ],
+    [
+     "Cartas",
+     [
+      "Transfiguração Divina: arte com o texto corrigido e a velocidade Lenta."
+     ]
+    ]
+   ],
+   "animacoes": [],
+   "correcoes": []
+  },
+  {
+   "versao": "Alpha 0.1.1",
+   "numero": "0.1.1",
+   "titulo": "",
+   "data": "",
+   "cartas": [],
+   "balanceamento": [],
+   "melhorias": [
+    [
+     "Cartas novas",
+     [
+      "Faelin Arwen (Panko): Elusivo; no início de cada rodada causa 1 de dano a qualquer unidade ou Alma.",
+      "Machado do Colosso (Panko): equipamento, +1/+0 e Atropelar.",
+      "Poção de Mana: recupera toda a reserva de mana.",
+      "Poção de Cura agora entra na montagem de deck.",
+      "Marko, Avatar de Clock: o primeiro campeão de Garia, com Desafiador e Escudo de Feitiço. O oponente perde 1 runa de mana a cada rodada; sobe de nível depois de ver 3 magias e, no nível 2, destrói para sempre a reserva de mana do oponente.",
+      "Transfiguração Divina: a magia do Marko. +2/+2, Atropelar, Barreira 2 e imunidade a magias de custo 3 ou menor até o fim da rodada, com arte própria enquanto dura."
+     ]
+    ],
+    [
+     "Palavras-chave e região",
+     [
+      "Desafiador: ao atacar, escolha o inimigo obrigado a bloquear.",
+      "Escudo de Feitiço: anula a primeira magia ou efeito inimigo que o mirar.",
+      "Nova região: Garia."
+     ]
+    ],
+    [
+     "Balanceamento",
+     [
+      "Frederick: o +0/+1 agora também é concedido ao bloquear.",
+      "Deck do Timur: entram 2 Faelin e 2 Machados do Colosso; saem 1 Victor, 1 Comprar Equipamento, 1 Filipe e 1 Carlos."
+     ]
+    ],
+    [
+     "Melhorias",
+     [
+      "Quem fala ao morrer termina a frase antes de a carta ser destruída.",
+      "Novos sons para os corvos do Baldric e para o uivo do Lobo Atroz.",
+      "Os dados do início da partida não piscam mais no Windows.",
+      "Tela de notas de atualização."
+     ]
+    ]
+   ],
+   "animacoes": [],
+   "correcoes": []
+  },
+  {
+   "versao": "Alpha 0.1.0",
+   "numero": "0.1.0",
+   "titulo": "",
+   "data": "",
+   "cartas": [],
+   "balanceamento": [],
+   "melhorias": [
+    [
+     "Aplicativos",
+     [
+      "Primeira versão para Android (APK) e Windows (.exe).",
+      "Abertura com o logotipo e a tela \"Verificando atualizações\" com a arte e a frase de um campeão.",
+      "Opção Desempenho para celulares mais fracos.",
+      "Botão Voltar do Android e a tecla Esc fecham o que estiver aberto."
+     ]
+    ]
+   ],
+   "animacoes": [],
+   "correcoes": []
+  }
+ ],
+ "novidades": [
+  {
+   "titulo": "A ficha do RPG ganhou um aplicativo",
+   "data": "2026-12-12",
+   "arte": "baldric",
+   "texto": "Almas Impuras também é um RPG de mesa. A ficha de personagem da 2ª edição agora tem um aplicativo próprio, com os cálculos automáticos da ficha e vários personagens. Ele usa a mesma conta do TCG: entre com o mesmo e-mail para guardar as fichas na nuvem.",
+   "link": [
+    "Abrir a ficha",
+    "https://almasimpurasofc.github.io/Almas-Impuras-APP/"
+   ]
+  }
+ ],
+ "eventos": [],
+ "anuncios": [
+  {
+   "titulo": "Uma conta para tudo",
+   "data": "2026-12-12",
+   "arte": "amalia",
+   "texto": "Decks, capas, campeão da tela inicial, histórico, maestria, perfil e amigos agora seguem a sua conta. Entre com e-mail (ou Google, no site) para não perder nada ao trocar de aparelho. Como convidado, tudo fica só neste aparelho."
+  }
+ ],
+ "futuro": []
+};

@@ -4,7 +4,8 @@
   const app = document.getElementById('app');
   const esc = t => String(t).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 
-  const SYNC = ['lib', 'covers', 'hero', 'names', 'decks', 'botlevel'];
+  /* o que vai para a conta (a cada mudança) e volta ao entrar em outro aparelho */
+  const SYNC = ['lib', 'covers', 'hero', 'names', 'decks', 'botlevel', 'historico', 'maestria', 'perfil', 'amigos', 'amigosfora', 'amigocod', 'amigoemail'];
   const store = {
     get(k, d) { try { const v = localStorage.getItem('almas:' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
     set(k, v) { try { if (v === null) localStorage.removeItem('almas:' + k); else localStorage.setItem('almas:' + k, JSON.stringify(v)); } catch (e) { /* sem armazenamento: segue sem salvar */ } if (SYNC.includes(k) && window.Conta) window.Conta.touch(); }
@@ -225,7 +226,7 @@
     const secs = state.phase === 'mulligan' ? 50 : n.firstDone ? 35 : 45;
     if (state.phase === 'play') n.firstDone = true;
     const key = state.seq;
-    n.clock = { end: Date.now() + secs * 1000, total: secs };
+    n.clock = { end: Date.now() + secs * 1000, total: secs, key };
     n.clockTimer = setTimeout(() => expireClock(key), secs * 1000 + 100);
   }
 
@@ -246,7 +247,15 @@
   /* últimos 10 segundos: barrinha ao lado dos botões, para os dois jogadores */
   const lastTen = () => { const c = ui.net && ui.net.clock; return c && state && state.phase !== 'over' && c.end - Date.now() <= 10000 && c.end - Date.now() > 0 ? c : null; };
   const tenBar = () => { const c = lastTen(); return c ? `<span class="dez" role="timer" aria-label="Últimos segundos"><i style="width:${Math.max(0, (c.end - Date.now()) / 100)}%"></i></span>` : ''; };
+  /* evolução de campeão (não dá para pular): o tempo da vez para nos dois aparelhos enquanto ela toca */
+  let ultimoTique = Date.now();
   setInterval(() => {
+    const agora = Date.now(), dt = agora - ultimoTique, n = ui.net;
+    ultimoTique = agora;
+    if (n && n.clock && state && state.phase !== 'over' && window.Fx.emCenaFixa()) {
+      n.clock.end += dt;
+      if (n.me === 0 && !n.espectador && n.clock.key !== undefined) { clearTimeout(n.clockTimer); const k = n.clock.key; n.clockTimer = setTimeout(() => expireClock(k), n.clock.end - agora + 100); }
+    }
     const bar = app.querySelector('.dez'), c10 = lastTen();
     if (bar && c10) bar.firstChild.style.width = Math.max(0, (c10.end - Date.now()) / 100) + '%';
     else if (c10 && !bar && ui.screen === 'game' && !ui.playing && app.querySelector('.actions')) render();
@@ -733,7 +742,7 @@
     const b = [0, 0, 0, 0, 0, 0, 0];
     for (const [id, n] of Object.entries(cards)) if (C[id]) b[Math.min(7, Math.max(1, C[id].cost)) - 1] += n;
     const max = Math.max(1, ...b);
-    return `<div class="curva" role="img" aria-label="Curva de mana: ${b.map((n, i) => `${n} de custo ${i === 0 ? '0 a 1' : i === 6 ? '7 ou mais' : i + 1}`).join(', ')}">${b.map((n, i) => `<div class="c-col"><span class="c-custo">${i === 0 ? '0–1' : i === 6 ? '7+' : i + 1}</span><span class="c-tubo"><i style="--h:${n / max}"></i></span><small>x${n}</small></div>`).join('')}</div>`;
+    return `<div class="curva" role="img" aria-label="Curva de mana: ${b.map((n, i) => `${n} de custo ${i === 0 ? '0 a 1' : i === 6 ? '7 ou mais' : i + 1}`).join(', ')}">${b.map((n, i) => `<div class="c-col">${losango(i === 0 ? '0–1' : i === 6 ? '7+' : i + 1, 'c-custo mini')}<span class="c-tubo"><i style="--h:${n / max}"></i></span><small>x${n}</small></div>`).join('')}</div>`;
   }
   const deckItems = () => ui.lib.map(x => ({ key: 'lib:' + x.id, id: x.id, name: x.name, cards: x.cards, own: true }))
     .concat(E.PRESETS.map(p => ({ key: 'preset:' + p.id, id: p.id, name: p.name, cards: p.cards, own: false })));
@@ -790,87 +799,88 @@
       body = `<div class="duas"><div class="coluna">${saved ? btn('continue', 'Continuar partida salva', 'class="main"') : ''}${list}${tbtn}</div><div class="detalhe">${detalheJogar()}</div></div>`;
     } else {
       body = `<div class="heroi"><span class="muted">${ui.hero === 'random' ? 'Campeão sorteado' : 'Seu campeão'}</span><h2>${esc(C[h[0]].name)}</h2>
-        <div class="row">${btn('rules', 'Regras')}${btn('notas', `Notas de atualização${notasNovas() ? '<i class="novidade" aria-label="novidade"></i>' : ''}`)}</div></div>`;
+        <div class="row">${btn('rules', 'Regras')}${btn('notas', `Novidades${notasNovas() ? '<i class="novidade" aria-label="novidade"></i>' : ''}`)}</div></div>`;
     }
     return shell(body, tab, tab, tab === 'inicio');
   }
 
-  /* notas de atualização (a mais nova primeiro); o ponto dourado some depois de lidas */
-  const NOTAS = [
-    ['Alpha 0.1.8', [
-      ['Cartas novas', ['Escudo Pétreo (Garia, rápida, 3): um aliado recebe Esquiva 2 até o início da próxima rodada.', 'Marcus Willians (Fordoho, 4 de mana, 4/3): ao ser invocado, paralisa um inimigo até o fim da rodada.', 'Soldados de Fordoho (Fordoho, 2 de mana, 2/2): Ataque Rápido.', 'Dante, Templário de Lúmen (Garia, 2 de mana, 1/2, Fúria): ao ser invocado, cura 2 de uma Alma ou de uma unidade. Uma cruz de Lúmen se ergue sobre ele e uma coluna de luz desce sobre quem é curado.', 'Templários de Lúmen (Garia, 3 de mana, 2/3): ao ser invocado, compra duas cartas e depois descarta uma.']],
-      ['Esquiva (palavra-chave nova)', ['Ao atacar, a unidade não recebe dano de unidades com poder igual ou menor que o número da Esquiva: ela sai de lado e o golpe passa pelo vazio. Magias ainda a atingem.']],
-      ['Cleiton corrigido', ['Cleiton (níveis 1 e 2) agora custa 3 de mana, como na carta nova.', 'Disparo de Magma com o texto corrigido na carta.', 'Fissura no Ar com o texto corrigido na carta.']],
-      ['Deck pronto', ['Deck do Rüdiguer e Cleiton (Fordoho e Garia): Disparos de Magma e Lanças tiram os bloqueadores, Marcus paralisa o que sobra, Escudo Pétreo e Ritmo Acelerado fazem o Cleiton atacar sem levar dano e duas vezes; Fissura no Ar aproveita o ataque alto do Rüdiguer.']],
-      ['Tapete e abertura', ['Tapete novo: Marcha de Lúmen (Templários de Lúmen).', 'As cartas novas aparecem na tela de verificar atualizações com a arte e a frase delas.']],
-      ['Correções (revisão 2)', ['Lanças de Terra durante o combate: o marcador de quantas lanças cada inimigo vai receber agora aparece também nas unidades que estão nas faixas de combate.', 'Como no LoR: enquanto você escolhe os alvos de uma magia, ela aparece no círculo do centro; online, o oponente vê a magia de verso no círculo e o aviso de que você está preparando uma magia.', 'Celular deitado: abrir a mão não empurra mais a mesa para cima, e a coluna da direita (dica, Desfazer e Cancelar) não cobre mais a barra do alto.']],
-      ['Correções (revisão 3)', ['Fim de partida: no celular deitado, o ganho de maestria empurrava "Jogar de novo" e "Início" para fora da tela; agora tudo cabe.', 'A cena de vitória ou derrota não pode mais recomeçar sem parar: ela toca uma vez por partida e o resultado aparece em seguida.', 'Toque ou aperte uma tecla durante a cena de vitória ou derrota para ver o resultado na hora.']],
-      ['Correções (revisão 4)', ['A magia que o oponente posiciona não aparece mais ampliada no centro antes de ser confirmada: até a confirmação, você vê só o verso no círculo.']]
-    ]],
-    ['Alpha 0.1.7', [
-      ['Previsão do combate', ['Como no LoR: com um ataque ou um bloqueio montado, cada Alma mostra quanto vai perder (selo vermelho) ou ganhar (verde).', 'Segure o olho na borda do painel da esquerda, sobre a linha central, para ver o resultado do combate na mesa (ao soltar, ele fecha): quem cai aparece rachado, com fragmentos flutuando, e ataque e vida mostram como ficam depois do combate.']],
-      ['Música', ['As músicas da tela inicial agora também estão na lista da batalha: escolha pelo tocador.']],
-      ['Fim de partida', ['Vitória e derrota agora aparecem num estandarte sobre a própria mesa: coroa com a gema, haste com pontas de lança, pano de couro e chamas atrás (douradas na vitória; violeta, com a coroa rachando, na derrota).', 'O fim de partida ficou sem som: só a animação.']],
-      ['Carta fugaz', ['Carta fugaz que sobra na mão no fim da rodada agora brilha em violeta e se desfaz em fragmentos, em vez de sumir de repente.']],
-      ['Celular', ['A carta ampliada durante a partida ficou bem maior no celular.', 'A tela tremendo quando sua Alma é atingida não pesa mais: antes a mesa inteira era redesenhada.']],
-      ['Correções', ['O olho de exemplo nas Regras (Mesa e símbolos) não cobre mais a tela com um anel gigante.', 'Pular uma animação (como a cura da poção) não faz mais as cartas da mão parecerem compradas de novo.', 'Carta que tem fala ao ser abatida em combate termina a frase antes de se despedaçar.']],
-      ['Campeões novos', ['Rüdiguer Beenfrost (Fordoho): Fúria; antes do ataque se resolver, pode trocar de posição com outro aliado. Sobe ao atingir 9 de mana. No nível 2 tem Temporal e pode emprestá-lo a um aliado a cada rodada. Magia de campeão: Remanejo Temporal, que traz de volta os aliados abatidos na rodada e dá a ficha de ataque.', 'Cleiton (Garia): Ataque Rápido; cria um Disparo de Magma (2 de dano num inimigo) no início de cada rodada. Sobe depois de 3 disparos e passa a criá-los com custo 0.']],
-      ['Magias novas', ['Lanças de Terra (Garia): até 3 lanças de 1 de dano, podendo repetir o alvo.', 'Fissura no Ar (Fordoho): causa a um inimigo dano igual ao ataque de um aliado.']],
-      ['Animações e sons', ['Subida de nível do Rüdiguer: um relógio rúnico gira para trás e a carta volta no tempo. Subida do Cleiton: uma explosão de fogo.', 'Disparo de Magma sai do Cleiton e explode no alvo; cada Lança de Terra voa até o inimigo escolhido; a Fissura no Ar é uma lâmina de vento que sai do aliado e corta o inimigo.', 'Quando o Temporal cura uma unidade, a carta volta no tempo, com som de relógio.', 'Fúria: as chamas sobem da base da carta, com brasas.', 'Cartas fugazes na mão brilham em violeta e soltam partículas, lembrando que somem no fim da rodada.']],
-      ['Tapetes de duelo', ['Tapetes novos: Correntes Partidas (Marko nível 2), Lar de Fordoho e Inverno do Tempo (Rüdiguer), Campos de Garia e Fúria do Magma (Cleiton).', 'Rüdiguer e Cleiton (níveis 1 e 2) também podem ser escolhidos como campeão da tela inicial, e o Aleatório agora sorteia entre todos os campeões.', 'Artes da tela inicial e dos tapetes reenquadradas para não cortar o rosto dos campeões no celular.']],
-      ['Ajustes', ['Transfiguração Divina agora custa 6 e coloca um Marko no baralho.', 'O ataque e os bloqueios montados continuam no lugar depois de lançar uma magia, e quem o Marko desafia já aparece na frente dele ao confirmar o ataque.']]
-    ]],
-    ['Alpha 0.1.6', [
-      ['Cartas explicadas', ['Na carta ampliada, passe o mouse ou o dedo sobre uma palavra-chave (Ataque Rápido, Barreira, Fugaz, Subir de Nível…) para ler o que ela faz, como no LoR.', 'Cartas citadas no texto (como Escudo da Ignorância na carta do Timur) mostram a própria carta.']],
-      ['Maestria na montagem', ['Ao ampliar um campeão na montagem do deck, a maestria dele aparece logo abaixo da carta, com a barra até o próximo nível.']],
-      ['Arte em tela cheia', ['Campeões e magias de campeão têm o botão "Ver arte" na carta ampliada: a arte ocupa a tela toda, com o nome e a frase da carta.']]
-    ]],
-    ['Alpha 0.1.5', [
-      ['Bots mais fortes', ['Os bots aprenderam a avaliar a mesa com milhares de partidas: em vez de uma conta feita à mão, cada posição recebe a chance real de vitória (vida das Almas, campo, mão, baralho, campeões, Elusivo, ameaça de ataque letal e muito mais).', 'Sagrado, Lendário, Divino e Profano agora pensam em paralelo, usando todos os núcleos do processador: no mesmo tempo de "pensando", simulam várias vezes mais futuros (o Divino passa de 60 mil por jogada no PC).', 'A tela não trava mais enquanto o bot pensa.', 'O Divino novo vence o antigo em cerca de 2 de cada 3 partidas, com o mesmo tempo para pensar.']],
-      ['Jogadas mais espertas', ['Os bots agora usam equipamentos (Machado do Colosso, Espadas Luminosas) na unidade que mais aproveita; antes podiam ficar com eles na mão a partida toda.', 'Poção de Cura pode ir numa unidade valiosa ferida, não só na Alma.', 'Sem desperdício: Poção de Mana com a reserva cheia, Comprar Equipamento sem equipamento no baralho e Transfiguração sem o Marko em campo ficam na mão.', 'Incomum joga a carta de mais valor (não só a mais cara).']]
-    ]],
-    ['Alpha 0.1.4', [
-      ['Cartas na mesa', ['A carta ampliada continua aberta quando a vez passa ou algo acontece na mesa; ela só fecha quando você toca fora dela.', 'Segure o dedo (ou o botão do mouse) numa unidade em campo para ampliá-la, mesmo enquanto escolhe atacantes ou bloqueios.', 'Efeitos com alvo (como Amalia, Filipe, Timur e Faelin): a carta que vai agir se ergue para você ver, e o alvo escolhido fica marcado com a carta no centro, como uma magia, até você tocar em Confirmar alvo. Tocar em outro troca o alvo.']],
-      ['Músicas', ['Novos temas de batalha: Tema do Timur, Tema de Kairos e Tema de Kanzai.', 'O menu agora tem a sua própria lista de músicas: começa numa faixa sorteada e você escolhe pelo tocador.', 'O tocador mostra a lista de onde você está (menu ou partida). Antes, na tela inicial, ele mostrava as músicas da partida e parecia tocar sem emitir som.', 'Windows: mexer na barra de tempo da música não volta mais ao início.', 'A música do menu continua tocando durante o carregamento e a abertura da partida; a música da arena começa só ao entrar na mesa.', 'Músicas novas de vitória (fanfarra de trompetes e tímpanos) e de derrota (orquestra fúnebre com sino); a música da arena abaixa enquanto elas tocam.']],
-      ['Sons e dados', ['Efeitos sonoros novos: dado, embaralhar, início de rodada, decisão, jogada inválida, dano na Alma, cura, trovão, choque, terremoto, flecha, fusão, subida de nível e vitória.', 'Equipar (Espada, Machado) tem som próprio.', 'Os dados agora são arremessados de verdade: quicam cada vez mais baixo, perdem o giro a cada batida, balançam antes de parar e o vencedor ganha um anel de luz.']],
-      ['Mão', ['Mudou de ideia? Arraste a carta de volta para cima das outras na mão e ela não é jogada (vale com a mão aberta ou fechada).', 'A sua mão e a do oponente agora deslizam suavemente ao abrir e ao fechar, em vez de pularem para o centro.']],
-      ['Bots', ['Lendário, Divino e Profano agora pensam com uma árvore de jogadas (MCTS): imaginam as respostas do oponente várias jogadas à frente, em muitos futuros possíveis.', 'Os bots não usam mais cartas de ajuda (como Ritmo Acelerado) em unidades suas, nem munições e a flecha do Faelin nas próprias unidades.', 'Os bots preveem truques no meio do combate (como Ritmo Acelerado) antes de decidir bloquear.', 'Com o seu campo vazio, o bot ataca com todas as unidades.']],
-      ['Combate', ['Recolher como no LoR: arrastando uma unidade, passe por cima de outras aliadas para juntá-las; todas vão juntas ao ataque ou de volta ao banco.', 'Marko: escolha quem desafiar arrastando o inimigo para a casa em frente a ele, ainda no posicionamento do ataque (online, o oponente vê na hora).', 'Bloquear agora é só arrastando, como no LoR: tocar numa unidade durante o bloqueio amplia a carta.', 'Marko: nova animação de subida de nível, com as correntes se enrolando nele e ele quebrando uma e depois a outra, com sons novos.', 'Marko: animações dele queimando uma runa de mana do oponente a cada rodada e destruindo para sempre a reserva de mana (a reserva fica em brasa).']],
-      ['Magias', ['As magias agora saem do centro da mesa: o círculo com a arte da carta aparece e lança o efeito no alvo.', 'Munições saem desse círculo; com Baldric em campo, ele mesmo dispara a munição contra o alvo.', 'Poções, Criar Munição, Comprar Equipamento e Escudo Rochoso também ganharam animações próprias.']],
-      ['Tapetes de Duelo (teste)', ['Novo: escolha um tapete de duelo para a mesa, com a arte de uma carta ao fundo (Jogar › Tapete de duelo, ou Opções › Vídeo › Mesa).', '15 tapetes, mais a Mesa clássica e o Aleatório (um diferente a cada partida).', 'Ver tapete inimigo: online, a mesa se divide ao meio, com o seu tapete embaixo e o do oponente em cima (enquadrados para mostrar o rosto de cada arte). Tapetes iguais não dividem a mesa. Liga e desliga na escolha do tapete ou em Opções › Vídeo › Mesa.', 'É uma opção em teste: pode mudar nas próximas versões.']],
-      ['Cartas', ['Nova carta de Garia: Bárbaros do Deserto (1 de mana, 2/1, Fúria).', 'Fúria mudou: a unidade recebe +1/+1 enquanto ataca. No fim do combate o bônus some sem matar a unidade.', 'Bênção de Lúmen foi tirada do jogo (decks salvos com ela perdem a carta).', 'Soldados de Valandur com arte nova.', 'Carlos Martel: obrigar um inimigo a bloqueá-lo agora é opcional (dá para escolher Não usar), e a carta tem arte nova.', 'Fúria: o ícone fica sempre na carta; as chamas aparecem só enquanto a unidade ataca.', 'Unidade obrigada a bloquear (Carlos Martel ou desafio do Marko) ganha uma mira vermelha no canto.', 'Machado do Colosso e Espadas Luminosas agora aparecem como ícones na unidade equipada.', 'Artes de fundo em alta resolução para várias cartas (abertura e tela inicial).']],
-      ['Desempenho', ['Arrastar cartas e unidades no celular ficou muito mais leve: animações que redesenhavam a mesa inteira a cada quadro foram corrigidas.', 'Todas as animações contínuas (brilhos, auras das palavras-chave, ficha de ataque, botão de ação, relógio) foram refeitas para não redesenhar a mesa: menos uso do processador e da bateria.', 'Enquanto o bot pensa, a tela não trava.']],
-      ['Correções', ['PC: a tela não mostra mais barras de rolagem quando treme ao acertar a Alma.', 'Windows: a resolução 1920 × 1080 (Full HD) aparece na lista, mesmo com a escala do Windows em 125% ou 150%.', 'Celular: agora dá para arrastar o inimigo até a casa de desafio do Marko.', 'Equipamentos (Espada e Escudo do Timur) aparecem como ícones pequenos no canto da carta, sem cobrir a arte.', 'Mão: ao abrir a mão no celular, a carta não fica mais erguida tapando a mesa.', 'Montagem: o X tira uma cópia da carta; o botão "i" do catálogo foi removido.', 'Poções (região Neutra) entram em qualquer deck, mesmo com duas regiões.']]
-    ]],
-    ['Alpha 0.1.3', [
-      ['Correção de bug emergencial', ['Nos aplicativos (Android e Windows), o jogo ficava preso para sempre na tela "Fazendo login..." logo depois da abertura e não chegava à tela inicial. Agora o login termina normalmente.', 'Proteção extra: se o login demorar, o jogo segue depois de alguns segundos e avisa que o progresso fica salvo só no aparelho.', 'A tela de login não sai mais da moldura em celulares: em telas baixas ela se divide em duas colunas.']],
-      ['Abertura', ['A tela de "Verificando atualizações" agora mostra a arte e a frase de todas as cartas que têm frase, não só dos campeões.']]
-    ]],
-    ['Alpha 0.1.2', [
-      ['Login', ['Ao abrir o jogo, a tela "Fazendo login..." confere sua conta e sincroniza o progresso.', 'Sem conta conectada: tela para entrar, criar conta ou entrar como convidado (convidado salva só neste aparelho).', 'Avisos quando o login falha ou não há internet.']],
-      ['Bots', ['Novos níveis: Comum, Incomum, Sagrado, Lendário, Divino e Profano, cada um com uma descrição da sua força.', 'Bots mais fortes: leem as palavras-chave e o efeito de cada carta antes de jogar, comparam mais grupos de ataque e jeitos de bloquear e simulam mais futuros possíveis.']],
-      ['Perfil', ['Seu perfil no canto superior esquerdo da tela inicial (no lugar do logotipo).', 'Foto de perfil com qualquer arte do jogo, separada do campeão da tela inicial (que agora se escolhe no perfil).', 'Carta favorita e deck favorito.', 'Histórico das partidas: contra quem, vitória ou derrota, campeões e replay das 12 mais recentes.', 'Maestria dos campeões: Comum, Incomum, Sagrado, Lendário, Divino e Profano. Vitória dá 100 pontos, derrota só 10 (contra o bot e online): Incomum pede 10 vitórias, Sagrado 40, Lendário 100, Divino 250 e Profano 500.', 'Amigos e oponentes da sala veem seu perfil; o histórico pode ser ocultado.']],
-      ['Amigos', ['Novo ícone de amigos no alto da tela inicial: cada jogador tem um código de amigo de 6 letras.', 'Adicione pelo código; o amigo aceita ou recusa o pedido.', 'Veja quem está Online, Offline ou Em partida.', 'Desafiar: o amigo vê quem o desafia e escolhe Aceitar ou Recusar; aceitando, os dois vão para uma sala fechada.', 'Adicionar pelo e-mail: cadastre o seu em Amigos e seus amigos o encontram digitando o mesmo e-mail.']],
-      ['Assistir', ['Partidas em andamento aparecem em Procurar salas com o botão Assistir.', 'Assista o seu amigo: com ele Em partida online, toque em Assistir na lista de amigos.', 'Quem cria a sala escolhe se permite espectadores e vê quantos estão assistindo.']],
-      ['Opções organizadas', ['As abas Geral, Vídeo, Áudio e Partida agora têm seções.', 'Windows: escolha entre Tela cheia, Tela cheia em janela e Janela, e a resolução da janela.', 'F11 entra e sai da tela cheia; Esc fica só para voltar.']],
-      ['Desempenho', ['As cartas agora são arquivos separados: o jogo abre mais rápido e usa menos memória.']],
-      ['Cartas', ['Transfiguração Divina: arte com o texto corrigido e a velocidade Lenta.']]
-    ]],
-    ['Alpha 0.1.1', [
-      ['Cartas novas', ['Faelin Arwen (Panko): Elusivo; no início de cada rodada causa 1 de dano a qualquer unidade ou Alma.', 'Machado do Colosso (Panko): equipamento, +1/+0 e Atropelar.', 'Poção de Mana: recupera toda a reserva de mana.', 'Poção de Cura agora entra na montagem de deck.', 'Marko, Avatar de Clock: o primeiro campeão de Garia, com Desafiador e Escudo de Feitiço. O oponente perde 1 runa de mana a cada rodada; sobe de nível depois de ver 3 magias e, no nível 2, destrói para sempre a reserva de mana do oponente.', 'Transfiguração Divina: a magia do Marko. +2/+2, Atropelar, Barreira 2 e imunidade a magias de custo 3 ou menor até o fim da rodada, com arte própria enquanto dura.']],
-      ['Palavras-chave e região', ['Desafiador: ao atacar, escolha o inimigo obrigado a bloquear.', 'Escudo de Feitiço: anula a primeira magia ou efeito inimigo que o mirar.', 'Nova região: Garia.']],
-      ['Balanceamento', ['Frederick: o +0/+1 agora também é concedido ao bloquear.', 'Deck do Timur: entram 2 Faelin e 2 Machados do Colosso; saem 1 Victor, 1 Comprar Equipamento, 1 Filipe e 1 Carlos.']],
-      ['Melhorias', ['Quem fala ao morrer termina a frase antes de a carta ser destruída.', 'Novos sons para os corvos do Baldric e para o uivo do Lobo Atroz.', 'Os dados do início da partida não piscam mais no Windows.', 'Tela de notas de atualização.']]
-    ]],
-    ['Alpha 0.1.0', [
-      ['Aplicativos', ['Primeira versão para Android (APK) e Windows (.exe).', 'Abertura com o logotipo e a tela "Verificando atualizações" com a arte e a frase de um campeão.', 'Opção Desempenho para celulares mais fracos.', 'Botão Voltar do Android e a tecla Esc fecham o que estiver aberto.']]
-    ]]
-  ];
-  const notasNovas = () => store.get('notas', '') !== NOTAS[0][0];
+  /* ---------- central de novidades (notas de atualização, novidades, eventos, anúncios, em breve) ----------
+     Os dados ficam em src/notas.js (window.CENTRAL); aqui só a tela. As versões já lidas ficam em 'notasvistas';
+     a versão nova abre sozinha ao chegar na tela inicial. */
+  const CENTRAL = window.CENTRAL || { categorias: [['notas', 'Notas de atualização']], notas: [] };
+  const NOTAS = CENTRAL.notas;
+  /* sem registro: quem já lia as notas antigas (store 'notas') viu até aquela versão; quem nunca abriu só tem a mais nova por ler */
+  const vistas = () => { const v = store.get('notasvistas', null); if (Array.isArray(v)) return v; const antiga = store.get('notas', ''); const i = NOTAS.findIndex(n => n.versao === antiga); return (i < 0 ? NOTAS.slice(1) : NOTAS.slice(i)).map(n => n.numero); };
+  const marcaVista = num => { const v = vistas(); if (num && !v.includes(num)) { v.push(num); store.set('notasvistas', v); } };
+  const notasNovas = () => !!NOTAS[0] && !vistas().includes(NOTAS[0].numero);
+  Object.assign(ui, { central: { cat: 'notas', ver: NOTAS[0] ? NOTAS[0].numero : '' } });
+  const dataPt = d => { if (!d) return ''; const x = new Date(d + 'T12:00:00'); return isNaN(x) ? '' : x.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' }); };
+  const ROMANOS = ['I', 'II', 'III', 'IV', 'V', 'VI'];
+  const TIPO_NOME = { campeao: 'Campeão', criatura: 'Criatura', magia: 'Magia', equipamento: 'Equipamento' };
+  const VEL_NOME = { lento: 'Lenta', rapido: 'Rápida', foco: 'Foco', instantaneo: 'Instantânea', reacao: 'Reação' };
+  const arteFundo = id => id && IMG_ART[id] ? `style="--arte:url(${IMG_ART[id]})"` : '';
+  function cartaNova(x) {
+    const c = C[x.id];
+    if (!c) return '';
+    const kw = window.Fx.kwNames ? window.Fx.kwNames() : {};
+    const up = E.LEVEL[x.id] && C[E.LEVEL[x.id]] ? E.LEVEL[x.id] : null;
+    const meta = [TIPO_NOME[c.type], c.speed ? VEL_NOME[c.speed] || '' : '', c.region, (c.elements || []).filter(e => e !== 'Neutro').join(', ')].filter(Boolean).map(esc).join(' · ');
+    const attrs = c.power != null ? `<span class="pn-attr"><i class="pa">⚔</i>${c.power}<i class="pv">❤</i>${c.health}</span>` : '';
+    const chips = (c.keywords || []).map(k => `<span class="pn-kw">${esc(kw[k] || k.replace(/_/g, ' '))}</span>`).join('') + (c.fleeting ? '<span class="pn-kw">Fugaz</span>' : '');
+    return `<article class="pn-carta">
+      <div class="pn-artes">${btn('zoomid', `<img src="${IMG_FULL[x.id]}" alt="${esc(c.name)}" loading="lazy">`, `class="pn-img" data-id="${x.id}" aria-label="Ampliar ${esc(c.name)}"`)}
+        ${up ? `<div class="pn-evolui"><span>Subiu de nível</span>${btn('zoomid', `<img src="${IMG_FULL[up]}" alt="${esc(C[up].name)}" loading="lazy">`, `class="pn-img mini" data-id="${up}" aria-label="Ampliar ${esc(C[up].name)}"`)}</div>` : ''}</div>
+      <div class="pn-info"><h4>${esc(c.name)}</h4><div class="pn-meta">${losango(c.cost, 'mini')}<span>${meta}</span></div>
+        ${attrs || chips ? `<div class="pn-linha">${attrs}${chips}</div>` : ''}
+        <p>${esc(x.texto || '')}</p>
+        ${up ? `<p class="pn-up"><b>Nível 2:</b> ${esc(C[up].name)}${C[up].power != null ? ` · ${C[up].power}/${C[up].health}` : ''}${(C[up].keywords || []).length ? ' · ' + C[up].keywords.map(k => esc(kw[k] || k)).join(', ') : ''}</p>` : ''}</div></article>`;
+  }
+  function ajuste(x) {
+    const c = C[x.id];
+    if (!c) return '';
+    return `<article class="pn-bal">${btn('zoomid', `<img src="${IMG_ART[x.id] || IMG_FULL[x.id]}" alt="" loading="lazy">`, `class="pn-bal-arte" data-id="${x.id}" aria-label="Ampliar ${esc(c.name)}"`)}
+      <div class="pn-bal-info"><h4>${esc(c.name)}</h4>
+        <div class="pn-antes-depois"><div class="pn-antes"><small>Antes</small>${esc(x.antes)}</div><span class="pn-seta" aria-hidden="true">➜</span><div class="pn-depois"><small>Agora</small>${esc(x.depois)}</div></div>
+        ${x.porque ? `<p class="pn-porque">${esc(x.porque)}</p>` : ''}</div></article>`;
+  }
+  const listas = secs => secs.map(([t, itens]) => `<h4 class="pn-sub">${esc(t)}</h4><ul class="pergaminho">${itens.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`).join('');
+  function notaHTML(n) {
+    const secs = [
+      ['cartas', 'Novas cartas', n.cartas.length && `<div class="pn-cartas">${n.cartas.map(cartaNova).join('')}</div>`],
+      ['balanceamento', 'Alterações de balanceamento', n.balanceamento.length && n.balanceamento.map(ajuste).join('')],
+      ['melhorias', 'Melhorias e novas funcionalidades', n.melhorias.length && listas(n.melhorias)],
+      ['animacoes', 'Animações e efeitos visuais', n.animacoes.length && listas(n.animacoes)],
+      ['correcoes', 'Correções de erros', n.correcoes.length && listas(n.correcoes)]
+    ].filter(x => x[2]);
+    const arte = n.arte || (n.cartas[0] && n.cartas[0].id) || 'baldric';
+    return `<header class="pn-hero" ${arteFundo(arte)}><span class="pn-tag">Notas de atualização</span>
+        <h2 class="pn-titulo">Notas da atualização <span class="pn-n">${esc(n.numero)}</span></h2>${n.titulo ? `<p class="pn-nome">${esc(n.titulo)}</p>` : ''}
+        <p class="pn-data">${esc(n.versao)}${n.data ? ' · ' + dataPt(n.data) : ''}</p></header>
+      ${n.intro ? `<p class="pn-intro">${esc(n.intro)}</p>` : ''}
+      ${secs.length > 1 ? `<nav class="pn-indice" aria-label="Nesta atualização">${secs.map(([k, t], i) => btn('centralsec', `<b>${ROMANOS[i]}</b>${esc(t)}`, `data-v="${k}"`)).join('')}</nav>` : ''}
+      ${secs.map(([k, t, html], i) => `<section class="pn-sec" id="pn-${k}"><h3 class="pn-h"><span class="pn-num">${ROMANOS[i]}</span>${esc(t)}</h3>${html}</section>`).join('')}
+      <p class="pn-fim" aria-hidden="true">✦</p>`;
+  }
+  function artigoHTML(a) {
+    return `<article class="pn-artigo"><div class="pn-artigo-arte" ${arteFundo(a.arte)}></div><div class="pn-artigo-txt">
+      <h3>${esc(a.titulo)}</h3>${a.data ? `<p class="pn-data">${dataPt(a.data)}</p>` : ''}<p>${esc(a.texto)}</p>
+      ${a.link ? btn('abrelink', esc(a.link[0]), `class="main" data-url="${esc(a.link[1])}"`) : ''}</div></article>`;
+  }
+  const VAZIO = { eventos: 'Nenhum evento acontecendo agora. Quando houver, ele aparece aqui com as datas e as recompensas.', futuro: 'Os próximos conteúdos serão revelados aqui.', novidades: 'Nenhuma novidade no momento.', anuncios: 'Nenhum anúncio no momento.' };
   function notasView() {
-    const corpo = NOTAS.map(([v, secs], i) => `<section class="nota${i ? '' : ' atual'}"><h3>${esc(v)}${i ? '' : ' <small>versão atual</small>'}</h3>
-      ${secs.map(([t, itens]) => `<h4>${esc(t)}</h4><ul class="pergaminho">${itens.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`).join('')}</section>`).join('');
-    return overlay(`<h2>Notas de atualização</h2><div class="notas">${corpo}</div><div class="row center">${btn('closenotas', 'Fechar', 'class="main"')}</div>`, 'tela', 'wide moldurada');
+    const cz = ui.central, nota = NOTAS.find(n => n.numero === cz.ver) || NOTAS[0];
+    const vis = vistas();
+    const cats = CENTRAL.categorias.map(([k, t]) => {
+      const n = k === 'notas' ? NOTAS.length : (CENTRAL[k] || []).length, novo = k === 'notas' && notasNovas();
+      return btn('centralcat', `<span>${esc(t)}</span>${n ? `<small>${n}</small>` : ''}${novo ? '<i class="novidade" aria-label="novidade"></i>' : ''}`, `class="pn-cat ${cz.cat === k ? 'on' : ''} ${k === 'notas' ? 'principal' : ''}" data-v="${k}" aria-pressed="${cz.cat === k}"`);
+    }).join('');
+    const hist = cz.cat === 'notas' ? `<div class="pn-hist"><span class="rotulo">Histórico</span>${NOTAS.map((n, i) => btn('centralver', `<b>${esc(n.numero)}</b><small>${esc(n.titulo || (i ? n.versao : 'Atual'))}</small>${vis.includes(n.numero) ? '' : '<i class="novidade" aria-hidden="true"></i>'}`, `class="pn-ver ${nota && n.numero === nota.numero ? 'on' : ''}" data-v="${esc(n.numero)}"`)).join('')}</div>` : '';
+    let corpo;
+    if (cz.cat === 'notas') corpo = nota ? notaHTML(nota) : `<p class="pn-vazio">${VAZIO.novidades}</p>`;
+    else { const it = CENTRAL[cz.cat] || []; corpo = `<header class="pn-cabeca"><h2 class="pn-titulo">${esc((CENTRAL.categorias.find(c => c[0] === cz.cat) || [, ''])[1])}</h2></header>${it.length ? it.map(artigoHTML).join('') : `<div class="pn-vazio"><span class="pn-selo" aria-hidden="true">✦</span><p>${VAZIO[cz.cat] || ''}</p></div>`}`; }
+    return overlay(`<div class="central"><aside class="pn-menu"><div class="pn-brasao"><span class="pn-selo" aria-hidden="true">✦</span><b>Novidades</b><small>${esc(VERSAO.nome)}</small></div>
+      <nav class="pn-cats" aria-label="Categorias">${cats}</nav>${hist}</aside>
+      <div class="pn-corpo" id="pn-corpo">${corpo}</div>${btn('closenotas', '✕', 'class="icobtn pn-fechar" aria-label="Fechar"')}</div>`, 'tela central-tela', 'moldurada central-box');
   }
 
   /* escolher o herói que fica ao fundo */
@@ -955,27 +965,42 @@
     </div></main>`;
   }
 
+  /* tela da Conta: brasão, quem está conectado, o que a conta guarda e os botões; sem conta, as vantagens ao lado do formulário */
   function contaView() {
-    const K = window.Conta, u = K.user();
+    const K = window.Conta, u = K.user(), w = K.working() ? 'disabled' : '';
+    const cabeca = `<div class="pc-brasao"><span class="pc-selo" aria-hidden="true">${icon('user')}</span><h2>Conta</h2><p class="muted">${u ? 'Seu progresso guardado na nuvem' : 'Leve o seu progresso para qualquer aparelho'}</p></div>`;
+    const erro = K.error() ? `<p role="alert" class="banner">${esc(K.error())}</p>` : '';
+    const GUARDA = [['decks', 'Decks e capas'], ['hist', 'Histórico de partidas'], ['crown', 'Maestria dos campeões'], ['user', 'Perfil e campeão da tela inicial'], ['amigos', 'Amigos e código de amigo']];
     let inner;
     if (!K.configured()) {
-      inner = `<p>Seu progresso (decks, capas e herói) fica salvo neste aparelho.</p>
-        <p class="muted">Entrar com Google ou e-mail, para levar tudo a outros aparelhos, ainda não está ligado: o dono do jogo precisa criar o projeto gratuito no Firebase e colar a configuração em <code>src/conta.js</code> (passo a passo em <code>CONTA.md</code>).</p>
-        <label class="campo"><span class="muted">Seu nome</span><input type="text" id="nameconta" maxlength="18" value="${esc(ui.names[0])}"></label>`;
+      inner = `<div class="pc-cartao"><p>Seu progresso fica salvo neste aparelho.</p><label class="campo"><span class="muted">Seu nome</span><input type="text" id="nameconta" maxlength="18" value="${esc(ui.names[0])}"></label></div>`;
     } else if (u) {
-      inner = `<p>Conectado como <b>${esc(K.label())}</b>.</p><p class="muted">${K.synced() ? 'Sincronizado às ' + K.synced() + '. ' : ''}Decks, capas, herói e nome seguem você em qualquer aparelho.</p>
-        ${K.error() ? `<p role="alert" class="banner">${esc(K.error())}</p>` : ''}${btn('contaout', 'Sair da conta')}`;
+      const amigosN = ui.amigos.filter(a => a.estado === 'amigo').length;
+      const salvos = [['Decks', ui.lib.length], ['Partidas', historico().length], ['Amigos', amigosN], ['Maestria', maestriaTotal(maestria())]];
+      inner = `<div class="pc-cartao pc-perfil"><span class="av" style="background-image:url(${avatarImg(meuAvatar())})" aria-hidden="true"></span>
+          <div class="grow"><b>${esc(myName())}</b><small>${esc(K.label())}</small></div>
+          <span class="pc-sinc ${K.error() ? 'erro' : 'ok'}">${K.working() ? 'Sincronizando…' : K.synced() ? 'Sincronizado às ' + esc(K.synced()) : 'Conectado'}</span></div>
+        <h3 class="pc-sec">Guardado na sua conta</h3>
+        <div class="pc-salvos">${salvos.map(([t, n]) => `<div><b>${n}</b><small>${t}</small></div>`).join('')}</div>
+        <ul class="pc-lista">${GUARDA.map(([ic, t]) => `<li>${icon(ic)}<span>${t}</span></li>`).join('')}</ul>
+        ${erro}<div class="row center pc-acoes">${btn('contasync', K.working() ? 'Sincronizando…' : 'Sincronizar agora', `class="main" ${w}`)}${btn('contaout', 'Sair da conta', w)}</div>`;
     } else {
-      inner = `${K.error() ? `<p role="alert" class="banner">${esc(K.error())}</p>` : ''}
-        ${window.APP && window.APP.nativo ? '<p class="muted">No aplicativo, entre com e-mail (o Google não permite login dentro de aplicativos sem configuração própria). A mesma conta funciona no site.</p>' : `${btn('contagoogle', 'Entrar com Google', `class="main" ${K.working() ? 'disabled' : ''}`)}
-        <p class="muted">ou com e-mail</p>`}
-        <input type="email" id="ctemail" placeholder="E-mail" aria-label="E-mail" autocomplete="email" value="${esc(ui.ctEmail)}">
-        <input type="password" id="ctpass" placeholder="Senha (mínimo 6)" aria-label="Senha" autocomplete="current-password" value="${esc(ui.ctPass)}">
-        <div class="row">${btn('contaemail', 'Entrar', `class="grow" ${K.working() ? 'disabled' : ''}`)}${btn('contanova', 'Criar conta', `class="grow" ${K.working() ? 'disabled' : ''}`)}${btn('contareset', 'Esqueci a senha')}</div>
-        <p class="muted">Sem conta, tudo continua salvo só neste aparelho.</p>`;
+      const nativo = window.APP && window.APP.nativo;
+      inner = `<div class="pc-duas"><div class="pc-cartao pc-vantagens"><h3 class="pc-sec">Com uma conta</h3><ul class="pc-lista">${GUARDA.map(([ic, t]) => `<li>${icon(ic)}<span>${t}</span></li>`).join('')}</ul>
+          <p class="muted pequeno">Tudo segue você no site, no Android e no Windows. Sem conta, fica só neste aparelho.</p></div>
+        <div class="pc-cartao pc-form"><h3 class="pc-sec">Entrar</h3>${erro}
+          ${nativo ? '' : `${btn('contagoogle', 'Entrar com Google', `class="google" ${w}`)}<p class="muted ou">ou com e-mail</p>`}
+          <label class="campo"><span class="muted">E-mail</span><input type="email" id="ctemail" placeholder="seu@email.com" aria-label="E-mail" autocomplete="email" value="${esc(ui.ctEmail)}"></label>
+          <label class="campo"><span class="muted">Senha</span><input type="password" id="ctpass" placeholder="Mínimo 6 caracteres" aria-label="Senha" autocomplete="current-password" value="${esc(ui.ctPass)}"></label>
+          <div class="row">${btn('contaemail', K.working() ? 'Entrando…' : 'Entrar', `class="main grow" ${w}`)}${btn('contanova', 'Criar conta', `class="grow" ${w}`)}</div>
+          ${btn('contareset', 'Esqueci a senha', 'class="link"')}
+          ${nativo ? '<p class="muted pequeno">No aplicativo, entre com e-mail. A mesma conta funciona no site.</p>' : ''}</div></div>`;
     }
-    return overlay(`<h2>Conta</h2>${inner}${btn('conta', 'Fechar')}`, 'tela', 'moldurada');
+    return overlay(`${cabeca}${inner}<div class="row center pc-rodape">${btn('conta', 'Fechar')}</div>`, 'tela', 'moldurada painel-ornado conta-box');
   }
+
+  /* losango de mana: o mesmo desenho em toda parte (montagem, curva, filtros e mão na partida); estado: 'gasta' (sem mana para pagar), 'desc' (custo reduzido) */
+  const losango = (n, extra) => `<span class="losango ${extra || ''}"><b>${n}</b></span>`;
 
   /* Filtros da montagem. As listas já trazem o que ainda não tem carta, para quando chegar. */
   const FILTERS = [
@@ -1000,6 +1025,7 @@
     const groups = FILTERS.map(([key, title, options, match]) => `<div class="fgroup" role="group" aria-label="${title}"><span class="muted">${title}</span>${options.map(([v, label]) => {
       const on = ui.filters[key].includes(v), count = E.deckable().filter(id => match(C[id], v)).length;
       const ico = key === 'region' ? window.Icones.regiao(v) : key === 'element' ? window.Icones.elemento(v) : '';
+      if (key === 'cost') return btn('filter', `${losango(label, 'mini')} <small>${count}</small>`, `class="chip custo-chip ${on ? 'on' : ''} ${count ? '' : 'none'}" data-g="${key}" data-v="${v}" aria-pressed="${on}" aria-label="Custo ${label}"`);
       return btn('filter', `${ico}${label} <small>${count}</small>`, `class="chip ${on ? 'on' : ''} ${count ? '' : 'none'}" data-g="${key}" data-v="${v}" aria-pressed="${on}"`);
     }).join('')}</div>`).join('');
     return `<div class="filters"><div class="row">${btn('togglefilters', ui.showFilters ? 'Esconder filtros' : `Mostrar filtros${active ? ` (${active})` : ''}`)}${active ? btn('clearfilters', 'Limpar filtros') : ''}</div>${ui.showFilters ? groups : ''}</div>`;
@@ -1030,7 +1056,7 @@
     const check = E.checkDeck(ui.draft);
     const ids = Object.keys(ui.draft).filter(id => ui.draft[id] > 0)
       .sort((a, b) => (C[b].type === 'campeao') - (C[a].type === 'campeao') || C[a].cost - C[b].cost || C[a].name.localeCompare(C[b].name, 'pt'));
-    const rows = ids.map(id => btn('zoomdeck', `<span class="custo"><b>${C[id].cost}</b></span><span class="nm">${esc(C[id].name)}</span><span class="qtd">x${ui.draft[id]}</span><span class="tirar" title="Tirar uma cópia">✕</span>`, `class="linha ${C[id].type === 'campeao' ? 'camp' : ''}" data-id="${id}" style="--art:url(${IMG_ART[id]})" aria-label="Ler ${esc(C[id].name)}. Toque no X ou arraste para as cartas para tirar uma cópia"`)).join('');
+    const rows = ids.map(id => btn('zoomdeck', `${losango(C[id].cost, 'custo')}<span class="nm">${esc(C[id].name)}</span><span class="qtd">x${ui.draft[id]}</span><span class="tirar" title="Tirar uma cópia">✕</span>`, `class="linha ${C[id].type === 'campeao' ? 'camp' : ''}" data-id="${id}" style="--art:url(${IMG_ART[id]})" aria-label="Ler ${esc(C[id].name)}. Toque no X ou arraste para as cartas para tirar uma cópia"`)).join('');
     const regionChips = E.REGIONS.map(r => btn('filter', window.Icones.regiao(r) + r, `class="chip com-ico ${ui.filters.region.includes(r) ? 'on' : ''}" data-g="region" data-v="${r}" aria-pressed="${ui.filters.region.includes(r)}"`)).join('');
     const sh = ui.deckMsg ? `<p class="aviso" role="status">${esc(ui.deckMsg)}</p>` : '';
     return `<div class="lordeck">
@@ -1379,7 +1405,7 @@
       out += `<div class="centro efeito" aria-live="polite"><div class="feiticos">${btn('zoomid', `<img src="${IMG_ART[fonte.id] || IMG_FULL[fonte.id]}" alt="" draggable="false">`, `class="feitico meu prox" data-id="${fonte.id}" aria-label="Ler ${esc(C[fonte.id].name)}"`)}</div><div class="stackcap">${esc(C[fonte.id].short)} em ${esc(alvoNome)}</div></div>`;
     }
     const plano = planejada(), planoDeles = !plano && foePreview().spell;
-    const chipPlano = plano ? btn('zoomid', `<img src="${IMG_ART[plano] || IMG_FULL[plano]}" alt="" draggable="false">`, `class="feitico meu prox planejada" data-id="${plano}" aria-label="Ler ${esc(C[plano].name)}"`)
+    const chipPlano = plano ? btn('zoomid', `<img src="${IMG_ART[plano] || IMG_FULL[plano]}" alt="" draggable="false"><i class="volta" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 5v6a5 5 0 0 1-5 5H6"/><path d="M10 12l-4 4 4 4"/></svg></i>`, `class="feitico meu prox planejada retiravel" data-id="${plano}" aria-label="Ler ${esc(C[plano].name)}. Arraste de volta para a mão para cancelar"`)
       : planoDeles ? `<span class="feitico deles prox planejada" role="img" aria-label="${esc(state.players[1 - ui.viewer].name)} está preparando uma magia"><i class="back stackback" style="background-image:url(${IMG_BACK})" aria-hidden="true"></i></span>` : '';
     const mt = plano && ui.targeting.multi, mFoes = mt ? ui.targeting.picked.length - (mt.ally ? 1 : 0) : 0;
     const capPlano = mt && mt.repeat && !(mt.ally && mFoes < 0) ? `${esc(C[plano].short)}: toque nos inimigos (${Math.max(0, mFoes)}/${mt.max}, pode repetir)`
@@ -1390,7 +1416,7 @@
       const chips = state.stack.slice().reverse().map((it, i) => {
         if (!seenSpell(it)) return `<span class="feitico deles ${i === 0 ? 'prox' : ''}" title="${esc(state.players[it.owner].name)} posicionou uma magia" role="img" aria-label="Magia de ${esc(state.players[it.owner].name)} ainda escondida"><i class="back stackback" style="background-image:url(${IMG_BACK})" aria-hidden="true"></i><b>${i + 1}</b></span>`;
         const mineTop = i === 0 && it.owner === ui.viewer && !it.shown && state.added && myTurn() && !state.prompt;
-        return btn('zoomid', `<img src="${IMG_ART[it.id] || IMG_FULL[it.id]}" alt="" draggable="false"><b>${i + 1}</b>`, `class="feitico ${it.owner === ui.viewer ? 'meu' : 'deles'} ${i === 0 ? 'prox' : ''} ${mineTop ? 'retiravel' : ''}" data-id="${it.id}" aria-label="Ler ${esc(C[it.id].name)}, de ${esc(state.players[it.owner].name)}"`);
+        return btn('zoomid', `<img src="${IMG_ART[it.id] || IMG_FULL[it.id]}" alt="" draggable="false"><b>${i + 1}</b>${mineTop ? '<i class="volta" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 5v6a5 5 0 0 1-5 5H6"/><path d="M10 12l-4 4 4 4"/></svg></i>' : ''}`, `class="feitico ${it.owner === ui.viewer ? 'meu' : 'deles'} ${i === 0 ? 'prox' : ''} ${mineTop ? 'retiravel' : ''}" data-id="${it.id}" aria-label="Ler ${esc(C[it.id].name)}, de ${esc(state.players[it.owner].name)}"`);
       }).join('');
       const t0 = seenSpell(next) ? E.findUnit(state, Array.isArray(next.target) ? next.target[0] : next.target) : null;
       const cap = seenSpell(next) ? `${esc(state.players[next.owner].name)}: ${esc(C[next.id].short)}${t0 ? ' em ' + esc(C[t0.id].short) : ''}` : `${esc(state.players[next.owner].name)} posicionou uma magia`;
@@ -1516,7 +1542,7 @@
     const cards = list.map((c, i) => {
       const ok = myTurn() && E.canPlay(state, me, c.uid).ok;
       const cost = E.costOf(c);
-      return `<div class="hcard ${ok ? 'on' : 'off'} ${ui.handOpen && ui.handSel === c.uid ? 'escolhida' : ''} ${elClass(c.id)} ${C[c.id].fleeting ? 'fugaz' : ''}" style="--i:${i}">${btn('hand', img(c.id), `class="img-btn" data-uid="${c.uid}"`)}${C[c.id].fleeting ? '<i class="fugaz-fx" aria-hidden="true"><b></b><b></b></i>' : ''}<span class="cost ${cost < C[c.id].cost ? 'low' : ''}">${cost}</span></div>`;
+      return `<div class="hcard ${ok ? 'on' : 'off'} ${ui.handOpen && ui.handSel === c.uid ? 'escolhida' : ''} ${elClass(c.id)} ${C[c.id].fleeting ? 'fugaz' : ''}" style="--i:${i}">${btn('hand', img(c.id), `class="img-btn" data-uid="${c.uid}"`)}${C[c.id].fleeting ? '<i class="fugaz-fx" aria-hidden="true"><b></b><b></b></i>' : ''}${losango(cost, `cost ${cost < C[c.id].cost ? 'low desc' : ''} ${ok ? '' : 'gasta'}`)}</div>`;
     }).join('');
     return `<div class="hand ${ui.handOpen ? 'aberta' : ''}" style="--n:${list.length}" aria-label="Sua mão">${cards || '<span class="muted">Mão vazia.</span>'}</div>`;
   }
@@ -2128,7 +2154,7 @@
   }
 
   async function playback(frames) {
-    const token = ui.playing = { skip: false }, viewer = ui.lastViewer, hidden = new Set();
+    const token = ui.playing = { skip: false, frames, i: 0 }, viewer = ui.lastViewer, hidden = new Set();
     const wait = ms => new Promise(done => setTimeout(done, ms));
     const live = () => !token.skip && ui.playing === token && state && ui.screen === 'game';
     /* desenha a mesa como estava naquele momento do combate */
@@ -2164,6 +2190,7 @@
     try {
       for (let i = 0; i < frames.length; i++) {
         const f = frames[i];
+        token.i = i;
         if (!live()) break;
         if (f.type === 'howl') {
           show(f.before);
@@ -2238,7 +2265,7 @@
           show(f.before || f.after);
           await wait(160);
           if (!live()) break;
-          await window.Fx.effect(app, f.kind, f.uid, hidden, () => show(f.after));
+          await window.Fx.effect(app, f.kind, f.uid, hidden, () => show(f.after), f);
           if (f.kind === 'resiliencia') { const am = E.findUnit(state, f.uid); if (am && (am.id === 'amalia' || am.id === 'amalia_up')) window.Talk.speak('amalia_resiliencia', f.uid, 'm', C[am.id].short.replace(/ \(nível 2\)/, '')); }
           await fall(f, i);
           continue;
@@ -2478,6 +2505,31 @@
     }
   }
 
+  /* transições entre menus: ao trocar de tela, aba ou modo o painel de conteúdo entra deslizando; a janela recém-aberta
+     cresce do centro e o fundo escurece aos poucos (Web Animations: o patch do DOM não corta a animação). Fora da partida. */
+  let navAntes = null, janelasAntes = new Set(), centralAntes = '';
+  const calmoUI = () => !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) || document.body.classList.contains('leve');
+  const chaveJanela = b => b.className + (b.classList.contains('central-box') ? '' : '|' + ((b.querySelector('h2') || {}).textContent || ''));
+  function transicoes() {
+    if (ui.screen === 'game' || !app.animate) { navAntes = 'game'; janelasAntes = new Set(); return; }
+    const chave = [ui.screen, ui.tab, ui.mode, ui.perfilTab, ui.deckFilter, ui.screen === 'deck' ? ui.editing : ''].join('|');
+    const caixas = [...app.querySelectorAll('.overlay > .box')], janelas = new Set(caixas.map(chaveJanela));
+    const central = ui.notas ? ui.central.cat + '|' + ui.central.ver : '';
+    if (!calmoUI()) {
+      const suave = { duration: 280, easing: 'cubic-bezier(.2,.8,.3,1)' };
+      if (navAntes !== null && navAntes !== 'game' && chave !== navAntes) {
+        const alvo = app.querySelector('.painel') || app.querySelector('main') || app.firstElementChild;
+        if (alvo) alvo.animate([{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }], suave);
+      }
+      for (const b of caixas) if (!janelasAntes.has(chaveJanela(b))) {
+        b.animate([{ opacity: 0, transform: 'scale(.96) translateY(8px)' }, { opacity: 1, transform: 'none' }], Object.assign({}, suave, { duration: 240 }));
+        b.parentNode.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'ease-out' });
+      }
+      if (central && centralAntes && central !== centralAntes) { const c = document.getElementById('pn-corpo'); if (c) c.animate([{ opacity: 0, transform: 'translateX(14px)' }, { opacity: 1, transform: 'none' }], suave); }
+    }
+    navAntes = chave; janelasAntes = janelas; centralAntes = central;
+  }
+
   function render() {
     renders++;
     /* durante a animação a mesa é dela; ao terminar, redesenha com o estado atual */
@@ -2542,12 +2594,15 @@
     if (ui.settings) out += settingsView();
     if (ui.musicOpen && window.Fx.playlist().length) out += musicView();
     if (ui.tapeteOpen) out += tapeteView();
+    if (ui.rules) out += rules();
+    if ((ui.screen === 'home' || ui.screen === 'perfil') && ui.heroPick) out += heroView();
+    /* central de novidades: abre sozinha na primeira visita à tela inicial depois de uma atualização */
+    if (ui.screen === 'home' && !ui.notasAuto && notasNovas() && !ui.settings && !ui.contaOpen) { ui.notasAuto = true; handlers.notas(); }
+    if (ui.screen === 'home' && ui.notas) out += notasView();
+    /* carta ampliada por cima de tudo (inclusive das cartas das notas de atualização) */
     if (ui.zoom) out += zoom();
     if (ui.arteTela && C[ui.arteTela]) out += arteTela();
     if (!ui.zoom) dicaEsconde();
-    if (ui.rules) out += rules();
-    if ((ui.screen === 'home' || ui.screen === 'perfil') && ui.heroPick) out += heroView();
-    if (ui.screen === 'home' && ui.notas) out += notasView();
     if (ui.screen === 'home' && ui.coverFor) out += coverView();
     if (ui.contaOpen) out += contaView();
     if (ui.amigosOpen && ui.screen !== 'game') out += amigosView();
@@ -2555,6 +2610,7 @@
     if (ui.amigoAviso && ui.screen !== 'game') out += avisoView();
     const fz = fugazMede();
     paint(out);
+    transicoes();
     document.body.classList.toggle('jogo', !!app.querySelector('.mesa'));
     fugazes(fz);
     paintTapete();
@@ -2684,11 +2740,16 @@
     closecover: () => { ui.coverFor = false; },
     coverset: d => { ui.covers[ui.deckSel] = d.id; store.set('covers', ui.covers); ui.coverFor = false; },
     pickhero: () => { ui.heroPick = true; },
-    notas: () => { ui.notas = true; store.set('notas', NOTAS[0][0]); },
+    notas: () => { ui.notas = true; ui.central = { cat: 'notas', ver: NOTAS[0] ? NOTAS[0].numero : '' }; if (NOTAS[0]) marcaVista(NOTAS[0].numero); },
     closenotas: () => { ui.notas = false; },
+    centralcat: d => { ui.central.cat = d.v; const c = document.getElementById('pn-corpo'); if (c) c.scrollTop = 0; },
+    centralver: d => { ui.central.ver = d.v; marcaVista(d.v); const c = document.getElementById('pn-corpo'); if (c) c.scrollTop = 0; },
+    centralsec: d => { const el = document.getElementById('pn-' + d.v); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); },
+    abrelink: d => { if (!d.url) return; if (window.almasApp && window.almasApp.abrir) window.almasApp.abrir(d.url); else window.open(d.url, '_blank', 'noopener'); },
     closehero: () => { ui.heroPick = false; },
     sethero: d => { ui.hero = d.v; store.set('hero', d.v); ui.heroPick = false; },
     conta: () => { ui.contaOpen = !ui.contaOpen; ui.settings = false; },
+    contasync: () => { if (window.Conta.sync) window.Conta.sync(); },
     contagoogle: () => window.Conta.google(),
     logincriar: () => { ui.loginCriar = !ui.loginCriar; },
     convidado: () => { ui.login = null; notificar('Você entrou como convidado. O progresso fica salvo só neste aparelho; crie uma conta quando quiser pelo ícone de conta.'); },
@@ -2878,6 +2939,8 @@
     if (ui.screen !== 'game' || !state || ui.playing || ui.zoom || state.phase !== 'play' || state.prompt || !myTurn()) return null;
     if (target.closest('.overlay,[data-act=info]')) return null;
     const chip = target.closest('.feitico.retiravel');
+    /* magia ainda escolhendo alvos (nada foi gasto): arrastar de volta à mão cancela, como o botão */
+    if (chip && chip.classList.contains('planejada')) return ui.targeting ? { kind: 'planejada', uid: 0, el: chip } : null;
     if (chip) return { kind: 'retract', uid: 0, el: chip };
     const card = target.closest('.hand [data-act=hand]');
     if (card) return { kind: 'card', uid: +card.dataset.uid, el: card.parentNode };
@@ -2912,6 +2975,7 @@
     } else if (drag.kind === 'deckadd') mark('.lista');
     else if (drag.kind === 'deckdel') mark('.catalogo-box');
     else if (drag.kind === 'retract') { mark('.hand'); mark('.bench.mine'); }
+    else if (drag.kind === 'planejada') { mark('.hand'); mark('.bench.mine'); }
     else if (drag.kind === 'attack') mark('.arena');
     else if (drag.kind === 'desafio') stagedNow().forEach((src, i) => { if (desafiador(src) && podeDesafiar(drag.uid, src)) app.querySelectorAll('.lanes.staged .lane')[i]?.classList.add('drop'); });
     else state.combat.lanes.forEach((lane, i) => {
@@ -3012,7 +3076,11 @@
     if (!under || !hand) return;
     const me = ui.viewer, mine = app.querySelectorAll('.bench')[1];
     ui.error = '';
-    if (d.kind === 'retract') { const lim = mine ? mine.getBoundingClientRect().top : window.innerHeight * 0.7; if (y > lim - 10 || under.closest('.hand')) handlers.retract(); return; }
+    if (d.kind === 'retract' || d.kind === 'planejada') {
+      const lim = mine ? mine.getBoundingClientRect().top : window.innerHeight * 0.7;
+      if (y > lim - 10 || under.closest('.hand')) { if (d.kind === 'retract') handlers.retract(); else { handlers.cancel(); window.Fx.dropAt(x, y); } }
+      return;
+    }
     if (d.kind === 'card') {
       if (naMao(hand, d.el, x, y)) return;
       ui.handOpen = false; ui.handSel = null;
@@ -3085,10 +3153,19 @@
     } else if (backToBench && old !== undefined) delete ui.blocks[old];
   }
 
+  /* "Pular animação": pula o combate e os efeitos, mas as evoluções de campeão tocam inteiras
+     (a que está tocando continua; as que ainda viriam entram na fila) */
   const skipReplay = () => {
+    const t = ui.playing, fr = t && t.frames ? t.frames : [];
     ui.playing = null;
-    ui.shown = [];
-    window.Fx.reset();
+    window.Fx.reset(true);
+    const faltam = fr.slice(t ? t.i : 0).filter(f => f.type === 'level' || (f.type === 'progress' && f.to >= f.max));
+    for (const f of faltam) {
+      if (t && fr.indexOf(f) === t.i) continue; /* esta já está na tela */
+      if (f.type === 'level') window.Fx.showLevel(f.id, state.players[f.p].name);
+      else window.Fx.corner(f.id, C[f.id].short, state.players[f.p].name, f.from, f.to, f.max);
+    }
+    ui.shown = fr.filter(f => f.type === 'level').map(f => f.id);
     render();
   };
   let swallow = false;
@@ -3299,7 +3376,10 @@
 
   /* conta: o que sincroniza entre aparelhos */
   window.Conta.bind({
-    get: () => ({ lib: ui.lib, covers: ui.covers, hero: ui.hero, name: ui.names[0], decks: ui.decks, botlevel: ui.botLevel }),
+    get: () => ({ lib: ui.lib, covers: ui.covers, hero: ui.hero, name: ui.names[0], decks: ui.decks, botlevel: ui.botLevel,
+      /* histórico: replays só das 4 partidas mais novas (o documento da conta tem limite de tamanho) */
+      historico: historico().map((x, i) => i < 4 ? x : Object.assign({}, x, { init: undefined, actions: undefined })),
+      maestria: maestria(), perfil: ui.perfil, amigos: ui.amigos, amigosfora: ui.amigosFora, amigocod: meuCod, amigoemail: ui.meuEmail }),
     merge: d => {
       const ids = new Set(ui.lib.map(x => x.id));
       for (const x of d.lib || []) if (x && x.cards && E.checkDeck(x.cards).ok) { const at = ui.lib.findIndex(y => y.id === x.id); if (at < 0) ui.lib.push(x); else ui.lib[at] = x; }
@@ -3309,6 +3389,8 @@
       if (d.name) { ui.names[0] = d.name; store.set('names', ui.names); }
       if (Array.isArray(d.decks) && !state) { ui.decks = d.decks.map(validDeck); store.set('decks', ui.decks); }
       if (d.botlevel && (window.Bot.LEVELS[d.botlevel] || window.Bot.ALIAS[d.botlevel])) { ui.botLevel = window.Bot.levelKey(d.botlevel); store.set('botlevel', ui.botLevel); }
+      mesclaPerfil(d);
+      mesclaAmigos(d);
     }
   });
   window.Conta.subscribe(() => {
@@ -3329,6 +3411,29 @@
   const salvaPerfil = () => store.set('perfil', ui.perfil);
   const historico = () => store.get('historico', []) || [];
   const maestria = () => store.get('maestria', {}) || {};
+  /* da conta: partidas de todos os aparelhos (por id, a com replay vale mais), maestria pelo maior valor, perfil da conta */
+  function mesclaPerfil(d) {
+    if (Array.isArray(d.historico)) {
+      const por = new Map();
+      for (const x of historico().concat(d.historico)) {
+        if (!x || !x.id || !['vitoria', 'derrota', 'empate'].includes(x.res)) continue;
+        const y = por.get(x.id);
+        if (!y || (!y.init && x.init)) por.set(x.id, x);
+      }
+      const hs = [...por.values()].sort((a, b) => (b.data || 0) - (a.data || 0)).slice(0, 30).map((x, i) => i < 12 ? x : Object.assign({}, x, { init: undefined, actions: undefined }));
+      store.set('historico', hs);
+    }
+    if (d.maestria && typeof d.maestria === 'object') {
+      const m = maestria();
+      for (const [k, v] of Object.entries(d.maestria)) if (C[k]) m[k] = Math.max(+m[k] || 0, Math.min(1e7, +v || 0));
+      store.set('maestria', m);
+    }
+    if (d.perfil && typeof d.perfil === 'object') {
+      const p = d.perfil, id = x => typeof x === 'string' && C[x] ? x : null;
+      ui.perfil = Object.assign({}, ui.perfil, { avatar: id(p.avatar) || ui.perfil.avatar, carta: id(p.carta) || ui.perfil.carta, deck: typeof p.deck === 'string' ? p.deck : ui.perfil.deck, ocultar: !!p.ocultar });
+      salvaPerfil();
+    }
+  }
   const meuAvatar = () => (ui.perfil.avatar && IMG_ART[ui.perfil.avatar]) ? ui.perfil.avatar : heroNow()[0];
   const avatarImg = id => IMG_ART[id] || IMG_ART.baldric;
   const maestriaTotal = m => Object.values(m || {}).reduce((t, p) => t + nivelDe(+p || 0), 0);
@@ -3537,11 +3642,41 @@
      Sem servidor: cada jogador escuta no seu código de amigo (Net.amigos). A lista fica neste aparelho
      (store 'amigos': {cod, nome, estado: 'amigo' | 'enviado' | 'recebido'}); online é quem respondeu na última sondagem. */
   const AMG = window.Net && window.Net.available() ? window.Net : null;
-  const meuCod = (() => { let c = store.get('amigocod', null); if (!c && AMG) { c = AMG.codAmigo(); store.set('amigocod', c); } return c; })();
-  Object.assign(ui, { amigos: (store.get('amigos', []) || []).filter(a => a && /^[A-Z0-9]{6}$/.test(a.cod)), amigoOn: {}, amigosOpen: false, desafioIn: null, amigoAviso: '', amigoErr: '', codAmigo: '', amigoDel: null, redeAmigosEstado: '' });
-  const salvaAmigos = () => store.set('amigos', ui.amigos);
+  let meuCod = (() => { let c = store.get('amigocod', null); if (!c && AMG) { c = AMG.codAmigo(); store.set('amigocod', c); } return c; })();
+  Object.assign(ui, { amigos: (store.get('amigos', []) || []).filter(a => a && /^[A-Z0-9]{6}$/.test(a.cod)), amigosFora: store.get('amigosfora', {}) || {}, amigoOn: {}, amigosOpen: false, desafioIn: null, amigoAviso: '', amigoErr: '', codAmigo: '', amigoDel: null, redeAmigosEstado: '' });
+  /* amigosFora: quem foi removido (código → data), para a remoção valer nos outros aparelhos da conta */
+  const salvaAmigos = () => { for (const a of ui.amigos) delete ui.amigosFora[a.cod]; store.set('amigosfora', ui.amigosFora); store.set('amigos', ui.amigos); };
   const amigoDe = cod => ui.amigos.find(a => a.cod === cod);
-  const tiraAmigo = cod => { ui.amigos = ui.amigos.filter(a => a.cod !== cod); delete ui.amigoOn[cod]; salvaAmigos(); };
+  const tiraAmigo = cod => { ui.amigos = ui.amigos.filter(a => a.cod !== cod); delete ui.amigoOn[cod]; ui.amigosFora[cod] = Date.now(); salvaAmigos(); };
+  const PESO_AMIGO = { amigo: 3, enviado: 2, recebido: 1 };
+  /* da conta: a lista de amigos é a soma dos aparelhos (menos os removidos) e o código de amigo passa a ser o da conta */
+  function mesclaAmigos(d) {
+    const fora = Object.assign({}, ui.amigosFora);
+    for (const [k, v] of Object.entries(d.amigosfora || {})) if (/^[A-Z0-9]{6}$/.test(k)) fora[k] = Math.max(fora[k] || 0, +v || 0);
+    const por = new Map(ui.amigos.map(a => [a.cod, a]));
+    for (const a of Array.isArray(d.amigos) ? d.amigos : []) {
+      if (!a || !/^[A-Z0-9]{6}$/.test(a.cod) || !PESO_AMIGO[a.estado] || a.cod === meuCod || a.cod === d.amigocod) continue;
+      const b = por.get(a.cod);
+      if (!b && fora[a.cod]) continue;
+      if (!b || PESO_AMIGO[a.estado] > PESO_AMIGO[b.estado]) por.set(a.cod, { cod: a.cod, nome: String(a.nome || 'Jogador').slice(0, 18), estado: a.estado });
+    }
+    ui.amigos = [...por.values()].filter(a => !(fora[a.cod] && !ui.amigos.some(x => x.cod === a.cod)));
+    ui.amigosFora = fora;
+    salvaAmigos();
+    if (typeof d.amigoemail === 'string' && emailOk(d.amigoemail) && !ui.meuEmail) { ui.meuEmail = d.amigoemail.toLowerCase(); ui.emailCampo = ui.meuEmail; store.set('amigoemail', ui.meuEmail); ligaEmail(); }
+    if (typeof d.amigocod === 'string' && /^[A-Z0-9]{6}$/.test(d.amigocod) && d.amigocod !== meuCod) trocaCodigo(d.amigocod);
+  }
+  /* este aparelho passa a escutar no código da conta; os amigos que conheciam o código antigo são avisados */
+  function trocaCodigo(novo) {
+    const antigo = meuCod;
+    meuCod = novo; store.set('amigocod', novo);
+    ui.amigos = ui.amigos.filter(a => a.cod !== novo);
+    if (!AMG) return;
+    if (ui.redeAmigos) ui.redeAmigos.fechar();
+    ui.redeAmigos = AMG.amigos(meuCod, REDE);
+    ligaEmail();
+    if (antigo && antigo !== novo) setTimeout(() => { for (const a of ui.amigos) envia(a.cod, { t: 'novocod', antigo }); }, 3000);
+  }
   /* em partida ou numa sala: os amigos veem "Em partida" e os desafios são recusados sozinhos */
   const ocupado = () => !!(ui.net || (state && ui.screen === 'game'));
   const emJogoOnline = () => !!(ui.net && state && !ui.net.espectador && ui.net.status === 'on' && state.phase !== 'over');
@@ -3553,6 +3688,12 @@
   function amigoMsg(m) {
     const de = String(m.de || '').toUpperCase(), a = amigoDe(de);
     if (!/^[A-Z0-9]{6}$/.test(de) || de === meuCod) return null;
+    if (m.t === 'novocod') {
+      /* um amigo entrou na conta em outro aparelho e passou a usar o código da conta */
+      const velho = amigoDe(String(m.antigo || '').toUpperCase());
+      if (velho && !a) { velho.cod = de; salvaAmigos(); vivo(de, m); nomeDe(velho, m.nome); setTimeout(redraw, 0); }
+      return Object.assign(eu(), { t: 'ok' });
+    }
     if (a) { vivo(de, m); nomeDe(a, m.nome); }
     let r = { t: 'ok' };
     if (m.t === 'oi') {
@@ -3596,7 +3737,8 @@
     return Object.assign(eu(), r);
   }
 
-  if (AMG && meuCod) ui.redeAmigos = AMG.amigos(meuCod, { mensagem: amigoMsg, estado: s => { ui.redeAmigosEstado = s; if (ui.amigosOpen) redraw(); } });
+  const REDE = { mensagem: amigoMsg, estado: s => { ui.redeAmigosEstado = s; if (ui.amigosOpen) redraw(); } };
+  if (AMG && meuCod) ui.redeAmigos = AMG.amigos(meuCod, REDE);
   /* e-mail: só o resumo (SHA-256) vira o endereço; o e-mail em si nunca sai do aparelho */
   async function resumoEmail(e) {
     const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('almas-impuras|' + String(e).trim().toLowerCase()));
@@ -3677,24 +3819,32 @@
   function amigosView() {
     const ordem = { pedido: 0, on: 1, ocupado: 2, procura: 3, enviado: 4, off: 5 };
     const lista = ui.amigos.map(a => [a, ESTADO_AMIGO(a)]).sort((x, y) => ordem[x[1][0]] - ordem[y[1][0]] || x[0].nome.localeCompare(y[0].nome));
-    const linhas = lista.map(([a, [k, txt]]) => {
+    const cartao = ([a, [k, txt]]) => {
       const o = ui.amigoOn[a.cod], pode = k === 'on' && o && o.v === BUILD && !ocupado();
       let acoes;
       if (ui.amigoDel === a.cod) acoes = `<span class="muted">Remover?</span>${btn('amigorem', 'Sim', `data-cod="${a.cod}"`)}${btn('amigodelno', 'Não')}`;
       else if (a.estado === 'recebido') acoes = `${btn('amigosim', 'Aceitar', `class="main" data-cod="${a.cod}"`)}${btn('amigonao', 'Recusar', `data-cod="${a.cod}"`)}`;
       else acoes = `${a.estado === 'amigo' && o && o.on && o.sala && o.v === BUILD && !ocupado() ? btn('assistiramigo', `${icon('olho')} Assistir`, `data-cod="${a.cod}"`) : ''}${a.estado === 'amigo' && !(o && o.ocupado) ? btn('desafiar', `${icon('jogar')} Desafiar`, `class="main" data-cod="${a.cod}" ${pode ? '' : 'disabled'}`) : ''}${a.estado === 'amigo' && o && o.on ? btn('perfilamigo', icon('user'), `class="icobtn mini" data-cod="${a.cod}" aria-label="Perfil de ${esc(a.nome)}"`) : ''}${btn('amigodel', icon('lixo'), `class="icobtn mini" data-cod="${a.cod}" aria-label="Remover ${esc(a.nome)}"`)}`;
-      return `<div class="amigo st-${k}"><span class="ponto" aria-hidden="true"></span><div class="grow"><b>${esc(a.nome)}</b><small>${esc(txt)} · <span class="cod">${a.email ? esc(a.email) : a.cod}</span></small></div><div class="row">${acoes}</div></div>`;
-    }).join('');
+      return `<div class="amigo st-${k}"><span class="am-av" aria-hidden="true">${esc((a.nome || '?').trim().charAt(0).toUpperCase())}<i class="ponto"></i></span><div class="grow"><b>${esc(a.nome)}</b><small>${esc(txt)} · <span class="cod">${a.email ? esc(a.email) : a.cod}</span></small></div><div class="row">${acoes}</div></div>`;
+    };
+    const pedidos = lista.filter(x => x[1][0] === 'pedido'), resto = lista.filter(x => x[1][0] !== 'pedido');
+    const online = lista.filter(x => x[1][0] === 'on' || x[1][0] === 'ocupado').length;
     const rede = !ui.redeAmigos ? 'Os amigos precisam de internet.' : ui.redeAmigosEstado === 'outra' ? 'O jogo está aberto em outra aba ou janela: os amigos veem você online por lá.' : ui.redeAmigosEstado === 'erro' ? 'Sem conexão agora. Tentando de novo…' : '';
-    return overlay(`<h2>Amigos</h2>
-      <div class="meucod"><div><span class="rotulo">Seu código de amigo</span><div class="code" aria-label="Seu código">${esc(meuCod || '—')}</div></div>${btn('copiacod', `${icon('copy')} ${ui.copiedCod ? 'Copiado' : 'Copiar'}`)}</div>
-      <details class="meuemail" ${ui.emailAberto ? 'open' : ''}><summary>${ui.meuEmail ? `Amigos também acham você por <b>${esc(ui.meuEmail)}</b>` : 'Deixar os amigos acharem você pelo e-mail'}</summary>
-        <div class="row"><input type="email" id="emailamigo" placeholder="seu@email.com" aria-label="Seu e-mail" autocomplete="email" spellcheck="false" value="${esc(ui.emailCampo)}">${btn('salvaemail', 'Salvar', 'class="main"')}${ui.meuEmail ? btn('tiraemail', 'Remover') : ''}</div>
-        <small class="muted">O e-mail fica só neste aparelho; na rede vai apenas um código feito a partir dele. Seus amigos precisam digitar o mesmo e-mail, e você precisa estar com o jogo aberto.</small></details>
-      <div class="row addamigo"><input type="text" id="codamigo" maxlength="80" placeholder="Código ou e-mail do amigo" aria-label="Código ou e-mail do amigo" autocomplete="off" autocapitalize="none" spellcheck="false" value="${esc(ui.codAmigo)}">${btn('addamigo', ui.buscaEmail ? 'Procurando…' : 'Adicionar', `class="main" ${ui.buscaEmail ? 'disabled' : ''}`)}</div>
-      ${ui.amigoErr ? `<p role="alert" class="banner">${esc(ui.amigoErr)}</p>` : ''}${rede ? `<p class="muted" role="status">${esc(rede)}</p>` : ''}
-      <div class="amigos-lista">${linhas || '<p class="muted centro-txt">Nenhum amigo ainda. Troque códigos com quem você quer desafiar.</p>'}</div>
-      <div class="row center">${btn('closeamigos', 'Fechar', 'class="main"')}</div>`, 'tela', 'moldurada amigos-box');
+    return overlay(`<div class="pc-brasao"><span class="pc-selo" aria-hidden="true">${icon('amigos')}</span><h2>Amigos</h2><p class="muted">${resto.length ? `${online} de ${resto.length} online` : 'Desafie e assista quem você conhece'}</p></div>
+      <div class="pc-duas">
+        <div class="pc-cartao meucod"><h3 class="pc-sec">Seu código de amigo</h3><div class="code-linha"><div class="code" aria-label="Seu código">${esc(meuCod || '—').split('').map(l => `<i>${l}</i>`).join('')}</div>${btn('copiacod', `${icon('copy')} ${ui.copiedCod ? 'Copiado' : 'Copiar'}`)}</div>
+          <details class="meuemail" ${ui.emailAberto ? 'open' : ''}><summary>${ui.meuEmail ? `Amigos também acham você por <b>${esc(ui.meuEmail)}</b>` : 'Deixar os amigos acharem você pelo e-mail'}</summary>
+            <div class="row"><input type="email" id="emailamigo" placeholder="seu@email.com" aria-label="Seu e-mail" autocomplete="email" spellcheck="false" value="${esc(ui.emailCampo)}">${btn('salvaemail', 'Salvar', 'class="main"')}${ui.meuEmail ? btn('tiraemail', 'Remover') : ''}</div>
+            <small class="muted">Na rede vai apenas um código feito a partir do e-mail. Seus amigos precisam digitar o mesmo e-mail, e você precisa estar com o jogo aberto.</small></details></div>
+        <div class="pc-cartao"><h3 class="pc-sec">Adicionar amigo</h3>
+          <div class="row addamigo"><input type="text" id="codamigo" maxlength="80" placeholder="Código ou e-mail do amigo" aria-label="Código ou e-mail do amigo" autocomplete="off" autocapitalize="none" spellcheck="false" value="${esc(ui.codAmigo)}">${btn('addamigo', ui.buscaEmail ? 'Procurando…' : 'Adicionar', `class="main" ${ui.buscaEmail ? 'disabled' : ''}`)}</div>
+          <p class="muted pequeno">Troque códigos com quem você quer desafiar. O pedido chega na hora se o amigo estiver com o jogo aberto.</p>
+          ${ui.amigoErr ? `<p role="alert" class="banner">${esc(ui.amigoErr)}</p>` : ''}${rede ? `<p class="muted pequeno" role="status">${esc(rede)}</p>` : ''}</div>
+      </div>
+      ${pedidos.length ? `<h3 class="pc-sec">Pedidos de amizade <small>${pedidos.length}</small></h3><div class="amigos-lista">${pedidos.map(cartao).join('')}</div>` : ''}
+      <h3 class="pc-sec">Seus amigos <small>${resto.length}</small></h3>
+      <div class="amigos-lista">${resto.map(cartao).join('') || `<div class="pn-vazio pequeno"><span class="pc-selo" aria-hidden="true">${icon('amigos')}</span><p>Nenhum amigo ainda. Compartilhe o seu código para começar.</p></div>`}</div>
+      <div class="row center pc-rodape">${btn('closeamigos', 'Fechar', 'class="main"')}</div>`, 'tela', 'moldurada painel-ornado amigos-box');
   }
   function desafioView() {
     const d = ui.desafioIn;
@@ -3789,7 +3939,7 @@
 
   /* Voltar (botão do Android ou Esc no computador): fecha o que estiver aberto, um passo de cada vez.
      Devolve false quando não há nada a fechar na tela inicial (o aplicativo então vai para segundo plano). */
-  const OPEN = [['arteTela', null], ['tapeteOpen', false], ['perfilPick', null], ['amigoAviso', ''], ['amigosOpen', false], ['notas', false], ['zoom', null], ['foeOpen', false], ['handOpen', false], ['leaveAsk', null], ['delAsk', null], ['settings', false], ['contaOpen', false],
+  const OPEN = [['arteTela', null], ['tapeteOpen', false], ['perfilPick', null], ['amigoAviso', ''], ['zoom', null], ['amigosOpen', false], ['notas', false], ['foeOpen', false], ['handOpen', false], ['leaveAsk', null], ['delAsk', null], ['settings', false], ['contaOpen', false],
     ['musicOpen', false], ['histOpen', false], ['logOpen', false], ['rules', false], ['heroPick', false], ['coverFor', false], ['libOpen', null], ['showFilters', false], ['quit', false]];
   function back() {
     if (ui.replayV && !OPEN.some(([k]) => ui[k])) { sairReplay(); render(); return true; }

@@ -513,7 +513,7 @@
       case 'victor': {
         const n = s.players[1 - p].board.length;
         u.tempPower += n;
-        if (n) log(s, 'Victor ganha +' + n + ' de ataque até a próxima rodada.');
+        if (n) { log(s, 'Victor ganha +' + n + ' de ataque até a próxima rodada.'); record(s, { type: 'effect', kind: 'forca', uid: u.uid, amt: n, after: snap(s) }); }
         break;
       }
       case 'luxan':
@@ -1317,6 +1317,7 @@
       if (!f || f.id !== 'frederick' || !next) return;
       next.bless++;
       log(s, 'Frederick concede +0/+1 a ' + def(next).short + '.');
+      record(s, { type: 'effect', kind: 'bencao', uid: next.uid, src: f.uid, after: snap(s) });
     });
   }
 
@@ -1416,7 +1417,9 @@
       }
       const t = findUnit(s, a.choice), src = findUnit(s, pr.source);
       if (!t || !src) return;
-      if (pr.kind === 'temporal') { src.lent = true; t.borrowed = true; log(s, def(src).short + ' concede Temporal a ' + def(t).short + ' até o início da próxima rodada.'); }
+      /* efeitos sem cena própria: quadro 'effect' para a tela mostrar quem fez o quê (só visual) */
+      const antes = s.sim ? null : snap(s), marca = kind => record(s, { type: 'effect', kind, uid: t.uid, src: src.uid, before: antes, after: snap(s) });
+      if (pr.kind === 'temporal') { src.lent = true; t.borrowed = true; log(s, def(src).short + ' concede Temporal a ' + def(t).short + ' até o início da próxima rodada.'); marca('empresta'); }
       if (pr.kind === 'rudiguer') {
         if (!canSwap(s, src, t)) return;
         const before = snap(s);
@@ -1424,10 +1427,10 @@
         record(s, { type: 'swap', a: src.uid, b: t.uid, before, after: snap(s) });
         log(s, def(src).short + ' troca de posição com ' + def(t).short + '.');
       }
-      if (pr.kind === 'barrier') { giveBarrier(t, 1); log(s, def(src).short + ' concede Barreira 1 a ' + def(t).short + '.'); }
-      if (pr.kind === 'stun') { t.stun = true; log(s, def(src).short + ' paralisa ' + def(t).short + '.'); }
-      if (pr.kind === 'taunt') { t.taunt = src.uid; log(s, def(t).short + ' fica obrigado(a) a bloquear ' + def(src).short + '.'); }
-      if (pr.kind === 'desafio') { t.taunt = src.uid; t.challenged = true; log(s, def(src).short + ' desafia ' + def(t).short + ', que é obrigado(a) a bloqueá-lo.'); }
+      if (pr.kind === 'barrier') { giveBarrier(t, 1); log(s, def(src).short + ' concede Barreira 1 a ' + def(t).short + '.'); marca('barreira'); }
+      if (pr.kind === 'stun') { t.stun = true; log(s, def(src).short + ' paralisa ' + def(t).short + '.'); marca('paralisa'); }
+      if (pr.kind === 'taunt') { t.taunt = src.uid; log(s, def(t).short + ' fica obrigado(a) a bloquear ' + def(src).short + '.'); marca('obriga'); }
+      if (pr.kind === 'desafio') { t.taunt = src.uid; t.challenged = true; log(s, def(src).short + ' desafia ' + def(t).short + ', que é obrigado(a) a bloqueá-lo.'); marca('desafio'); }
       if (pr.kind === 'amalia') {
         /* um ataque de verdade só com a Amalia, e o alvo puxado para bloqueá-la; não gasta a ficha de ataque */
         const before = snap(s), prev = src.barrier;

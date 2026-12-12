@@ -15,6 +15,25 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
+## 2026-12-12 · Claude (conta Pro) · direto no `main` · Alpha 0.1.9
+Pedido grande do dono (8 itens). Resumo técnico (detalhes no `CLAUDE.md`, seção "Recursos recentes"):
+1. **Conta**: histórico, maestria, perfil, amigos (+ removidos) e código de amigo sincronizados (`SYNC`, `mesclaPerfil`, `mesclaAmigos`,
+   `trocaCodigo`, mensagem `novocod`). `Conta.sync()` em `src/conta.js`. Testado com Firebase simulado em dois "aparelhos".
+2. **UI**: transições (`transicoes()` em `src/ui.js`), retorno visual dos ícones/botões, Conta e Amigos redesenhados (`painel-ornado`).
+3. **Mana**: losango ornamentado único (`losango()`), na montagem, curva, filtros e mão (aceso/apagado). Runas do botão de ação intactas (pedido do dono).
+4. **Animações**: efeitos novos para paralisar, Barreira do Timur, obrigar a bloquear, desafio, Temporal emprestado, Victor e Frederick
+   (motor grava `effect`; `marca()` em `src/fx.js`); cura do Dante menor (feixe só no alvo); evolução não pode ser pulada (cenas `fixa`)
+   e o relógio online pausa durante ela.
+5. **Magia**: arrastar de volta à mão cancela a magia que ainda escolhe alvos (antes só o Desfazer); selo de seta nas que podem voltar.
+6. **Áudio**: música não abaixa mais na vitória/derrota.
+7. **Central de novidades**: `src/notas.js` (dados) + `notasView()` (estilo das notas do LoR; a página do LoR não abriu daqui, a rede
+   bloqueia playruneterra.com, então segui o modelo conhecido delas). Abre sozinha na versão nova; botão "Novidades" no Início.
+- `VERSAO` 0.1.9, `REVISAO` 0. `node test.js` ok (87 testes, 2000 partidas). Playwright: central, Conta, Amigos, montagem, partida
+  contra o bot (losangos e efeitos), cena de evolução, celular 844×390.
+- Pendências: login real não testado (sem acesso ao Firebase daqui); dois aparelhos abertos ao mesmo tempo na mesma conta disputam o
+  código de amigo (só um escuta por vez). Eventos e "Em breve" estão vazios (mostram aviso) até o dono ter conteúdo.
+  A novidade "A ficha do RPG ganhou um aplicativo" aponta para o APP; o dono pode tirar em `src/notas.js`.
+
 ## 2026-12-12 · Claude (conta Pro) · direto no `main` · revisão 5
 - `src/conta.js`: a gravação na nuvem agora usa `{merge:true}`. O APP da Ficha (0.2.0) usa a mesma conta Firebase e guarda o campo `ficha`
   no mesmo documento `users/{uid}`; sem o merge, cada salvamento do TCG apagava as fichas da nuvem.
