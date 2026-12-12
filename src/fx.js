@@ -2467,7 +2467,9 @@
     } else if (f.kind === 'troca') {
       const q = f.q, img = visivel(q, f.p) && IMG_FULL[f.id] ? IMG_FULL[f.id] : IMG_BACK;
       await devolve(q, maoDe(q), img);
-      await puxa(q);
+      /* a compra nova da própria Maya já vem no quadro 'compra' seguinte (o motor o grava ao comprar): puxar aqui também
+         parecia comprar duas cartas. Só a troca imposta ao oponente (sem Maya do lado dele) puxa a carta aqui. */
+      if (q !== f.p) await puxa(q);
     } else if (f.kind === 'revela') {
       const b = maoDe(f.q);
       if (!b) return;
@@ -2735,6 +2737,7 @@
     nextScene();
   }
   const emCenaFixa = () => !!(showing && showing.fixa) || waiting.some(x => x.fixa);
+  const emCena = () => !!(showing || waiting.length);
 
   function toggle(kind) {
     if (kind === 'music') {
@@ -2753,5 +2756,5 @@
   /* alguns navegadores deixam tocar sem toque (site já visitado, atalho na tela inicial) */
   startMusic();
 
-  root.Fx = { dropAt, pousa, sound: (n, d) => play(n, d), setVolume, volume, dealIn, dealOut, chains, corner, clock, seek, pauseMusic, toggleRepeat, tokenIcon, playlist: () => LIST_().map(x => x.name), trackIndex: () => GI[track], pickTrack, onTrack: fn => { onTrack = fn; }, update, reset, emCenaFixa, maya, kwNames: () => KW_NAMES, table, strike, effect, showLevel, victory, almaFere, endHTML: (mood, title, body, anim) => endHTML(mood, title, body, anim).replace('<b class="titulo"></b>', '<b class="titulo">' + title + '</b>'), cast, howl, arrow, heal, fuse, temporal, fugaz, calm, pull, shuffle: shuffleScene, dice: diceScene, burn: burnMana, toggle, music, error: () => play('error'), muted: () => muted, musicOff: () => noMusic, hasMusic: () => !!MUSIC };
+  root.Fx = { dropAt, pousa, sound: (n, d) => play(n, d), setVolume, volume, dealIn, dealOut, chains, corner, clock, seek, pauseMusic, toggleRepeat, tokenIcon, playlist: () => LIST_().map(x => x.name), trackIndex: () => GI[track], pickTrack, onTrack: fn => { onTrack = fn; }, update, reset, emCenaFixa, emCena, maya, kwNames: () => KW_NAMES, table, strike, effect, showLevel, victory, almaFere, endHTML: (mood, title, body, anim) => endHTML(mood, title, body, anim).replace('<b class="titulo"></b>', '<b class="titulo">' + title + '</b>'), cast, howl, arrow, heal, fuse, temporal, fugaz, calm, pull, shuffle: shuffleScene, dice: diceScene, burn: burnMana, toggle, music, error: () => play('error'), muted: () => muted, musicOff: () => noMusic, hasMusic: () => !!MUSIC };
 })(typeof window !== 'undefined' ? window : globalThis);

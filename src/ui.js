@@ -2470,10 +2470,15 @@
       if (e && e.type === 'pointerdown') { const engole = ev => { ev.stopPropagation(); ev.preventDefault(); }; document.addEventListener('click', engole, { capture: true, once: true }); setTimeout(() => document.removeEventListener('click', engole, true), 600); }
       const c = document.querySelector('.fx-fim'); if (c) c.remove(); finish();
     };
-    setTimeout(() => { document.addEventListener('pointerdown', pula, true); document.addEventListener('keydown', pula, true); }, 600);
-    /* se a animação falhar ou travar, o resultado aparece do mesmo jeito */
-    setTimeout(finish, 7000);
-    try { window.Fx.victory(app, text, loser, ui.viewer, mood).then(finish, finish); } catch (e) { finish(); }
+    /* a cena final espera as cenas da fila (evolução de campeão, etc.): antes ela começava por cima delas */
+    const comeca = () => {
+      setTimeout(() => { document.addEventListener('pointerdown', pula, true); document.addEventListener('keydown', pula, true); }, 600);
+      /* se a animação falhar ou travar, o resultado aparece do mesmo jeito */
+      setTimeout(finish, 7000);
+      try { window.Fx.victory(app, text, loser, ui.viewer, mood).then(finish, finish); } catch (e) { finish(); }
+    };
+    const t0 = Date.now(), espera = () => { if (ended) return; if (window.Fx.emCena && window.Fx.emCena() && Date.now() - t0 < 15000) setTimeout(espera, 150); else comeca(); };
+    espera();
   }
 
   let renders = 0;

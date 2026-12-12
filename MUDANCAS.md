@@ -15,6 +15,13 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
+## 2026-12-12 · Claude (conta Pro) · direto no `main` · Alpha 0.2.1 revisão 1 (`REVISAO=1`)
+- Troca da Maya parecia comprar duas cartas: `maya()` (troca) puxava a carta nova e o quadro `compra` seguinte (gravado por `draw`)
+  puxava de novo. Agora a troca só devolve e embaralha; puxa aqui só quando a troca é imposta ao oponente (`q !== f.p`).
+- A cena de vitória/derrota começava por cima da evolução de campeão: `endScene` (`src/ui.js`) espera `Fx.emCena()` (cena mostrando
+  ou na fila; limite de 15 s) antes de `Fx.victory`.
+- Notas da 0.2.1 ganharam as duas correções.
+
 ## 2026-12-12 · Claude (conta Pro) · direto no `main` · Alpha 0.2.1
 - **Artefato do botão de ação**: coluna de bronze, anel de metal, runas de mana gravadas (disponível/consumida/vazia/recuperada com
   animação), reserva em espaço próprio com selo violeta, ficha de ataque num encaixe fixo (nada se move quando ela troca de lado).
