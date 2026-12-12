@@ -15,10 +15,10 @@
   #carta { width: 1500px; height: 2100px; position: relative; overflow: hidden; }
   #carta svg { position: absolute; inset: 0; }
   /* caixa de texto: HTML por cima do SVG, para quebrar linhas e encolher sozinho */
-  #texto { position: absolute; left: 175px; right: 175px; top: 1405px; height: 400px; display: flex; flex-direction: column;
+  #texto { position: absolute; left: 175px; right: 175px; top: 1185px; height: 620px; display: flex; flex-direction: column;
     justify-content: safe center; align-items: center; text-align: center; color: #2b170b; font-family: Montserrat, sans-serif;
     font-weight: 500; line-height: 1.22; }
-  #texto.magia { height: 500px; }
+  #texto.magia { height: 720px; }
   #texto p { margin: 0 0 .45em; }
   #texto p:last-child { margin-bottom: 0; }
   #texto b { font-family: Marcellus, serif; font-weight: 400; color: #7d1712; letter-spacing: .02em; }
@@ -130,9 +130,9 @@ function montar(c) {
   const placa = camp ? ['#c4923e', '#7a5418', '#3a2406'] : ['#2b1214', '#150709', '#0a0304'];
   const forca = camp ? .22 : .34;
   /* janela da arte: retângulo com cantos chanfrados */
-  const AX = 78, AY = 120, AW = W - 2 * AX, AH = 1220, ch = 40;
+  const AX = 78, AY = 120, AW = W - 2 * AX, AH = 1000, ch = 40; /* 1000 (era 1220): arte menor, caixa de texto maior para ler bem no celular */
   const janela = 'M' + (AX + ch) + ' ' + AY + 'H' + (AX + AW - ch) + 'L' + (AX + AW) + ' ' + (AY + ch) + 'V' + (AY + AH - ch) + 'L' + (AX + AW - ch) + ' ' + (AY + AH) + 'H' + (AX + ch) + 'L' + AX + ' ' + (AY + AH - ch) + 'V' + (AY + ch) + 'Z';
-  const TB = magia ? { x: 120, y: 1300, w: 1260, h: 650 } : { x: 120, y: 1300, w: 1260, h: 545 };
+  const TB = magia ? { x: 120, y: 1080, w: 1260, h: 870 } : { x: 120, y: 1080, w: 1260, h: 765 };
   const runa = e.runa && window.RUNAS ? RUNAS[e.runa] : null;
   const mana = window.RUNAS && RUNAS.mana;
   const crista = c.regiao && window.Icones ? Icones.regiao(c.regiao) : '';
@@ -264,7 +264,7 @@ function montar(c) {
     caber(n, 84, 40, true);
     const t = document.createElement('div'); t.id = 'texto'; if (magia) t.className = 'magia';
     t.innerHTML = (c.texto || '') + (c.frase ? '<p class="frase">' + c.frase + (c.autor ? '<span class="autor">— ' + c.autor + '</span>' : '') + '</p>' : '');
-    div.appendChild(t); caber(t, 58, 30);
+    div.appendChild(t); caber(t, 64, 38);
   }
 }
 /* diminui a fonte até o conteúdo caber */

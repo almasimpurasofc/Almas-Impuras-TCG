@@ -15,6 +15,12 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
+## 2026-12-12 · Claude (conta Pro) · direto no `main` · Forja: caixa de texto maior
+- Pedido do dono (texto difícil de ler no celular): janela da arte de 1220 para 1000 px de altura; caixa de texto sobe 220 px
+  (criatura/campeão 545 → 765, magia 650 → 870). Texto começa em 64 px (era 58) e encolhe até 38 (era 30).
+  `molduras/molde.html`, `docs/criador/js/dados.js`, molduras regeneradas (`python3 criador/gerar_molduras.py`) e exemplos
+  (`node molduras/molduras.js exemplos`). Projetos já salvos se ajustam sozinhos (a arte é relativa ao centro da janela).
+
 ## 2026-12-12 · Claude (conta Pro) · direto no `main` · Forja de Cartas (Card Creator)
 - Site novo e separado do jogo em `docs/criador/` (https://almasimpurasofc.github.io/Almas-Impuras-TCG/criador/): editor de cartas com
   as molduras do Almas Impuras (`molduras/molde.html`, 9 elementos × criatura/campeão/magia + espada, escudo e aro do brasão em

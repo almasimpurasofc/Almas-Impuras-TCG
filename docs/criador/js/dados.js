@@ -45,7 +45,7 @@
   const slug = s => String(s || '').toLowerCase().normalize('NFD').replace(/[^a-z]/g, '');
 
   /* janela da arte (retângulo com cantos chanfrados) */
-  const ARTE = { x: 78, y: 120, w: W - 156, h: 1220, ch: 40 };
+  const ARTE = { x: 78, y: 120, w: W - 156, h: 1000, ch: 40 };
 
   /* estilos padrão de cada texto, copiados do molde */
   const OURO_CLARO = '#fbe9c0', CREME = '#fff4dc', BORDA = '#2a0406';
@@ -56,7 +56,7 @@
     vida: { fonte: 'Marcellus', tam: 112, cor: CREME, alinh: 'center', contorno: { cor: BORDA, larg: 10 }, umaLinha: true, numero: true },
     elementoRot: { fonte: 'Marcellus', tam: 30, cor: '#f6dc9c', alinh: 'center', espac: 4, umaLinha: true, caixaAlta: true },
     regiaoRot: { fonte: 'Marcellus', tam: 30, cor: '#f6dc9c', alinh: 'center', espac: 4, umaLinha: true, caixaAlta: true },
-    texto: { fonte: 'Montserrat', peso: 500, tam: 58, min: 30, cor: '#2b170b', alinh: 'center', linha: 1.22, vAlinh: 'center' },
+    texto: { fonte: 'Montserrat', peso: 500, tam: 64, min: 38, cor: '#2b170b', alinh: 'center', linha: 1.22, vAlinh: 'center' },
     tipoRot: { fonte: 'Marcellus', tam: 54, cor: OURO_CLARO, alinh: 'center', espac: 6, umaLinha: true, caixaAlta: true },
     creditos: { fonte: 'Montserrat', tam: 24, cor: '#e8d4a8', alinh: 'center', opac: .75, umaLinha: true }
   };
@@ -66,14 +66,14 @@
   /* caixas (x, y, w, h) de cada campo; dependem da variante da moldura */
   function caixas(variante, semNumeros) {
     const magia = variante === 'magia';
-    const gy = 1300, ty = magia ? 2010 : 1930;
+    const gy = 1080, ty = magia ? 2010 : 1930;
     return {
       arte: { ...ARTE },
       nome: { x: 330, y: 92, w: 840, h: 120 },
       custo: { x: 50, y: 90, w: 200, h: 120 },
       elementoRot: { x: W / 2 - 360, y: gy - 22, w: 260, h: 44 },
       regiaoRot: { x: W / 2 + 100, y: gy - 22, w: 260, h: 44 },
-      texto: magia ? { x: 175, y: 1405, w: 1150, h: 500 } : { x: 175, y: 1405, w: 1150, h: 400 },
+      texto: magia ? { x: 175, y: 1185, w: 1150, h: 720 } : { x: 175, y: 1185, w: 1150, h: 620 },
       tipoRot: { x: W / 2 - 300, y: ty - 36, w: 600, h: 72 },
       ataque: { x: 100, y: 1900, w: 200, h: 120 },
       vida: { x: W - 300, y: 1900, w: 200, h: 120 },
