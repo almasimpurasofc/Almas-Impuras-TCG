@@ -1281,7 +1281,7 @@
     const targetAlma = pick && pick.targets.includes(mine ? 'alma' : 'foe_alma');
     const cracks = Math.min(6, Math.ceil((E.RULES.alma - Math.max(0, pl.alma)) / 3.4));
     const pv = ui.prevOn && previsao(), almaN = pv && pv.alma[p] ? `<b class="previsto ${pv.alma[p] < 0 ? 'perde' : 'ganha'}">${pv.almaFim[p]}</b>` : `<b>${pl.alma}</b>`;
-    const orb = `<i class="orb" aria-hidden="true">${CRACKS.replace('data-n="0"', 'data-n="' + cracks + '"')}</i><span><small>Alma</small> ${almaN}</span>${prevAlma(p)}`;
+    const orb = `<i class="orb" aria-hidden="true"><i class="cristal"></i><i class="essencia"></i>${CRACKS.replace('data-n="0"', 'data-n="' + cracks + '"')}</i><span><small>Alma</small> ${almaN}</span>${prevAlma(p)}`;
     const alma = targetAlma ? btn('almatarget', orb, `class="alma ${side} target ${askChoice() === (mine ? 'alma' : 'foe_alma') ? 'escolhido' : ''}" data-who="${mine ? 'me' : 'foe'}"`) : `<span class="alma ${side}">${orb}</span>`;
     return `<div class="hud ${mine ? 'mine' : ''}">${alma}${mine ? prevOlho() : ''}
       <div class="hinfo"><span class="who">${esc(pl.name)}</span></div>
@@ -1289,15 +1289,20 @@
   }
 
   /* mana, reserva e ficha de ataque de cada jogador, junto do botão (como no LoR) */
+  /* runas gravadas no metal: as 9 de mana e as 3 da reserva estão sempre lá (nada muda de tamanho nem de lugar).
+     acesa = mana disponível; vazia = gasta (drenada); selada = ainda não alcançada (mana máxima da partida) */
+  const runas = (n, max, total, cls) => `<span class="gems runas ${cls}" aria-hidden="true"><b class="gn">${n}</b>${Array.from({ length: total }, (_, i) => `<i class="${i < n ? 'on' : i < max ? 'vazia' : 'selada'}"></i>`).join('')}</span>`;
+  /* mana, reserva e ficha de ataque de cada jogador: placas de metal presas ao engaste do botão (como no LoR).
+     A ficha tem um encaixe próprio em cada placa, sempre presente: trocar de dono não mexe em nada. */
   function recursos(p) {
     const pl = state.players[p], mine = p === ui.viewer;
     const holds = state.attackToken === p, used = holds && state.tokenUsed && !pl.rally;
     const label = used ? 'Ataque usado' : holds ? 'Ficha de ataque' : 'Ataque extra';
     const token = holds || pl.rally ? `<span class="token ${used ? 'used' : ''}" role="img" aria-label="${label}">${window.Fx.tokenIcon(holds ? 'both' : 'axe')}<small>${label}</small></span>` : '';
-    const mana = `<div class="rec-linha mana" aria-label="Mana ${pl.mana} de ${pl.maxMana}">${gems(pl.mana, pl.maxMana, 'azul')}</div>`;
+    const mana = `<div class="rec-linha mana" aria-label="Mana ${pl.mana} de ${pl.maxMana}">${runas(pl.mana, pl.maxMana, E.RULES.maxMana, 'azul')}</div>`;
     /* reserva queimada pelo Marko nível 2: as runas ficam carbonizadas até o fim da partida */
-    const res = `<div class="rec-linha reserva ${pl.noReserve ? 'queimada' : ''}" aria-label="${pl.noReserve ? 'Reserva destruída pelo Marko' : 'Reserva ' + pl.spellMana}" ${pl.noReserve ? 'title="Reserva destruída pelo Marko"' : ''}>${gems(pl.spellMana, E.RULES.maxSpellMana, 'roxa')}</div>`;
-    return `<div class="recursos ${mine ? 'meus' : 'deles'}">${mine ? '' : res + mana}<span class="tokenslot" data-slot="${p}">${token}</span>${mine ? mana + res : ''}</div>`;
+    const res = `<div class="rec-linha reserva ${pl.noReserve ? 'queimada' : ''}" aria-label="${pl.noReserve ? 'Reserva destruída pelo Marko' : 'Reserva ' + pl.spellMana + ' de ' + E.RULES.maxSpellMana}" ${pl.noReserve ? 'title="Reserva destruída pelo Marko"' : ''}><i class="sigilo" aria-hidden="true"></i>${runas(pl.noReserve ? 0 : pl.spellMana, pl.noReserve ? 0 : E.RULES.maxSpellMana, E.RULES.maxSpellMana, 'roxa')}</div>`;
+    return `<div class="recursos placa ${mine ? 'meus' : 'deles'}"><span class="tokenslot" data-slot="${p}"><i class="encaixe" aria-hidden="true"></i>${token}</span><div class="placa-runas">${mine ? mana + res : res + mana}</div></div>`;
   }
 
   /* atacantes escolhidos mas ainda não confirmados, na ordem em que vão bater */
@@ -2588,14 +2593,16 @@
     if (!calmoUI()) {
       const suave = { duration: 280, easing: 'cubic-bezier(.2,.8,.3,1)' };
       if (navAntes !== null && navAntes !== 'game' && chave !== navAntes) {
-        const alvo = app.querySelector('.painel') || app.querySelector('main') || app.firstElementChild;
-        if (alvo) alvo.animate([{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }], suave);
+        /* só o conteúdo de dentro do painel desliza: o menu, a arte de fundo e o próprio painel (com o véu escuro) ficam parados,
+           e nada começa do zero (antes a tela inteira sumia por um instante e só a arte aparecia) */
+        const painel = app.querySelector('.painel');
+        if (painel) for (const el of painel.children) el.animate([{ opacity: .35, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.2,.8,.3,1)' });
       }
       for (const b of caixas) if (!janelasAntes.has(chaveJanela(b))) {
         b.animate([{ opacity: 0, transform: 'scale(.96) translateY(8px)' }, { opacity: 1, transform: 'none' }], Object.assign({}, suave, { duration: 240 }));
         b.parentNode.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'ease-out' });
       }
-      if (central && centralAntes && central !== centralAntes) { const c = document.getElementById('pn-corpo'); if (c) c.animate([{ opacity: 0, transform: 'translateX(14px)' }, { opacity: 1, transform: 'none' }], suave); }
+      if (central && centralAntes && central !== centralAntes) { const c = document.getElementById('pn-corpo'); if (c) for (const el of c.children) el.animate([{ opacity: .3, transform: 'translateX(10px)' }, { opacity: 1, transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.2,.8,.3,1)' }); }
     }
     navAntes = chave; janelasAntes = janelas; centralAntes = central;
   }

@@ -72,7 +72,7 @@
     marcus:        { name: 'Marcus Willians', short: 'Marcus', type: 'criatura', cost: 4, power: 4, health: 3, elements: ['Eletricidade'], region: 'Fordoho' },
     sold_fordoho:  { name: 'Soldados de Fordoho', short: 'Sold. Fordoho', type: 'criatura', cost: 2, power: 2, health: 2, keywords: ['ataque_rapido'], elements: ['Neutro'], region: 'Fordoho' },
     dante:         { name: 'Dante, Templário de Lúmen', short: 'Dante', type: 'criatura', cost: 2, power: 1, health: 2, keywords: ['furia'], elements: ['Água'], region: 'Garia' },
-    maya:          { name: 'Maya Lazaya', short: 'Maya', type: 'campeao', cost: 2, power: 3, health: 3, keywords: ['elusivo'], elements: ['Água'], region: 'Kurogane' },
+    maya:          { name: 'Maya Lazaya', short: 'Maya', type: 'campeao', cost: 2, power: 2, health: 2, keywords: ['elusivo'], elements: ['Água'], region: 'Kurogane' },
     maya_up:       { name: 'Maya Lazaya, Imperatriz de Kurogane', short: 'Maya II', type: 'campeao', cost: 2, power: 3, health: 3, keywords: ['elusivo'], elements: ['Água'], region: 'Kurogane', created: true },
     percepcao:     { name: 'Percepção Divina', short: 'Percepção Divina', type: 'magia', cost: 5, speed: 'lento', elements: ['Água'], region: 'Kurogane', created: true },
     templarios:    { name: 'Templários de Lúmen', short: 'Templários', type: 'criatura', cost: 3, power: 2, health: 3, elements: ['Neutro'], region: 'Garia' },

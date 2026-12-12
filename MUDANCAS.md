@@ -15,6 +15,22 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
+## 2026-12-12 · Claude (conta Pro) · direto no `main` · Alpha 0.2.1
+- **Artefato do botão de ação**: coluna de bronze, anel de metal, runas de mana gravadas (disponível/consumida/vazia/recuperada com
+  animação), reserva em espaço próprio com selo violeta, ficha de ataque num encaixe fixo (nada se move quando ela troca de lado).
+  `recursos()`/`runas()` em `src/ui.js`, bloco "ARTEFATO DO BOTÃO DE AÇÃO (0.2.1)" em `src/style.css`. Só visual.
+- **Almas**: uma cor só com brilho/sombra (pedido do dono, depois de ver as facetas), núcleo pulsando, rachaduras luminosas; dano com
+  impacto/lascas/fios (`almaFere`), última Alma em 4 tempos (`victory`); sons novos `soul`/`almaFinal`.
+- **Maya**: nível 1 corrigido para **2/2** (motor, teste e imagem `assets/cartas/maya.jpg` nova do dono). Fios que acompanham as cartas
+  (`fioVivo`, `cartaVoa`, `embaralhaCanto`): compra, troca (volta ao baralho, embaralha no canto, fio rompe, compra outra), Percepção
+  Divina. Evolução com sons japoneses sintetizados (koto, shakuhachi, shō, rin), rajada de folhas e revelação já como Imperatriz.
+- **Correções**: ornamento piscando ao tocar nos botões das notas (cantos da `.central-box` sem tamanho); fundo da tela inicial piscando
+  ao trocar de aba (`transicoes()` agora anima só o conteúdo do painel, a partir de .35).
+- Notas 0.2.1 na central. Testado: `node test.js`, Playwright (artefato PC/celular com caixas idênticas antes/depois da troca da ficha,
+  Alma, quebra, fios da Maya, evolução).
+- Pendente/confirmar com o dono: os sons "japoneses" são sintetizados (a rede do ambiente não permite baixar bancos de sons); se ele
+  quiser gravações reais, mandar os arquivos para `assets/sfx/`.
+
 ## 2026-12-12 · Claude (conta Pro) · direto no `main` · Alpha 0.2.0
 - **Maya Lazaya** (Kurogane) níveis 1 e 2 e **Percepção Divina** (magia de campeão): motor, bots, perguntas na tela, olho na carta revelada,
   barra de nível (x/10 compras), relacionadas, abertura (frases), tela inicial e 3 tapetes. Artes em `assets/arte/maya*.jpg` e `percepcao.jpg`

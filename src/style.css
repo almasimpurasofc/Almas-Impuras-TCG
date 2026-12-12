@@ -3062,3 +3062,140 @@ body.leve .my-giro,body.leve .my-folha{animation:none}
 .levelup.hero-maya .my-carta{width:9%}
 .zoomtela .aviso-livre{top:auto;bottom:max(12vh,96px)}
 .zoomtela .aviso-livre{left:auto;right:max(24px,3vw);bottom:max(15vh,118px)}
+
+/* ===================================================================
+   ARTEFATO DO BOTÃO DE AÇÃO (0.2.1): mecanismo arcano de metal trabalhado
+   - coluna de bronze envelhecido ligando as duas placas ao aro do botão
+   - placas de cada jogador com o encaixe da ficha de ataque (sempre presente) e as runas gravadas
+   - runas: acesas (mana disponível), vazias (drenadas ao gastar), seladas (mana máxima ainda não alcançada)
+   - tudo tem tamanho fixo: gastar mana, encher a reserva ou trocar a ficha de dono não mexe em nada
+   =================================================================== */
+.mesa .lado-acao{--o:clamp(76px,calc(var(--uh,64px) * 1.25),150px);--rs:max(12px,calc(var(--uh,64px) * .17));position:relative;isolation:isolate;justify-content:center;gap:calc(var(--uh,64px) * .1)}
+/* coluna de metal atrás de tudo */
+.mesa .lado-acao::before{content:"";position:absolute;z-index:-2;left:50%;top:calc(50% - var(--o) * 1.6);bottom:calc(50% - var(--o) * 1.6);width:calc(var(--o) * .2);translate:-50% 0;border-radius:6px;
+  background:repeating-linear-gradient(180deg,transparent 0 10px,#00000033 10px 11px,transparent 11px 22px),linear-gradient(90deg,#1a1006,#6e4e26 22%,#3a2610 50%,#6e4e26 78%,#140c04);
+  border:1px solid #8a6230;box-shadow:inset 0 0 0 1px #00000099,inset 0 0 8px #000c,0 0 0 1px #2a1a0a,0 4px 12px #000c}
+/* aro ornamentado do botão: metal com gravuras, 12 entalhes e quatro presilhas */
+.mesa .actions.orbecol{position:relative;isolation:isolate;height:var(--o);justify-content:center}
+.mesa .actions.orbecol::before{content:"";position:absolute;z-index:-1;left:50%;top:50%;width:calc(var(--o) * 1.5);height:calc(var(--o) * 1.5);translate:-50% -50%;pointer-events:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cdefs%3E%3ClinearGradient id='m' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23e9c98a'/%3E%3Cstop offset='.35' stop-color='%23946a30'/%3E%3Cstop offset='.7' stop-color='%234a3014'/%3E%3Cstop offset='1' stop-color='%23b08a4a'/%3E%3C/linearGradient%3E%3CradialGradient id='f' cx='.5' cy='.5' r='.5'%3E%3Cstop offset='.62' stop-color='%23000' stop-opacity='0'/%3E%3Cstop offset='.7' stop-color='%23000' stop-opacity='.7'/%3E%3Cstop offset='1' stop-color='%23000' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='100' cy='100' r='97' fill='url(%23f)'/%3E%3Cg fill='url(%23m)' stroke='%231a0e04' stroke-width='1.2'%3E%3Cpath d='M92 0h16l4 12H88zM92 200h16l4-12H88zM0 92v16l12 4V88zM200 92v16l-12 4V88z'/%3E%3Cpath fill-rule='evenodd' d='M100 6a94 94 0 110 188A94 94 0 01100 6zm0 13a81 81 0 100 162 81 81 0 000-162z'/%3E%3C/g%3E%3Cg fill='none' stroke='%231a0e04' stroke-width='1' opacity='.75'%3E%3Ccircle cx='100' cy='100' r='88'/%3E%3Ccircle cx='100' cy='100' r='84' stroke-dasharray='2 5'/%3E%3C/g%3E%3Cg fill='%23f0d08a'%3E%3Cpath d='M100 8l3 4-3 4-3-4z' transform='rotate(30 100 100)'/%3E%3Cpath d='M100 8l3 4-3 4-3-4z' transform='rotate(60 100 100)'/%3E%3Cpath d='M100 8l3 4-3 4-3-4z' transform='rotate(120 100 100)'/%3E%3Cpath d='M100 8l3 4-3 4-3-4z' transform='rotate(150 100 100)'/%3E%3Cpath d='M100 8l3 4-3 4-3-4z' transform='rotate(210 100 100)'/%3E%3Cpath d='M100 8l3 4-3 4-3-4z' transform='rotate(240 100 100)'/%3E%3Cpath d='M100 8l3 4-3 4-3-4z' transform='rotate(300 100 100)'/%3E%3Cpath d='M100 8l3 4-3 4-3-4z' transform='rotate(330 100 100)'/%3E%3C/g%3E%3Cg fill='%23e9c98a' stroke='%231a0e04' stroke-width='.8'%3E%3Ccircle cx='100' cy='6' r='3'/%3E%3Ccircle cx='100' cy='194' r='3'/%3E%3Ccircle cx='6' cy='100' r='3'/%3E%3Ccircle cx='194' cy='100' r='3'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;
+  filter:drop-shadow(0 6px 10px #000c)}
+/* dicas, erro, botões menores e a barra dos 10 s ficam fora do fluxo: o botão não sai do lugar */
+.mesa .actions.orbecol .dica-acao,.mesa .actions.orbecol .aviso-acao{position:absolute;right:calc(100% + var(--o) * .3);top:calc(var(--o) * -.15);width:max-content;max-width:min(30vw,260px);margin:0;z-index:3}
+.mesa .actions.orbecol .aviso-acao{top:auto;bottom:calc(var(--o) * -.05)}
+.mesa .actions.orbecol .secs{position:absolute;right:calc(100% + var(--o) * .3);top:50%;translate:0 -50%;width:max-content;z-index:3}
+.mesa .actions.orbecol .dez{position:absolute;left:50%;bottom:calc(var(--o) * -.34);translate:-50% 0;width:calc(var(--o) * .9)}
+/* placas */
+.mesa .recursos.placa{position:relative;display:grid;grid-template-columns:auto auto;align-items:center;gap:calc(var(--uh,64px) * .06);width:max-content;max-width:100%;
+  padding:calc(var(--uh,64px) * .07) calc(var(--uh,64px) * .1);border-radius:8px;
+  background:radial-gradient(circle at 7px 7px,#ecd29a 0 1.6px,#5a3c16 2.4px,transparent 3.2px),radial-gradient(circle at calc(100% - 7px) 7px,#ecd29a 0 1.6px,#5a3c16 2.4px,transparent 3.2px),
+    radial-gradient(circle at 7px calc(100% - 7px),#ecd29a 0 1.6px,#5a3c16 2.4px,transparent 3.2px),radial-gradient(circle at calc(100% - 7px) calc(100% - 7px),#ecd29a 0 1.6px,#5a3c16 2.4px,transparent 3.2px),
+    linear-gradient(180deg,#5c4020,#2e1c0a 40%,#1c1006 70%,#3a2810);
+  border:1px solid #9a7238;box-shadow:inset 0 1px 0 #e9c98a66,inset 0 -2px 0 #000a,inset 0 0 0 3px #1a0e0499,inset 0 0 0 4px #d3a85c33,0 6px 14px #000c}
+.mesa .recursos.placa::after{content:"";position:absolute;left:50%;width:calc(var(--o) * .34);height:calc(var(--uh,64px) * .12);translate:-50% 0;z-index:-1;
+  background:linear-gradient(90deg,#2a1a0a,#8a6230 30%,#4a3014 50%,#8a6230 70%,#2a1a0a);border:1px solid #6a4a20;clip-path:polygon(12% 0,88% 0,100% 100%,0 100%)}
+.mesa .recursos.placa.meus::after{bottom:100%;clip-path:polygon(0 0,100% 0,88% 100%,12% 100%)}
+.mesa .recursos.placa.deles::after{top:100%}
+.mesa .recursos.placa.deles,.mesa .recursos.placa.meus{margin:0}
+.mesa .placa-runas{display:flex;flex-direction:column;gap:calc(var(--uh,64px) * .05)}
+/* encaixe da ficha: sempre lá, vazio ou com a ficha */
+.mesa .recursos .tokenslot{position:relative;margin:0!important;width:calc(var(--uh,64px) * .6);height:calc(var(--uh,64px) * .6);min-width:0;min-height:0;display:grid;place-items:center}
+.mesa .tokenslot .encaixe{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 50% 42%,#0a0604,#1e1208 62%,#3a2814 78%,#c9a060 80%,#5a3c16 88%,#2a1a0a);
+  box-shadow:inset 0 3px 6px #000,0 1px 0 #e9c98a55}
+.mesa .tokenslot .encaixe::after{content:"";position:absolute;inset:24%;opacity:.16;background:#e9c98a;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 2l9 9-2 2L1 4zM21 2l-9 9 2 2 9-9z M5 18l2-2 2 2-2 2zM19 18l-2-2-2 2 2 2z'/%3E%3C/svg%3E") center/contain no-repeat;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 2l9 9-2 2L1 4zM21 2l-9 9 2 2 9-9z M5 18l2-2 2 2-2 2zM19 18l-2-2-2 2 2 2z'/%3E%3C/svg%3E") center/contain no-repeat}
+.mesa .recursos .tokenslot .token{position:relative;z-index:1}
+.mesa .recursos .tokenslot .token svg{width:calc(var(--uh,64px) * .56);height:calc(var(--uh,64px) * .56);padding:0}
+/* runas gravadas */
+.mesa .recursos .gems.runas{--rs:max(12px,calc(var(--uh,64px) * .17));display:grid;grid-template-columns:auto repeat(5,var(--rs));grid-auto-rows:var(--rs);gap:1px 2px;align-items:center;width:auto;animation:runas-respira 3.6s ease-in-out infinite;will-change:opacity}
+.mesa .recursos .gems.runas .gn{grid-row:span 2;font:700 calc(var(--rs) * 1.05)/1 var(--body);min-width:1.2em;text-align:right;margin-right:4px;text-shadow:0 1px 0 #000,0 0 6px currentColor}
+.mesa .recursos .gems.runas i{width:var(--rs);height:var(--rs);margin:0;background:linear-gradient(180deg,#f2f9ff,#8cc6ff 45%,#3a7bff);
+  filter:brightness(1) drop-shadow(0 0 2px #4a90ff);transition:filter .9s ease-out,opacity .9s ease-out}
+.mesa .recursos .gems.runas.roxa i{background:linear-gradient(180deg,#fbf6ff,#cfb0ff 45%,#8a52e0);filter:brightness(1) drop-shadow(0 0 2px #a070ff)}
+.mesa .recursos .gems.runas i.on{animation:runa-acende .7s ease-out}
+/* drenada: perde a luz devagar e fica como inscrição no metal (sombra clara embaixo = gravura) */
+.mesa .recursos .gems.runas i.vazia{filter:brightness(.16) saturate(.3) drop-shadow(0 1px 0 #e9c98a40)}
+.mesa .recursos .gems.runas i.selada{filter:brightness(.1) saturate(0) drop-shadow(0 1px 0 #e9c98a26);opacity:.6}
+@keyframes runa-acende{0%{filter:brightness(.16) saturate(.3)}55%{filter:brightness(1.6) drop-shadow(0 0 6px #9cc8ff)}100%{filter:brightness(1) drop-shadow(0 0 2px #4a90ff)}}
+@keyframes runas-respira{50%{opacity:.88}}
+.mesa .recursos .gems.runas.azul .gn{color:#cfe0ff}.mesa .recursos .gems.runas.roxa .gn{color:#e3d0ff}
+/* reserva: faixa própria, entalhada, com o sigilo e runas lilás maiores em linha */
+.mesa .rec-linha.reserva{display:flex;align-items:center;gap:4px;padding:2px 6px 2px 4px;border-radius:99px;background:linear-gradient(180deg,#0e0612,#1c0e22);box-shadow:inset 0 2px 5px #000,0 1px 0 #e9c98a33;border:1px solid #6a4a8a66}
+.mesa .rec-linha.reserva .sigilo{flex:none;width:calc(var(--rs) * .8);height:calc(var(--rs) * .8);rotate:45deg;border:1.5px solid #b48cff;box-shadow:0 0 4px #8a52e0;background:radial-gradient(circle,#e3d0ff 0 18%,transparent 22%)}
+.mesa .rec-linha.reserva .gems.runas{grid-template-columns:auto repeat(3,calc(var(--rs) * 1.1));grid-auto-rows:calc(var(--rs) * 1.1)}
+.mesa .rec-linha.reserva .gems.runas i{width:calc(var(--rs) * 1.1);height:calc(var(--rs) * 1.1)}
+.mesa .rec-linha.reserva .gems.runas .gn{grid-row:auto}
+.mesa .rec-linha.reserva.queimada{border-color:#6a2a1a;background:linear-gradient(180deg,#120604,#200a06)}
+.mesa .rec-linha.reserva.queimada .sigilo{border-color:#6a3a2a;box-shadow:none;background:none}
+.mesa .rec-linha.reserva.queimada .gems.runas i{filter:brightness(.12) sepia(1) saturate(3) hue-rotate(-30deg) drop-shadow(0 1px 0 #ff6a3a33)}
+body.leve .mesa .recursos .gems.runas{animation:none}
+@media (prefers-reduced-motion:reduce){.mesa .recursos .gems.runas,.mesa .recursos .gems.runas i.on{animation:none}.mesa .recursos .gems.runas i{transition:none}}
+.mesa .recursos.placa .tokenslot{grid-area:auto;grid-row:1;grid-column:1}.mesa .recursos.placa .placa-runas{grid-row:1;grid-column:2}
+/* medidas que cabem na coluna da direita (largura fixa da mesa) */
+.mesa .recursos.placa{gap:calc(var(--uh,64px) * .05);padding:calc(var(--uh,64px) * .06) calc(var(--uh,64px) * .08)}
+.mesa .recursos .tokenslot{width:calc(var(--uh,64px) * .5);height:calc(var(--uh,64px) * .5)}
+.mesa .recursos .tokenslot .token svg{width:calc(var(--uh,64px) * .47);height:calc(var(--uh,64px) * .47)}
+.mesa .recursos .gems.runas{--rs:max(10px,calc(var(--uh,64px) * .145));gap:1px}
+.mesa .recursos .gems.runas .gn{margin-right:3px;min-width:1em}
+.mesa .rec-linha.reserva{gap:3px;padding:1px 5px 1px 3px}
+/* as placas encostam no aro sem que ele cubra as runas */
+.mesa .actions.orbecol::before{width:calc(var(--o) * 1.38);height:calc(var(--o) * 1.38)}
+.mesa .lado-acao{gap:calc(var(--o) * .22)}
+.mesa .recursos.placa::after{height:calc(var(--o) * .22)}
+
+/* central de novidades: os cantos de filigrana com o tamanho certo (sem tamanho, apareciam enormes quando o conteúdo esmaecia) */
+.overlay .box.central-box{background-repeat:no-repeat;background-size:34px 34px,34px 34px,34px 34px,34px 34px,auto;
+  background-position:left 4px top 4px,right 4px top 4px,left 4px bottom 4px,right 4px bottom 4px,0 0}
+
+/* ===== ALMAS (0.2.1) =====
+   uma cor só por lado (ouro para quem vê, violeta para o oponente), com luz no alto à esquerda, sombra embaixo
+   e um núcleo do mesmo tom que respira; as rachaduras brilham. Só transform/opacity animam. */
+.alma .orb{isolation:isolate}
+.alma.luz .orb{background:radial-gradient(circle at 36% 30%,#fbe7a6 0,#eec45e 26%,#d29a32 56%,#8e5c16 86%,#5e3a0c 100%);box-shadow:0 0 10px 3px #ffd36a66,0 0 22px 6px #ffcf5a26,inset 0 -4px 7px #4a2a0699,inset 0 2px 4px #fff2c066}
+.alma.trevas .orb{background:radial-gradient(circle at 36% 30%,#c7a2f4 0,#9562d8 26%,#6a34b0 56%,#3c1474 86%,#240a4a 100%);box-shadow:0 0 0 1px #7a4fb066,0 0 12px 4px #5a24a099,inset 0 -4px 7px #12042899,inset 0 2px 4px #e4d0ff55}
+.orb .cristal,.orb .essencia{position:absolute;inset:0;border-radius:50%;pointer-events:none}
+/* brilho especular (reflexo no alto) e um reflexo menor embaixo: dá a curvatura do vidro */
+.orb .cristal{z-index:2;background:radial-gradient(ellipse 32% 20% at 36% 22%,#fffc 0,#fff5 50%,#fff0 100%),radial-gradient(ellipse 30% 12% at 60% 84%,#fff3 0,#fff0 100%)}
+.alma.trevas .orb .cristal{background:radial-gradient(ellipse 32% 20% at 36% 22%,#f3e9ffbb 0,#e4d0ff44 50%,#0000 100%),radial-gradient(ellipse 30% 12% at 60% 84%,#e4d0ff2a 0,#0000 100%)}
+/* núcleo do mesmo tom, mais claro, que pulsa devagar */
+.orb .essencia{z-index:1;background:radial-gradient(circle at 48% 52%,#ffe7a0cc 0,#f2c55e66 28%,#0000 56%);animation:alma-essencia 2.9s ease-in-out infinite}
+.alma.trevas .orb .essencia{background:radial-gradient(circle at 48% 52%,#c9a6ffaa 0,#9562d855 28%,#0000 56%)}
+@keyframes alma-essencia{0%,100%{transform:scale(.82);opacity:.7}50%{transform:scale(1.05);opacity:1}}
+/* rachaduras luminosas por cima das facetas */
+.orb .rachas{z-index:3}
+.alma.luz .rachas{stroke:#fff8dc;filter:drop-shadow(0 0 1px #a8640c) drop-shadow(0 0 2.5px #ffcf5a)}
+.alma.trevas .rachas{stroke:#f6ecff;filter:drop-shadow(0 0 1px #a060ff) drop-shadow(0 0 2.5px #c49aff)}
+.rachas path{transition:opacity .25s}
+.orb.ferida .rachas path{animation:racha-acende .75s ease-out}
+@keyframes racha-acende{0%{stroke-width:7}100%{stroke-width:3.2}}
+@media (prefers-reduced-motion:reduce){.orb .essencia{animation:none}}
+body.leve .orb .essencia{animation:none}
+
+/* dano na Alma: onda, lascas e fios de espírito (fx.js almaFere) */
+.fx-alma-onda{position:fixed;border-radius:50%;pointer-events:none;transform:translate(-50%,-50%);border:2px solid #fff2c4;box-shadow:0 0 10px #ffcf5a,inset 0 0 8px #ffcf5a88}
+.fx-alma-onda.trevas{border-color:#e6d0ff;box-shadow:0 0 10px #8a4cff,inset 0 0 8px #8a4cff88}
+.fx-alma-lasca{position:fixed;pointer-events:none;background:linear-gradient(135deg,#fbe7a6,#d29a32 50%,#8e5c16);clip-path:polygon(50% 0,100% 38%,72% 100%,12% 82%,0 30%)}
+.fx-alma-lasca.trevas{background:linear-gradient(135deg,#c7a2f4,#6a34b0 50%,#3c1474)}
+.fx-alma-fio{position:fixed;pointer-events:none;width:6px;height:16px;border-radius:50%;background:radial-gradient(ellipse at 50% 40%,#fffbe8,#ffd76acc 40%,#ffd76a00 72%);filter:blur(.6px)}
+.fx-alma-fio.trevas{background:radial-gradient(ellipse at 50% 40%,#f6ecff,#a77ae6cc 40%,#a77ae600 72%)}
+/* quebra final: brilho colorido (sem clarão branco), fratura, pedaços, espírito e poeira */
+.fx-alma-bloom{position:fixed;border-radius:50%;pointer-events:none;transform:translate(-50%,-50%);background:radial-gradient(circle,#fff4c8cc 0,#ffcf5a66 30%,#ffb03022 55%,#0000 72%)}
+.fx-alma-bloom.trevas{background:radial-gradient(circle,#ecdcffcc 0,#8a4cff66 30%,#5a24a022 55%,#0000 72%)}
+.fx-alma-fratura{position:fixed;pointer-events:none;transform:translate(-50%,-50%);overflow:visible}
+.fx-alma-fratura path{fill:none;stroke:#fffdf0;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 2px #ff9a20) drop-shadow(0 0 5px #ffc24a)}
+.fx-alma-fratura.trevas path{stroke:#f6ecff;filter:drop-shadow(0 0 2px #a060ff) drop-shadow(0 0 5px #c49aff)}
+.fx-alma-pedaco{position:fixed;pointer-events:none;filter:drop-shadow(0 0 3px #ffcf5a)}
+.fx-alma-pedaco.trevas{filter:drop-shadow(0 0 3px #a060ff)}
+.fx-alma-pedaco>i{position:absolute;inset:0;border-radius:50%}
+.fx-alma-espirito{position:fixed;pointer-events:none;width:14px;height:34px;border-radius:50%;background:radial-gradient(ellipse at 50% 35%,#fffdf0 0,#ffe39acc 30%,#ffcf5a44 55%,#0000 72%);filter:blur(1.5px)}
+.fx-alma-espirito.trevas{background:radial-gradient(ellipse at 50% 35%,#faf4ff 0,#c49affcc 30%,#8a4cff44 55%,#0000 72%)}
+.fx-alma-poeira{position:fixed;pointer-events:none;width:12px;height:2px;border-radius:2px;background:linear-gradient(90deg,#ffcf5a00,#ffe39a 70%,#fffdf0)}
+.fx-alma-poeira.trevas{background:linear-gradient(90deg,#8a4cff00,#c49aff 70%,#faf4ff)}
+
+/* Maya: carta que voa presa ao fio */
+.fx-my-voo{position:fixed;border-radius:5px;background:center/cover no-repeat;box-shadow:0 0 0 1px #f0c766,0 0 10px #f0c76688,0 4px 10px #000a;pointer-events:none}
+.my-rajada{position:absolute;inset:-10% -60%;pointer-events:none;z-index:3;overflow:visible}
+.my-folha-voa{position:absolute;left:-40px;opacity:0}
+.my-folha-voa svg{width:100%;height:100%;fill:#8fae4a;stroke:#3a4a1a;stroke-width:.8;filter:drop-shadow(0 2px 3px #0008)}
+.my-folha-voa.verm svg{fill:#c03a2a;stroke:#5a140c}.my-folha-voa.ouro svg{fill:#d8742a;stroke:#6a2a10}

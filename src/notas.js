@@ -32,6 +32,68 @@ window.CENTRAL = {
  ],
  "notas": [
   {
+  "versao": "Alpha 0.2.1",
+  "numero": "0.2.1",
+  "titulo": "Cristal e Metal",
+  "data": "2026-12-12",
+  "arte": "maya_up",
+  "intro": "O botão de ação virou um artefato de metal trabalhado, com runas de mana gravadas que se apagam e reacendem, a reserva em um espaço próprio e a ficha de ataque num encaixe fixo. As Almas ganharam um visual novo e uma quebra em etapas, e a Maya ganhou fios que acompanham as cartas e uma evolução nova.",
+  "cartas": [],
+  "balanceamento": [
+   {
+    "id": "maya",
+    "antes": "Maya Lazaya (nível 1) com 3 de poder e 3 de vida, iguais aos da forma evoluída",
+    "depois": "Maya Lazaya (nível 1) com 2 de poder e 2 de vida; a Imperatriz de Kurogane continua 3/3",
+    "porque": "Correção da carta: no nível 1 ela é 2/2, e a imagem da carta também foi corrigida."
+   }
+  ],
+  "melhorias": [
+   [
+    "Artefato do botão de ação",
+    [
+     "O botão de ação agora fica num anel de metal ornamentado, preso a uma coluna de bronze.",
+     "As runas de mana parecem gravadas no metal: brilham quando estão disponíveis, se esvaziam quando são gastas, ficam apagadas quando vazias e reacendem devagar quando voltam.",
+     "A reserva de mana tem um espaço próprio, com runas diferentes e um selo violeta.",
+     "A ficha de ataque tem um encaixe fixo: quando passa de um lado para o outro, nada na tela se mexe.",
+     "Ajustado para PC e celular. As regras de mana não mudaram."
+    ]
+   ],
+   [
+    "Almas",
+    [
+     "As Almas viraram esferas de uma cor só (ouro para você, violeta para o oponente), com brilho e sombra que dão profundidade e um núcleo que pulsa devagar.",
+     "As rachaduras agora brilham."
+    ]
+   ]
+  ],
+  "animacoes": [
+   [
+    "Quebra das Almas",
+    [
+     "Dano na Alma: o cristal encolhe com o impacto, a rachadura nova acende, lascas saltam e fios de energia sobem, com um som de cristal trincando e de espírito escapando.",
+     "A última Alma se quebra em quatro tempos: impacto, fratura luminosa, ruptura em pedaços irregulares que liberam energia e dissipação em partículas e rastros. Sem clarões nem tremor exagerado."
+    ]
+   ],
+   [
+    "Maya Lazaya",
+    [
+     "O fio dourado acompanha a carta: preso nela durante a compra, preso nela na volta para o baralho, enquanto o baralho embaralha no canto da mesa e quando se rompe (as pontas soltas caem e balançam).",
+     "Percepção Divina: a carta escolhida sobe da mão do oponente presa ao fio, volta ao baralho dele, que embaralha no canto, e o fio puxa a sua carta nova.",
+     "Evolução nova: sons japoneses da corte (koto, shakuhachi, shō e a tigela de templo), uma rajada de folhas de outono atravessa a carta e, quando as folhas passam, ela já é a Imperatriz."
+    ]
+   ]
+  ],
+  "correcoes": [
+   [
+    "Correções",
+    [
+     "Ao tocar nos botões das notas de atualização, um ornamento piscava no meio da tela: corrigido.",
+     "Ao trocar de aba na tela inicial, o fundo sumia e reaparecia: agora só o conteúdo da aba faz a transição."
+    ]
+   ]
+  ]
+ },
+  {
    "versao": "Alpha 0.2.0",
    "numero": "0.2.0",
    "titulo": "Imperatriz de Kurogane",

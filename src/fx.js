@@ -101,6 +101,47 @@
     g.connect(master());
     return g;
   }
+  /* instrumentos japoneses sintetizados (evolução da Maya) */
+  /* koto: corda beliscada — harmônicos que somem depressa, leve "puxada" de afinação no ataque e o estalo da unha */
+  function koto(t, f, vol) {
+    const at = ctx.currentTime + t;
+    [[1, 1], [2, 0.5], [3, 0.28], [4, 0.12]].forEach(([h, g], i) => {
+      const o = ctx.createOscillator(), e = ctx.createGain();
+      o.type = i ? 'sine' : 'triangle';
+      o.frequency.setValueAtTime(f * h * 1.012, at); o.frequency.exponentialRampToValueAtTime(f * h, at + 0.06);
+      const dur = 1.6 / (1 + i * 0.8);
+      e.gain.setValueAtTime(0.0001, at); e.gain.exponentialRampToValueAtTime(vol * g, at + 0.004); e.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+      o.connect(e); e.connect(master()); o.start(at); o.stop(at + dur + 0.02);
+    });
+    hiss(t, 0.03, 4000, { type: 'highpass', vol: vol * 0.8 });
+  }
+  /* shō: o acorde suspenso da corte (gagaku), que cresce devagar e respira */
+  function sho(t, notas, dur, vol) {
+    const at = ctx.currentTime + t;
+    notas.forEach((f, i) => [0, 3].forEach(cents => {
+      const o = ctx.createOscillator(), e = ctx.createGain();
+      o.type = 'sine'; o.frequency.value = f * Math.pow(2, cents / 1200);
+      e.gain.setValueAtTime(0.0001, at); e.gain.exponentialRampToValueAtTime(vol, at + dur * 0.4); e.gain.setValueAtTime(vol, at + dur * 0.7); e.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+      o.connect(e); e.connect(master()); o.start(at + i * 0.04); o.stop(at + dur + 0.05);
+    }));
+  }
+  /* shakuhachi: flauta de bambu — sopro com vibrato que entra devagar e o ar soprado por baixo */
+  function shaku(t, frases, vol) {
+    const at = ctx.currentTime + t, o = ctx.createOscillator(), e = ctx.createGain(), lfo = ctx.createOscillator(), lg = ctx.createGain();
+    o.type = 'sine'; lfo.frequency.value = 5.2; lg.gain.setValueAtTime(0, at); lfo.connect(lg); lg.connect(o.frequency);
+    let tt = at;
+    e.gain.setValueAtTime(0.0001, at);
+    frases.forEach(([f, d, deslize], i) => {
+      if (i === 0) o.frequency.setValueAtTime(f, tt); else o.frequency.setTargetAtTime(f, tt, deslize || 0.04);
+      e.gain.exponentialRampToValueAtTime(vol, tt + 0.12); lg.gain.setValueAtTime(0, tt); lg.gain.linearRampToValueAtTime(f * 0.012, tt + d * 0.8);
+      tt += d;
+    });
+    e.gain.exponentialRampToValueAtTime(0.0001, tt + 0.3);
+    o.connect(e); e.connect(master()); o.start(at); lfo.start(at); o.stop(tt + 0.35); lfo.stop(tt + 0.35);
+    hiss(t, tt - at + 0.2, 1800, { to: 1400, vol: vol * 0.5 });
+  }
+  /* rin: tigela de templo — parciais inarmônicas que soam longe */
+  function rin(t, f, vol) { [[1, 1, 3.2], [2.76, 0.45, 2.2], [5.4, 0.2, 1.2], [8.9, 0.08, 0.7]].forEach(([h, g, d]) => tone(t, f * h, d, { vol: vol * g })); }
   /* nota que vai de f até to */
   function tone(t, f, dur, opt) {
     const { to = f, type = 'sine', vol = 0.14 } = opt || {};
@@ -141,7 +182,26 @@
     hit: t => vary(t, ['n_hit1', 'n_hit2', 'n_hit3']),
     barrier: t => chord(t, [1900, 2550], 0.02, 0.2, { type: 'triangle', vol: 0.09 }),
     death: t => { tone(t, 300, 0.55, { to: 55, type: 'sawtooth', vol: 0.09 }); hiss(t, 0.4, 700, { to: 120, type: 'lowpass', vol: 0.2 }); },
-    soul: t => { if (files.n_alma) { file(t, 'n_alma', 0.75); return; } tone(t, 90, 0.45, { to: 40, vol: 0.4 }); tone(t, 620, 0.25, { to: 310, type: 'triangle', vol: 0.08 }); },
+    /* Alma ferida: o baque de sempre + cristal que trinca (tinidos desafinados e estalo agudo) + o espírito que escapa (sopro que desce) */
+    soul: t => {
+      if (files.n_alma) file(t, 'n_alma', 0.6); else tone(t, 90, 0.45, { to: 40, vol: 0.35 });
+      hiss(t + 0.02, 0.09, 5200, { to: 2600, type: 'highpass', vol: 0.16 });
+      [2637, 3951, 3322].forEach((f, i) => tone(t + 0.03 + i * 0.035, f, 0.5 - i * 0.1, { to: f * 0.985, vol: 0.035 }));
+      hiss(t + 0.12, 0.6, 1800, { to: 380, vol: 0.07 });
+      tone(t + 0.12, 880, 0.6, { to: 330, vol: 0.03 });
+    },
+    /* a última Alma: trincas crescendo, o estilhaço e o espírito que se desfaz em sopro longo e brilho agudo */
+    almaFinal: t => {
+      for (let i = 0; i < 6; i++) hiss(t + i * 0.09, 0.05, 4200 + i * 500, { to: 2400, type: 'highpass', vol: 0.05 + i * 0.02 });
+      tone(t, 70, 0.7, { to: 45, vol: 0.25 });
+      const q = t + 0.62;
+      if (files.n_quebra) file(q, 'n_quebra', 0.55); else hiss(q, 0.25, 6000, { to: 1500, type: 'highpass', vol: 0.3 });
+      if (files.n_alma) file(q, 'n_alma', 0.55);
+      [2093, 3136, 2637, 4186, 3520, 2794].forEach((f, i) => tone(q + 0.02 + i * 0.05, f, 0.9 - i * 0.09, { to: f * 0.98, vol: 0.04 }));
+      hiss(q + 0.1, 1.5, 2400, { to: 300, vol: 0.09 });
+      tone(q + 0.1, 1320, 1.4, { to: 440, vol: 0.035 });
+      tone(q + 0.25, 660, 1.3, { to: 220, type: 'triangle', vol: 0.03 });
+    },
     heal: t => files.n_cura ? file(t, 'n_cura', 0.75) : chord(t, [660, 880], 0.09, 0.25, { vol: 0.08 }),
     slash: t => vary(t, ['n_slash1', 'n_slash2']),
     thunder: t => { if (files.n_trovao) { file(t, 'n_trovao', 0.8); return; } hiss(t, 1, 700, { to: 70, type: 'lowpass', vol: 0.32 }); tone(t, 80, 0.9, { to: 32, vol: 0.32 }); },
@@ -171,6 +231,13 @@
     vanish: t => { tone(t, 700, 0.9, { to: 1900, type: 'sine', vol: 0.035 }); tone(t + 0.12, 1050, 0.8, { to: 2600, type: 'triangle', vol: 0.02 }); if (files.n_vento) file(t, 'n_vento', 0.22, 1.6); },
     wind: t => { if (files.n_vento) { file(t, 'n_vento', 0.85); return; } hiss(t, 0.5, 800, { to: 4000, vol: 0.12 }); },
     /* Maya: sino suave, cordas orientais (escala pentatônica, como um koto) e o fio dourado */
+    /* evolução da Maya: escala miyako-bushi (Ré, Mi♭, Sol, Lá, Si♭) — elegância de corte, um pouco melancólica */
+    imperatriz: t => { rin(t, 523, 0.05); sho(t + 0.1, [587, 659, 880, 988, 1319], 3.4, 0.012); },
+    kotoArpejo: t => { [294, 311, 392, 440, 466, 587, 622, 784].forEach((f, i) => koto(t + i * 0.16 + (i > 4 ? 0.12 : 0), f, 0.07)); },
+    kotoQueda: t => { [932, 784, 622, 587, 466, 392].forEach((f, i) => koto(t + i * 0.11, f, 0.06)); },
+    shakuhachi: t => shaku(t, [[880, 0.7], [784, 0.5, 0.08], [932, 0.35, 0.05], [880, 0.4, 0.06], [587, 1.3, 0.12]], 0.05),
+    folhas: t => { hiss(t, 1.1, 900, { to: 3800, vol: 0.13 }); hiss(t + 0.2, 0.9, 5000, { to: 2500, type: 'highpass', vol: 0.05 }); },
+    revela: t => { rin(t, 784, 0.06); [587, 784, 880, 1175].forEach((f, i) => koto(t + 0.05 + i * 0.06, f, 0.06)); sho(t + 0.2, [440, 587, 659, 880, 1175], 2.6, 0.012); },
     sino: t => { tone(t, 1568, 1.8, { vol: 0.05 }); tone(t, 2352, 1.3, { vol: 0.022 }); tone(t + 0.01, 3920, 0.7, { vol: 0.012 }); },
     cordas: t => { [587, 659, 784, 880, 1175].forEach((f, i) => { tone(t + i * 0.13, f, 0.55, { type: 'triangle', vol: 0.05 }); tone(t + i * 0.13, f * 2, 0.25, { vol: 0.012 }); }); },
     fio: t => { tone(t, 1400, 0.45, { to: 2600, vol: 0.025 }); hiss(t, 0.35, 3200, { to: 7000, vol: 0.03 }); },
@@ -345,7 +412,7 @@
     marko: { time: 7200, sounds: [['chain', 0.25], ['chain', 1.15], ['quake', 2.1], ['snap', 2.75], ['quake', 3.5], ['snap', 4.05], ['burnbig', 4.1], ['level', 4.5]], start: heroMarko },
     rudiguer: { time: 6600, sounds: [['tick', 0.1], ['rewind', 0.9], ['tick', 2.2], ['rewind', 2.6], ['level', 3.75]], start: heroRudiguer },
     cleiton: { time: 6400, sounds: [['burn', 0.2], ['fireball', 1.1], ['burn', 1.5], ['boom', 2.15], ['level', 3.1]], start: heroCleiton },
-    maya: { time: 7200, sounds: [['wind', 0.2], ['sino', 0.7], ['cordas', 1.5], ['fio', 2.2], ['sino', 2.9], ['cordas', 3.7], ['level', 4.6], ['sino', 5.1]], start: heroMaya },
+    maya: { time: 7400, sounds: [['imperatriz', 0.2], ['kotoArpejo', 0.8], ['shakuhachi', 2.0], ['fio', 2.3], ['kotoQueda', 3.4], ['folhas', 3.7], ['revela', 4.55]], start: heroMaya },
     timur: { time: 6400, sounds: [['thunder', 0.2], ['zap', 0.5], ['zap', 0.9], ['thunder', 1.5], ['level', 2.5], ['zap', 3.2], ['zap', 4], ['crackle', 3.5], ['crackle', 4.6]], start: heroTimur }
   };
 
@@ -477,6 +544,86 @@
     };
   }
   const OURO_MAYA = ['#fff6d8', '#f0c766', '#c8902a'];
+  /* fio vivo: redesenhado a cada quadro entre dois pontos que se movem (de()/ate() devolvem {x,y}).
+     Ele se estende da origem até o alvo e acompanha o alvo enquanto voa; .alvo(fn) troca o ponto de chegada;
+     .rompe() parte o fio onde ele está: as duas metades continuam presas às pontas e as pontas soltas caem e balançam. */
+  function fioVivo(de, ate, opt) {
+    opt = opt || {};
+    const svg = document.createElementNS(NS, 'svg'), path = document.createElementNS(NS, 'path');
+    svg.setAttribute('class', 'fx-fio'); svg.setAttribute('width', root.innerWidth); svg.setAttribute('height', root.innerHeight);
+    svg.appendChild(path);
+    put(svg, null, opt.life || 9000);
+    const arc = opt.arc == null ? -50 : opt.arc, t0 = performance.now(), cresce = opt.ms || 300;
+    let on = true, quebra = null, ultimo = null;
+    const ctrl = (a, b, k) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 + arc * k });
+    const f = n => n.toFixed(1);
+    function quadro(now) {
+      if (!on || !svg.isConnected) return;
+      const a = de(), b = ate();
+      if (a && b) {
+        if (!quebra) {
+          const k = Math.min(1, (now - t0) / cresce), e = k < 1 ? 1 - Math.pow(1 - k, 3) : 1;
+          const p = { x: a.x + (b.x - a.x) * e, y: a.y + (b.y - a.y) * e }, c = ctrl(a, p, 1);
+          path.setAttribute('d', 'M' + f(a.x) + ' ' + f(a.y) + ' Q' + f(c.x) + ' ' + f(c.y) + ' ' + f(p.x) + ' ' + f(p.y));
+          ultimo = { a, b, c: ctrl(a, b, 1) };
+        } else {
+          const dt = Math.min(0.05, (now - quebra.t) / 1000); quebra.t = now;
+          for (const q of quebra.pontas) { q.vy += 900 * dt; q.vx *= 0.97; q.x += q.vx * dt; q.y += q.vy * dt; }
+          const [p1, p2] = quebra.pontas, c1 = { x: (a.x + p1.x) / 2, y: Math.max(a.y, p1.y) + 18 }, c2 = { x: (b.x + p2.x) / 2, y: Math.max(b.y, p2.y) + 18 };
+          path.setAttribute('d', 'M' + f(a.x) + ' ' + f(a.y) + ' Q' + f(c1.x) + ' ' + f(c1.y) + ' ' + f(p1.x) + ' ' + f(p1.y) + ' M' + f(b.x) + ' ' + f(b.y) + ' Q' + f(c2.x) + ' ' + f(c2.y) + ' ' + f(p2.x) + ' ' + f(p2.y));
+        }
+      }
+      root.requestAnimationFrame(quadro);
+    }
+    root.requestAnimationFrame(quadro);
+    const para = ms => setTimeout(() => { on = false; svg.remove(); }, ms);
+    return {
+      alvo: fn => { ate = fn; },
+      some: ms => { svg.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms || 400, fill: 'forwards' }); para(ms || 400); },
+      rompe: () => {
+        if (!ultimo || quebra) return;
+        play('fiorompe');
+        const { a, b, c } = ultimo, meio = { x: (a.x + 2 * c.x + b.x) / 4, y: (a.y + 2 * c.y + b.y) / 4 };
+        puff(meio, SPARK.luz, 10, 34, 'down', 4);
+        quebra = { t: performance.now(), pontas: [{ x: meio.x - 4, y: meio.y, vx: -120, vy: -140 }, { x: meio.x + 4, y: meio.y, vx: 120, vy: -140 }] };
+        svg.animate([{ opacity: 1 }, { opacity: 1, offset: 0.5 }, { opacity: 0 }], { duration: 900, fill: 'forwards' });
+        para(900);
+      }
+    };
+  }
+  /* carta (verso ou face) que voa de um ponto a outro; pos() dá o centro dela a cada momento, para o fio seguir */
+  function cartaVoa(a, b, w, opt) {
+    opt = opt || {};
+    const h = w * 1.4, c = make('fx-my-voo');
+    c.style.backgroundImage = 'url(' + (opt.img || IMG_BACK) + ')';
+    put(c, { left: a.x - w / 2, top: a.y - h / 2, width: w, height: h }, (opt.ms || 560) + 1500);
+    const dx = b.x - a.x, dy = b.y - a.y, rot = opt.rot || 0;
+    const fr = [{ transform: 'translate(0,0) rotate(0) scale(' + (opt.s0 || 1) + ')', opacity: opt.o0 == null ? 1 : opt.o0 },
+      { transform: 'translate(' + dx * 0.5 + 'px,' + (dy * 0.5 + (opt.salto || -30)) + 'px) rotate(' + rot * 0.6 + 'deg) scale(' + ((opt.s0 || 1) + (opt.s1 || 1)) / 2 * 1.08 + ')', opacity: 1, offset: 0.5 },
+      { transform: 'translate(' + dx + 'px,' + dy + 'px) rotate(' + rot + 'deg) scale(' + (opt.s1 || 1) + ')', opacity: opt.o1 == null ? 1 : opt.o1 }];
+    const anim = c.animate(fr, { duration: opt.ms || 560, easing: opt.ease || 'cubic-bezier(.45,.05,.35,1)', fill: 'forwards' });
+    const pos = () => { const r = c.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
+    return { el: c, pos, done: anim.finished.catch(() => {}), some: ms => c.animate([{ opacity: 1 }, { opacity: 0, transform: getComputedStyle(c).transform + ' scale(.8)' }], { duration: ms || 200, fill: 'forwards' }) };
+  }
+  /* o baralho embaralha no canto: as cartas se dividem em dois montes, trocam de lado e se juntam (duas vezes) */
+  async function embaralhaCanto(pile) {
+    if (!pile) return;
+    const r = pile.getBoundingClientRect(), w = r.width;
+    play('shuffle');
+    pile.animate([{ opacity: 1 }, { opacity: 0.35, offset: 0.1 }, { opacity: 0.35, offset: 0.9 }, { opacity: 1 }], { duration: 1150 });
+    for (let i = 0; i < 8; i++) {
+      const c = make('fx-my-voo'), lado = i % 2 ? 1 : -1, y = -i * 1.3;
+      c.style.backgroundImage = 'url(' + IMG_BACK + ')';
+      put(c, { left: r.left, top: r.top, width: r.width, height: r.height }, 1300);
+      c.animate([
+        { transform: 'translate(0,' + y + 'px)' },
+        { transform: 'translate(' + lado * w * 0.55 + 'px,' + y + 'px) rotate(' + lado * 9 + 'deg)', offset: 0.22 },
+        { transform: 'translate(' + -lado * w * 0.1 + 'px,' + (y - 3) + 'px) rotate(0)', offset: 0.45 },
+        { transform: 'translate(' + -lado * w * 0.5 + 'px,' + y + 'px) rotate(' + -lado * 8 + 'deg)', offset: 0.68 },
+        { transform: 'translate(0,' + y + 'px) rotate(0)' }], { duration: 1100, delay: i * 18, easing: 'ease-in-out', fill: 'both' });
+    }
+    await pause(1150);
+  }
   const FOLHA = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1C15 5 17 11 10 19 3 11 5 5 10 1zM10 3v15"/></svg>';
   /* evolução: o tabuleiro escurece, folhas e partículas douradas giram em volta dela, 10 cartas (as 10 compras) orbitam
      ligadas por fios; os fios se fecham na carta, as folhas viram de outono e a Imperatriz se revela. Melancolia, não força. */
@@ -515,11 +662,30 @@
       cartas.forEach((c, i) => k.go(c, [{ opacity: 1 }, { left: '50%', top: '50%', opacity: 0, transform: 'translate(-50%,-50%) scale(.2)' }], { duration: 700, delay: i * 30, easing: 'ease-in', fill: 'forwards' }));
       k.go(svg, [{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(.15)' }], { duration: 800, easing: 'ease-in', fill: 'forwards' });
     });
-    /* outono: as folhas mudam de cor; a carta vira para a Imperatriz */
-    k.at(4100, () => { giro.classList.add('outono'); k.flash('radial-gradient(circle,#fff6d8,#f0c76699 40%,transparent 72%)', .85, 900); });
-    k.flip(4200, 1100);
-    k.at(4300, () => k.tint([{ filter: 'brightness(1.25) sepia(.25)' }, { filter: 'none' }], { duration: 1400 }));
-    k.pop(4700);
+    /* outono: as folhas mudam de cor e uma rajada de folhas atravessa a carta; quando ela passa, a carta já é a Imperatriz */
+    k.at(3700, () => {
+      giro.classList.add('outono');
+      const rajada = k.piece('my-rajada', {}, k.stage), W = rajada.getBoundingClientRect().width;
+      for (let i = 0; i < 110; i++) {
+        const f = make('my-folha-voa', FOLHA), y = rnd(-12, 112), sz = rnd(18, 40);
+        f.style.cssText = 'top:' + y + '%;width:' + sz + 'px;height:' + sz + 'px';
+        if (i % 3 === 0) f.classList.add('verm'); else if (i % 3 === 1) f.classList.add('ouro');
+        rajada.appendChild(f);
+        const dy = rnd(-70, 70), d = rnd(1000, 1300), del = rnd(0, 480);
+        k.go(f, [{ transform: 'translate(0,0) rotate(0)', opacity: 0 }, { opacity: 1, offset: .1 },
+          { transform: 'translate(' + W * 0.5 + 'px,' + dy * 0.5 + 'px) rotate(' + rnd(200, 420) + 'deg)', opacity: 1, offset: .5 },
+          { transform: 'translate(' + W + 'px,' + dy + 'px) rotate(' + rnd(500, 900) + 'deg)', opacity: 0 }], { duration: d, delay: del, easing: 'linear' });
+      }
+    });
+    k.at(4100, () => k.tint([{ filter: 'none' }, { filter: 'brightness(.45) blur(2px)', offset: .5 }, { filter: 'brightness(.45) blur(2px)', offset: .75 }, { filter: 'none' }], { duration: 650 }));
+    /* no auge da rajada a carta já mostra a Imperatriz (sem girar): as folhas a escondem e, ao passarem, ela está lá */
+    k.at(4400, () => { k.card.style.transition = 'none'; k.card.style.transform = 'rotateY(180deg)'; k.card.getAnimations().forEach(a => a.cancel()); });
+    k.at(4550, () => {
+      k.flash('radial-gradient(circle,#fff6d8cc,#f0c76655 40%,transparent 72%)', .6, 900);
+      k.go(k.card, [{ transform: 'rotateY(180deg) scale(.94)' }, { transform: 'rotateY(180deg) scale(1.06)', offset: .45 }, { transform: 'rotateY(180deg) scale(1)' }], { duration: 900, easing: 'cubic-bezier(.2,.9,.3,1)', fill: 'forwards' });
+      k.tint([{ filter: 'brightness(1.3) sepia(.2)' }, { filter: 'none' }], { duration: 1400 });
+    });
+    k.pop(4900);
   }
 
   function heroRudiguer(el) {
@@ -1915,25 +2081,137 @@
     await pause(900);
   }
 
-  /* fim da partida: a Alma de quem perdeu se parte (sem som) e o estandarte desce sobre a mesa */
+  /* dano na Alma: impacto (o cristal encolhe e brilha), a racha nova acende, lascas saltam e fios de espírito sobem.
+     Sem tremer a tela: o golpe fica no cristal. */
+  function almaFere(alma, perda) {
+    const orb = alma.querySelector('.orb');
+    if (!orb) return;
+    const r = orb.getBoundingClientRect(), c = center(r), w = r.width, tom = alma.classList.contains('trevas') ? ' trevas' : '';
+    orb.animate([{ transform: 'scale(1)', filter: 'brightness(1)' }, { transform: 'scale(.86)', filter: 'brightness(1.8)', offset: 0.16 }, { transform: 'scale(1.08)', filter: 'brightness(1.25)', offset: 0.42 }, { transform: 'scale(1)', filter: 'brightness(1)' }], { duration: 560, easing: 'ease-out' });
+    orb.classList.remove('ferida'); void orb.offsetWidth; orb.classList.add('ferida');
+    setTimeout(() => orb.classList.remove('ferida'), 800);
+    if (calm()) return;
+    const onda = make('fx-alma-onda' + tom);
+    onda.style.cssText = 'left:' + c.x + 'px;top:' + c.y + 'px;width:' + w + 'px;height:' + w + 'px';
+    put(onda, null, 600);
+    onda.animate([{ transform: 'translate(-50%,-50%) scale(.9)', opacity: 0.9 }, { transform: 'translate(-50%,-50%) scale(2.3)', opacity: 0 }], { duration: 520, easing: 'ease-out', fill: 'forwards' });
+    const n = Math.min(10, 4 + perda * 2);
+    for (let i = 0; i < n; i++) {
+      const bit = make('fx-alma-lasca' + tom), sz = rnd(3, 7) * Math.max(0.8, w / 34), a = rnd(0, Math.PI * 2), far = rnd(w * 0.7, w * 1.6);
+      bit.style.cssText = 'left:' + (c.x - sz / 2) + 'px;top:' + (c.y - sz / 2) + 'px;width:' + sz + 'px;height:' + sz + 'px';
+      put(bit, null, 800);
+      bit.animate([{ transform: 'translate(0,0) rotate(0)', opacity: 1 }, { transform: 'translate(' + Math.cos(a) * far + 'px,' + (Math.sin(a) * far + w * 0.5) + 'px) rotate(' + rnd(-260, 260) + 'deg) scale(.4)', opacity: 0 }], { duration: rnd(450, 700), easing: 'cubic-bezier(.2,.7,.4,1)', fill: 'forwards' });
+    }
+    for (let i = 0; i < 4 + perda; i++) {
+      const fio = make('fx-alma-fio' + tom), x = c.x + rnd(-w * 0.3, w * 0.3), dx = rnd(-w * 0.4, w * 0.4), up = rnd(w * 0.9, w * 1.8);
+      fio.style.cssText = 'left:' + (x - 3) + 'px;top:' + (c.y - 8) + 'px';
+      put(fio, null, 1200);
+      fio.animate([{ transform: 'translate(0,0) scale(.6)', opacity: 0 }, { transform: 'translate(' + dx * 0.4 + 'px,' + -up * 0.35 + 'px) scale(1)', opacity: 0.95, offset: 0.25 }, { transform: 'translate(' + -dx * 0.3 + 'px,' + -up * 0.7 + 'px) scale(.9)', opacity: 0.6, offset: 0.6 }, { transform: 'translate(' + dx + 'px,' + -up + 'px) scale(.4)', opacity: 0 }], { duration: rnd(800, 1100), delay: 120 + i * 40, easing: 'ease-out', fill: 'both' });
+    }
+  }
+
+  /* pedaço irregular do cristal: uma cunha do círculo com bordas quebradas */
+  function cunha(a0, a1) {
+    const pts = [[50 + rnd(-8, 8), 50 + rnd(-8, 8)]], passos = 3;
+    for (let k = 0; k <= passos; k++) {
+      const a = a0 + (a1 - a0) * k / passos, rr = k === 0 || k === passos ? 52 : rnd(46, 54);
+      pts.push([50 + Math.cos(a) * rr, 50 + Math.sin(a) * rr]);
+    }
+    pts.splice(1, 0, [50 + Math.cos(a0) * rnd(20, 32), 50 + Math.sin(a0) * rnd(20, 32)]);
+    pts.push([50 + Math.cos(a1) * rnd(20, 32), 50 + Math.sin(a1) * rnd(20, 32)]);
+    return 'polygon(' + pts.map(p => p[0].toFixed(1) + '% ' + p[1].toFixed(1) + '%').join(',') + ')';
+  }
+  /* rachaduras da fratura final: raios tortos do centro até a borda, com galhos */
+  function fraturaSVG() {
+    let d = '';
+    for (let i = 0; i < 9; i++) {
+      const a = i / 9 * Math.PI * 2 + rnd(-0.25, 0.25);
+      let x = 50 + rnd(-4, 4), y = 50 + rnd(-4, 4);
+      d += '<path pathLength="1" style="--i:' + i + '" d="M' + x.toFixed(1) + ' ' + y.toFixed(1);
+      for (let k = 1; k <= 3; k++) {
+        const rr = k * 16 + rnd(-3, 3), b = a + rnd(-0.3, 0.3);
+        x = 50 + Math.cos(b) * rr; y = 50 + Math.sin(b) * rr;
+        d += ' L' + x.toFixed(1) + ' ' + y.toFixed(1);
+      }
+      d += '"/>';
+      if (i % 2 === 0) {
+        const b = a + rnd(0.4, 0.7), x0 = 50 + Math.cos(a) * 28, y0 = 50 + Math.sin(a) * 28;
+        d += '<path pathLength="1" d="M' + x0.toFixed(1) + ' ' + y0.toFixed(1) + ' L' + (50 + Math.cos(b) * 42).toFixed(1) + ' ' + (50 + Math.sin(b) * 42).toFixed(1) + '"/>';
+      }
+    }
+    return '<svg viewBox="0 0 100 100" width="100%" height="100%">' + d + '</svg>';
+  }
+
+  /* fim da partida: a última Alma se rompe em 4 tempos — impacto (pulso), fratura luminosa (rachaduras correndo,
+     o cristal vibra de leve), ruptura (pedaços irregulares voam e o espírito escapa) e dissipação (poeira de luz
+     e rastros que sobem e somem). Brilho colorido e suave, sem clarão branco nem tremor da tela. Depois, o estandarte. */
   async function victory(app, text, loser, viewer, mood) {
     const hud = app.querySelectorAll('.hud')[loser === viewer ? 1 : 0], orb = hud && hud.querySelector('.orb');
     if (orb) {
-      const r = orb.getBoundingClientRect(), c = center(r), light = !!hud.querySelector('.alma.luz');
-      orb.style.visibility = 'hidden';
-      const ring = make('fx-ring');
-      ring.style.cssText = 'left:' + c.x + 'px;top:' + c.y + 'px';
-      put(ring, null, 900);
-      ring.animate([{ transform: 'translate(-50%,-50%) scale(.3)', opacity: .9 }, { transform: 'translate(-50%,-50%) scale(5)', opacity: 0 }], { duration: 800, easing: 'ease-out' });
-      for (let i = 0; i < 16; i++) {
-        const bit = make('fx-orbshard');
-        const sz = rnd(8, 16), a = i / 16 * Math.PI * 2 + rnd(-.2, .2), far = rnd(50, 150);
-        bit.style.cssText = 'left:' + c.x + 'px;top:' + c.y + 'px;width:' + sz + 'px;height:' + sz + 'px;background:' + (light ? '#fff2c2' : '#3a1a5c') + ';box-shadow:0 0 8px ' + (light ? '#ffe99b' : '#8a4cff');
-        put(bit, null, 1300);
-        bit.animate([{ transform: 'translate(-50%,-50%) rotate(0)', opacity: 1 }, { transform: 'translate(' + (Math.cos(a) * far - sz / 2) + 'px,' + (Math.sin(a) * far + 60 - sz / 2) + 'px) rotate(' + rnd(-300, 300) + 'deg)', opacity: 0 }], { duration: rnd(800, 1200), easing: 'cubic-bezier(.2,.7,.4,1)' });
+      const r = orb.getBoundingClientRect(), c = center(r), w = Math.max(28, r.width), tom = hud.querySelector('.alma.trevas') ? ' trevas' : '';
+      const fundo = getComputedStyle(orb).backgroundImage;
+      play('almaFinal');
+      if (calm()) {
+        orb.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 600, fill: 'forwards' });
+        await pause(700);
+      } else {
+        /* 1. impacto */
+        orb.animate([{ transform: 'scale(1)', filter: 'brightness(1)' }, { transform: 'scale(.8)', filter: 'brightness(1.9)', offset: 0.3 }, { transform: 'scale(1.12)', filter: 'brightness(1.4)' }], { duration: 300, easing: 'ease-out', fill: 'forwards' });
+        const onda = make('fx-alma-onda' + tom);
+        onda.style.cssText = 'left:' + c.x + 'px;top:' + c.y + 'px;width:' + w + 'px;height:' + w + 'px';
+        put(onda, null, 700);
+        onda.animate([{ transform: 'translate(-50%,-50%) scale(1)', opacity: 1 }, { transform: 'translate(-50%,-50%) scale(3)', opacity: 0 }], { duration: 600, easing: 'ease-out', fill: 'forwards' });
+        await pause(260);
+        /* 2. fratura luminosa: as rachaduras correm do centro à borda enquanto o cristal vibra e a luz vaza */
+        const fr = make('fx-alma-fratura' + tom, fraturaSVG());
+        fr.style.cssText = 'left:' + c.x + 'px;top:' + c.y + 'px;width:' + w * 1.12 + 'px;height:' + w * 1.12 + 'px';
+        put(fr, null, 900);
+        fr.querySelectorAll('path').forEach((p, i) => {
+          p.style.strokeDasharray = '1'; p.style.strokeDashoffset = '1';
+          p.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: 320, delay: i * 28, easing: 'ease-in', fill: 'forwards' });
+        });
+        orb.animate([0, 1, -1.2, 1.4, -1, 1.2, -1.4, 0.8, 0].map((x, i) => ({ transform: 'translate(' + x + 'px,' + (i % 2 ? -x : x) * 0.6 + 'px) scale(1.12)', filter: 'brightness(' + (1.4 + i * 0.08) + ')' })), { duration: 380, fill: 'forwards' });
+        const bloom = make('fx-alma-bloom' + tom);
+        bloom.style.cssText = 'left:' + c.x + 'px;top:' + c.y + 'px;width:' + w * 3 + 'px;height:' + w * 3 + 'px';
+        put(bloom, null, 1500);
+        bloom.animate([{ transform: 'translate(-50%,-50%) scale(.3)', opacity: 0 }, { transform: 'translate(-50%,-50%) scale(.7)', opacity: 0.8, offset: 0.35 }, { transform: 'translate(-50%,-50%) scale(1.6)', opacity: 0 }], { duration: 1400, easing: 'ease-out', fill: 'forwards' });
+        await pause(380);
+        /* 3. ruptura: o cristal some e vira pedaços irregulares que voam com giro e caem; o espírito escapa para cima */
+        orb.style.visibility = 'hidden';
+        fr.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: 'forwards' });
+        const N = 11, base = rnd(0, Math.PI * 2);
+        for (let i = 0; i < N; i++) {
+          const a0 = base + i / N * Math.PI * 2, a1 = base + (i + 1) / N * Math.PI * 2, am = (a0 + a1) / 2, far = rnd(w * 1.4, w * 3);
+          const pc = make('fx-alma-pedaco' + tom, '<i></i>');
+          pc.style.cssText = 'left:' + (c.x - w / 2) + 'px;top:' + (c.y - w / 2) + 'px;width:' + w + 'px;height:' + w + 'px';
+          const inner = pc.firstChild;
+          inner.style.background = fundo;
+          inner.style.clipPath = cunha(a0, a1);
+          put(pc, null, 1500);
+          pc.animate([{ transform: 'translate(0,0) rotate(0) scale(1.1)', opacity: 1 },
+            { transform: 'translate(' + Math.cos(am) * far * 0.6 + 'px,' + Math.sin(am) * far * 0.6 + 'px) rotate(' + rnd(-160, 160) + 'deg) scale(.9)', opacity: 1, offset: 0.4 },
+            { transform: 'translate(' + Math.cos(am) * far + 'px,' + (Math.sin(am) * far + w * 1.2) + 'px) rotate(' + rnd(-360, 360) + 'deg) scale(.35)', opacity: 0 }],
+          { duration: rnd(1000, 1350), easing: 'cubic-bezier(.15,.75,.45,1)', fill: 'forwards' });
+        }
+        for (let i = 0; i < 9; i++) {
+          const es = make('fx-alma-espirito' + tom), dx = rnd(-w, w), up = rnd(w * 2.2, w * 4);
+          es.style.cssText = 'left:' + (c.x - 7) + 'px;top:' + (c.y - 17) + 'px';
+          put(es, null, 2200);
+          es.animate([{ transform: 'translate(0,0) scale(.4)', opacity: 0 }, { transform: 'translate(' + dx * 0.3 + 'px,' + -up * 0.3 + 'px) scale(1) rotate(' + dx * 0.2 + 'deg)', opacity: 0.9, offset: 0.2 },
+            { transform: 'translate(' + -dx * 0.4 + 'px,' + -up * 0.65 + 'px) scale(1.15) rotate(' + -dx * 0.2 + 'deg)', opacity: 0.55, offset: 0.6 }, { transform: 'translate(' + dx + 'px,' + -up + 'px) scale(1.4)', opacity: 0 }],
+          { duration: rnd(1500, 2000), delay: i * 45, easing: 'ease-out', fill: 'both' });
+        }
+        /* 4. dissipação: poeira de luz com rastro, que se espalha, sobe e some */
+        for (let i = 0; i < 26; i++) {
+          const po = make('fx-alma-poeira' + tom), a = rnd(0, Math.PI * 2), far = rnd(w * 0.8, w * 2.6), x1 = Math.cos(a) * far, y1 = Math.sin(a) * far - w * 0.6, ang = Math.atan2(y1, x1) * 180 / Math.PI;
+          po.style.cssText = 'left:' + (c.x - 6) + 'px;top:' + (c.y - 1) + 'px';
+          put(po, null, 2300);
+          po.animate([{ transform: 'translate(0,0) rotate(' + ang + 'deg) scaleX(.3)', opacity: 0 }, { transform: 'translate(' + x1 * 0.5 + 'px,' + y1 * 0.5 + 'px) rotate(' + ang + 'deg) scaleX(1.4)', opacity: 1, offset: 0.25 },
+            { transform: 'translate(' + x1 + 'px,' + (y1 - w * 0.8) + 'px) rotate(' + (ang - 50) + 'deg) scaleX(.4)', opacity: 0 }],
+          { duration: rnd(1200, 1900), delay: rnd(120, 520), easing: 'ease-out', fill: 'both' });
+        }
+        await pause(950);
       }
-      shake(app);
-      await pause(900);
     }
     const scene = make('fx-fim', endHTML(mood || 'vitoria', text, '', true));
     scene.querySelector('.titulo').textContent = text;
@@ -2144,62 +2422,81 @@
     await settled();
     const ctr = el => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
     const maoDe = side => { const h = app.querySelector(side === viewer ? '.mesa>.hand' : '.mesa>.foehand'); if (!h) return null; const r = h.getBoundingClientRect(); return { x: r.left + r.width / 2, y: side === viewer ? r.top + r.height * .35 : r.top + r.height * .6 }; };
-    const baralhoDe = side => { const d = app.querySelectorAll('.deckpile')[side === viewer ? 1 : 0]; return d ? ctr(d) : null; };
+    const pileDe = side => app.querySelectorAll('.deckpile')[side === viewer ? 1 : 0];
+    const baralhoDe = side => { const d = pileDe(side); return d ? ctr(d) : null; };
+    const larg = side => { const d = pileDe(side); return d ? Math.max(30, d.getBoundingClientRect().width) : 46; };
     const mayaEl = f.src != null ? app.querySelector('.unit[data-uid="' + f.src + '"]') : [...app.querySelectorAll('.unit[data-uid]')].find(u => /maya/.test(u.querySelector('img') ? u.querySelector('img').getAttribute('src') || '' : ''));
-    if (f.kind === 'compra') {
-      const a = mayaEl ? ctr(mayaEl) : baralhoDe(f.p), b = maoDe(f.p);
-      if (!a || !b) return;
+    const daMaya = fallback => (mayaEl && mayaEl.isConnected ? () => ctr(mayaEl) : () => fallback);
+    /* compra puxada pelo fio: a carta sai do baralho e vai para a mão, com o fio da Maya preso nela o caminho todo */
+    const puxa = async (quem, img) => {
+      const d = baralhoDe(quem), b = maoDe(quem);
+      if (!d || !b) return;
       play('fio');
-      const l = fio(a, b, { arc: -50, ms: 360, life: 1100 });
-      await pause(420);
-      l.some(420);
-      if (f.sobe && mayaEl) {
+      const v = cartaVoa(d, b, larg(quem), { img, ms: 620, s1: quem === viewer ? 1.25 : 1, o1: 0.15 });
+      const l = fioVivo(daMaya(d), v.pos, { arc: quem === viewer ? -40 : 40, ms: 260 });
+      await v.done;
+      l.some(320);
+      await pause(120);
+    };
+    /* devolve: a carta sai da mão e volta ao baralho com o fio preso; o fio fica no baralho enquanto ele embaralha e então se rompe */
+    const devolve = async (quem, de, img) => {
+      const d = baralhoDe(quem);
+      if (!d || !de) return;
+      play('fio');
+      const v = cartaVoa(de, d, larg(quem), { img, ms: 680, s0: 1.15, s1: 1, rot: d.x > de.x ? 14 : -14, salto: -40 });
+      const l = fioVivo(daMaya(de), v.pos, { arc: -40, ms: 240 });
+      await v.done;
+      v.some(180);
+      l.alvo(() => d);
+      await embaralhaCanto(pileDe(quem));
+      l.rompe();
+      await pause(380);
+    };
+    const visivel = (q, p) => q === viewer || p === viewer;
+    if (f.kind === 'compra') {
+      await puxa(f.p);
+      const a = mayaEl && mayaEl.isConnected ? ctr(mayaEl) : null, b = maoDe(f.p);
+      if (f.sobe && a && b) {
         /* progresso de evolução: uma partícula dourada volta da carta para a Maya, que a absorve */
         await comet(b, a, OURO_MAYA, 420, 10, 30);
         mayaEl.animate([{ filter: 'none' }, { filter: 'brightness(1.5) drop-shadow(0 0 10px #f0c766)', offset: .4 }, { filter: 'none' }], { duration: 520 });
         const n = make('fx-plus my-conta', Math.min(f.compras, 10) + '/10'); n.style.cssText = 'left:' + (a.x - 30) + 'px;top:' + (a.y - 20) + 'px;width:60px';
         put(n, null, 900); n.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'translateY(-10px)', offset: .3 }, { opacity: 0, transform: 'translateY(-26px)' }], { duration: 900, fill: 'both' });
       }
-      await pause(200);
+      await pause(150);
     } else if (f.kind === 'troca') {
-      const quem = f.q, a = mayaEl ? ctr(mayaEl) : baralhoDe(quem), b = maoDe(quem), d = baralhoDe(quem);
-      if (!b || !d) return;
-      const l = fio(a || d, b, { arc: -40, ms: 260, life: 900 });
-      await pause(300);
-      l.rompe();
-      await pause(260);
-      play('fio');
-      fio(d, b, { arc: quem === viewer ? -70 : 70, ms: 380, life: 1000 }).some(500);
-      await pause(520);
+      const q = f.q, img = visivel(q, f.p) && IMG_FULL[f.id] ? IMG_FULL[f.id] : IMG_BACK;
+      await devolve(q, maoDe(q), img);
+      await puxa(q);
     } else if (f.kind === 'revela') {
       const b = maoDe(f.q);
       if (!b) return;
       play('sino');
-      const c = make('fx-revelada'); c.style.backgroundImage = 'url(' + IMG_FULL[f.id] + ')';
-      const w = 84; put(c, { left: b.x - w / 2, top: b.y + 10, width: w, height: w * 1.4 }, 1500);
+      const w = 84, c = make('fx-revelada'); c.style.backgroundImage = 'url(' + IMG_FULL[f.id] + ')';
+      put(c, { left: b.x - w / 2, top: b.y + 10, width: w, height: w * 1.4 }, 1500);
       c.animate([{ opacity: 0, transform: 'scale(.6) rotateY(90deg)' }, { opacity: 1, transform: 'none', offset: .3 }, { opacity: 1, offset: .8 }, { opacity: 0, transform: 'scale(.8)' }], { duration: 1400, fill: 'both' });
+      /* o fio da Maya toca a carta revelada */
+      const l = fioVivo(daMaya(b), () => ({ x: b.x, y: b.y + 10 + w * .7 }), { arc: 30, ms: 320 });
       const olho = make('fx-olho-maya', '<svg viewBox="0 0 40 24"><path d="M2 12C8 3 32 3 38 12 32 21 8 21 2 12z" fill="#1a0e04" stroke="#f0c766" stroke-width="2"/><circle cx="20" cy="12" r="6.5" fill="#f0c766"/><circle cx="20" cy="12" r="2.6" fill="#1a0e04"/></svg>');
       put(olho, { left: b.x - 28, top: b.y + 10 + w * .45, width: 56, height: 34 }, 1500);
       olho.animate([{ opacity: 0, transform: 'scale(.4)' }, { opacity: 1, transform: 'scale(1.1)', offset: .35 }, { opacity: 1, transform: 'scale(1)', offset: .8 }, { opacity: 0 }], { duration: 1400, fill: 'both' });
-      await pause(1300);
+      await pause(1100);
+      l.some(300);
+      await pause(200);
     } else if (f.kind === 'percepcao') {
-      const d = baralhoDe(f.q), meuD = baralhoDe(f.p), minhaMao = maoDe(f.p);
+      /* a carta escolhida sai da mão do oponente para o centro, presa ao fio; volta ao baralho dele, que embaralha no canto;
+         depois o fio puxa uma carta do baralho de quem lançou */
       const arena = app.querySelector('.arena'), mid = arena ? ctr(arena) : { x: root.innerWidth / 2, y: root.innerHeight / 2 };
-      const w = 92, c = make('fx-revelada'); c.style.backgroundImage = 'url(' + IMG_FULL[f.id] + ')';
-      put(c, { left: mid.x - w / 2, top: mid.y - w * .7, width: w, height: w * 1.4 }, 2400);
-      c.animate([{ opacity: 0, transform: 'scale(.7)' }, { opacity: 1, transform: 'none' }], { duration: 300, fill: 'forwards' });
-      const l = fio(mid, { x: mid.x, y: mid.y - 200 }, { arc: 0, ms: 300, life: 1200 });
-      await pause(450);
-      l.rompe();
-      if (d) {
-        /* a carta volta ao baralho inimigo, que treme embaralhando */
-        c.animate([{ transform: 'none', opacity: 1 }, { transform: 'translate(' + (d.x - mid.x) + 'px,' + (d.y - mid.y) + 'px) scale(.35) rotate(' + (d.x > mid.x ? 18 : -18) + 'deg)', opacity: .2 }], { duration: 620, easing: 'cubic-bezier(.4,.1,.3,1)', fill: 'forwards' });
-        await pause(640);
-        const pile = app.querySelectorAll('.deckpile')[f.q === viewer ? 1 : 0];
-        if (pile) pile.animate([{ transform: 'none' }, { transform: 'translateX(-4px) rotate(-3deg)' }, { transform: 'translateX(4px) rotate(3deg)' }, { transform: 'none' }], { duration: 420, iterations: 2 });
-        play('shuffle');
-      }
-      if (meuD && minhaMao) { await pause(300); play('fio'); fio(meuD, minhaMao, { arc: f.p === viewer ? -80 : 80, ms: 420, life: 1100 }).some(500); await pause(500); }
+      const origem = maoDe(f.q) || mid, w = 92, img = IMG_FULL[f.id] || IMG_BACK;
+      play('sino');
+      const sobe = cartaVoa(origem, mid, w, { img, ms: 520, s0: .5, s1: 1, salto: 10 });
+      const l = fioVivo(daMaya(baralhoDe(f.p) || mid), sobe.pos, { arc: -30, ms: 300 });
+      await sobe.done;
+      await pause(380);
+      sobe.some(120);
+      l.some(150);
+      await devolve(f.q, mid, img);
+      await puxa(f.p);
     }
   }
 
@@ -2316,7 +2613,7 @@
       }
       state.players.forEach((p, i) => {
         const alma = hudOf(i) && hudOf(i).querySelector('.alma'), d = p.alma - old.alma[i];
-        if (alma && d) { floater(alma, (d > 0 ? '+' : '−') + Math.abs(d), d > 0 ? 'good big' : 'bad big'); shake(d < 0 && i === viewer ? app : alma); }
+        if (alma && d) { floater(alma, (d > 0 ? '+' : '−') + Math.abs(d), d > 0 ? 'good big' : 'bad big'); if (d < 0) almaFere(alma, -d); }
         for (const id of p.graveyard.slice(old.grave[i], graveSeen(state, i))) {
           const type = E.CARDS[id].type;
           if (type === 'magia' || type === 'equipamento') spellFlash(id, p.name);
@@ -2456,5 +2753,5 @@
   /* alguns navegadores deixam tocar sem toque (site já visitado, atalho na tela inicial) */
   startMusic();
 
-  root.Fx = { dropAt, pousa, sound: (n, d) => play(n, d), setVolume, volume, dealIn, dealOut, chains, corner, clock, seek, pauseMusic, toggleRepeat, tokenIcon, playlist: () => LIST_().map(x => x.name), trackIndex: () => GI[track], pickTrack, onTrack: fn => { onTrack = fn; }, update, reset, emCenaFixa, maya, kwNames: () => KW_NAMES, table, strike, effect, showLevel, victory, endHTML: (mood, title, body, anim) => endHTML(mood, title, body, anim).replace('<b class="titulo"></b>', '<b class="titulo">' + title + '</b>'), cast, howl, arrow, heal, fuse, temporal, fugaz, calm, pull, shuffle: shuffleScene, dice: diceScene, burn: burnMana, toggle, music, error: () => play('error'), muted: () => muted, musicOff: () => noMusic, hasMusic: () => !!MUSIC };
+  root.Fx = { dropAt, pousa, sound: (n, d) => play(n, d), setVolume, volume, dealIn, dealOut, chains, corner, clock, seek, pauseMusic, toggleRepeat, tokenIcon, playlist: () => LIST_().map(x => x.name), trackIndex: () => GI[track], pickTrack, onTrack: fn => { onTrack = fn; }, update, reset, emCenaFixa, maya, kwNames: () => KW_NAMES, table, strike, effect, showLevel, victory, almaFere, endHTML: (mood, title, body, anim) => endHTML(mood, title, body, anim).replace('<b class="titulo"></b>', '<b class="titulo">' + title + '</b>'), cast, howl, arrow, heal, fuse, temporal, fugaz, calm, pull, shuffle: shuffleScene, dice: diceScene, burn: burnMana, toggle, music, error: () => play('error'), muted: () => muted, musicOff: () => noMusic, hasMusic: () => !!MUSIC };
 })(typeof window !== 'undefined' ? window : globalThis);

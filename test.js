@@ -902,7 +902,7 @@ test('bots jogam com Rüdiguer, Cleiton, Lanças e Fissura', () => {
 });
 /* ---------- Maya Lazaya (Kurogane) e Percepção Divina ---------- */
 test('Maya: cartas, magia de campeão e exceção de região', () => {
-  assert.strictEqual(E.CARDS.maya.cost, 2); assert.strictEqual(E.CARDS.maya.power, 3); assert.strictEqual(E.CARDS.maya.health, 3);
+  assert.strictEqual(E.CARDS.maya.cost, 2); assert.strictEqual(E.CARDS.maya.power, 2); assert.strictEqual(E.CARDS.maya.health, 2); assert.strictEqual(E.CARDS.maya_up.power, 3);
   assert(E.CARDS.maya.keywords.includes('elusivo')); assert.strictEqual(E.CARDS.maya.region, 'Kurogane');
   assert.strictEqual(E.LEVEL.maya, 'maya_up'); assert.strictEqual(E.CHAMPION_SPELL.maya, 'percepcao');
   assert.strictEqual(E.CARDS.percepcao.cost, 5); assert.strictEqual(E.CARDS.percepcao.speed, 'lento');
