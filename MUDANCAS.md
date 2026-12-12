@@ -15,6 +15,15 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
+## 2026-12-12 · Claude (conta Pro) · direto no `main` · Alpha 0.2.1 revisão 2 (`REVISAO=2`)
+- Fim de partida travado (vídeo do dono, online): se o redesenho final da reprodução falhasse, a saída de emergência punha só
+  `gameOver()` em `#app` (sem mesa: fundo e estandarte fora da tela, sem botões). Agora: `Fx.table`/`almaFere`/`fimDePartida`
+  isolados em try/catch, emergência = `board() + gameOver()` e novo `render()` 400 ms depois; o erro fica em
+  `localStorage['almas:ultimoErro']` (onde, mensagem, pilha, build) para diagnosticar. A causa exata não foi reproduzida aqui (só online).
+- Carta ampliada abrindo sozinha (Rüdiguer, Maya): o "segurar para ampliar" (480 ms) só era cancelado por eventos dentro de `#app`;
+  o arrasto para atacar solta fora (fantasma no body) e a carta abria. Ouvintes passaram para `window`; não amplia durante reprodução.
+- Brilho da ficha de ataque centrado no encaixe novo (`--tk` .47 e `translate:-50% -50%`).
+
 ## 2026-12-12 · Claude (conta Pro) · direto no `main` · Forja: caixa de texto maior
 - Pedido do dono (texto difícil de ler no celular): janela da arte de 1220 para 1000 px de altura; caixa de texto sobe 220 px
   (criatura/campeão 545 → 765, magia 650 → 870). Texto começa em 64 px (era 58) e encolhe até 38 (era 30).

@@ -3210,12 +3210,16 @@ body.leve .orb .essencia{animation:none}
 .my-folha-voa{position:absolute;left:-40px;opacity:0}
 .my-folha-voa svg{width:100%;height:100%;fill:#8fae4a;stroke:#3a4a1a;stroke-width:.8;filter:drop-shadow(0 2px 3px #0008)}
 .my-folha-voa.verm svg{fill:#c03a2a;stroke:#5a140c}.my-folha-voa.ouro svg{fill:#d8742a;stroke:#6a2a10}
+
+/* 0.2.1 r2: o brilho da ficha de ataque seguia o tamanho antigo (preso no alto e maior que a ficha): agora fica centrado nela */
+.mesa .recursos .tokenslot .token{--tk:calc(var(--uh,64px) * .47)}
+.mesa .recursos .tokenslot .token::after{top:50%;translate:-50% -50%}
 </style>
 </head>
 <body>
 <div id="app"></div>
 <script>
-const BUILD='a5fc2755';
+const BUILD='42e58bed';
 const VERSAO={"numero": "0.2.1", "fase": "Alpha", "nome": "Alpha 0.2.1"};
 </script>
 <script>
@@ -8809,7 +8813,7 @@ window.ARTES=["alfred", "amalia", "amalia_up", "amanda", "arthon", "ava", "baldr
       }
       state.players.forEach((p, i) => {
         const alma = hudOf(i) && hudOf(i).querySelector('.alma'), d = p.alma - old.alma[i];
-        if (alma && d) { floater(alma, (d > 0 ? '+' : '−') + Math.abs(d), d > 0 ? 'good big' : 'bad big'); if (d < 0) almaFere(alma, -d); }
+        if (alma && d) { floater(alma, (d > 0 ? '+' : '−') + Math.abs(d), d > 0 ? 'good big' : 'bad big'); if (d < 0) { try { almaFere(alma, -d); } catch (e) { /* a animação nunca pode travar a mesa */ } } }
         for (const id of p.graveyard.slice(old.grave[i], graveSeen(state, i))) {
           const type = E.CARDS[id].type;
           if (type === 'magia' || type === 'equipamento') spellFlash(id, p.name);
@@ -9733,7 +9737,10 @@ window.CENTRAL = {
      "Ao tocar nos botões das notas de atualização, um ornamento piscava no meio da tela: corrigido.",
      "Ao trocar de aba na tela inicial, o fundo sumia e reaparecia: agora só o conteúdo da aba faz a transição.",
       "Revisão 1: na troca da Maya, a carta nova aparecia sendo puxada duas vezes, como se ela comprasse duas cartas: agora é uma só.",
-      "Revisão 1: a cena de vitória ou derrota não começa mais por cima de uma evolução de campeão; ela espera a cena terminar."
+      "Revisão 1: a cena de vitória ou derrota não começa mais por cima de uma evolução de campeão; ela espera a cena terminar.",
+      "Revisão 2: o fim da partida podia travar mostrando só o fundo da mesa; agora, mesmo se algo falhar, a mesa e os botões Jogar de novo/Início aparecem.",
+      "Revisão 2: a carta ampliada de campeões (Rüdiguer, Maya…) abria sozinha logo depois de arrastar a carta para atacar.",
+      "Revisão 2: o brilho da ficha de ataque voltou a ficar em volta dela."
     ]
    ]
   ]
@@ -10500,6 +10507,8 @@ window.CENTRAL = {
     set(k, v) { try { if (v === null) localStorage.removeItem('almas:' + k); else localStorage.setItem('almas:' + k, JSON.stringify(v)); } catch (e) { /* sem armazenamento: segue sem salvar */ } if (SYNC.includes(k) && window.Conta) window.Conta.touch(); }
   };
 
+  /* guarda o último erro (para diagnosticar travamentos relatados pelos jogadores) */
+  function erroGuardado(onde, e) { try { console.error('[' + onde + ']', e); localStorage.setItem('almas:ultimoErro', JSON.stringify({ onde, msg: String(e && e.message || e), pilha: String(e && e.stack || '').slice(0, 1500), quando: new Date().toISOString(), build: typeof BUILD !== 'undefined' ? BUILD : '' })); } catch (x) { /* sem armazenamento */ } }
   /* cartas tiradas do jogo somem dos decks salvos */
   const semRemovidas = d => d && Object.fromEntries(Object.entries(d).filter(([id]) => E.CARDS[id]));
   /* a magia do Timur saiu da montagem: quem a tinha salva passa para o deck pronto atual */
@@ -12726,7 +12735,7 @@ window.CENTRAL = {
         app.innerHTML = board();
         /* a fala de despedida é registrada antes: assim a carta abatida espera a frase acabar para se despedaçar */
         window.Talk.watch(state);
-        window.Fx.table(app, state, viewer);
+        try { window.Fx.table(app, state, viewer); } catch (e) { erroGuardado('table', e); }
         fugazes(fz);
         for (const uid of hidden) { const el = app.querySelector(`.unit[data-uid="${uid}"]`); if (el) el.style.visibility = 'hidden'; }
       } finally { state = real; ui.viewer = mine; }
@@ -12849,7 +12858,12 @@ window.CENTRAL = {
         ui.playing = null;
         ui.shown = frames.filter(f => f.type === 'level').map(f => f.id);
         /* se o redesenho falhar, a tela não pode ficar presa no último quadro do combate */
-        try { render(); } catch (e) { try { window.Fx.reset(); app.innerHTML = state && state.phase === 'over' ? gameOver() : ''; } catch (e2) { /* nada mais a fazer */ } }
+        /* sem a mesa, só o quadro do fim ficava na tela (sem botões à vista): agora vem mesa + fim, e tenta de novo logo depois */
+        try { render(); } catch (e) {
+          erroGuardado('render', e);
+          try { window.Fx.reset(); app.innerHTML = state && state.phase === 'over' ? board() + gameOver() : board(); } catch (e2) { try { app.innerHTML = state && state.phase === 'over' ? gameOver() : ''; } catch (e3) { /* nada mais a fazer */ } }
+          setTimeout(() => { try { if (!ui.playing) render(); } catch (e4) { erroGuardado('render2', e4); } }, 400);
+        }
       }
     }
   }
@@ -13139,7 +13153,7 @@ window.CENTRAL = {
     else {
       /* partida nova: carregamento, VS e entrada na arena antes da troca de cartas */
       if (state.phase === 'mulligan' && state.round === 0 && ui.introKey !== state.seed) { ui.introKey = state.seed; ui.intro = { stage: 'load', t0: Date.now(), art: [0, 1].map(vsArt) }; ui.dealtSet = new Set(); ui.dealing = new Set(); clearTimeout(ui.introT); ui.introT = setTimeout(introTick, 1000); }
-      if (state.phase === 'over') fimDePartida();
+      if (state.phase === 'over') { try { fimDePartida(); } catch (e) { erroGuardado('fimDePartida', e); } }
       if (ui.intro && state.phase === 'over') ui.intro = null;
       if (ui.intro && ui.intro.stage !== 'arena') out = introView();
       else if (ui.covered && state.phase !== 'over') out = cover();
@@ -13216,7 +13230,7 @@ window.CENTRAL = {
     if (ui.screen === 'game' && state && !ui.intro) window.Fx.update(state, solo(), ui.shown);
     else { window.Fx.reset(); window.Talk.reset(); }
     if (ui.screen === 'game' && state) window.Talk.watch(state);
-    if (ui.screen === 'game' && state && app.querySelector('.bench')) { window.Fx.table(app, state, ui.viewer); ui.lastViewer = ui.viewer; }
+    if (ui.screen === 'game' && state && app.querySelector('.bench')) { try { window.Fx.table(app, state, ui.viewer); } catch (e) { erroGuardado('table', e); } ui.lastViewer = ui.viewer; }
     ui.shown = null;
     idleWatch();
     botWatch();
@@ -13848,14 +13862,16 @@ window.CENTRAL = {
     segura = { x, y, t: setTimeout(() => {
       const u = E.findUnit(state, uid);
       segura = null;
-      if (!u || drag && drag.ghost) return;
+      if (!u || (drag && drag.ghost) || ui.playing) return;
       cancelDrag();
       swallow = true; setTimeout(() => { swallow = false; }, 700);
       ui.zoom = { id: u.id, uid, from: 'board' }; render();
     }, 480) };
   }, true);
   const solta = ev => { if (segura && (ev.type !== 'pointermove' || Math.hypot(ev.clientX - segura.x, ev.clientY - segura.y) > 10)) { clearTimeout(segura.t); segura = null; } };
-  for (const ty of ['pointerup', 'pointercancel', 'pointermove']) app.addEventListener(ty, solta, true);
+  /* na janela inteira: arrastar um campeão para atacar solta o dedo fora da mesa (fantasma do arrasto) e a carta ampliada
+     abria sozinha logo depois (Rüdiguer, Maya…) */
+  for (const ty of ['pointerup', 'pointercancel', 'pointermove']) window.addEventListener(ty, solta, true);
 
   app.addEventListener('click', ev => {
     if (ui.arteTela && ev.target.closest('.arte-tela')) { ui.arteTela = null; render(); return; }

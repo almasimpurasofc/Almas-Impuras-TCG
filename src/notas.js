@@ -90,7 +90,10 @@ window.CENTRAL = {
      "Ao tocar nos botões das notas de atualização, um ornamento piscava no meio da tela: corrigido.",
      "Ao trocar de aba na tela inicial, o fundo sumia e reaparecia: agora só o conteúdo da aba faz a transição.",
       "Revisão 1: na troca da Maya, a carta nova aparecia sendo puxada duas vezes, como se ela comprasse duas cartas: agora é uma só.",
-      "Revisão 1: a cena de vitória ou derrota não começa mais por cima de uma evolução de campeão; ela espera a cena terminar."
+      "Revisão 1: a cena de vitória ou derrota não começa mais por cima de uma evolução de campeão; ela espera a cena terminar.",
+      "Revisão 2: o fim da partida podia travar mostrando só o fundo da mesa; agora, mesmo se algo falhar, a mesa e os botões Jogar de novo/Início aparecem.",
+      "Revisão 2: a carta ampliada de campeões (Rüdiguer, Maya…) abria sozinha logo depois de arrastar a carta para atacar.",
+      "Revisão 2: o brilho da ficha de ataque voltou a ficar em volta dela."
     ]
    ]
   ]

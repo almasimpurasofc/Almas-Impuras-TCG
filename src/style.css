@@ -3199,3 +3199,7 @@ body.leve .orb .essencia{animation:none}
 .my-folha-voa{position:absolute;left:-40px;opacity:0}
 .my-folha-voa svg{width:100%;height:100%;fill:#8fae4a;stroke:#3a4a1a;stroke-width:.8;filter:drop-shadow(0 2px 3px #0008)}
 .my-folha-voa.verm svg{fill:#c03a2a;stroke:#5a140c}.my-folha-voa.ouro svg{fill:#d8742a;stroke:#6a2a10}
+
+/* 0.2.1 r2: o brilho da ficha de ataque seguia o tamanho antigo (preso no alto e maior que a ficha): agora fica centrado nela */
+.mesa .recursos .tokenslot .token{--tk:calc(var(--uh,64px) * .47)}
+.mesa .recursos .tokenslot .token::after{top:50%;translate:-50% -50%}

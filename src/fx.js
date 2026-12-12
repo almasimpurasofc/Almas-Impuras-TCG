@@ -2615,7 +2615,7 @@
       }
       state.players.forEach((p, i) => {
         const alma = hudOf(i) && hudOf(i).querySelector('.alma'), d = p.alma - old.alma[i];
-        if (alma && d) { floater(alma, (d > 0 ? '+' : '−') + Math.abs(d), d > 0 ? 'good big' : 'bad big'); if (d < 0) almaFere(alma, -d); }
+        if (alma && d) { floater(alma, (d > 0 ? '+' : '−') + Math.abs(d), d > 0 ? 'good big' : 'bad big'); if (d < 0) { try { almaFere(alma, -d); } catch (e) { /* a animação nunca pode travar a mesa */ } } }
         for (const id of p.graveyard.slice(old.grave[i], graveSeen(state, i))) {
           const type = E.CARDS[id].type;
           if (type === 'magia' || type === 'equipamento') spellFlash(id, p.name);

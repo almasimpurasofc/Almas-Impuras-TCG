@@ -11,6 +11,8 @@
     set(k, v) { try { if (v === null) localStorage.removeItem('almas:' + k); else localStorage.setItem('almas:' + k, JSON.stringify(v)); } catch (e) { /* sem armazenamento: segue sem salvar */ } if (SYNC.includes(k) && window.Conta) window.Conta.touch(); }
   };
 
+  /* guarda o último erro (para diagnosticar travamentos relatados pelos jogadores) */
+  function erroGuardado(onde, e) { try { console.error('[' + onde + ']', e); localStorage.setItem('almas:ultimoErro', JSON.stringify({ onde, msg: String(e && e.message || e), pilha: String(e && e.stack || '').slice(0, 1500), quando: new Date().toISOString(), build: typeof BUILD !== 'undefined' ? BUILD : '' })); } catch (x) { /* sem armazenamento */ } }
   /* cartas tiradas do jogo somem dos decks salvos */
   const semRemovidas = d => d && Object.fromEntries(Object.entries(d).filter(([id]) => E.CARDS[id]));
   /* a magia do Timur saiu da montagem: quem a tinha salva passa para o deck pronto atual */
@@ -2237,7 +2239,7 @@
         app.innerHTML = board();
         /* a fala de despedida é registrada antes: assim a carta abatida espera a frase acabar para se despedaçar */
         window.Talk.watch(state);
-        window.Fx.table(app, state, viewer);
+        try { window.Fx.table(app, state, viewer); } catch (e) { erroGuardado('table', e); }
         fugazes(fz);
         for (const uid of hidden) { const el = app.querySelector(`.unit[data-uid="${uid}"]`); if (el) el.style.visibility = 'hidden'; }
       } finally { state = real; ui.viewer = mine; }
@@ -2360,7 +2362,12 @@
         ui.playing = null;
         ui.shown = frames.filter(f => f.type === 'level').map(f => f.id);
         /* se o redesenho falhar, a tela não pode ficar presa no último quadro do combate */
-        try { render(); } catch (e) { try { window.Fx.reset(); app.innerHTML = state && state.phase === 'over' ? gameOver() : ''; } catch (e2) { /* nada mais a fazer */ } }
+        /* sem a mesa, só o quadro do fim ficava na tela (sem botões à vista): agora vem mesa + fim, e tenta de novo logo depois */
+        try { render(); } catch (e) {
+          erroGuardado('render', e);
+          try { window.Fx.reset(); app.innerHTML = state && state.phase === 'over' ? board() + gameOver() : board(); } catch (e2) { try { app.innerHTML = state && state.phase === 'over' ? gameOver() : ''; } catch (e3) { /* nada mais a fazer */ } }
+          setTimeout(() => { try { if (!ui.playing) render(); } catch (e4) { erroGuardado('render2', e4); } }, 400);
+        }
       }
     }
   }
@@ -2650,7 +2657,7 @@
     else {
       /* partida nova: carregamento, VS e entrada na arena antes da troca de cartas */
       if (state.phase === 'mulligan' && state.round === 0 && ui.introKey !== state.seed) { ui.introKey = state.seed; ui.intro = { stage: 'load', t0: Date.now(), art: [0, 1].map(vsArt) }; ui.dealtSet = new Set(); ui.dealing = new Set(); clearTimeout(ui.introT); ui.introT = setTimeout(introTick, 1000); }
-      if (state.phase === 'over') fimDePartida();
+      if (state.phase === 'over') { try { fimDePartida(); } catch (e) { erroGuardado('fimDePartida', e); } }
       if (ui.intro && state.phase === 'over') ui.intro = null;
       if (ui.intro && ui.intro.stage !== 'arena') out = introView();
       else if (ui.covered && state.phase !== 'over') out = cover();
@@ -2727,7 +2734,7 @@
     if (ui.screen === 'game' && state && !ui.intro) window.Fx.update(state, solo(), ui.shown);
     else { window.Fx.reset(); window.Talk.reset(); }
     if (ui.screen === 'game' && state) window.Talk.watch(state);
-    if (ui.screen === 'game' && state && app.querySelector('.bench')) { window.Fx.table(app, state, ui.viewer); ui.lastViewer = ui.viewer; }
+    if (ui.screen === 'game' && state && app.querySelector('.bench')) { try { window.Fx.table(app, state, ui.viewer); } catch (e) { erroGuardado('table', e); } ui.lastViewer = ui.viewer; }
     ui.shown = null;
     idleWatch();
     botWatch();
@@ -3359,14 +3366,16 @@
     segura = { x, y, t: setTimeout(() => {
       const u = E.findUnit(state, uid);
       segura = null;
-      if (!u || drag && drag.ghost) return;
+      if (!u || (drag && drag.ghost) || ui.playing) return;
       cancelDrag();
       swallow = true; setTimeout(() => { swallow = false; }, 700);
       ui.zoom = { id: u.id, uid, from: 'board' }; render();
     }, 480) };
   }, true);
   const solta = ev => { if (segura && (ev.type !== 'pointermove' || Math.hypot(ev.clientX - segura.x, ev.clientY - segura.y) > 10)) { clearTimeout(segura.t); segura = null; } };
-  for (const ty of ['pointerup', 'pointercancel', 'pointermove']) app.addEventListener(ty, solta, true);
+  /* na janela inteira: arrastar um campeão para atacar solta o dedo fora da mesa (fantasma do arrasto) e a carta ampliada
+     abria sozinha logo depois (Rüdiguer, Maya…) */
+  for (const ty of ['pointerup', 'pointercancel', 'pointermove']) window.addEventListener(ty, solta, true);
 
   app.addEventListener('click', ev => {
     if (ui.arteTela && ev.target.closest('.arte-tela')) { ui.arteTela = null; render(); return; }
