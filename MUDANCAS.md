@@ -18,6 +18,13 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
+## 2026-12-13 · Claude (conta Pro) · direto no `main` · Alpha 0.2.2 revisão 15
+- **Conta salva mais**: `PREFS` em `ui.js` (tapete, tapeteinimigo, hide, fit, desempenho, token, notasvistas, conversas) + volumes (`almas:volsfx/
+  volmusic`) e `almas:semfalas` vão em `prefs`/`prefsAt` no documento da conta; na mesclagem vale o `prefsAt` mais novo (conversas se juntam,
+  até 100 por amigo). `store.set` dessas chaves marca `almas:prefsAt` e chama `Conta.touch()`. Ficam só no aparelho: partida salva, sala,
+  replays recebidos (grandes) e não lidas.
+- `REVISAO=15`. `node test.js` ok.
+
 ## 2026-12-13 · Claude (conta Pro) · direto no `main` · Forja 1.1.0
 - `docs/criador/js/extras.js` (novo; usa `window.__forja`, agora com `imagemDa`, `prontoParaExportar`, `baixar`, `montarBiblioteca`, `novaCarta`...;
   evento `forja:pronta`):

@@ -195,6 +195,12 @@ window.CENTRAL = {
      [
       "Jogar: no primeiro toque numa modalidade, os cartões voltam a deslizar inteiros até o lugar novo (antes a animação já tinha passado quando a tela aparecia)."
      ]
+    ],
+    [
+     "Correções (revisão 15)",
+     [
+      "A conta guarda mais coisas: tapete de duelo, modo desempenho, ajuste de tela, ficha de ataque, volumes, falas dos campeões, notas já vistas e as conversas com os amigos. Em outro aparelho, ao entrar, tudo volta como você deixou."
+     ]
     ]
    ],
    "animacoes": [],

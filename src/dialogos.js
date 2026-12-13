@@ -250,7 +250,7 @@
 
   function toggle() {
     off = !off;
-    try { root.localStorage.setItem('almas:semfalas', off); } catch (e) { /* sem armazenamento */ }
+    try { root.localStorage.setItem('almas:prefsAt', String(Date.now())), localStorage.setItem('almas:semfalas', off); } catch (e) { /* sem armazenamento */ }
     if (off) { queue = []; close(); }
   }
 

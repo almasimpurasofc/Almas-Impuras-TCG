@@ -261,7 +261,7 @@
   function master() { if (!mg) { mg = ctx.createGain(); mg.gain.value = volSfx; mg.connect(ctx.destination); } return mg; }
   function setVolume(kind, v) {
     v = Math.max(0, Math.min(1, v));
-    try { localStorage.setItem('almas:vol' + kind, String(v)); } catch (e) { /* sem armazenamento */ }
+    try { localStorage.setItem('almas:vol' + kind, String(v)); localStorage.setItem('almas:prefsAt', String(Date.now())); if (root.Conta && root.Conta.touch) root.Conta.touch(); } catch (e) { /* sem armazenamento */ }
     if (kind === 'sfx') { volSfx = v; if (mg) mg.gain.value = v; muted = v === 0; store('almas:muted', muted); }
     else { volMusic = v; if (player) player.volume = v; noMusic = v === 0; store('almas:nomusic', noMusic); if (v > 0) startMusic(); else if (player) player.pause(); }
   }

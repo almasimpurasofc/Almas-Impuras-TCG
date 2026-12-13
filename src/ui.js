@@ -6,9 +6,14 @@
 
   /* o que vai para a conta (a cada mudança) e volta ao entrar em outro aparelho */
   const SYNC = ['lib', 'covers', 'hero', 'names', 'decks', 'botlevel', 'historico', 'maestria', 'perfil', 'amigos', 'amigosfora', 'amigocod', 'amigoemail'];
+  /* preferências que também vão para a conta (o mais novo vence): tapete, desempenho, ajuste de tela, ficha de ataque, volumes, falas,
+     notas já vistas e conversas com os amigos */
+  const PREFS = ['tapete', 'tapeteinimigo', 'hide', 'fit', 'desempenho', 'token', 'notasvistas', 'conversas'];
   const store = {
     get(k, d) { try { const v = localStorage.getItem('almas:' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
-    set(k, v) { try { if (v === null) localStorage.removeItem('almas:' + k); else localStorage.setItem('almas:' + k, JSON.stringify(v)); } catch (e) { /* sem armazenamento: segue sem salvar */ } if (SYNC.includes(k) && window.Conta) window.Conta.touch(); }
+    set(k, v) { try { if (v === null) localStorage.removeItem('almas:' + k); else localStorage.setItem('almas:' + k, JSON.stringify(v)); } catch (e) { /* sem armazenamento: segue sem salvar */ }
+      if (PREFS.includes(k)) try { localStorage.setItem('almas:prefsAt', String(Date.now())); } catch (e) { /* sem armazenamento */ }
+      if ((SYNC.includes(k) || PREFS.includes(k)) && window.Conta) window.Conta.touch(); }
   };
 
   /* guarda o último erro (para diagnosticar travamentos relatados pelos jogadores) */
@@ -3678,7 +3683,9 @@
     get: () => ({ lib: ui.lib, covers: ui.covers, hero: ui.hero, name: ui.names[0], decks: ui.decks, botlevel: ui.botLevel,
       /* histórico: replays só das 5 partidas mais novas (o documento da conta tem limite de tamanho) */
       historico: historico().map((x, i) => i < 5 ? x : Object.assign({}, x, { init: undefined, actions: undefined })),
-      maestria: maestria(), perfil: ui.perfil, amigos: ui.amigos, amigosfora: ui.amigosFora, amigocod: meuCod, amigoemail: ui.meuEmail }),
+      maestria: maestria(), perfil: ui.perfil, amigos: ui.amigos, amigosfora: ui.amigosFora, amigocod: meuCod, amigoemail: ui.meuEmail,
+      prefs: Object.assign(Object.fromEntries(PREFS.map(k => [k, store.get(k, null)])), { volsfx: localStorage.getItem('almas:volsfx'), volmusic: localStorage.getItem('almas:volmusic'), semfalas: localStorage.getItem('almas:semfalas') }),
+      prefsAt: +(localStorage.getItem('almas:prefsAt') || 0) }),
     merge: d => {
       const ids = new Set(ui.lib.map(x => x.id));
       for (const x of d.lib || []) if (x && x.cards && E.checkDeck(x.cards).ok) { const at = ui.lib.findIndex(y => y.id === x.id); if (at < 0) ui.lib.push(x); else ui.lib[at] = x; }
@@ -3690,6 +3697,22 @@
       if (d.botlevel && (window.Bot.LEVELS[d.botlevel] || window.Bot.ALIAS[d.botlevel])) { ui.botLevel = window.Bot.levelKey(d.botlevel); store.set('botlevel', ui.botLevel); }
       mesclaPerfil(d);
       mesclaAmigos(d);
+      /* preferências: vale a mais nova (as conversas se juntam) */
+      if (d.prefs && (+d.prefsAt || 0) > (+(localStorage.getItem('almas:prefsAt') || 0))) {
+        const P = d.prefs;
+        ['tapete', 'tapeteinimigo', 'hide', 'fit', 'desempenho', 'token', 'notasvistas'].forEach(k => { if (P[k] !== null && P[k] !== undefined) localStorage.setItem('almas:' + k, JSON.stringify(P[k])); });
+        ['volsfx', 'volmusic', 'semfalas'].forEach(k => { if (P[k] !== null && P[k] !== undefined) localStorage.setItem('almas:' + k, P[k]); });
+        localStorage.setItem('almas:prefsAt', String(d.prefsAt));
+        Object.assign(ui, { hide: store.get('hide', true), fit: store.get('fit', 'auto'), leve: store.get('desempenho', 'auto'), tapete: store.get('tapete', 'classico'), tapeteInimigo: store.get('tapeteinimigo', true) });
+        try { applyLeve(); } catch (e) { /* ainda carregando */ }
+        if (window.Fx && window.Fx.setVolume) { try { window.Fx.setVolume('sfx', +(P.volsfx ?? 0.8)); window.Fx.setVolume('music', +(P.volmusic ?? 0.7)); } catch (e) { /* sem som */ } }
+        localStorage.setItem('almas:prefsAt', String(d.prefsAt)); /* setVolume marca "agora": volta para a data da nuvem */
+      }
+      if (d.prefs && d.prefs.conversas && typeof d.prefs.conversas === 'object') {
+        const cv = ui.conversas || {};
+        for (const [cod, lista] of Object.entries(d.prefs.conversas)) { if (!Array.isArray(lista)) continue; const ja = new Set((cv[cod] || []).map(m => m.id || m.t + '|' + m.txt)); cv[cod] = (cv[cod] || []).concat(lista.filter(m => !ja.has(m.id || m.t + '|' + m.txt))).sort((a, b) => (a.t || 0) - (b.t || 0)).slice(-100); }
+        ui.conversas = cv; try { localStorage.setItem('almas:conversas', JSON.stringify(cv)); } catch (e) { /* cheio */ }
+      }
     }
   });
   window.Conta.subscribe(() => {
