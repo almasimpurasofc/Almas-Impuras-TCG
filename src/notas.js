@@ -169,6 +169,13 @@ window.CENTRAL = {
      [
       "Rüdiguer: o botão \"Não usar\" volta a funcionar (as cartas em combate ficavam por cima dele e pegavam o toque). Vale também para os outros botões que aparecem ao lado do botão de ação."
      ]
+    ],
+    [
+     "Correções (revisão 11)",
+     [
+      "As janelas voltam a desfocar o fundo, como antes.",
+      "A arte do início segue o dedo, o mouse e a inclinação do celular sem deixar os menus se redesenhando o tempo todo (o tremor da mão é ignorado e a arte para quando chega na posição). Era o que provocava as piscadas ao abrir janelas e trocar de tela."
+     ]
     ]
    ],
    "animacoes": [],

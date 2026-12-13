@@ -7,6 +7,9 @@ o que mudou sem ler o histórico inteiro do git.
 O APP (`almasimpurasofc/Almas-Impuras-APP`) tem um arquivo `MUDANCAS.md` igual.
 A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos dois, anote nos dois.
 
+## Regra do dono (13/12/2026)
+**Antes de mudar algo que já estava definido (visual, comportamento, efeitos), pergunte ao dono.** Corrigir bug não é tirar coisas do jogo.
+
 ## Como anotar
 - Data (AAAA-MM-DD), conta/sessão e branch.
 - O que mudou e por quê, em poucas linhas, com os arquivos principais.
@@ -14,6 +17,16 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 - Ao começar, leia as entradas desde a sua última anotação.
 
 ---
+
+## 2026-12-13 · Claude (conta Pro) · direto no `main` · Alpha 0.2.2 revisão 11
+- **Desfoque das janelas de volta** (pedido do dono): saiu o bloco da 0.2.2 rev1 que zerava `backdrop-filter` em tudo e escurecia os fundos;
+  valem de novo os valores originais (`.overlay.tela` blur 4px etc.). `body.leve` continua sem desfoque.
+- **Piscadas (hipótese principal agora)**: o parallax da arte do início (`#fundo .arte`) recebia cada leitura do giroscópio (dezenas/s, nunca
+  para na mão) como variável CSS no `#fundo` + `transition .7s` reiniciada a cada leitura: os menus ficavam redesenhando/animando sem parar;
+  o modo desempenho (que desliga isso) acabava com as piscadas. Agora `par` + `parLaco()` em `ui.js`: um rAF escreve só o `transform` da arte,
+  para ao chegar, ignora variações < 0,015 (tremor) e não mexe com janela aberta. CSS da `.arte` sem variável nem transição.
+  Também: o filtro de tremor do parallax da tela Jogar comparava escalas diferentes e nunca barrava nada (corrigido).
+- `REVISAO=11`.
 
 ## 2026-12-13 · Claude (conta Pro) · direto no `main` · Alpha 0.2.2 revisão 10
 - **"Não usar" do Rüdiguer não respondia**: `.mesa .lado-acao` tem `isolation:isolate`, então o `z-index:3` dos botões ao lado do artefato

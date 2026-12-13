@@ -614,7 +614,7 @@ button.alma.target{box-shadow:0 0 0 3px var(--gold),0 0 14px var(--gold)}
 /* ===== tela inicial (estilo Legends of Runeterra) ===== */
 #fundo{display:none;position:fixed;inset:0;z-index:0;overflow:hidden;background:#07020a}
 body.lor #fundo{display:block}
-#fundo .arte{position:absolute;inset:-5%;transform:translate3d(calc(var(--mx,0)*-34px),calc(var(--my,0)*-22px),0);transition:transform .7s cubic-bezier(.2,.7,.2,1)}
+#fundo .arte{position:absolute;inset:-5%;transform:translate3d(0,0,0)}
 #fundo .arte::before{content:'';position:absolute;inset:0;background:var(--img) var(--pos,center 22%)/cover no-repeat;animation:respira 30s ease-in-out infinite alternate}
 #fundo .arte.entra{animation:entra 1.2s ease-out}
 @keyframes entra{from{opacity:0}to{opacity:1}}
@@ -3263,15 +3263,8 @@ body.leve .orb .essencia{animation:none}
 .fx-token-anel{position:absolute;left:0;top:0;width:var(--tam,40px);height:var(--tam,40px);margin:calc(var(--tam,40px) / -2);border-radius:50%;
   box-shadow:0 0 0 2px #f0d08a,0 0 16px 4px #ff5a3a99,inset 0 0 10px #ffcf6b;pointer-events:none}
 
-/* ---- desempenho 0.2.3: desfoque de fundo em tela cheia por cima da mesa animada custava um quadro inteiro no celular
+/* ---- (rev11: o desfoque das janelas voltou, pedido do dono; o bloco que o desligava saiu) desempenho 0.2.3: desfoque de fundo em tela cheia por cima da mesa animada custava um quadro inteiro no celular
    (o navegador refaz o desfoque a cada quadro). Fundo escuro sólido no lugar; a mesa atrás de uma janela fica parada. ---- */
-*,*::before,*::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-.overlay.tela{background:#070205d0}
-.overlay.mulligano{background:rgba(6,2,4,.72)}
-.painel.decks{background:linear-gradient(90deg,rgba(10,4,7,.78),rgba(10,4,7,.93))}
-.detalhe{background:rgba(14,6,9,.96)}
-.dado{background:rgba(6,2,5,.62)}
-.painel.sala-tela,.painel.salas-tela{background:linear-gradient(90deg,rgba(20,4,9,.8),rgba(20,4,9,.94))}
 body.janela .mesa *,body.janela .mesa *::before,body.janela .mesa *::after{animation-play-state:paused!important}
 /* ---- ícones do início levemente animados (0.2.3): só transform/opacity, cada um no seu ritmo ---- */
 @media (prefers-reduced-motion:no-preference){

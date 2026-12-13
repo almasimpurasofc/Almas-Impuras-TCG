@@ -625,7 +625,7 @@ button.alma.target{box-shadow:0 0 0 3px var(--gold),0 0 14px var(--gold)}
 /* ===== tela inicial (estilo Legends of Runeterra) ===== */
 #fundo{display:none;position:fixed;inset:0;z-index:0;overflow:hidden;background:#07020a}
 body.lor #fundo{display:block}
-#fundo .arte{position:absolute;inset:-5%;transform:translate3d(calc(var(--mx,0)*-34px),calc(var(--my,0)*-22px),0);transition:transform .7s cubic-bezier(.2,.7,.2,1)}
+#fundo .arte{position:absolute;inset:-5%;transform:translate3d(0,0,0)}
 #fundo .arte::before{content:'';position:absolute;inset:0;background:var(--img) var(--pos,center 22%)/cover no-repeat;animation:respira 30s ease-in-out infinite alternate}
 #fundo .arte.entra{animation:entra 1.2s ease-out}
 @keyframes entra{from{opacity:0}to{opacity:1}}
@@ -3274,15 +3274,8 @@ body.leve .orb .essencia{animation:none}
 .fx-token-anel{position:absolute;left:0;top:0;width:var(--tam,40px);height:var(--tam,40px);margin:calc(var(--tam,40px) / -2);border-radius:50%;
   box-shadow:0 0 0 2px #f0d08a,0 0 16px 4px #ff5a3a99,inset 0 0 10px #ffcf6b;pointer-events:none}
 
-/* ---- desempenho 0.2.3: desfoque de fundo em tela cheia por cima da mesa animada custava um quadro inteiro no celular
+/* ---- (rev11: o desfoque das janelas voltou, pedido do dono; o bloco que o desligava saiu) desempenho 0.2.3: desfoque de fundo em tela cheia por cima da mesa animada custava um quadro inteiro no celular
    (o navegador refaz o desfoque a cada quadro). Fundo escuro sólido no lugar; a mesa atrás de uma janela fica parada. ---- */
-*,*::before,*::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-.overlay.tela{background:#070205d0}
-.overlay.mulligano{background:rgba(6,2,4,.72)}
-.painel.decks{background:linear-gradient(90deg,rgba(10,4,7,.78),rgba(10,4,7,.93))}
-.detalhe{background:rgba(14,6,9,.96)}
-.dado{background:rgba(6,2,5,.62)}
-.painel.sala-tela,.painel.salas-tela{background:linear-gradient(90deg,rgba(20,4,9,.8),rgba(20,4,9,.94))}
 body.janela .mesa *,body.janela .mesa *::before,body.janela .mesa *::after{animation-play-state:paused!important}
 /* ---- ícones do início levemente animados (0.2.3): só transform/opacity, cada um no seu ritmo ---- */
 @media (prefers-reduced-motion:no-preference){
@@ -3508,7 +3501,7 @@ body.animando :is(.orbe-luz,.mesa .recursos .gems.runas,.orb .essencia,.hcard .f
 <body>
 <div id="app"></div>
 <script>
-const BUILD='0031f0ac';
+const BUILD='8231655b';
 const VERSAO={"numero": "0.2.2", "fase": "Alpha", "nome": "Alpha 0.2.2"};
 </script>
 <script>
@@ -10208,6 +10201,13 @@ window.CENTRAL = {
      [
       "Rüdiguer: o botão \"Não usar\" volta a funcionar (as cartas em combate ficavam por cima dele e pegavam o toque). Vale também para os outros botões que aparecem ao lado do botão de ação."
      ]
+    ],
+    [
+     "Correções (revisão 11)",
+     [
+      "As janelas voltam a desfocar o fundo, como antes.",
+      "A arte do início segue o dedo, o mouse e a inclinação do celular sem deixar os menus se redesenhando o tempo todo (o tremor da mão é ignorado e a arte para quando chega na posição). Era o que provocava as piscadas ao abrir janelas e trocar de tela."
+     ]
     ]
    ],
    "animacoes": [],
@@ -11814,22 +11814,44 @@ window.CENTRAL = {
     tapete.style.setProperty('--cor-cima', f ? f[3] : t[3]);
   }
 
-  /* a arte acompanha o ponteiro (ou o dedo) de leve, como nos papéis de parede vivos */
-  let moveRaf = 0, mx = 0, my = 0;
-  document.addEventListener('pointermove', ev => {
-    if (gyro || !document.body.classList.contains('lor') || document.body.classList.contains('leve')) return;
-    mx = ev.clientX / window.innerWidth - .5; my = ev.clientY / window.innerHeight - .5;
-    if (!moveRaf) moveRaf = requestAnimationFrame(() => { moveRaf = 0; fundo.style.setProperty('--mx', mx.toFixed(3)); fundo.style.setProperty('--my', my.toFixed(3)); });
-  });
-
-  /* giroscópio do celular move a arte (iOS pede permissão num toque) */
+  /* a arte acompanha o ponteiro (ou o dedo) e a inclinação do celular, como nos papéis de parede vivos.
+     Antes cada leitura do sensor (dezenas por segundo, nunca para com o celular na mão) trocava uma variável CSS do #fundo e começava
+     uma transição nova de 0,7 s: os menus ficavam redesenhando e animando o tempo todo, e quando uma janela ou painel abria por cima
+     o celular mostrava um quadro sem o fundo (as piscadas; o modo desempenho, que desliga o giroscópio, acabava com elas).
+     Agora: um único requestAnimationFrame aproxima a arte do alvo escrevendo só o transform dela, para sozinho quando chega,
+     ignora o tremor da mão (mudanças muito pequenas) e não mexe com uma janela aberta por cima. */
+  const par = { tx: 0, ty: 0, x: 0, y: 0, raf: 0 };
+  function parLaco() {
+    par.raf = 0;
+    const a = fundo.querySelector('.arte');
+    if (!a) return;
+    par.x += (par.tx - par.x) * 0.08; par.y += (par.ty - par.y) * 0.08;
+    const fim = Math.abs(par.tx - par.x) < 0.002 && Math.abs(par.ty - par.y) < 0.002;
+    if (fim) { par.x = par.tx; par.y = par.ty; }
+    a.style.transform = `translate3d(${(-par.x * 34).toFixed(2)}px,${(-par.y * 22).toFixed(2)}px,0)`;
+    if (!fim) par.raf = requestAnimationFrame(parLaco);
+  }
+  function parAlvo(x, y) {
+    if (!document.body.classList.contains('lor') || document.body.classList.contains('leve') || app.querySelector('.overlay')) return;
+    if (Math.abs(x - par.tx) < 0.015 && Math.abs(y - par.ty) < 0.015) return;
+    par.tx = x; par.ty = y;
+    if (!par.raf) par.raf = requestAnimationFrame(parLaco);
+  }
   let gyro = false;
+  document.addEventListener('pointermove', ev => {
+    if (gyro || ev.pointerType !== 'mouse') return;
+    parAlvo(ev.clientX / window.innerWidth - .5, ev.clientY / window.innerHeight - .5);
+  });
+  /* giroscópio do celular move a arte (iOS pede permissão num toque); o dedo arrastando também move quando não há giroscópio */
+  document.addEventListener('pointermove', ev => {
+    if (gyro || ev.pointerType === 'mouse') return;
+    parAlvo(ev.clientX / window.innerWidth - .5, ev.clientY / window.innerHeight - .5);
+  }, { passive: true });
   function onTilt(ev) {
-    if (ev.gamma == null || !document.body.classList.contains('lor') || document.body.classList.contains('leve')) return;
+    if (ev.gamma == null) return;
     gyro = true;
     const cl = v => Math.max(-.5, Math.min(.5, v));
-    mx = cl(ev.gamma / 40); my = cl((ev.beta - 50) / 40);
-    if (!moveRaf) moveRaf = requestAnimationFrame(() => { moveRaf = 0; fundo.style.setProperty('--mx', mx.toFixed(3)); fundo.style.setProperty('--my', my.toFixed(3)); });
+    parAlvo(cl(ev.gamma / 40), cl((ev.beta - 50) / 40));
   }
   function enableTilt() {
     try {
@@ -14588,8 +14610,10 @@ window.CENTRAL = {
       if (!px.base) px.base = { x, y };
       px.base.x += (x - px.base.x) * 0.02; px.base.y += (y - px.base.y) * 0.02;
       const nx = Math.max(-1, Math.min(1, (x - px.base.x) / 14)), ny = Math.max(-1, Math.min(1, (y - px.base.y) / 14));
-      if (Math.abs(nx - px.inc.x) < 0.01 && Math.abs(ny - px.inc.y) < 0.01) return;
-      px.inc = { x: nx * 0.6, y: ny * 0.6 }; pxPede();
+      /* compara na mesma escala (antes nx contra px.inc já multiplicado por 0,6: o filtro de tremor nunca barrava nada) */
+      const ix = nx * 0.6, iy = ny * 0.6;
+      if (Math.abs(ix - px.inc.x) < 0.01 && Math.abs(iy - px.inc.y) < 0.01) return;
+      px.inc = { x: ix, y: iy }; pxPede();
     });
   }
   app.addEventListener('wheel', ev => {

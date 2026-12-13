@@ -692,22 +692,44 @@
     tapete.style.setProperty('--cor-cima', f ? f[3] : t[3]);
   }
 
-  /* a arte acompanha o ponteiro (ou o dedo) de leve, como nos papéis de parede vivos */
-  let moveRaf = 0, mx = 0, my = 0;
-  document.addEventListener('pointermove', ev => {
-    if (gyro || !document.body.classList.contains('lor') || document.body.classList.contains('leve')) return;
-    mx = ev.clientX / window.innerWidth - .5; my = ev.clientY / window.innerHeight - .5;
-    if (!moveRaf) moveRaf = requestAnimationFrame(() => { moveRaf = 0; fundo.style.setProperty('--mx', mx.toFixed(3)); fundo.style.setProperty('--my', my.toFixed(3)); });
-  });
-
-  /* giroscópio do celular move a arte (iOS pede permissão num toque) */
+  /* a arte acompanha o ponteiro (ou o dedo) e a inclinação do celular, como nos papéis de parede vivos.
+     Antes cada leitura do sensor (dezenas por segundo, nunca para com o celular na mão) trocava uma variável CSS do #fundo e começava
+     uma transição nova de 0,7 s: os menus ficavam redesenhando e animando o tempo todo, e quando uma janela ou painel abria por cima
+     o celular mostrava um quadro sem o fundo (as piscadas; o modo desempenho, que desliga o giroscópio, acabava com elas).
+     Agora: um único requestAnimationFrame aproxima a arte do alvo escrevendo só o transform dela, para sozinho quando chega,
+     ignora o tremor da mão (mudanças muito pequenas) e não mexe com uma janela aberta por cima. */
+  const par = { tx: 0, ty: 0, x: 0, y: 0, raf: 0 };
+  function parLaco() {
+    par.raf = 0;
+    const a = fundo.querySelector('.arte');
+    if (!a) return;
+    par.x += (par.tx - par.x) * 0.08; par.y += (par.ty - par.y) * 0.08;
+    const fim = Math.abs(par.tx - par.x) < 0.002 && Math.abs(par.ty - par.y) < 0.002;
+    if (fim) { par.x = par.tx; par.y = par.ty; }
+    a.style.transform = `translate3d(${(-par.x * 34).toFixed(2)}px,${(-par.y * 22).toFixed(2)}px,0)`;
+    if (!fim) par.raf = requestAnimationFrame(parLaco);
+  }
+  function parAlvo(x, y) {
+    if (!document.body.classList.contains('lor') || document.body.classList.contains('leve') || app.querySelector('.overlay')) return;
+    if (Math.abs(x - par.tx) < 0.015 && Math.abs(y - par.ty) < 0.015) return;
+    par.tx = x; par.ty = y;
+    if (!par.raf) par.raf = requestAnimationFrame(parLaco);
+  }
   let gyro = false;
+  document.addEventListener('pointermove', ev => {
+    if (gyro || ev.pointerType !== 'mouse') return;
+    parAlvo(ev.clientX / window.innerWidth - .5, ev.clientY / window.innerHeight - .5);
+  });
+  /* giroscópio do celular move a arte (iOS pede permissão num toque); o dedo arrastando também move quando não há giroscópio */
+  document.addEventListener('pointermove', ev => {
+    if (gyro || ev.pointerType === 'mouse') return;
+    parAlvo(ev.clientX / window.innerWidth - .5, ev.clientY / window.innerHeight - .5);
+  }, { passive: true });
   function onTilt(ev) {
-    if (ev.gamma == null || !document.body.classList.contains('lor') || document.body.classList.contains('leve')) return;
+    if (ev.gamma == null) return;
     gyro = true;
     const cl = v => Math.max(-.5, Math.min(.5, v));
-    mx = cl(ev.gamma / 40); my = cl((ev.beta - 50) / 40);
-    if (!moveRaf) moveRaf = requestAnimationFrame(() => { moveRaf = 0; fundo.style.setProperty('--mx', mx.toFixed(3)); fundo.style.setProperty('--my', my.toFixed(3)); });
+    parAlvo(cl(ev.gamma / 40), cl((ev.beta - 50) / 40));
   }
   function enableTilt() {
     try {
@@ -3466,8 +3488,10 @@
       if (!px.base) px.base = { x, y };
       px.base.x += (x - px.base.x) * 0.02; px.base.y += (y - px.base.y) * 0.02;
       const nx = Math.max(-1, Math.min(1, (x - px.base.x) / 14)), ny = Math.max(-1, Math.min(1, (y - px.base.y) / 14));
-      if (Math.abs(nx - px.inc.x) < 0.01 && Math.abs(ny - px.inc.y) < 0.01) return;
-      px.inc = { x: nx * 0.6, y: ny * 0.6 }; pxPede();
+      /* compara na mesma escala (antes nx contra px.inc já multiplicado por 0,6: o filtro de tremor nunca barrava nada) */
+      const ix = nx * 0.6, iy = ny * 0.6;
+      if (Math.abs(ix - px.inc.x) < 0.01 && Math.abs(iy - px.inc.y) < 0.01) return;
+      px.inc = { x: ix, y: iy }; pxPede();
     });
   }
   app.addEventListener('wheel', ev => {
