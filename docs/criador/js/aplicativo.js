@@ -37,7 +37,7 @@
   }
 
   /* botão voltar do Android: fecha a janela aberta (os diálogos da Forja são <dialog>) antes de sair */
-  if (android && P().App) P().App.addListener('backButton', () => { const d = [...document.querySelectorAll('dialog[open]')].pop(); if (d) d.close(); else P().App.exitApp(); });
+  if (android && P().App) P().App.addListener('backButton', () => { const d = [...document.querySelectorAll('dialog[open]')].pop(); const cheio = document.querySelector('.palco.cheio'); if (d) d.close(); else if (cheio) cheio.querySelector('.sair-cheio').click(); else P().App.exitApp(); });
 
   root.ForjaApp = { app: true, android, pc, salvar };
 })(window);

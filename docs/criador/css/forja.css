@@ -257,3 +257,20 @@ input[type=range] { width: 100%; accent-color: var(--ouro); }
 .v3d-sombra{position:absolute;left:50%;bottom:14px;width:calc(var(--cw) * 1.1);height:34px;margin-left:calc(var(--cw) * -.55);border-radius:50%;background:radial-gradient(closest-side,#000c,transparent);will-change:transform}
 .v3d-acoes{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:6px}.v3d-formas{display:flex;gap:8px}
 @media (prefers-reduced-motion:reduce){.v3d-carta{will-change:auto}}
+
+/* ---- correções 1.0.4 ---- */
+/* tela cheia: botão para sair (no celular não havia como voltar) */
+.sair-cheio{display:none}
+.palco.cheio .sair-cheio{display:inline-flex;position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);right:12px;z-index:60;box-shadow:0 4px 14px #000c}
+/* janelas abertas (3D, comparar, biblioteca...): a página de trás não rola junto */
+html.travado,html.travado body{overflow:hidden;overscroll-behavior:none}
+dialog{overscroll-behavior:contain}
+/* barras de rolagem: sem o quadradinho branco do canto; no celular, invisíveis (rolar com o dedo continua) */
+::-webkit-scrollbar-corner{background:transparent}
+.abas::-webkit-scrollbar{display:none;height:0}
+@media (pointer:coarse){*{scrollbar-width:none}*::-webkit-scrollbar{width:0;height:0;display:none}}
+.abas{overscroll-behavior-x:contain}
+/* "X" das palavras-chave centralizado no círculo */
+.chip button{padding:0;flex:none;line-height:0;color:#ffd9c8}
+.chip button i,.chip button svg{width:12px;height:12px;display:block;margin:0}
+.chip button svg{stroke:currentColor}

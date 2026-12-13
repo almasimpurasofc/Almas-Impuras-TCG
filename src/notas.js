@@ -127,6 +127,14 @@ window.CENTRAL = {
       "Tela Jogar mais leve: o fundo do campeão da tela inicial, que continuava animando escondido atrás dela, agora para; menos partículas e sem recortes pesados nos estandartes.",
       "Inclinar o celular na tela Jogar move as artes de forma suave, a partir de como você está segurando o aparelho (antes tremia e às vezes ia para o lado errado com a tela deitada)."
      ]
+    ],
+    [
+     "Correções (revisão 6)",
+     [
+      "Menos piscadas e mais leveza no celular: o fundo do campeão e a tela Jogar usam bem menos memória de vídeo (era o que fazia partes da tela piscarem ao abrir Decks, Meus decks, Tapetes de duelo e outras).",
+      "O estilo da tela Jogar agora vale para o resto: botões forjados em carmesim e ouro, janelas com moldura vermelha e fios de ouro, campos gravados e filtros em plaquinhas.",
+      "O contorno dourado dos botões acompanha o chanfro inteiro (antes parecia cortado nas pontas)."
+     ]
     ]
    ],
    "animacoes": [],

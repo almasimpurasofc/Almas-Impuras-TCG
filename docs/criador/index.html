@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta name="forja-build" content="c17ec520">
+<meta name="forja-build" content="8dea1c29">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Forja de Cartas · Almas Impuras TCG</title>
@@ -52,6 +52,7 @@
       </div>
     </div>
     <div class="palco" id="palco">
+      <button class="bt sair-cheio" data-acao="telaCheia" aria-label="Sair da tela cheia">✕ Sair da tela cheia</button>
       <div class="folha" id="folha"><canvas id="tela" width="1500" height="2100"></canvas><div class="selecao" id="selecao" hidden><i class="alca"></i></div></div>
     </div>
     <div class="previa-rodape">
@@ -106,6 +107,7 @@
 <div class="soltar" id="soltar" hidden><div>Solte a arte ou o arquivo da carta aqui</div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<script src="js/travar.js"></script>
 <script src="js/abertura.js"></script>
 <script src="js/aplicativo.js"></script>
 <script src="js/runas.js"></script>

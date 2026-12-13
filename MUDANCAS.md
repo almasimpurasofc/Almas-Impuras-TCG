@@ -15,6 +15,18 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
+## 2026-12-13 · Claude (conta Pro) · direto no `main` · Alpha 0.2.2 revisão 6 + Forja 1.0.4
+- **Piscar em várias telas (TCG)**: camadas de vídeo demais (≈13× a área da tela no celular de alta densidade). `#fundo`: a vinheta foi para
+  o próprio `.arte::before` (uma camada a menos de tela inteira), `.brilho` menor e sem `mix-blend-mode`, `.arte` sem `translate3d` no toque;
+  `.jg-fundo` sem o `::after` de vinheta (foi para o fundo) e névoa mais baixa. Medido (CPU sem GPU, DPR 2,6): Decks 31,4→23,9 MP de camadas.
+- **Estilo da tela Jogar em toda a interface** (fim do `style.css`): botões genéricos (`.main`, sem classe, `.grow`, `.perigo`) em `main.lor` e
+  janelas viram "forjados" em 3 camadas com o mesmo chanfro (ouro, filete escuro, carmesim/ouro) — o traçado não é mais cortado como
+  com `clip-path` + `box-shadow`; janelas (`.moldurado/.moldurada/.painel-ornado` e `.overlay.tela`) com moldura carmesim e fios de ouro;
+  campos e chips no mesmo estilo. Só fora da partida (`body:not(.jogo)`).
+- **Forja 1.0.4**: sem barras de rolagem no celular (e sem o quadradinho branco da junção); "X" das palavras-chave centralizado; página de
+  trás travada com qualquer janela aberta (`js/travar.js`, classe `html.travado`); tela cheia com botão "Sair" (e Esc / voltar do Android).
+- `REVISAO=6`, `FORJA = '1.0.4'`. `node test.js` ok.
+
 ## 2026-12-13 · Claude (conta Pro) · direto no `main` · Alpha 0.2.2 revisão 5: tela Jogar sem piscar e mais leve
 - **Piscar ao trocar Decks/Jogar**: o `.jg-fundo` (position:fixed) ficava dentro do painel que desliza com `transform` na troca de aba;
   durante a animação ele virava um retângulo preso ao painel e a arte da tela inicial aparecia em volta. Agora é montado em `shell()`,

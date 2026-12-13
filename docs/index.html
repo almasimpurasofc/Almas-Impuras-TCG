@@ -3480,12 +3480,65 @@ body.leve .jg-brasas,body.leve .jg-nevoa.n2,body.leve .jg-nevoa.n3{display:none}
 .mc-arte{animation:none}
 .jg-brasas i:nth-child(n){left:calc(var(--x) * .9 + 5%)}
 #fundo.coberto .particulas,#fundo.coberto .assinatura,#fundo.coberto .brilho{display:none}#fundo.coberto .arte{visibility:hidden;animation:none}
+
+/* ================= 0.2.2 rev6: menos camadas de vídeo (piscar no celular) ================= */
+/* fundo do campeão: vinheta junto com a arte (uma camada em vez de duas), brilho menor e sem mix-blend (que recompunha a tela inteira) */
+#fundo .arte::before{background:linear-gradient(90deg,rgba(8,3,6,.9) 0,rgba(8,3,6,.4) 24%,transparent 48%),linear-gradient(0deg,rgba(8,3,6,.82),transparent 40%),var(--img) var(--pos,center 22%)/cover no-repeat}
+#fundo .vinheta{display:none}
+#fundo .brilho{inset:auto;left:28%;top:-6%;width:76%;height:84%;mix-blend-mode:normal;background:radial-gradient(closest-side,color-mix(in srgb,var(--cor) 26%,transparent),transparent 100%)}
+@media (pointer:coarse){#fundo .arte{transform:none;transition:none}}
+/* tela Jogar: a vinheta vai no próprio fundo (o ::after separado virava mais uma camada de tela inteira) */
+.jg-fundo{background:radial-gradient(70% 55% at 50% 45%,transparent 30%,#000a 100%),radial-gradient(120% 80% at 50% 110%,#3a0c12 0,#1a0609 45%,#0b0305 80%),#0b0305}
+.jg-fundo::after{display:none}
+.jg-nevoa{height:40%}
+
+/* ================= estilo da tela Jogar no resto da interface ================= */
+/* botões forjados: ouro por fora, filete escuro e carmesim (ou ouro) por dentro, todos no mesmo chanfro: o traçado acompanha a forma */
+body:not(.jogo) :is(main.lor,.overlay:not(.zoomtela)) button:is(.main,:not([class]),.grow,.perigo),
+.jogar .modo-palco button:not(.jg-volta),.jg-placa{
+  --ch:9px;position:relative;isolation:isolate;border:0;border-radius:0;box-shadow:none;padding:10px 22px;min-height:40px;
+  font:400 13px var(--display);letter-spacing:.1em;text-transform:uppercase;color:#f0d08a;text-shadow:0 1px 1px #000;
+  background:linear-gradient(180deg,#fff1c4,#c0903e 50%,#6a4214);
+  clip-path:polygon(var(--ch) 0,calc(100% - var(--ch)) 0,100% 50%,calc(100% - var(--ch)) 100%,var(--ch) 100%,0 50%);filter:none}
+body:not(.jogo) :is(main.lor,.overlay:not(.zoomtela)) button:is(.main,:not([class]),.grow,.perigo)::before,
+.jogar .modo-palco button:not(.jg-volta)::before,.jg-placa::before{
+  content:"";position:absolute;inset:1.5px;z-index:-2;background:#140306;
+  clip-path:polygon(calc(var(--ch) - .6px) 0,calc(100% - var(--ch) + .6px) 0,100% 50%,calc(100% - var(--ch) + .6px) 100%,calc(var(--ch) - .6px) 100%,0 50%)}
+body:not(.jogo) :is(main.lor,.overlay:not(.zoomtela)) button:is(.main,:not([class]),.grow,.perigo)::after,
+.jogar .modo-palco button:not(.jg-volta)::after,.jg-placa::after{
+  content:"";position:absolute;inset:3px;z-index:-1;background:linear-gradient(180deg,#8a1c2c,#4a0912 46%,#3a0710 54%,#6a1420);
+  box-shadow:inset 0 1px 0 #ffffff22;
+  clip-path:polygon(calc(var(--ch) - 1.2px) 0,calc(100% - var(--ch) + 1.2px) 0,100% 50%,calc(100% - var(--ch) + 1.2px) 100%,calc(var(--ch) - 1.2px) 100%,0 50%)}
+body:not(.jogo) :is(main.lor,.overlay:not(.zoomtela)) button.main,.jogar .modo-palco button.main,.jg-placa.jg-continuar{color:#2a1404;text-shadow:0 1px 0 #fff3c466}
+body:not(.jogo) :is(main.lor,.overlay:not(.zoomtela)) button.main::after,.jogar .modo-palco button.main::after,.jg-placa.jg-continuar::after{background:linear-gradient(180deg,#f6dc95,#d9a94e 48%,#9c6a28 52%,#e3b765)}
+body:not(.jogo) :is(main.lor,.overlay:not(.zoomtela)) button.perigo::after{background:linear-gradient(180deg,#c8283a,#6a0a14)}
+body:not(.jogo) :is(main.lor,.overlay:not(.zoomtela)) button:is(.main,:not([class]),.grow,.perigo):hover:not(:disabled),
+.jogar .modo-palco button:not(.jg-volta):hover:not(:disabled),.jg-placa:hover{filter:brightness(1.14)}
+body:not(.jogo) :is(main.lor,.overlay:not(.zoomtela)) button:is(.main,:not([class]),.grow,.perigo):active:not(:disabled){transform:scale(.97)}
+body:not(.jogo) :is(main.lor,.overlay:not(.zoomtela)) button:is(.main,:not([class]),.grow,.perigo):disabled{filter:grayscale(.6) brightness(.65);cursor:default}
+.jg-placa{padding:6px 22px 6px 10px;text-transform:none;letter-spacing:0}
+.jogar .modo-palco .dslot .col button{padding:6px 14px;min-height:32px;font-size:11px;--ch:7px}
+/* janelas (perfil, amigos, decks, tapetes, configurações...): moldura carmesim com fios de ouro, como o painel da tela Jogar */
+body:not(.jogo) .overlay:not(.zoomtela):not(.mulligano) .box:is(.moldurado,.moldurada),body:not(.jogo) .overlay:not(.zoomtela) .box.painel-ornado,body:not(.jogo) .overlay.tela:not(.zoomtela):not(.mulligano):not(.central-tela) .box:not(.central-box){
+  border:9px solid #5a0c18;border-image:linear-gradient(155deg,#a0283a 0,#5a0c18 22%,#7a1424 48%,#3a0710 70%,#8a1c2c 100%) 1;border-radius:0;
+  background:radial-gradient(120% 90% at 50% 0,#3a0d16f5,#1a0509f8 60%),#14040a;
+  box-shadow:inset 0 0 0 1px #c0903e,inset 0 0 0 2px #0a0706,inset 0 0 40px #000c,0 14px 34px #000d}
+body:not(.jogo) .overlay:not(.zoomtela) .box :is(h2,h3).titulo,body:not(.jogo) .overlay:not(.zoomtela) .box>h2{font-family:var(--display);letter-spacing:.12em;text-transform:uppercase;color:#f0d08a;text-shadow:0 2px 6px #000}
+/* campos como os da preparação da tela Jogar: fenda gravada no metal */
+body:not(.jogo) :is(main.lor,.overlay:not(.zoomtela)) input:is([type=text],[type=search],[type=email],[type=password],:not([type])),body:not(.jogo) :is(main.lor,.overlay:not(.zoomtela)) textarea{
+  background:#12030a;border:1px solid #5a1420;border-radius:0;box-shadow:inset 0 2px 6px #000,0 1px 0 #c0485833;color:var(--ink)}
+body:not(.jogo) :is(main.lor,.overlay:not(.zoomtela)) input:focus,body:not(.jogo) :is(main.lor,.overlay:not(.zoomtela)) textarea:focus{outline:none;border-color:#c0903e;box-shadow:inset 0 2px 6px #000,0 0 0 1px #c0903e66}
+/* chips (filtros) como plaquinhas */
+body:not(.jogo) main.lor .chip{border-radius:0;clip-path:polygon(6px 0,calc(100% - 6px) 0,100% 50%,calc(100% - 6px) 100%,6px 100%,0 50%);padding:6px 16px;border:0;
+  background:linear-gradient(180deg,#5a1420,#2a070e);color:#e9d3b0;font-family:var(--display);letter-spacing:.06em}
+body:not(.jogo) main.lor .chip.on{background:linear-gradient(180deg,#f6dc95,#c0903e 50%,#8a5a1c 52%,#d9a94e);color:#2a1404}
+body:not(.jogo) .overlay.tela:not(.zoomtela):not(.mulligano):not(.central-tela) .box:not(.central-box){padding:18px 20px;max-height:calc(100dvh - 24px);overflow:auto;scrollbar-width:none}
 </style>
 </head>
 <body>
 <div id="app"></div>
 <script>
-const BUILD='cf58d81c';
+const BUILD='bdd2d24d';
 const VERSAO={"numero": "0.2.2", "fase": "Alpha", "nome": "Alpha 0.2.2"};
 </script>
 <script>
@@ -10142,6 +10195,14 @@ window.CENTRAL = {
       "Decks e Jogar não piscam mais ao trocar de aba (o fundo da tela Jogar perdia a posição enquanto o painel deslizava).",
       "Tela Jogar mais leve: o fundo do campeão da tela inicial, que continuava animando escondido atrás dela, agora para; menos partículas e sem recortes pesados nos estandartes.",
       "Inclinar o celular na tela Jogar move as artes de forma suave, a partir de como você está segurando o aparelho (antes tremia e às vezes ia para o lado errado com a tela deitada)."
+     ]
+    ],
+    [
+     "Correções (revisão 6)",
+     [
+      "Menos piscadas e mais leveza no celular: o fundo do campeão e a tela Jogar usam bem menos memória de vídeo (era o que fazia partes da tela piscarem ao abrir Decks, Meus decks, Tapetes de duelo e outras).",
+      "O estilo da tela Jogar agora vale para o resto: botões forjados em carmesim e ouro, janelas com moldura vermelha e fios de ouro, campos gravados e filtros em plaquinhas.",
+      "O contorno dourado dos botões acompanha o chanfro inteiro (antes parecia cortado nas pontas)."
      ]
     ]
    ],

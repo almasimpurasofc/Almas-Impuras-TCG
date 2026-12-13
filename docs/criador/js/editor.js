@@ -827,7 +827,7 @@
     desfazer, refazer,
     salvar: () => salvar().then(() => toast('Carta salva na biblioteca.')),
     zoomMenos: () => zoomPor(1 / 1.15), zoomMais: () => zoomPor(1.15), zoomAjustar: () => { E.ajustado = true; aplicarZoom(); },
-    telaCheia: () => { palco.classList.toggle('cheio'); E.ajustado = true; setTimeout(aplicarZoom, 30); },
+    telaCheia: () => { palco.classList.toggle('cheio'); document.documentElement.classList.toggle('travado', palco.classList.contains('cheio') || !!document.querySelector('dialog[open]')); E.ajustado = true; setTimeout(aplicarZoom, 30); },
     /* a carta impressa em 3D: frente desenhada com cantos arredondados, verso real; campeões trocam entre base e evoluída */
     ver3d: async () => {
       const c = E.carta; await prontoParaExportar(c);
