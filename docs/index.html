@@ -3279,15 +3279,15 @@ body.leve .orb .essencia{animation:none}
 body.janela .mesa *,body.janela .mesa *::before,body.janela .mesa *::after{animation-play-state:paused!important}
 /* ---- ícones do início levemente animados (0.2.3): só transform/opacity, cada um no seu ritmo ---- */
 @media (prefers-reduced-motion:no-preference){
-  main.lor .nav .ico,main.lor .topo .icobtn .ico{will-change:transform}
-  main.lor .nav[data-v=inicio] .ico{transform-origin:50% 90%;animation:ic-respira 4.2s ease-in-out infinite}
-  main.lor .nav[data-v=decks] .ico{transform-origin:50% 85%;animation:ic-balanca 5s ease-in-out infinite .6s}
-  main.lor .nav[data-v=jogar] .ico{animation:ic-golpe 4.6s cubic-bezier(.3,.7,.3,1) infinite 1.2s}
-  main.lor .topo .amigosbtn .ico{transform-origin:50% 100%;animation:ic-pula 5.4s ease-in-out infinite .3s}
-  main.lor .topo [data-act=musica] .ico{transform-origin:40% 80%;animation:ic-balanca 3.6s ease-in-out infinite 1s}
-  main.lor .topo [data-act=settings] .ico{animation:ic-gira 14s linear infinite}
-  main.lor .topo .conta .ico{transform-origin:50% 100%;animation:ic-respira 5s ease-in-out infinite 2s}
-  main.lor .nav:hover .ico,main.lor .icobtn:hover .ico{animation-play-state:paused}
+  main.lor .nav .ico-a,main.lor .topo .icobtn .ico-a{will-change:transform}
+  main.lor .nav[data-v=inicio] .ico-a{transform-origin:50% 90%;animation:ic-respira 4.2s ease-in-out infinite}
+  main.lor .nav[data-v=decks] .ico-a{transform-origin:50% 85%;animation:ic-balanca 5s ease-in-out infinite .6s}
+  main.lor .nav[data-v=jogar] .ico-a{animation:ic-golpe 4.6s cubic-bezier(.3,.7,.3,1) infinite 1.2s}
+  main.lor .topo .amigosbtn .ico-a{transform-origin:50% 100%;animation:ic-pula 5.4s ease-in-out infinite .3s}
+  main.lor .topo [data-act=musica] .ico-a{transform-origin:40% 80%;animation:ic-balanca 3.6s ease-in-out infinite 1s}
+  main.lor .topo [data-act=settings] .ico-a{animation:ic-gira 14s linear infinite}
+  main.lor .topo .conta .ico-a{transform-origin:50% 100%;animation:ic-respira 5s ease-in-out infinite 2s}
+  main.lor .nav:hover .ico-a,main.lor .icobtn:hover .ico-a{animation-play-state:paused}
 }
 @keyframes ic-respira{0%,100%{transform:scale(1)}50%{transform:scale(1.07) translateY(-1px)}}
 @keyframes ic-balanca{0%,100%{transform:rotate(0)}25%{transform:rotate(-6deg)}60%{transform:rotate(5deg)}}
@@ -3507,12 +3507,27 @@ body.animando :is(.orbe-luz,.mesa .recursos .gems.runas,.orb .essencia,.hcard .f
   background-image:var(--o-tl),var(--o-tr),var(--o-bl),var(--o-br);background-repeat:no-repeat;background-size:34px 34px;
   background-position:left 4px top 4px,right 4px top 4px,left 4px bottom 4px,right 4px bottom 4px;
   box-shadow:inset 0 0 0 3px rgba(18,4,8,.6),inset 0 0 0 4px rgba(211,168,92,.22)}
+
+/* rev16: os ícones animados giram/balançam numa caixa (.ico-a) em volta do <svg>: o celular anima a caixa na placa de vídeo;
+   animado direto no <svg> (com sombra em filtro) ele redesenhava o ícone a cada quadro no processador, em todas as telas do menu */
+.ico-a{display:inline-flex;align-items:center;justify-content:center;flex:none;line-height:0;backface-visibility:hidden}
+/* rev16: os cantos dourados do painel do modo (Jogar) ficam 9 px para fora; a rolagem passou para o conteúdo de dentro
+   (com a rolagem no painel, o próprio painel cortava os cantos e sobrava só a faixa vermelha) */
+.modo-palco{overflow:visible;display:flex;flex-direction:column;min-height:0}
+.modo-palco .palco-corpo{overflow:auto;scrollbar-width:none;min-height:0;flex:1 1 auto;overscroll-behavior:contain}
+.modo-palco .palco-corpo::-webkit-scrollbar{display:none}
+
+/* rev16: corrente da Amalia — caixa fixa (recorta) e os elos deslizam dentro dela; só transform por quadro */
+.fx-chain{height:34px;overflow:hidden;background:none;filter:none;will-change:transform}
+.fx-chain>i{position:absolute;left:0;top:10px;width:100%;height:14px;display:block;will-change:transform;background:
+  radial-gradient(ellipse 7px 5px at 7px 50%,transparent 55%,#cfd3da 60%,#6b7078 80%,transparent 85%) 0 0/14px 100% repeat-x;filter:drop-shadow(0 0 6px #ffb199) drop-shadow(0 1px 2px #000)}
+.jogar.escolhido .modo-palco .mc-canto{width:34px;height:34px}
 </style>
 </head>
 <body>
 <div id="app"></div>
 <script>
-const BUILD='0fbdfb4f';
+const BUILD='28a3f4d5';
 const VERSAO={"numero": "0.2.2", "fase": "Alpha", "nome": "Alpha 0.2.2"};
 </script>
 <script>
@@ -8019,11 +8034,17 @@ window.ARTES=["alfred", "amalia", "amalia_up", "amanda", "arthon", "ava", "baldr
     ga.animate([{ transform: 'none' }, { transform: 'translate(' + da.x + 'px,' + da.y + 'px) scale(1.12)' }], { duration: 420, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'forwards' });
     await pause(460);
     /* a corrente: uma faixa de elos que sai de Amalia, agarra o alvo e o traz */
-    const chain = make('fx-chain');
+    /* desempenho: a corrente é desenhada uma vez no comprimento máximo e só desliza dentro de uma caixa que recorta
+       (antes a largura mudava a cada quadro e o celular redesenhava os elos com dois filtros de brilho em todo quadro) */
+    const chain = make('fx-chain'), elos = document.createElement('i');
+    chain.appendChild(elos);
+    const L = Math.ceil(Math.hypot(cb.x - goalA.x, cb.y - goalA.y)) + 8;
     put(chain, null, 2200);
+    chain.style.cssText = 'left:' + goalA.x + 'px;top:' + goalA.y + 'px;width:' + L + 'px';
     const line = (p, q, grow) => {
-      const len = Math.hypot(q.x - p.x, q.y - p.y) * grow, ang = Math.atan2(q.y - p.y, q.x - p.x);
-      chain.style.cssText = 'left:' + p.x + 'px;top:' + p.y + 'px;width:' + len + 'px;transform:translateY(-50%) rotate(' + ang + 'rad)';
+      const len = Math.min(L, Math.hypot(q.x - p.x, q.y - p.y) * grow), ang = Math.atan2(q.y - p.y, q.x - p.x);
+      chain.style.transform = 'translateY(-50%) rotate(' + ang + 'rad)';
+      elos.style.transform = 'translateX(' + (len - L) + 'px)';
     };
     const t0 = performance.now();
     play('slash');
@@ -10244,6 +10265,14 @@ window.CENTRAL = {
      [
       "A conta guarda mais coisas: tapete de duelo, modo desempenho, ajuste de tela, ficha de ataque, volumes, falas dos campeões, notas já vistas e as conversas com os amigos. Em outro aparelho, ao entrar, tudo volta como você deixou."
      ]
+    ],
+    [
+     "Correções (revisão 16)",
+     [
+      "Menus mais leves: os ícones animados (Início, Decks, Jogar, amigos, música, configurações e conta) agora se movem na placa de vídeo. Antes o celular redesenhava cada um a cada quadro, o tempo todo, e isso pesava principalmente ao escolher uma opção em Jogar.",
+      "Jogar: os cantos dourados do painel da modalidade voltaram a aparecer (estavam sendo cortados pela rolagem do painel).",
+      "A corrente da Amalia ficou mais leve: é desenhada uma vez e só desliza, em vez de ser redesenhada a cada quadro."
+     ]
     ]
    ],
    "animacoes": [],
@@ -12046,10 +12075,12 @@ window.CENTRAL = {
   }
 
   function shell(body, panelCls, active, withLogo) {
-    const nav = NAV.map(([k, label]) => btn('tab', `${icon(k)}<span>${label}</span>`, `class="nav ${active === k ? 'on' : ''}" data-v="${k}" aria-current="${active === k}"`)).join('');
+    /* ícone animado num <span>: animar o <svg> direto rodava no processador principal a cada quadro (SVG não vai para a placa de vídeo) */
+    const iconA = k => `<span class="ico-a">${icon(k)}</span>`;
+    const nav = NAV.map(([k, label]) => btn('tab', `${iconA(k)}<span>${label}</span>`, `class="nav ${active === k ? 'on' : ''}" data-v="${k}" aria-current="${active === k}"`)).join('');
     const who = window.Conta.user() ? window.Conta.label() : myName();
     const pend = ui.amigos ? amigosPendentes() + naoLidasTotal() + (ui.desafioIn ? 1 : 0) : 0;
-    const topo = `${ui.redeAmigos ? btn('amigos', `${icon('amigos')}<span class="badge" ${pend ? '' : 'hidden'}>${pend}</span>`, 'class="icobtn amigosbtn" aria-label="Amigos"') : ''}${window.Fx.playlist().length ? btn('musica', icon('note'), 'class="icobtn" aria-label="Músicas"') : ''}${btn('settings', icon('gear'), 'class="icobtn" aria-label="Configurações"')}${btn('conta', `${icon('user')}<span class="contanome">${esc(who)}</span>`, 'class="icobtn conta" aria-label="Conta"')}`;
+    const topo = `${ui.redeAmigos ? btn('amigos', `${iconA('amigos')}<span class="badge" ${pend ? '' : 'hidden'}>${pend}</span>`, 'class="icobtn amigosbtn" aria-label="Amigos"') : ''}${window.Fx.playlist().length ? btn('musica', iconA('note'), 'class="icobtn" aria-label="Músicas"') : ''}${btn('settings', iconA('gear'), 'class="icobtn" aria-label="Configurações"')}${btn('conta', `${iconA('user')}<span class="contanome">${esc(who)}</span>`, 'class="icobtn conta" aria-label="Conta"')}`;
     /* fundo da tela Jogar: fora do painel (o painel desliza ao trocar de aba; um fundo fixo dentro dele perdia a posição e piscava).
        Vai no fim do <main>: no começo, entrar e sair da aba mudaria a posição de todos os outros elementos e a tela seria remontada */
     const fundoJogar = ui.screen === 'home' && active === 'jogar' ? `<div class="jg-fundo" aria-hidden="true"><i class="jg-nevoa n1"></i><i class="jg-nevoa n3"></i><span class="jg-brasas">${brasasHTML}</span></div>` : '';

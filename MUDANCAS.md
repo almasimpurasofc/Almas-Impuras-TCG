@@ -18,6 +18,17 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
+## 2026-12-13 · Claude (conta Pro) · direto no `main` · Alpha 0.2.2 revisão 16
+- **Desempenho dos menus / Jogar**: os ícones animados do menu e do topo (`ic-respira`, `ic-balanca`, `ic-golpe`, `ic-pula`, `ic-gira`) eram
+  animados direto no `<svg>` (com `filter: drop-shadow`): SVG não vai para o compositor, então o celular recalculava estilo e redesenhava
+  a cada quadro em todas as telas do menu. Medido (CPU 4×, 1,6 s parado em Jogar): 579 ms de trabalho → 71 ms; com modo escolhido 906 → 183.
+  Agora `iconA(k)` em `ui.js` põe o ícone num `<span class="ico-a">` e as animações são nele (mesmo movimento).
+- **Cantos do painel do modo (Jogar)**: `.mc-canto` fica a −9 px, mas `.modo-palco` tinha `overflow:auto` e cortava os cantos (sobrava a
+  faixa vermelha). A rolagem passou para `.palco-corpo` (o painel é flex em coluna, `overflow:visible`).
+- **Corrente da Amalia** (`Fx.chains`): largura mudava a cada quadro (repintura com 2 `drop-shadow`). Agora caixa fixa com `overflow:hidden`
+  e os elos (`.fx-chain>i`) deslizam com `transform`.
+- `REVISAO=16`. `node test.js` ok.
+
 ## 2026-12-13 · Claude (conta Pro) · direto no `main` · Forja 1.1.2
 - **Selecionar cartas na biblioteca** (pedido do dono, a caixinha era difícil de acertar): segurar a carta 450 ms marca (vibra); com alguma
   marcada, tocar na carta (arte/nome) marca/desmarca em vez de abrir; o botão Abrir continua abrindo. Marcada = borda e véu dourados

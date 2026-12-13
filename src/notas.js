@@ -201,6 +201,14 @@ window.CENTRAL = {
      [
       "A conta guarda mais coisas: tapete de duelo, modo desempenho, ajuste de tela, ficha de ataque, volumes, falas dos campeões, notas já vistas e as conversas com os amigos. Em outro aparelho, ao entrar, tudo volta como você deixou."
      ]
+    ],
+    [
+     "Correções (revisão 16)",
+     [
+      "Menus mais leves: os ícones animados (Início, Decks, Jogar, amigos, música, configurações e conta) agora se movem na placa de vídeo. Antes o celular redesenhava cada um a cada quadro, o tempo todo, e isso pesava principalmente ao escolher uma opção em Jogar.",
+      "Jogar: os cantos dourados do painel da modalidade voltaram a aparecer (estavam sendo cortados pela rolagem do painel).",
+      "A corrente da Amalia ficou mais leve: é desenhada uma vez e só desliza, em vez de ser redesenhada a cada quadro."
+     ]
     ]
    ],
    "animacoes": [],

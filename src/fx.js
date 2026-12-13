@@ -1530,11 +1530,17 @@
     ga.animate([{ transform: 'none' }, { transform: 'translate(' + da.x + 'px,' + da.y + 'px) scale(1.12)' }], { duration: 420, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'forwards' });
     await pause(460);
     /* a corrente: uma faixa de elos que sai de Amalia, agarra o alvo e o traz */
-    const chain = make('fx-chain');
+    /* desempenho: a corrente é desenhada uma vez no comprimento máximo e só desliza dentro de uma caixa que recorta
+       (antes a largura mudava a cada quadro e o celular redesenhava os elos com dois filtros de brilho em todo quadro) */
+    const chain = make('fx-chain'), elos = document.createElement('i');
+    chain.appendChild(elos);
+    const L = Math.ceil(Math.hypot(cb.x - goalA.x, cb.y - goalA.y)) + 8;
     put(chain, null, 2200);
+    chain.style.cssText = 'left:' + goalA.x + 'px;top:' + goalA.y + 'px;width:' + L + 'px';
     const line = (p, q, grow) => {
-      const len = Math.hypot(q.x - p.x, q.y - p.y) * grow, ang = Math.atan2(q.y - p.y, q.x - p.x);
-      chain.style.cssText = 'left:' + p.x + 'px;top:' + p.y + 'px;width:' + len + 'px;transform:translateY(-50%) rotate(' + ang + 'rad)';
+      const len = Math.min(L, Math.hypot(q.x - p.x, q.y - p.y) * grow), ang = Math.atan2(q.y - p.y, q.x - p.x);
+      chain.style.transform = 'translateY(-50%) rotate(' + ang + 'rad)';
+      elos.style.transform = 'translateX(' + (len - L) + 'px)';
     };
     const t0 = performance.now();
     play('slash');

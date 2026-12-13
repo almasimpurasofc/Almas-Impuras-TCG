@@ -888,10 +888,12 @@
   }
 
   function shell(body, panelCls, active, withLogo) {
-    const nav = NAV.map(([k, label]) => btn('tab', `${icon(k)}<span>${label}</span>`, `class="nav ${active === k ? 'on' : ''}" data-v="${k}" aria-current="${active === k}"`)).join('');
+    /* ícone animado num <span>: animar o <svg> direto rodava no processador principal a cada quadro (SVG não vai para a placa de vídeo) */
+    const iconA = k => `<span class="ico-a">${icon(k)}</span>`;
+    const nav = NAV.map(([k, label]) => btn('tab', `${iconA(k)}<span>${label}</span>`, `class="nav ${active === k ? 'on' : ''}" data-v="${k}" aria-current="${active === k}"`)).join('');
     const who = window.Conta.user() ? window.Conta.label() : myName();
     const pend = ui.amigos ? amigosPendentes() + naoLidasTotal() + (ui.desafioIn ? 1 : 0) : 0;
-    const topo = `${ui.redeAmigos ? btn('amigos', `${icon('amigos')}<span class="badge" ${pend ? '' : 'hidden'}>${pend}</span>`, 'class="icobtn amigosbtn" aria-label="Amigos"') : ''}${window.Fx.playlist().length ? btn('musica', icon('note'), 'class="icobtn" aria-label="Músicas"') : ''}${btn('settings', icon('gear'), 'class="icobtn" aria-label="Configurações"')}${btn('conta', `${icon('user')}<span class="contanome">${esc(who)}</span>`, 'class="icobtn conta" aria-label="Conta"')}`;
+    const topo = `${ui.redeAmigos ? btn('amigos', `${iconA('amigos')}<span class="badge" ${pend ? '' : 'hidden'}>${pend}</span>`, 'class="icobtn amigosbtn" aria-label="Amigos"') : ''}${window.Fx.playlist().length ? btn('musica', iconA('note'), 'class="icobtn" aria-label="Músicas"') : ''}${btn('settings', iconA('gear'), 'class="icobtn" aria-label="Configurações"')}${btn('conta', `${iconA('user')}<span class="contanome">${esc(who)}</span>`, 'class="icobtn conta" aria-label="Conta"')}`;
     /* fundo da tela Jogar: fora do painel (o painel desliza ao trocar de aba; um fundo fixo dentro dele perdia a posição e piscava).
        Vai no fim do <main>: no começo, entrar e sair da aba mudaria a posição de todos os outros elementos e a tela seria remontada */
     const fundoJogar = ui.screen === 'home' && active === 'jogar' ? `<div class="jg-fundo" aria-hidden="true"><i class="jg-nevoa n1"></i><i class="jg-nevoa n3"></i><span class="jg-brasas">${brasasHTML}</span></div>` : '';
