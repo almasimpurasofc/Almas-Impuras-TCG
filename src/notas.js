@@ -189,6 +189,12 @@ window.CENTRAL = {
      [
       "Novidades: os ornamentos de ouro em volta da janela voltaram e ficam o tempo todo (antes apareciam por um instante ao abrir e sumiam)."
      ]
+    ],
+    [
+     "Correções (revisão 14)",
+     [
+      "Jogar: no primeiro toque numa modalidade, os cartões voltam a deslizar inteiros até o lugar novo (antes a animação já tinha passado quando a tela aparecia)."
+     ]
     ]
    ],
    "animacoes": [],

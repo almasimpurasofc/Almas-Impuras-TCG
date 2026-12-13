@@ -18,6 +18,12 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
+## 2026-12-13 · Claude (conta Pro) · direto no `main` · Alpha 0.2.2 revisão 14
+- O dono confirmou que as piscadas dos menus acabaram. Restava: no 1º toque numa modalidade de Jogar, o FLIP dos cartões quase não aparecia
+  (o celular demorava montando o palco; `animate()` já tinha "andado"). `jogarDesliza` usa `animaPronto` (começa a contar 2 quadros depois,
+  parado na posição de saída até lá).
+- `REVISAO=14`.
+
 ## 2026-12-13 · Claude (conta Pro) · direto no `main` · Alpha 0.2.2 revisão 13
 - **Ornamentos da Central de Novidades**: os cantos de filigrana (`--o-tl..--o-br`) e o filete estavam no fundo de `.central-box`, cobertos
   por `.pn-menu`/`.pn-corpo` (fundo próprio); só apareciam no 1º quadro ao abrir (antes do conteúdo ser desenhado) e sumiam. Agora vão num

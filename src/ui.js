@@ -2696,7 +2696,9 @@
     app.querySelectorAll('.modo-card').forEach(c => {
       const a = antes[c.dataset.v], b = c.getBoundingClientRect();
       if (!a || !b.width) return;
-      c.animate([{ transformOrigin: '0 0', transform: `translate(${a.left - b.left}px,${a.top - b.top}px) scale(${a.width / b.width},${a.height / b.height})` }, { transformOrigin: '0 0', transform: 'none' }], { duration: 460, easing: 'cubic-bezier(.22,.8,.25,1)' });
+      /* animaPronto: no primeiro toque o celular demora montando o painel do modo; com animate() direto, a animação já tinha
+         "andado" quando o primeiro quadro aparecia e mal se via os cartões se reposicionando */
+      animaPronto(c, [{ transformOrigin: '0 0', transform: `translate(${a.left - b.left}px,${a.top - b.top}px) scale(${a.width / b.width},${a.height / b.height})` }, { transformOrigin: '0 0', transform: 'none' }], { duration: 460, easing: 'cubic-bezier(.22,.8,.25,1)' });
     });
     const palco = app.querySelector('.modo-palco');
     if (palco) animaPronto(palco, [{ opacity: 0, transform: 'translateX(40px)' }, { opacity: 0, transform: 'translateX(40px)', offset: .45 }, { opacity: 1, transform: 'none' }], { duration: 640, easing: 'cubic-bezier(.22,.8,.25,1)' });

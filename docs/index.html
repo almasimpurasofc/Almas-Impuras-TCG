@@ -3512,7 +3512,7 @@ body.animando :is(.orbe-luz,.mesa .recursos .gems.runas,.orb .essencia,.hcard .f
 <body>
 <div id="app"></div>
 <script>
-const BUILD='820e0dd6';
+const BUILD='70481c42';
 const VERSAO={"numero": "0.2.2", "fase": "Alpha", "nome": "Alpha 0.2.2"};
 </script>
 <script>
@@ -10232,6 +10232,12 @@ window.CENTRAL = {
      [
       "Novidades: os ornamentos de ouro em volta da janela voltaram e ficam o tempo todo (antes apareciam por um instante ao abrir e sumiam)."
      ]
+    ],
+    [
+     "Correções (revisão 14)",
+     [
+      "Jogar: no primeiro toque numa modalidade, os cartões voltam a deslizar inteiros até o lugar novo (antes a animação já tinha passado quando a tela aparecia)."
+     ]
     ]
    ],
    "animacoes": [],
@@ -13842,7 +13848,9 @@ window.CENTRAL = {
     app.querySelectorAll('.modo-card').forEach(c => {
       const a = antes[c.dataset.v], b = c.getBoundingClientRect();
       if (!a || !b.width) return;
-      c.animate([{ transformOrigin: '0 0', transform: `translate(${a.left - b.left}px,${a.top - b.top}px) scale(${a.width / b.width},${a.height / b.height})` }, { transformOrigin: '0 0', transform: 'none' }], { duration: 460, easing: 'cubic-bezier(.22,.8,.25,1)' });
+      /* animaPronto: no primeiro toque o celular demora montando o painel do modo; com animate() direto, a animação já tinha
+         "andado" quando o primeiro quadro aparecia e mal se via os cartões se reposicionando */
+      animaPronto(c, [{ transformOrigin: '0 0', transform: `translate(${a.left - b.left}px,${a.top - b.top}px) scale(${a.width / b.width},${a.height / b.height})` }, { transformOrigin: '0 0', transform: 'none' }], { duration: 460, easing: 'cubic-bezier(.22,.8,.25,1)' });
     });
     const palco = app.querySelector('.modo-palco');
     if (palco) animaPronto(palco, [{ opacity: 0, transform: 'translateX(40px)' }, { opacity: 0, transform: 'translateX(40px)', offset: .45 }, { opacity: 1, transform: 'none' }], { duration: 640, easing: 'cubic-bezier(.22,.8,.25,1)' });
