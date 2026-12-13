@@ -65,7 +65,7 @@
     const AC = root.AudioContext || root.webkitAudioContext;
     if (!AC) return;
     if (!ctx) {
-      ctx = new AC();
+      try { ctx = new AC({ latencyHint: 'playback' }); } catch (e) { ctx = new AC(); }
       noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
       const d = noise.getChannelData(0);
       for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
@@ -167,6 +167,9 @@
   const chord = (t, notes, step, dur, opt) => notes.forEach((f, i) => tone(t + i * step, f, dur, opt));
 
   const SOUND = {
+    /* tinido de metal (escolher modalidade): parciais inarmônicas de sino curto + raspão */
+    metal: t => { [[1, 1, .5], [2.41, .5, .35], [3.93, .28, .25], [5.67, .14, .18]].forEach(([h, g, d]) => tone(t, 620 * h, d, { vol: 0.07 * g, type: h === 1 ? 'triangle' : 'sine' })); hiss(t, 0.06, 5200, { type: 'highpass', vol: 0.05 }); },
+    metalpasso: t => { tone(t, 1480, 0.12, { vol: 0.025 }); tone(t, 2210, 0.08, { vol: 0.015 }); },
     begin: t => file(t, 'n_dado', 0.9),
     shuffle: t => file(t, 'n_embaralha', 0.85),
     play: t => vary(t, ['n_play', 'n_play2']),
@@ -283,6 +286,9 @@
   /* ondas da música: lê o som de verdade quando dá (mesma origem e áudio liberado); senão, simula */
   let analyser = null, tapped = false;
   function tap() {
+    /* a música não passa mais pelo processador de áudio da página: no celular ela engasgava sempre que a tela pesava.
+       As ondas do aviso são simuladas. */
+    return null;
     if (tapped || !ctx || !player || ctx.state !== 'running' || /^file:/.test(root.location.protocol)) return analyser;
     tapped = true;
     try {
@@ -1861,7 +1867,7 @@
       go(); play('sino'); play('wind', 0.1);
       const onda = make('fx-onda-maya'); put(onda, { left: mid.x - 20, top: mid.y - 20, width: 40, height: 40 }, 1500);
       onda.animate([{ transform: 'scale(.2)', opacity: .9 }, { transform: 'scale(' + Math.max(root.innerWidth, root.innerHeight) / 18 + ')', opacity: 0 }], { duration: 1300, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'forwards' });
-      app.animate([{ filter: 'none' }, { filter: 'saturate(.35) brightness(.9)', offset: .25 }, { filter: 'saturate(.35) brightness(.9)', offset: .8 }, { filter: 'none' }], { duration: 2400, easing: 'ease-in-out' });
+      { const veu = make('fx-veu-cinza'); put(veu, { left: 0, top: 0, width: root.innerWidth, height: root.innerHeight }, 2500); veu.animate([{ opacity: 0 }, { opacity: 1, offset: .25 }, { opacity: 1, offset: .8 }, { opacity: 0 }], { duration: 2400, easing: 'ease-in-out', fill: 'both' }); }
       const ids = f.revela || [];
       if (ids.length) {
         play('cordas', 0.35);
@@ -2390,12 +2396,12 @@
         put(piece, rect, 2600);
         const [x, y, turn] = FLY[i], out = 'translate(' + x * 0.8 + 'px,' + y * 0.8 + 'px) rotate(' + turn * 0.8 + 'deg)';
         piece.animate([
-          { transform: 'none', filter: 'brightness(3) saturate(0)' },
-          { transform: 'translate(' + x * 0.08 + 'px,' + y * 0.08 + 'px)', filter: 'sepia(1) saturate(4) hue-rotate(-40deg)', offset: 0.16 },
-          { transform: out, filter: 'grayscale(1) brightness(.6)', offset: 0.42 },
-          { transform: out + ' translateY(5px)', filter: 'sepia(1) saturate(5) hue-rotate(210deg)', offset: 0.6 },
-          { transform: 'none', filter: 'brightness(2.2) saturate(1.5) drop-shadow(0 0 8px #b48cff)', offset: 0.9 },
-          { transform: 'none', filter: 'none' }
+          { transform: 'none', opacity: 1 },
+          { transform: 'translate(' + x * 0.08 + 'px,' + y * 0.08 + 'px)', offset: 0.16 },
+          { transform: out, opacity: .7, offset: 0.42 },
+          { transform: out + ' translateY(5px)', opacity: .7, offset: 0.6 },
+          { transform: 'none', opacity: 1, offset: 0.9 },
+          { transform: 'none', opacity: 1 }
         ], { duration: 1900, easing: 'ease-in-out', fill: 'forwards' });
         return piece;
       });
@@ -2553,10 +2559,10 @@
       put(piece, rect, 1100);
       const [x, y, turn] = FLY[i];
       piece.animate([
-        { transform: 'none', filter: 'brightness(3) saturate(0)' },
-        { transform: 'translate(' + x * 0.06 + 'px,' + y * 0.06 + 'px)', filter: 'brightness(1) sepia(1) saturate(4) hue-rotate(-40deg)', offset: 0.25 },
-        { transform: 'translate(' + x * 0.12 + 'px,' + y * 0.12 + 'px)', filter: 'brightness(.9) sepia(1) saturate(3) hue-rotate(-40deg)', opacity: 1, offset: 0.4 },
-        { transform: 'translate(' + x + 'px,' + (y + 40) + 'px) rotate(' + turn + 'deg) scale(.7)', filter: 'grayscale(1) brightness(.5)', opacity: 0 }
+        { transform: 'none', opacity: 1 },
+        { transform: 'translate(' + x * 0.06 + 'px,' + y * 0.06 + 'px)', offset: 0.25 },
+        { transform: 'translate(' + x * 0.12 + 'px,' + y * 0.12 + 'px)', opacity: 1, offset: 0.4 },
+        { transform: 'translate(' + x + 'px,' + (y + 40) + 'px) rotate(' + turn + 'deg) scale(.7)', opacity: 0 }
       ], { duration: 1050, easing: 'ease-in', fill: 'forwards' });
     });
     burst({ x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 });
@@ -2570,7 +2576,7 @@
     if (!el || calm()) return;
     setTimeout(() => {
       if (!el.isConnected) return;
-      el.animate([{ transform: 'translateY(-16px) scale(1.12)', filter: 'drop-shadow(0 20px 12px #000b)' }, { transform: 'translateY(2px) scale(.97)', filter: 'drop-shadow(0 2px 3px #000b)', offset: 0.72 }, { transform: 'none', filter: 'none' }], { duration: 320, easing: 'cubic-bezier(.4,0,.6,1)' });
+      el.animate([{ transform: 'translateY(-16px) scale(1.12)' }, { transform: 'translateY(2px) scale(.97)', offset: 0.72 }, { transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.4,0,.6,1)' });
       setTimeout(() => { if (!el.isConnected) return; const r = el.getBoundingClientRect(); put(make('fx-ring'), { left: r.left, top: r.top, width: r.width, height: r.height }, 700); }, 230);
       play('play');
     }, (i || 0) * 90);
@@ -2611,8 +2617,8 @@
         if (u.owner === viewer) dropMark = null;
         if (fromPt) {
           const c = center(r), dx = fromPt.x - c.x, dy = fromPt.y - c.y;
-          el.animate([{ transform: 'translate(' + dx + 'px,' + dy + 'px) scale(1.25) rotate(' + (u.owner === viewer ? -4 : 4) + 'deg)', opacity: 0.85, filter: 'drop-shadow(0 18px 14px #000a)' },
-            { transform: 'translateY(-12px) scale(1.08)', opacity: 1, filter: 'drop-shadow(0 14px 10px #0009)', offset: 0.72 }, { transform: 'none', filter: 'none' }], { duration: 560, easing: 'cubic-bezier(.3,.7,.35,1)' });
+          el.animate([{ transform: 'translate(' + dx + 'px,' + dy + 'px) scale(1.25) rotate(' + (u.owner === viewer ? -4 : 4) + 'deg)', opacity: 0.85 },
+            { transform: 'translateY(-12px) scale(1.08)', opacity: 1, offset: 0.72 }, { transform: 'none' }], { duration: 560, easing: 'cubic-bezier(.3,.7,.35,1)' });
         } else el.animate([{ transform: 'scale(1.7) translateY(-14px)', opacity: 0 }, { transform: 'scale(.92)', opacity: 1, offset: 0.7 }, { transform: 'none' }], { duration: 480, easing: 'ease-in' });
         const dust = make('fx-ring');
         put(dust, r, 900);

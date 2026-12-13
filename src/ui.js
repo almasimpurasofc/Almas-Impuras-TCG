@@ -741,6 +741,51 @@
   }
   const nameField = (i, label) => `<label class="campo"><span class="muted">${label}</span><input type="text" id="name${i}" maxlength="18" value="${esc(ui.names[i])}"></label>`;
 
+  /* ---------- tela Jogar (0.2.2 rev2): modalidades em molduras de ferro envelhecido com ouro, arte de um personagem para
+     cada modo (com parallax), brasão de metal, runas gravadas que acendem, névoa e brasas ao fundo. Molduras no vermelho
+     clássico do jogo. Escolher um modo leva
+     o cartão para a coluna e abre a preparação (nome, deck, dificuldade, sala) ao lado, sem perder o que já foi preenchido. ---------- */
+  const MODO_ARTE = { local: ['rudiguer', '58% 18%', 'Rüdiguer e a filha de Fordoho'], online: ['amalia', '62% 22%', 'Amália Crimson'], bot: ['gorrion', '47% 20%', 'Gorrion, o Profano'] };
+  /* runas desenhadas (sem depender de fonte): ansuz, raido, mannaz, othala, algiz, thurisaz, tiwaz, sowilo, fehu, dagaz */
+  const RUNA = ['M2 1V13M2 3l5 3M2 6l5 3', 'M2 1V13M2 1l4 3-4 3 4 6', 'M2 1V13M7 1V13M2 1l5 5M7 1 2 6', 'M4.5 1 8 5 4.5 9 1 5ZM1 13l5-6M8 13 3 7', 'M4.5 1V13M4.5 6 1 1M4.5 6 8 1',
+    'M2 1V13M2 4l4 3-4 3', 'M4.5 1V13M4.5 1 1 5M4.5 1 8 5', 'M6 1 2 6l5 2-4 5', 'M2 1V13M2 3l5-2M2 7l5-2', 'M1 1V13M8 1V13M1 1l7 12M8 1 1 13'];
+  const RUNAS_SVG = (() => { const seq = [0, 1, 2, 3, 9, 4, 5, 6, 7, 8, 0, 3, 2, 9, 1, 6, 4, 8, 5, 7, 2, 0, 9, 3]; return `<svg viewBox="0 0 ${seq.length * 12} 14" preserveAspectRatio="xMidYMid meet">${seq.map((r, i) => `<path transform="translate(${i * 12} 0)" d="${RUNA[r]}"/>`).join('')}</svg>`; })();
+  const ESCUDO = 'M32 3 58 10V33C58 51 46 62 32 69 18 62 6 51 6 33V10Z';
+  const BRASAO = {
+    /* dois anéis entrelaçados: dois jogadores, um aparelho */
+    local: '<circle cx="25" cy="34" r="10" fill="none" stroke="url(#bz-o)" stroke-width="3.4"/><circle cx="39" cy="34" r="10" fill="none" stroke="url(#bz-o)" stroke-width="3.4"/><path d="M32 26.5a10 10 0 0 1 0 15" fill="none" stroke="#1a1410" stroke-width="5"/><path d="M32 26.5a10 10 0 0 1 0 15" fill="none" stroke="url(#bz-o)" stroke-width="3.4"/><path d="M32 13l2.4 4-2.4 4-2.4-4z" fill="url(#bz-o)"/>',
+    /* espadas cruzadas sobre o círculo rúnico: duelo contra outra alma */
+    online: '<circle cx="32" cy="34" r="15" fill="none" stroke="url(#bz-o)" stroke-width="1.4" stroke-dasharray="2 2.6"/><g fill="url(#bz-o)" stroke="#120a06" stroke-width=".5"><path d="M18 18l3-1 19 19-3 3L18 21z"/><path d="M36 37l4-4 3 3-4 4zM40.5 40.5l2-2 4 4-2 2z"/><path d="M46 18l-3-1-19 19 3 3L46 21z"/><path d="M28 37l-4-4-3 3 4 4zM23.5 40.5l-2-2-4 4 2 2z"/></g>',
+    /* crânio com chifres: o Bot Profano */
+    bot: '<g fill="url(#bz-o)" stroke="#120a06" stroke-width=".6"><path d="M20 22c-5-3-7-8-6-12 2 5 6 7 10 8zM44 22c5-3 7-8 6-12-2 5-6 7-10 8z"/><path d="M32 18c-9 0-14 6-14 13 0 5 3 8 6 9v6h16v-6c3-1 6-4 6-9 0-7-5-13-14-13z"/></g><g fill="#140606"><path d="M24.5 30.5c0-2 1.6-3.5 3.5-3.5s3 1.6 3 3.5-1.5 3.5-3.5 3.5-3-1.5-3-3.5zM33 30.5c0-2 1.2-3.5 3-3.5s3.5 1.5 3.5 3.5-1.5 3.5-3.5 3.5-3-1.5-3-3.5z"/><path d="M32 35l-1.6 3.4h3.2zM27 44h2v3h-2zM31 44h2v3h-2zM35 44h2v3h-2z"/></g><circle cx="28" cy="30.6" r="1.1" fill="#ff4a2a"/><circle cx="36" cy="30.6" r="1.1" fill="#ff4a2a"/>'
+  };
+  const brasao = k => `<svg class="mc-brasao" viewBox="0 0 64 72" aria-hidden="true"><defs><linearGradient id="bz-f" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b0283c"/><stop offset=".5" stop-color="#5a0c18"/><stop offset="1" stop-color="#2a0409"/></linearGradient>
+    <linearGradient id="bz-o" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbe7ad"/><stop offset=".5" stop-color="#c0903e"/><stop offset="1" stop-color="#5a3510"/></linearGradient></defs>
+    <path d="${ESCUDO}" fill="url(#bz-f)" stroke="url(#bz-o)" stroke-width="2"/><path d="M32 8 53 14V33C53 48 43 57 32 63 21 57 11 48 11 33V14Z" fill="none" stroke="#000" stroke-opacity=".55" stroke-width="1.2"/>
+    <path d="M32 8 53 14V33C53 48 43 57 32 63 21 57 11 48 11 33V14Z" fill="none" stroke="#d3a85c" stroke-opacity=".35" stroke-width=".6" transform="translate(.6 .6)"/>${BRASAO[k]}
+    <path d="M14 12 20 14M50 12 44 14" stroke="#f0d08a" stroke-opacity=".5" stroke-width=".8"/><ellipse cx="22" cy="18" rx="9" ry="4" fill="#fff" fill-opacity=".09" transform="rotate(-24 22 18)"/></svg>`;
+  /* filigrana dourada dos cantos da moldura de ferro */
+  const CANTO = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M2 38V12Q2 2 12 2H38" fill="none" stroke="url(#mc-o)" stroke-width="2.4"/><path d="M7 38V15Q7 7 15 7H38" fill="none" stroke="#3a0710" stroke-width="1.6"/><path d="M8 30C8 20 12 14 20 12M12 22C16 22 20 18 21 13" fill="none" stroke="url(#mc-o)" stroke-width="1.1" stroke-linecap="round"/><path d="M3 3l6 2-2 4z" fill="url(#mc-o)"/><circle cx="12" cy="12" r="2.2" fill="url(#mc-o)"/><defs><linearGradient id="mc-o" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbe7ad"/><stop offset="1" stop-color="#8a5a1c"/></linearGradient></defs></svg>';
+  const runaFaixa = cls => `<span class="mc-runas ${cls}" aria-hidden="true"><span class="r-gravada">${RUNAS_SVG}</span><span class="r-acesa">${RUNAS_SVG}</span></span>`;
+  function modoCard(k, t, d, on) {
+    const [arte, pos] = MODO_ARTE[k];
+    return btn('mode', `<span class="mc-arte"><img src="arte/${arte}.jpg" alt="" draggable="false" style="object-position:${pos}"></span><span class="mc-veu"></span>
+      ${['tl', 'tr', 'bl', 'br'].map(c => `<span class="mc-canto ${c}">${CANTO}</span>`).join('')}${runaFaixa('cima')}${brasao(k)}
+      <span class="mc-placa"><b>${t}</b><small>${d}</small></span>${runaFaixa('baixo')}`,
+      `class="modo-card mc-${k} ${on ? 'on' : ''}" data-v="${k}" aria-pressed="${on}"`);
+  }
+  const brasasHTML = Array.from({ length: 18 }, (_, i) => `<i style="--x:${(i * 53 % 100)}%;--d:${(i * 0.73 % 7).toFixed(2)}s;--t:${(6 + i * 0.41 % 5).toFixed(2)}s;--s:${(2 + i % 3)}px;--dx:${((i % 5) - 2) * 14}px"></i>`).join('');
+  function jogarView(saved) {
+    const m = ui.mode, tp = tapeteDe(ui.tapete);
+    const tbtn = btn('tapetes', `<span class="tp-mini ${tp[2] ? '' : 'sem-arte'} ${tp[0] === 'aleatorio' ? 'sorteio' : ''}" style="--cor:${tp[3]};${tp[2] ? `--img:url(arte/${tp[2]}-p.jpg);--pos:${tp[4]}` : ''}">${tp[0] === 'aleatorio' ? '<b>?</b>' : ''}</span><span class="jg-pl-txt"><small>Tapete de duelo <em class="selo-teste">Teste</em></small><b>${esc(tp[1])}</b></span>`, 'class="jg-placa jg-tapete" aria-label="Tapete de duelo"');
+    const cont = saved ? btn('continue', `<span class="jg-pl-txt"><small>Partida salva</small><b>Continuar</b></span>`, 'class="jg-placa jg-continuar"') : '';
+    return `<div class="jogar ${m ? 'escolhido' : ''}"><div class="jg-fundo" aria-hidden="true"><i class="jg-nevoa n1"></i><i class="jg-nevoa n2"></i><i class="jg-nevoa n3"></i><span class="jg-brasas">${brasasHTML}</span></div>
+      <div class="jg-cabeca"><h2>Escolha o seu duelo</h2><span class="jg-filete"></span></div>
+      <div class="jg-modos" role="group" aria-label="Modalidades">${MODES.map(([k, t, d]) => modoCard(k, t, d, m === k)).join('')}</div>
+      ${m ? `<section class="modo-palco moldura-ferro" aria-label="Preparar a partida">${['tl', 'tr', 'bl', 'br'].map(c => `<span class="mc-canto ${c}">${CANTO}</span>`).join('')}${btn('modevolta', '<span aria-hidden="true">‹</span> Modalidades', 'class="jg-volta"')}<div class="palco-corpo">${detalheJogar()}</div></section>` : ''}
+      <div class="jg-rodape">${cont}${tbtn}</div></div>`;
+  }
+
   function detalheJogar() {
     const m = ui.mode;
     if (m === 'local') {
@@ -826,12 +871,8 @@
     const saved = savedGame(), tab = ui.tab, h = heroNow();
     let body;
     if (tab === 'decks') body = decksTab();
-    else if (tab === 'jogar') {
-      const list = MODES.map(([k, t, d]) => btn('mode', `<b>${t}</b><small>${d}</small>`, `class="modo ${ui.mode === k ? 'on' : ''}" data-v="${k}" aria-pressed="${ui.mode === k}"`)).join('');
-      const tp = tapeteDe(ui.tapete);
-      const tbtn = btn('tapetes', `<span class="tp-mini ${tp[2] ? '' : 'sem-arte'} ${tp[0] === 'aleatorio' ? 'sorteio' : ''}" style="--cor:${tp[3]};${tp[2] ? `--img:url(arte/${tp[2]}-p.jpg);--pos:${tp[4]}` : ''}">${tp[0] === 'aleatorio' ? '<b>?</b>' : ''}</span><b>Tapete de duelo <em class="selo-teste">Teste</em></b><small>${esc(tp[1])}</small>`, 'class="modo tapete-btn"');
-      body = `<div class="duas"><div class="coluna">${saved ? btn('continue', 'Continuar partida salva', 'class="main"') : ''}${list}${tbtn}</div><div class="detalhe">${detalheJogar()}</div></div>`;
-    } else {
+    else if (tab === 'jogar') body = jogarView(saved);
+    else {
       body = `<div class="heroi"><span class="muted">${ui.hero === 'random' ? 'Campeão sorteado' : 'Seu campeão'}</span><h2>${esc(C[h[0]].name)}</h2>
         <div class="row">${btn('rules', 'Regras')}${btn('notas', `Novidades${notasNovas() ? '<i class="novidade" aria-label="novidade"></i>' : ''}`)}</div></div>`;
     }
@@ -2603,7 +2644,23 @@
   let navAntes = null, janelasAntes = new Set(), centralAntes = '';
   const calmoUI = () => !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) || document.body.classList.contains('leve');
   const chaveJanela = b => b.className + (b.classList.contains('central-box') ? '' : '|' + ((b.querySelector('h2') || {}).textContent || ''));
+  /* Jogar: posição dos cartões antes de trocar de modo, para deslizarem até o lugar novo (FLIP) */
+  let flipAntes = null;
+  function jogarFlip() { flipAntes = {}; app.querySelectorAll('.modo-card').forEach(c => { flipAntes[c.dataset.v] = c.getBoundingClientRect(); }); }
+  function jogarDesliza() {
+    const antes = flipAntes; flipAntes = null;
+    if (!antes || calmoUI()) return false;
+    app.querySelectorAll('.modo-card').forEach(c => {
+      const a = antes[c.dataset.v], b = c.getBoundingClientRect();
+      if (!a || !b.width) return;
+      c.animate([{ transformOrigin: '0 0', transform: `translate(${a.left - b.left}px,${a.top - b.top}px) scale(${a.width / b.width},${a.height / b.height})` }, { transformOrigin: '0 0', transform: 'none' }], { duration: 460, easing: 'cubic-bezier(.22,.8,.25,1)' });
+    });
+    const palco = app.querySelector('.modo-palco');
+    if (palco) palco.animate([{ opacity: 0, transform: 'translateX(40px)' }, { opacity: 0, transform: 'translateX(40px)', offset: .45 }, { opacity: 1, transform: 'none' }], { duration: 640, easing: 'cubic-bezier(.22,.8,.25,1)' });
+    return true;
+  }
   function transicoes() {
+    const deslizou = jogarDesliza();
     if (ui.screen === 'game' || !app.animate) { navAntes = 'game'; janelasAntes = new Set(); return; }
     const chave = [ui.screen, ui.tab, ui.mode, ui.perfilTab, ui.deckFilter, ui.screen === 'deck' ? ui.editing : ''].join('|');
     const caixas = [...app.querySelectorAll('.overlay > .box')], janelas = new Set(caixas.map(chaveJanela));
@@ -2613,8 +2670,11 @@
       if (navAntes !== null && navAntes !== 'game' && chave !== navAntes) {
         /* só o conteúdo de dentro do painel desliza: o menu, a arte de fundo e o próprio painel (com o véu escuro) ficam parados,
            e nada começa do zero (antes a tela inteira sumia por um instante e só a arte aparecia) */
-        const painel = app.querySelector('.painel');
-        if (painel) for (const el of painel.children) el.animate([{ opacity: .35, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.2,.8,.3,1)' });
+        /* trocar de modo em Jogar só mexe no painel do modo; trocar de aba desliza o conteúdo (só transform: animar a opacidade
+           de um painel cheio de artes deixava o vermelho transparente e pesava no celular) */
+        const so = navAntes.split('|'), ag = chave.split('|'), soModo = so[0] === ag[0] && so[1] === ag[1] && so[2] !== ag[2];
+        const alvos = deslizou ? [] : soModo ? [...app.querySelectorAll('.modo-palco .palco-corpo')] : [...(app.querySelector('.painel') || { children: [] }).children];
+        for (const el of alvos) el.animate([{ transform: 'translateY(10px)' }, { transform: 'none' }], { duration: 240, easing: 'cubic-bezier(.2,.8,.3,1)' });
       }
       for (const b of caixas) if (!janelasAntes.has(chaveJanela(b))) {
         b.animate([{ opacity: 0, transform: 'scale(.96) translateY(8px)' }, { opacity: 1, transform: 'none' }], Object.assign({}, suave, { duration: 240 }));
@@ -2810,7 +2870,8 @@
     leaveyes: () => { const v = ui.leaveAsk; ui.leaveAsk = null; leaveNet(); ui.screen = 'home'; ui.tab = v || 'jogar'; },
     leaveno: () => { ui.leaveAsk = null; },
     ruletab: d => { ui.ruleTab = d.v; },
-    mode: d => { ui.mode = ui.mode === d.v ? null : d.v; },
+    mode: d => { if (ui.mode !== d.v) { jogarFlip(); ui.mode = d.v; window.Fx.sound('metal'); } },
+    modevolta: () => { jogarFlip(); ui.mode = null; window.Fx.sound('metalpasso'); },
     tilesel: d => { ui.deckSel = ui.deckSel === d.k ? null : d.k; ui.delAsk = null; },
     deckfilter: d => { ui.deckFilter = d.v; },
     noop: () => {},
@@ -3330,6 +3391,39 @@
     g.classList.remove('arrastando');
     if (moved) { dropped = Date.now(); slideTo(0); }
   });
+  /* Jogar: parallax das artes (mouse sobre o cartão; no celular, a inclinação do aparelho) e tinido ao passar o mouse */
+  let pxRaf = 0, pxEv = null, somCard = null;
+  app.addEventListener('pointermove', ev => {
+    if (ev.pointerType !== 'mouse' || !ev.target.closest || !ev.target.closest('.jogar')) return;
+    pxEv = ev;
+    if (pxRaf) return;
+    pxRaf = requestAnimationFrame(() => {
+      pxRaf = 0;
+      const e = pxEv, card = e.target.closest && e.target.closest('.modo-card');
+      app.querySelectorAll('.modo-card').forEach(c => { if (c !== card) { c.style.removeProperty('--px'); c.style.removeProperty('--py'); } });
+      if (!card) { somCard = null; return; }
+      const r = card.getBoundingClientRect();
+      card.style.setProperty('--px', ((e.clientX - r.left) / r.width - 0.5).toFixed(3));
+      card.style.setProperty('--py', ((e.clientY - r.top) / r.height - 0.5).toFixed(3));
+      if (somCard !== card) { somCard = card; window.Fx.sound('metalpasso'); }
+    });
+  });
+  if (window.DeviceOrientationEvent && matchMedia('(pointer: coarse)').matches) {
+    let gRaf = 0, g = null;
+    window.addEventListener('deviceorientation', ev => {
+      if (ui.screen !== 'home' || ui.tab !== 'jogar' || ev.gamma == null) return;
+      g = ev;
+      if (gRaf) return;
+      gRaf = requestAnimationFrame(() => {
+        gRaf = 0;
+        const j = app.querySelector('.jogar');
+        if (!j) return;
+        const deitado = window.innerWidth > window.innerHeight;
+        const gx = Math.max(-1, Math.min(1, (deitado ? g.beta : g.gamma) / 25)), gy = Math.max(-1, Math.min(1, ((deitado ? -g.gamma : g.beta) - 35) / 25));
+        j.style.setProperty('--gx', gx.toFixed(3)); j.style.setProperty('--gy', gy.toFixed(3));
+      });
+    });
+  }
   app.addEventListener('wheel', ev => {
     const g = ev.target.closest && ev.target.closest('.carrossel');
     if (!g || Math.abs(ev.deltaY) < Math.abs(ev.deltaX)) return;

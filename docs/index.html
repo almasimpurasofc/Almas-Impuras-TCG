@@ -3301,12 +3301,179 @@ body.janela .mesa *,body.janela .mesa *::before,body.janela .mesa *::after{anima
 @keyframes ic-golpe{0%,70%,100%{transform:none}76%{transform:scale(1.12) rotate(-8deg)}82%{transform:scale(.96) rotate(4deg)}88%{transform:scale(1.03)}}
 @keyframes ic-pula{0%,80%,100%{transform:none}86%{transform:translateY(-3px)}92%{transform:translateY(0) scaleY(.94)}96%{transform:none}}
 @keyframes ic-gira{to{transform:rotate(360deg)}}
+/* ---- desempenho na partida (0.2.2 rev2): animações sem fim só com transform/opacity (o celular faz na placa de vídeo).
+   Antes vários brilhos animavam box-shadow ou background-position, o que obrigava a redesenhar cartas inteiras a cada quadro. ---- */
+.hcard.on img{animation:none;box-shadow:0 0 0 2px var(--el,var(--soul)),0 0 14px 3px var(--el,var(--soul))}
+.feitico.retiravel{animation:none;box-shadow:0 0 0 2px var(--el,var(--mana)),0 0 14px 3px var(--el,var(--mana))}
+.unit.alvo{animation:none;box-shadow:0 0 0 3px var(--spell),0 0 22px 5px var(--spell)}
+.unit.kw-roubo_de_vida,.a-roubo_de_vida{animation:none}
+.a-barreira,.a-oculto{animation:none}
+.a-furia>i{left:0;right:auto;width:calc(100% + 120px);filter:none;animation:a-chama-t 1.6s linear infinite}
+@keyframes a-chama-t{to{transform:translateX(-120px)}}
+.a-ataque_rapido>i{left:0;right:auto;width:calc(100% + 40px);animation:desliza-40 .5s linear infinite}
+.relogio.urgente{animation:none;box-shadow:0 0 10px var(--bad)}
+.tm-aura .lv-back{animation:none}
+.fu-wall.trinca{animation:fu-crack-t .35s steps(3) infinite}
+@keyframes fu-crack-t{50%{transform:skewX(8deg) scaleY(1.04)}}
+/* fantasma do arrasto e unidades que entram: sombra fixa em vez de filtro animado */
+.dragging{filter:none}
+.fx-veu-cinza{position:fixed;background:radial-gradient(ellipse at 50% 50%,#2a221899,#120c08cc);pointer-events:none}
+/* ================= TELA JOGAR (0.2.2 rev2): ferro envelhecido, ouro, runas, brasões, névoa e brasas ================= */
+.painel.jogar{position:relative;overflow-x:hidden}
+.jogar{--ferro1:#5c554e;--ferro2:#1c1916;--ouro-a:#fbe7ad;--ouro-b:#c0903e;--ouro-c:#5a3510;position:relative;z-index:1;display:grid;grid-template-columns:1fr;gap:clamp(10px,2vh,18px);min-height:100%}
+/* fundo: escuridão carmesim, névoa que passa e brasas que sobem (só transform/opacity) */
+.jg-fundo{position:fixed;z-index:-1;top:0;bottom:0;right:0;left:var(--nav,0px);overflow:hidden;pointer-events:none;
+  background:radial-gradient(120% 80% at 50% 110%,#3a0c12 0,#1a0609 45%,#0b0305 80%),#0b0305}
+.jg-fundo::after{content:"";position:absolute;inset:0;background:radial-gradient(70% 55% at 50% 45%,transparent 30%,#000a 100%)}
+.jg-nevoa{position:absolute;left:-50%;width:200%;height:55%;bottom:-8%;opacity:.55;will-change:transform;
+  background:radial-gradient(28% 40% at 20% 60%,#b4a09622,transparent 70%),radial-gradient(22% 35% at 45% 50%,#a8928a1c,transparent 70%),radial-gradient(30% 45% at 72% 62%,#c0aaa01f,transparent 70%),radial-gradient(18% 30% at 92% 55%,#a0908a1a,transparent 70%);
+  animation:jg-nevoa 46s linear infinite alternate}
+.jg-nevoa.n2{bottom:18%;height:45%;opacity:.35;animation-duration:64s;animation-direction:alternate-reverse}
+.jg-nevoa.n3{bottom:-20%;height:40%;opacity:.7;animation-duration:38s}
+@keyframes jg-nevoa{from{transform:translateX(-12%)}to{transform:translateX(12%)}}
+.jg-brasas i{position:absolute;bottom:-12px;left:var(--x);width:var(--s);height:var(--s);border-radius:50%;opacity:0;will-change:transform,opacity;
+  background:radial-gradient(circle,#fff3c4 0,#ffb347 35%,#ff5a1f 60%,transparent 72%);animation:jg-brasa var(--t) linear var(--d) infinite}
+@keyframes jg-brasa{0%{transform:translate(0,0) scale(1);opacity:0}10%{opacity:.95}70%{opacity:.6}100%{transform:translate(var(--dx),-92vh) scale(.4);opacity:0}}
+body.leve .jg-brasas,body.leve .jg-nevoa.n2,body.leve .jg-nevoa.n3{display:none}body.leve .jg-nevoa{animation:none}
+/* título */
+.jg-cabeca{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+.jg-cabeca h2{margin:0;font:400 clamp(20px,3.4vw,34px) var(--display);letter-spacing:.14em;text-transform:uppercase;color:#f0d08a;text-shadow:0 1px 0 #3a2208,0 0 18px #ffb34744,0 2px 8px #000}
+.jg-filete{width:min(360px,60%);height:12px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 12'%3E%3Cpath d='M0 6H150M210 6H360' stroke='%23c0903e' stroke-width='1'/%3E%3Cpath d='M180 0l8 6-8 6-8-6z' fill='%23f0d08a'/%3E%3Ccircle cx='158' cy='6' r='2' fill='%23c0903e'/%3E%3Ccircle cx='202' cy='6' r='2' fill='%23c0903e'/%3E%3C/svg%3E") center/100% 100% no-repeat}
+/* cartões das modalidades */
+.jg-modos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,2vw,26px);align-items:stretch;justify-content:center;max-width:1100px;width:100%;margin:0 auto}
+.modo-card{--px:0;--py:0;position:relative;display:block;height:clamp(240px,calc(100dvh - 260px),560px);padding:0;border:0;border-radius:3px;overflow:hidden;cursor:pointer;text-align:center;color:#f3e4cc;
+  background:#0c0908;box-shadow:0 0 0 1px #0a0706,0 0 0 2px #7a5420,0 14px 34px #000d;transition:transform .25s cubic-bezier(.2,.8,.3,1),box-shadow .25s;isolation:isolate}
+.modo-card::before{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;border:9px solid #2a2622;
+  border-image:linear-gradient(155deg,#6c645c 0,#2a2622 22%,#45403a 48%,#1a1714 70%,#4d463f 100%) 1;
+  box-shadow:inset 0 0 0 1px #c0903e,inset 0 0 0 2px #0a0706,inset 0 0 0 3px #5a3d1a,inset 0 0 26px #000e}
+.modo-card::after{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;opacity:0;transition:opacity .3s;box-shadow:inset 0 0 0 9px #0000,inset 0 0 22px 12px #ffb34755,inset 0 0 0 11px #f0d08a99}
+.mc-arte{position:absolute;inset:9px;z-index:0;overflow:hidden;animation:mc-respira 9s ease-in-out infinite alternate}
+.mc-arte img{position:absolute;inset:-6%;width:112%;height:112%;object-fit:cover;max-width:none;will-change:transform;
+  transform:translate3d(calc(var(--px) * -18px + var(--gx,0) * -10px),calc(var(--py) * -12px + var(--gy,0) * -8px),0);transition:transform .35s cubic-bezier(.2,.8,.3,1);filter:saturate(.9) contrast(1.05)}
+@keyframes mc-respira{from{transform:scale(1)}to{transform:scale(1.045)}}
+.mc-veu{position:absolute;inset:9px;z-index:1;background:linear-gradient(180deg,#0b0305aa 0,transparent 22%,transparent 48%,#0b0305e6 76%,#0b0305 100%),radial-gradient(90% 70% at 50% 40%,transparent 50%,#000a)}
+.mc-canto{position:absolute;z-index:5;width:clamp(26px,3.4vw,40px);height:clamp(26px,3.4vw,40px);pointer-events:none}
+.mc-canto svg{width:100%;height:100%;display:block;filter:drop-shadow(0 1px 1px #000)}
+.mc-canto.tl{top:2px;left:2px}.mc-canto.tr{top:2px;right:2px;transform:scaleX(-1)}.mc-canto.bl{bottom:2px;left:2px;transform:scaleY(-1)}.mc-canto.br{bottom:2px;right:2px;transform:scale(-1)}
+/* runas gravadas no ferro: acendem ao passar o mouse e no modo escolhido */
+.mc-runas{position:absolute;z-index:4;left:9px;right:9px;height:16px;display:block;background:linear-gradient(180deg,#36312c,#1b1815 55%,#2a2622);box-shadow:inset 0 1px 0 #6c645c88,inset 0 -1px 0 #000,0 1px 0 #c0903e66,0 -1px 0 #c0903e66}
+.mc-runas.cima{top:9px}.mc-runas.baixo{bottom:9px}
+.mc-runas>span{position:absolute;inset:2px 10px;display:block}.mc-runas svg{width:100%;height:100%;display:block;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.mc-runas .r-gravada svg{stroke:#0d0b09;stroke-width:1.5;filter:drop-shadow(0 .6px 0 #6c645c99)}
+.mc-runas .r-acesa{opacity:0;transition:opacity .35s}.mc-runas .r-acesa svg{stroke:#ffd27a;stroke-width:1.3;filter:drop-shadow(0 0 2px #ff9a3c) drop-shadow(0 0 5px #ff7a1a)}
+.mc-brasao{position:absolute;z-index:4;left:50%;bottom:clamp(74px,13vh,108px);width:clamp(46px,7vh,70px);height:auto;transform:translate(calc(-50% + var(--px) * 6px),calc(var(--py) * 4px));
+  filter:drop-shadow(0 4px 6px #000);transition:transform .35s cubic-bezier(.2,.8,.3,1)}
+.mc-placa{position:absolute;z-index:4;left:9px;right:9px;bottom:25px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 14px 8px}
+.mc-placa b{font:400 clamp(15px,2vw,22px) var(--display);letter-spacing:.12em;text-transform:uppercase;color:#f0d08a;text-shadow:0 1px 0 #2a1606,0 2px 6px #000,0 0 14px #000}
+.mc-placa small{font:500 clamp(11px,1.2vw,13px)/1.35 var(--body);color:#d9c6ad;text-shadow:0 1px 3px #000;max-width:26ch}
+@media (hover:hover){.modo-card:hover{transform:translateY(-4px)}.modo-card:hover .r-acesa{opacity:1}.modo-card:hover::after{opacity:.55}}
+.modo-card:active{transform:scale(.985)}
+.modo-card.on{box-shadow:0 0 0 1px #0a0706,0 0 0 2px #f0d08a,0 0 26px #ffb34755,0 14px 34px #000d}
+.modo-card.on::after{opacity:1}.modo-card.on .r-acesa{opacity:1}
+.modo-card:focus-visible{outline:2px solid #f0d08a;outline-offset:3px}
+/* placas de ferro (continuar, tapete) */
+.jg-rodape{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.jg-placa{display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 20px 6px 8px;border:0;color:#f3e4cc;text-align:left;cursor:pointer;
+  clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 50%,calc(100% - 10px) 100%,10px 100%,0 50%);
+  background:linear-gradient(180deg,#4a443e,#24201c 45%,#1a1714 55%,#37312c);box-shadow:inset 0 0 0 1px #c0903e,inset 0 0 0 2px #0a0706,inset 0 0 0 3px #5a3d1a}
+.jg-placa:hover{filter:brightness(1.12)}.jg-placa:active{transform:scale(.97)}
+.jg-placa .tp-mini{flex:none;width:58px;height:38px;border-radius:2px;box-shadow:0 0 0 1px #c0903e}
+.jg-pl-txt{display:flex;flex-direction:column}.jg-pl-txt small{font:600 10px var(--body);letter-spacing:.14em;text-transform:uppercase;color:#c9a46a}.jg-pl-txt b{font:400 16px var(--display);letter-spacing:.06em;color:#f0d08a}
+.jg-continuar{padding-left:20px;background:linear-gradient(180deg,#f6dc95,#c0903e 50%,#8a5a1c 52%,#d9a94e);box-shadow:inset 0 0 0 1px #fff3c4,inset 0 0 0 2px #5a3510}
+.jg-continuar .jg-pl-txt small{color:#4a2a08}.jg-continuar .jg-pl-txt b{color:#2a1404;text-shadow:0 1px 0 #fff3c466}
+/* modo escolhido: os cartões viram uma coluna e a preparação abre ao lado */
+.jogar.escolhido{grid-template-columns:minmax(170px,240px) minmax(0,1fr);grid-template-areas:"cab cab" "modos palco" "rod palco";align-items:start}
+.jogar.escolhido .jg-cabeca{grid-area:cab}.jogar.escolhido .jg-modos{grid-area:modos;grid-template-columns:1fr;gap:10px}
+.jogar.escolhido .modo-palco{grid-area:palco}.jogar.escolhido .jg-rodape{grid-area:rod;flex-direction:column;align-items:stretch}
+.jogar.escolhido .modo-card{height:clamp(70px,calc((100dvh - 250px) / 3),150px)}
+.jogar.escolhido .mc-runas.cima,.jogar.escolhido .mc-placa small{display:none}
+.jogar.escolhido .mc-brasao{left:14px;bottom:auto;top:50%;width:clamp(30px,5vh,46px);transform:translateY(-50%)}
+.jogar.escolhido .mc-placa{left:clamp(48px,7vh,66px);right:12px;top:0;bottom:16px;justify-content:center;align-items:flex-start;padding:0}
+.jogar.escolhido .mc-placa b{font-size:clamp(12px,1.5vw,16px);text-align:left}
+.jogar.escolhido .mc-veu{background:linear-gradient(90deg,#0b0305f2 0,#0b0305b0 45%,transparent 100%)}
+.jogar.escolhido .mc-arte img{inset:-10% -6%;object-position:var(--pos-rail,50% 22%)}
+.jogar.escolhido .mc-canto{width:22px;height:22px}
+/* palco da preparação: ferro com cantos de ouro e o pergaminho escuro por dentro */
+.modo-palco{position:relative;padding:20px clamp(14px,2.4vw,28px) 18px;border:9px solid #2a2622;border-image:linear-gradient(155deg,#6c645c 0,#2a2622 22%,#45403a 48%,#1a1714 70%,#4d463f 100%) 1;
+  background:radial-gradient(120% 90% at 50% 0,#2a1512f2,#140a09f7 60%),#120908;box-shadow:inset 0 0 0 1px #c0903e,inset 0 0 0 2px #0a0706,inset 0 0 40px #000c,0 14px 34px #000d;max-height:calc(100dvh - 150px);overflow:auto;scrollbar-width:none}
+.modo-palco::-webkit-scrollbar{display:none}
+.modo-palco .mc-canto{position:absolute;width:34px;height:34px}.modo-palco .mc-canto.tl{top:-9px;left:-9px}.modo-palco .mc-canto.tr{top:-9px;right:-9px}.modo-palco .mc-canto.bl{bottom:-9px;left:-9px}.modo-palco .mc-canto.br{bottom:-9px;right:-9px}
+.palco-corpo{display:flex;flex-direction:column;gap:10px}
+.palco-corpo h3{margin:0 0 4px;font:400 clamp(17px,2.2vw,24px) var(--display);letter-spacing:.12em;text-transform:uppercase;color:#f0d08a;text-shadow:0 2px 6px #000;padding-bottom:8px;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 8'%3E%3Cpath d='M0 4H86M114 4H200' stroke='%23c0903e' stroke-width='.8'/%3E%3Cpath d='M100 0l5 4-5 4-5-4z' fill='%23f0d08a'/%3E%3C/svg%3E") left bottom/min(260px,80%) 8px no-repeat}
+.jg-volta{position:absolute;top:10px;right:12px;padding:4px 12px;border:0;font:600 11px var(--body);letter-spacing:.12em;text-transform:uppercase;color:#c9a46a;background:none;cursor:pointer}
+.jg-volta:hover{color:#f0d08a}
+.jogar .modo-palco .muted{color:#c9b394}
+.jogar .modo-palco input[type=text],.jogar .modo-palco input:not([type]){background:#0d0807;border:1px solid #3d342c;border-radius:0;box-shadow:inset 0 2px 6px #000,0 1px 0 #6c645c44;color:#f3e4cc;font-family:var(--body)}
+.jogar .modo-palco input:focus{outline:none;border-color:#c0903e;box-shadow:inset 0 2px 6px #000,0 0 0 1px #c0903e66}
+.jogar .modo-palco button{border-radius:0;border:0;font:400 13px var(--display);letter-spacing:.1em;text-transform:uppercase;color:#f0d08a;
+  background:linear-gradient(180deg,#4a443e,#24201c 45%,#1a1714 55%,#37312c);box-shadow:inset 0 0 0 1px #c0903e99,inset 0 0 0 2px #0a0706;clip-path:polygon(6px 0,calc(100% - 6px) 0,100% 50%,calc(100% - 6px) 100%,6px 100%,0 50%)}
+.jogar .modo-palco button:hover:not(:disabled){filter:brightness(1.15)}
+.jogar .modo-palco button.main{padding:12px 22px;font-size:15px;color:#2a1404;text-shadow:0 1px 0 #fff3c466;background:linear-gradient(180deg,#f6dc95,#c0903e 50%,#8a5a1c 52%,#d9a94e);box-shadow:inset 0 0 0 1px #fff3c4,inset 0 0 0 2px #5a3510}
+.jogar .modo-palco .jg-volta{clip-path:none;background:none;box-shadow:none;font:600 11px var(--body)}
+.jogar .modo-palco .dslot{border-radius:0;background:linear-gradient(90deg,#1e1311,#140b0a);border:1px solid #3d342c;box-shadow:inset 0 0 0 1px #000,inset 0 0 18px #000a}
+.jogar .modo-palco .dslot .capa{border-radius:0;box-shadow:0 0 0 1px #c0903e,0 0 0 2px #000}
+.jogar .modo-palco .nivel{border-radius:0;background:linear-gradient(90deg,#1e1311,#120a09);border:1px solid #3d342c;clip-path:none}
+.jogar .modo-palco .nivel.on{border-color:#c0903e;box-shadow:inset 0 0 0 1px #f0d08a66,inset 0 0 16px #ffb34733}
+.jogar .modo-palco .nivel .estrelas{color:#c0903e;letter-spacing:.1em}
+.jogar .modo-palco .nivel b{font-family:var(--display);letter-spacing:.08em;color:#f0d08a}
+.jogar .modo-palco .nivel,.jogar .modo-palco .nivel b,.jogar .modo-palco .nivel small{text-transform:none}
+/* celular deitado e telas baixas */
+@media (max-height:520px){
+  .jg-cabeca h2{font-size:18px}.jg-filete{height:8px}
+  .modo-card{height:calc(100dvh - 190px);min-height:200px}
+  .mc-brasao{bottom:64px;width:42px}.mc-placa{bottom:22px;padding:4px 8px}.mc-placa small{font-size:10.5px}
+  .jogar.escolhido .jg-cabeca{display:none}.jogar.escolhido{grid-template-areas:"modos palco" "rod palco"}
+  .jogar.escolhido .modo-card{height:calc((100dvh - 170px) / 3);min-height:56px}
+  .modo-palco{max-height:calc(100dvh - 90px)}
+  .jg-placa{min-height:42px}
+}
+/* celular em pé: cartões em faixas e a preparação embaixo */
+@media (max-width:760px) and (orientation:portrait){
+  .jg-modos{grid-template-columns:1fr}.modo-card{height:clamp(130px,21vh,190px)}
+  .mc-runas.cima{display:none}.mc-brasao{left:16px;bottom:auto;top:50%;transform:translateY(-50%)}
+  .mc-placa{left:84px;right:12px;top:0;bottom:16px;justify-content:center;align-items:flex-start;text-align:left}
+  .mc-veu{background:linear-gradient(90deg,#0b0305f2 0,#0b0305aa 50%,transparent 100%)}
+  .jogar.escolhido{grid-template-columns:1fr;grid-template-areas:"cab" "modos" "palco" "rod"}
+  .jogar.escolhido .jg-modos{grid-template-columns:repeat(3,1fr)}.jogar.escolhido .modo-card{height:64px}
+  .jogar.escolhido .mc-placa{left:8px;right:8px;align-items:center}.jogar.escolhido .mc-placa b{font-size:11px;text-align:center}.jogar.escolhido .mc-brasao{display:none}
+  .modo-palco{max-height:none}
+}
+@media (prefers-reduced-motion:reduce){.jg-brasas,.jg-nevoa{animation:none}.mc-arte{animation:none}}
+.jogar .modo-palco .nivel{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:12px;align-items:center;text-align:left;padding:8px 12px;letter-spacing:0}
+.jogar .modo-palco .nivel .estrelas{grid-row:1 / 3;font-size:12px}
+.jogar .modo-palco .nivel b{font:400 15px var(--display);letter-spacing:.08em}
+.jogar .modo-palco .nivel small{font:500 12px/1.35 var(--body);letter-spacing:0;color:#cdb79a}
+.jogar .modo-palco .dslot .col button{padding:6px 12px;font-size:11.5px}
+@media (max-height:520px){
+  .mc-brasao{bottom:auto;top:28px;width:38px}
+  .mc-placa b{font-size:15px;line-height:1.15}
+  .mc-placa small{display:none}
+  .mc-placa{bottom:24px}
+}
+.jg-modos{position:relative;z-index:2}.modo-palco{z-index:1}
+@media (max-height:520px){
+  .jogar:not(.escolhido) .mc-brasao{top:auto;bottom:29px;left:16px;width:28px;transform:none}
+  .jogar:not(.escolhido) .mc-placa{left:44px;right:12px;align-items:flex-start;text-align:left;padding:0 0 4px}
+  .jogar:not(.escolhido) .mc-placa b{font-size:14px}
+}
+/* pedido do dono: o vermelho clássico do jogo no lugar do ferro prateado (o ouro continua) */
+.modo-card::before,.modo-palco{border-image:linear-gradient(155deg,#a0283a 0,#5a0c18 22%,#7a1424 48%,#3a0710 70%,#8a1c2c 100%) 1}
+.modo-card::before{border-color:#5a0c18}
+.mc-runas{background:linear-gradient(180deg,#6a1420,#3a0710 55%,#52101a);box-shadow:inset 0 1px 0 #c0485888,inset 0 -1px 0 #1a0306,0 1px 0 #c0903e88,0 -1px 0 #c0903e88}
+.mc-runas .r-gravada svg{stroke:#1e0306;filter:drop-shadow(0 .6px 0 #c0485899)}
+.modo-palco{background:radial-gradient(120% 90% at 50% 0,#3a0d16f2,#1a0509f7 60%),#14040a}
+.jg-placa,.jogar .modo-palco button{background:linear-gradient(180deg,#8a1c2c,#4a0912 45%,#3a0710 55%,#6a1420)}
+.jogar .modo-palco button.main,.jg-continuar{background:linear-gradient(180deg,#f6dc95,#c0903e 50%,#8a5a1c 52%,#d9a94e)}
+.jogar .modo-palco .jg-volta{background:none}
+.jogar .modo-palco input[type=text],.jogar .modo-palco input:not([type]){background:#12030a;border-color:#5a1420}
+.jogar .modo-palco .dslot,.jogar .modo-palco .nivel{background:linear-gradient(90deg,#2a0810,#170409);border-color:#5a1420}
 </style>
 </head>
 <body>
 <div id="app"></div>
 <script>
-const BUILD='28a69e49';
+const BUILD='66218934';
 const VERSAO={"numero": "0.2.2", "fase": "Alpha", "nome": "Alpha 0.2.2"};
 </script>
 <script>
@@ -6348,7 +6515,7 @@ window.ARTES=["alfred", "amalia", "amalia_up", "amanda", "arthon", "ava", "baldr
     const AC = root.AudioContext || root.webkitAudioContext;
     if (!AC) return;
     if (!ctx) {
-      ctx = new AC();
+      try { ctx = new AC({ latencyHint: 'playback' }); } catch (e) { ctx = new AC(); }
       noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
       const d = noise.getChannelData(0);
       for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
@@ -6450,6 +6617,9 @@ window.ARTES=["alfred", "amalia", "amalia_up", "amanda", "arthon", "ava", "baldr
   const chord = (t, notes, step, dur, opt) => notes.forEach((f, i) => tone(t + i * step, f, dur, opt));
 
   const SOUND = {
+    /* tinido de metal (escolher modalidade): parciais inarmônicas de sino curto + raspão */
+    metal: t => { [[1, 1, .5], [2.41, .5, .35], [3.93, .28, .25], [5.67, .14, .18]].forEach(([h, g, d]) => tone(t, 620 * h, d, { vol: 0.07 * g, type: h === 1 ? 'triangle' : 'sine' })); hiss(t, 0.06, 5200, { type: 'highpass', vol: 0.05 }); },
+    metalpasso: t => { tone(t, 1480, 0.12, { vol: 0.025 }); tone(t, 2210, 0.08, { vol: 0.015 }); },
     begin: t => file(t, 'n_dado', 0.9),
     shuffle: t => file(t, 'n_embaralha', 0.85),
     play: t => vary(t, ['n_play', 'n_play2']),
@@ -6566,6 +6736,9 @@ window.ARTES=["alfred", "amalia", "amalia_up", "amanda", "arthon", "ava", "baldr
   /* ondas da música: lê o som de verdade quando dá (mesma origem e áudio liberado); senão, simula */
   let analyser = null, tapped = false;
   function tap() {
+    /* a música não passa mais pelo processador de áudio da página: no celular ela engasgava sempre que a tela pesava.
+       As ondas do aviso são simuladas. */
+    return null;
     if (tapped || !ctx || !player || ctx.state !== 'running' || /^file:/.test(root.location.protocol)) return analyser;
     tapped = true;
     try {
@@ -8144,7 +8317,7 @@ window.ARTES=["alfred", "amalia", "amalia_up", "amanda", "arthon", "ava", "baldr
       go(); play('sino'); play('wind', 0.1);
       const onda = make('fx-onda-maya'); put(onda, { left: mid.x - 20, top: mid.y - 20, width: 40, height: 40 }, 1500);
       onda.animate([{ transform: 'scale(.2)', opacity: .9 }, { transform: 'scale(' + Math.max(root.innerWidth, root.innerHeight) / 18 + ')', opacity: 0 }], { duration: 1300, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'forwards' });
-      app.animate([{ filter: 'none' }, { filter: 'saturate(.35) brightness(.9)', offset: .25 }, { filter: 'saturate(.35) brightness(.9)', offset: .8 }, { filter: 'none' }], { duration: 2400, easing: 'ease-in-out' });
+      { const veu = make('fx-veu-cinza'); put(veu, { left: 0, top: 0, width: root.innerWidth, height: root.innerHeight }, 2500); veu.animate([{ opacity: 0 }, { opacity: 1, offset: .25 }, { opacity: 1, offset: .8 }, { opacity: 0 }], { duration: 2400, easing: 'ease-in-out', fill: 'both' }); }
       const ids = f.revela || [];
       if (ids.length) {
         play('cordas', 0.35);
@@ -8673,12 +8846,12 @@ window.ARTES=["alfred", "amalia", "amalia_up", "amanda", "arthon", "ava", "baldr
         put(piece, rect, 2600);
         const [x, y, turn] = FLY[i], out = 'translate(' + x * 0.8 + 'px,' + y * 0.8 + 'px) rotate(' + turn * 0.8 + 'deg)';
         piece.animate([
-          { transform: 'none', filter: 'brightness(3) saturate(0)' },
-          { transform: 'translate(' + x * 0.08 + 'px,' + y * 0.08 + 'px)', filter: 'sepia(1) saturate(4) hue-rotate(-40deg)', offset: 0.16 },
-          { transform: out, filter: 'grayscale(1) brightness(.6)', offset: 0.42 },
-          { transform: out + ' translateY(5px)', filter: 'sepia(1) saturate(5) hue-rotate(210deg)', offset: 0.6 },
-          { transform: 'none', filter: 'brightness(2.2) saturate(1.5) drop-shadow(0 0 8px #b48cff)', offset: 0.9 },
-          { transform: 'none', filter: 'none' }
+          { transform: 'none', opacity: 1 },
+          { transform: 'translate(' + x * 0.08 + 'px,' + y * 0.08 + 'px)', offset: 0.16 },
+          { transform: out, opacity: .7, offset: 0.42 },
+          { transform: out + ' translateY(5px)', opacity: .7, offset: 0.6 },
+          { transform: 'none', opacity: 1, offset: 0.9 },
+          { transform: 'none', opacity: 1 }
         ], { duration: 1900, easing: 'ease-in-out', fill: 'forwards' });
         return piece;
       });
@@ -8836,10 +9009,10 @@ window.ARTES=["alfred", "amalia", "amalia_up", "amanda", "arthon", "ava", "baldr
       put(piece, rect, 1100);
       const [x, y, turn] = FLY[i];
       piece.animate([
-        { transform: 'none', filter: 'brightness(3) saturate(0)' },
-        { transform: 'translate(' + x * 0.06 + 'px,' + y * 0.06 + 'px)', filter: 'brightness(1) sepia(1) saturate(4) hue-rotate(-40deg)', offset: 0.25 },
-        { transform: 'translate(' + x * 0.12 + 'px,' + y * 0.12 + 'px)', filter: 'brightness(.9) sepia(1) saturate(3) hue-rotate(-40deg)', opacity: 1, offset: 0.4 },
-        { transform: 'translate(' + x + 'px,' + (y + 40) + 'px) rotate(' + turn + 'deg) scale(.7)', filter: 'grayscale(1) brightness(.5)', opacity: 0 }
+        { transform: 'none', opacity: 1 },
+        { transform: 'translate(' + x * 0.06 + 'px,' + y * 0.06 + 'px)', offset: 0.25 },
+        { transform: 'translate(' + x * 0.12 + 'px,' + y * 0.12 + 'px)', opacity: 1, offset: 0.4 },
+        { transform: 'translate(' + x + 'px,' + (y + 40) + 'px) rotate(' + turn + 'deg) scale(.7)', opacity: 0 }
       ], { duration: 1050, easing: 'ease-in', fill: 'forwards' });
     });
     burst({ x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 });
@@ -8853,7 +9026,7 @@ window.ARTES=["alfred", "amalia", "amalia_up", "amanda", "arthon", "ava", "baldr
     if (!el || calm()) return;
     setTimeout(() => {
       if (!el.isConnected) return;
-      el.animate([{ transform: 'translateY(-16px) scale(1.12)', filter: 'drop-shadow(0 20px 12px #000b)' }, { transform: 'translateY(2px) scale(.97)', filter: 'drop-shadow(0 2px 3px #000b)', offset: 0.72 }, { transform: 'none', filter: 'none' }], { duration: 320, easing: 'cubic-bezier(.4,0,.6,1)' });
+      el.animate([{ transform: 'translateY(-16px) scale(1.12)' }, { transform: 'translateY(2px) scale(.97)', offset: 0.72 }, { transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.4,0,.6,1)' });
       setTimeout(() => { if (!el.isConnected) return; const r = el.getBoundingClientRect(); put(make('fx-ring'), { left: r.left, top: r.top, width: r.width, height: r.height }, 700); }, 230);
       play('play');
     }, (i || 0) * 90);
@@ -8894,8 +9067,8 @@ window.ARTES=["alfred", "amalia", "amalia_up", "amanda", "arthon", "ava", "baldr
         if (u.owner === viewer) dropMark = null;
         if (fromPt) {
           const c = center(r), dx = fromPt.x - c.x, dy = fromPt.y - c.y;
-          el.animate([{ transform: 'translate(' + dx + 'px,' + dy + 'px) scale(1.25) rotate(' + (u.owner === viewer ? -4 : 4) + 'deg)', opacity: 0.85, filter: 'drop-shadow(0 18px 14px #000a)' },
-            { transform: 'translateY(-12px) scale(1.08)', opacity: 1, filter: 'drop-shadow(0 14px 10px #0009)', offset: 0.72 }, { transform: 'none', filter: 'none' }], { duration: 560, easing: 'cubic-bezier(.3,.7,.35,1)' });
+          el.animate([{ transform: 'translate(' + dx + 'px,' + dy + 'px) scale(1.25) rotate(' + (u.owner === viewer ? -4 : 4) + 'deg)', opacity: 0.85 },
+            { transform: 'translateY(-12px) scale(1.08)', opacity: 1, offset: 0.72 }, { transform: 'none' }], { duration: 560, easing: 'cubic-bezier(.3,.7,.35,1)' });
         } else el.animate([{ transform: 'scale(1.7) translateY(-14px)', opacity: 0 }, { transform: 'scale(.92)', opacity: 1, offset: 0.7 }, { transform: 'none' }], { duration: 480, easing: 'ease-in' });
         const dust = make('fx-ring');
         put(dust, r, 900);
@@ -9898,6 +10071,15 @@ window.CENTRAL = {
       "Ficha de ataque nova: medalhão sombrio com espinhos, filigrana e espadas serrilhadas. Ela não some mais antes de virar: espera no lugar e gira como uma moeda de verdade, com espessura, sombra e brilho ao pousar.",
       "Desempenho no celular: as janelas não desfocam mais o fundo (era o que mais pesava), a mesa para as animações enquanto uma janela está aberta e o modo desempenho automático liga sozinho se o aparelho estiver ficando lento.",
       "Ícones da tela inicial levemente animados."
+     ]
+    ],
+    [
+     "Correções (revisão 2)",
+     [
+      "Tela Jogar refeita: as modalidades viram estandartes com moldura vermelha e ouro, a arte de um personagem para cada modo (com profundidade ao mover o mouse ou inclinar o celular), brasão de metal, runas gravadas que acendem, névoa e brasas ao fundo e um tinido de metal ao escolher.",
+      "Escolher a modalidade leva o estandarte para o lado e abre a preparação (deck, dificuldade, sala) com uma transição suave. Trocar de modo não apaga mais o que você já preencheu, e tocar de novo no mesmo modo não fecha a escolha.",
+      "Decks: trocar de aba não deixa mais o painel transparente nem pesa no celular.",
+      "Partida mais leve: a música não engasga mais quando a tela pesa, e as animações de invocar, pousar, destruir e os brilhos que piscam (cartas jogáveis, alvos, roubo de vida, Fúria, Ataque Rápido) foram refeitos para o celular desenhar sem esforço."
      ]
     ]
    ],
@@ -11554,6 +11736,51 @@ window.CENTRAL = {
   }
   const nameField = (i, label) => `<label class="campo"><span class="muted">${label}</span><input type="text" id="name${i}" maxlength="18" value="${esc(ui.names[i])}"></label>`;
 
+  /* ---------- tela Jogar (0.2.2 rev2): modalidades em molduras de ferro envelhecido com ouro, arte de um personagem para
+     cada modo (com parallax), brasão de metal, runas gravadas que acendem, névoa e brasas ao fundo. Molduras no vermelho
+     clássico do jogo. Escolher um modo leva
+     o cartão para a coluna e abre a preparação (nome, deck, dificuldade, sala) ao lado, sem perder o que já foi preenchido. ---------- */
+  const MODO_ARTE = { local: ['rudiguer', '58% 18%', 'Rüdiguer e a filha de Fordoho'], online: ['amalia', '62% 22%', 'Amália Crimson'], bot: ['gorrion', '47% 20%', 'Gorrion, o Profano'] };
+  /* runas desenhadas (sem depender de fonte): ansuz, raido, mannaz, othala, algiz, thurisaz, tiwaz, sowilo, fehu, dagaz */
+  const RUNA = ['M2 1V13M2 3l5 3M2 6l5 3', 'M2 1V13M2 1l4 3-4 3 4 6', 'M2 1V13M7 1V13M2 1l5 5M7 1 2 6', 'M4.5 1 8 5 4.5 9 1 5ZM1 13l5-6M8 13 3 7', 'M4.5 1V13M4.5 6 1 1M4.5 6 8 1',
+    'M2 1V13M2 4l4 3-4 3', 'M4.5 1V13M4.5 1 1 5M4.5 1 8 5', 'M6 1 2 6l5 2-4 5', 'M2 1V13M2 3l5-2M2 7l5-2', 'M1 1V13M8 1V13M1 1l7 12M8 1 1 13'];
+  const RUNAS_SVG = (() => { const seq = [0, 1, 2, 3, 9, 4, 5, 6, 7, 8, 0, 3, 2, 9, 1, 6, 4, 8, 5, 7, 2, 0, 9, 3]; return `<svg viewBox="0 0 ${seq.length * 12} 14" preserveAspectRatio="xMidYMid meet">${seq.map((r, i) => `<path transform="translate(${i * 12} 0)" d="${RUNA[r]}"/>`).join('')}</svg>`; })();
+  const ESCUDO = 'M32 3 58 10V33C58 51 46 62 32 69 18 62 6 51 6 33V10Z';
+  const BRASAO = {
+    /* dois anéis entrelaçados: dois jogadores, um aparelho */
+    local: '<circle cx="25" cy="34" r="10" fill="none" stroke="url(#bz-o)" stroke-width="3.4"/><circle cx="39" cy="34" r="10" fill="none" stroke="url(#bz-o)" stroke-width="3.4"/><path d="M32 26.5a10 10 0 0 1 0 15" fill="none" stroke="#1a1410" stroke-width="5"/><path d="M32 26.5a10 10 0 0 1 0 15" fill="none" stroke="url(#bz-o)" stroke-width="3.4"/><path d="M32 13l2.4 4-2.4 4-2.4-4z" fill="url(#bz-o)"/>',
+    /* espadas cruzadas sobre o círculo rúnico: duelo contra outra alma */
+    online: '<circle cx="32" cy="34" r="15" fill="none" stroke="url(#bz-o)" stroke-width="1.4" stroke-dasharray="2 2.6"/><g fill="url(#bz-o)" stroke="#120a06" stroke-width=".5"><path d="M18 18l3-1 19 19-3 3L18 21z"/><path d="M36 37l4-4 3 3-4 4zM40.5 40.5l2-2 4 4-2 2z"/><path d="M46 18l-3-1-19 19 3 3L46 21z"/><path d="M28 37l-4-4-3 3 4 4zM23.5 40.5l-2-2-4 4 2 2z"/></g>',
+    /* crânio com chifres: o Bot Profano */
+    bot: '<g fill="url(#bz-o)" stroke="#120a06" stroke-width=".6"><path d="M20 22c-5-3-7-8-6-12 2 5 6 7 10 8zM44 22c5-3 7-8 6-12-2 5-6 7-10 8z"/><path d="M32 18c-9 0-14 6-14 13 0 5 3 8 6 9v6h16v-6c3-1 6-4 6-9 0-7-5-13-14-13z"/></g><g fill="#140606"><path d="M24.5 30.5c0-2 1.6-3.5 3.5-3.5s3 1.6 3 3.5-1.5 3.5-3.5 3.5-3-1.5-3-3.5zM33 30.5c0-2 1.2-3.5 3-3.5s3.5 1.5 3.5 3.5-1.5 3.5-3.5 3.5-3-1.5-3-3.5z"/><path d="M32 35l-1.6 3.4h3.2zM27 44h2v3h-2zM31 44h2v3h-2zM35 44h2v3h-2z"/></g><circle cx="28" cy="30.6" r="1.1" fill="#ff4a2a"/><circle cx="36" cy="30.6" r="1.1" fill="#ff4a2a"/>'
+  };
+  const brasao = k => `<svg class="mc-brasao" viewBox="0 0 64 72" aria-hidden="true"><defs><linearGradient id="bz-f" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b0283c"/><stop offset=".5" stop-color="#5a0c18"/><stop offset="1" stop-color="#2a0409"/></linearGradient>
+    <linearGradient id="bz-o" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbe7ad"/><stop offset=".5" stop-color="#c0903e"/><stop offset="1" stop-color="#5a3510"/></linearGradient></defs>
+    <path d="${ESCUDO}" fill="url(#bz-f)" stroke="url(#bz-o)" stroke-width="2"/><path d="M32 8 53 14V33C53 48 43 57 32 63 21 57 11 48 11 33V14Z" fill="none" stroke="#000" stroke-opacity=".55" stroke-width="1.2"/>
+    <path d="M32 8 53 14V33C53 48 43 57 32 63 21 57 11 48 11 33V14Z" fill="none" stroke="#d3a85c" stroke-opacity=".35" stroke-width=".6" transform="translate(.6 .6)"/>${BRASAO[k]}
+    <path d="M14 12 20 14M50 12 44 14" stroke="#f0d08a" stroke-opacity=".5" stroke-width=".8"/><ellipse cx="22" cy="18" rx="9" ry="4" fill="#fff" fill-opacity=".09" transform="rotate(-24 22 18)"/></svg>`;
+  /* filigrana dourada dos cantos da moldura de ferro */
+  const CANTO = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M2 38V12Q2 2 12 2H38" fill="none" stroke="url(#mc-o)" stroke-width="2.4"/><path d="M7 38V15Q7 7 15 7H38" fill="none" stroke="#3a0710" stroke-width="1.6"/><path d="M8 30C8 20 12 14 20 12M12 22C16 22 20 18 21 13" fill="none" stroke="url(#mc-o)" stroke-width="1.1" stroke-linecap="round"/><path d="M3 3l6 2-2 4z" fill="url(#mc-o)"/><circle cx="12" cy="12" r="2.2" fill="url(#mc-o)"/><defs><linearGradient id="mc-o" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbe7ad"/><stop offset="1" stop-color="#8a5a1c"/></linearGradient></defs></svg>';
+  const runaFaixa = cls => `<span class="mc-runas ${cls}" aria-hidden="true"><span class="r-gravada">${RUNAS_SVG}</span><span class="r-acesa">${RUNAS_SVG}</span></span>`;
+  function modoCard(k, t, d, on) {
+    const [arte, pos] = MODO_ARTE[k];
+    return btn('mode', `<span class="mc-arte"><img src="arte/${arte}.jpg" alt="" draggable="false" style="object-position:${pos}"></span><span class="mc-veu"></span>
+      ${['tl', 'tr', 'bl', 'br'].map(c => `<span class="mc-canto ${c}">${CANTO}</span>`).join('')}${runaFaixa('cima')}${brasao(k)}
+      <span class="mc-placa"><b>${t}</b><small>${d}</small></span>${runaFaixa('baixo')}`,
+      `class="modo-card mc-${k} ${on ? 'on' : ''}" data-v="${k}" aria-pressed="${on}"`);
+  }
+  const brasasHTML = Array.from({ length: 18 }, (_, i) => `<i style="--x:${(i * 53 % 100)}%;--d:${(i * 0.73 % 7).toFixed(2)}s;--t:${(6 + i * 0.41 % 5).toFixed(2)}s;--s:${(2 + i % 3)}px;--dx:${((i % 5) - 2) * 14}px"></i>`).join('');
+  function jogarView(saved) {
+    const m = ui.mode, tp = tapeteDe(ui.tapete);
+    const tbtn = btn('tapetes', `<span class="tp-mini ${tp[2] ? '' : 'sem-arte'} ${tp[0] === 'aleatorio' ? 'sorteio' : ''}" style="--cor:${tp[3]};${tp[2] ? `--img:url(arte/${tp[2]}-p.jpg);--pos:${tp[4]}` : ''}">${tp[0] === 'aleatorio' ? '<b>?</b>' : ''}</span><span class="jg-pl-txt"><small>Tapete de duelo <em class="selo-teste">Teste</em></small><b>${esc(tp[1])}</b></span>`, 'class="jg-placa jg-tapete" aria-label="Tapete de duelo"');
+    const cont = saved ? btn('continue', `<span class="jg-pl-txt"><small>Partida salva</small><b>Continuar</b></span>`, 'class="jg-placa jg-continuar"') : '';
+    return `<div class="jogar ${m ? 'escolhido' : ''}"><div class="jg-fundo" aria-hidden="true"><i class="jg-nevoa n1"></i><i class="jg-nevoa n2"></i><i class="jg-nevoa n3"></i><span class="jg-brasas">${brasasHTML}</span></div>
+      <div class="jg-cabeca"><h2>Escolha o seu duelo</h2><span class="jg-filete"></span></div>
+      <div class="jg-modos" role="group" aria-label="Modalidades">${MODES.map(([k, t, d]) => modoCard(k, t, d, m === k)).join('')}</div>
+      ${m ? `<section class="modo-palco moldura-ferro" aria-label="Preparar a partida">${['tl', 'tr', 'bl', 'br'].map(c => `<span class="mc-canto ${c}">${CANTO}</span>`).join('')}${btn('modevolta', '<span aria-hidden="true">‹</span> Modalidades', 'class="jg-volta"')}<div class="palco-corpo">${detalheJogar()}</div></section>` : ''}
+      <div class="jg-rodape">${cont}${tbtn}</div></div>`;
+  }
+
   function detalheJogar() {
     const m = ui.mode;
     if (m === 'local') {
@@ -11639,12 +11866,8 @@ window.CENTRAL = {
     const saved = savedGame(), tab = ui.tab, h = heroNow();
     let body;
     if (tab === 'decks') body = decksTab();
-    else if (tab === 'jogar') {
-      const list = MODES.map(([k, t, d]) => btn('mode', `<b>${t}</b><small>${d}</small>`, `class="modo ${ui.mode === k ? 'on' : ''}" data-v="${k}" aria-pressed="${ui.mode === k}"`)).join('');
-      const tp = tapeteDe(ui.tapete);
-      const tbtn = btn('tapetes', `<span class="tp-mini ${tp[2] ? '' : 'sem-arte'} ${tp[0] === 'aleatorio' ? 'sorteio' : ''}" style="--cor:${tp[3]};${tp[2] ? `--img:url(arte/${tp[2]}-p.jpg);--pos:${tp[4]}` : ''}">${tp[0] === 'aleatorio' ? '<b>?</b>' : ''}</span><b>Tapete de duelo <em class="selo-teste">Teste</em></b><small>${esc(tp[1])}</small>`, 'class="modo tapete-btn"');
-      body = `<div class="duas"><div class="coluna">${saved ? btn('continue', 'Continuar partida salva', 'class="main"') : ''}${list}${tbtn}</div><div class="detalhe">${detalheJogar()}</div></div>`;
-    } else {
+    else if (tab === 'jogar') body = jogarView(saved);
+    else {
       body = `<div class="heroi"><span class="muted">${ui.hero === 'random' ? 'Campeão sorteado' : 'Seu campeão'}</span><h2>${esc(C[h[0]].name)}</h2>
         <div class="row">${btn('rules', 'Regras')}${btn('notas', `Novidades${notasNovas() ? '<i class="novidade" aria-label="novidade"></i>' : ''}`)}</div></div>`;
     }
@@ -13416,7 +13639,23 @@ window.CENTRAL = {
   let navAntes = null, janelasAntes = new Set(), centralAntes = '';
   const calmoUI = () => !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) || document.body.classList.contains('leve');
   const chaveJanela = b => b.className + (b.classList.contains('central-box') ? '' : '|' + ((b.querySelector('h2') || {}).textContent || ''));
+  /* Jogar: posição dos cartões antes de trocar de modo, para deslizarem até o lugar novo (FLIP) */
+  let flipAntes = null;
+  function jogarFlip() { flipAntes = {}; app.querySelectorAll('.modo-card').forEach(c => { flipAntes[c.dataset.v] = c.getBoundingClientRect(); }); }
+  function jogarDesliza() {
+    const antes = flipAntes; flipAntes = null;
+    if (!antes || calmoUI()) return false;
+    app.querySelectorAll('.modo-card').forEach(c => {
+      const a = antes[c.dataset.v], b = c.getBoundingClientRect();
+      if (!a || !b.width) return;
+      c.animate([{ transformOrigin: '0 0', transform: `translate(${a.left - b.left}px,${a.top - b.top}px) scale(${a.width / b.width},${a.height / b.height})` }, { transformOrigin: '0 0', transform: 'none' }], { duration: 460, easing: 'cubic-bezier(.22,.8,.25,1)' });
+    });
+    const palco = app.querySelector('.modo-palco');
+    if (palco) palco.animate([{ opacity: 0, transform: 'translateX(40px)' }, { opacity: 0, transform: 'translateX(40px)', offset: .45 }, { opacity: 1, transform: 'none' }], { duration: 640, easing: 'cubic-bezier(.22,.8,.25,1)' });
+    return true;
+  }
   function transicoes() {
+    const deslizou = jogarDesliza();
     if (ui.screen === 'game' || !app.animate) { navAntes = 'game'; janelasAntes = new Set(); return; }
     const chave = [ui.screen, ui.tab, ui.mode, ui.perfilTab, ui.deckFilter, ui.screen === 'deck' ? ui.editing : ''].join('|');
     const caixas = [...app.querySelectorAll('.overlay > .box')], janelas = new Set(caixas.map(chaveJanela));
@@ -13426,8 +13665,11 @@ window.CENTRAL = {
       if (navAntes !== null && navAntes !== 'game' && chave !== navAntes) {
         /* só o conteúdo de dentro do painel desliza: o menu, a arte de fundo e o próprio painel (com o véu escuro) ficam parados,
            e nada começa do zero (antes a tela inteira sumia por um instante e só a arte aparecia) */
-        const painel = app.querySelector('.painel');
-        if (painel) for (const el of painel.children) el.animate([{ opacity: .35, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.2,.8,.3,1)' });
+        /* trocar de modo em Jogar só mexe no painel do modo; trocar de aba desliza o conteúdo (só transform: animar a opacidade
+           de um painel cheio de artes deixava o vermelho transparente e pesava no celular) */
+        const so = navAntes.split('|'), ag = chave.split('|'), soModo = so[0] === ag[0] && so[1] === ag[1] && so[2] !== ag[2];
+        const alvos = deslizou ? [] : soModo ? [...app.querySelectorAll('.modo-palco .palco-corpo')] : [...(app.querySelector('.painel') || { children: [] }).children];
+        for (const el of alvos) el.animate([{ transform: 'translateY(10px)' }, { transform: 'none' }], { duration: 240, easing: 'cubic-bezier(.2,.8,.3,1)' });
       }
       for (const b of caixas) if (!janelasAntes.has(chaveJanela(b))) {
         b.animate([{ opacity: 0, transform: 'scale(.96) translateY(8px)' }, { opacity: 1, transform: 'none' }], Object.assign({}, suave, { duration: 240 }));
@@ -13623,7 +13865,8 @@ window.CENTRAL = {
     leaveyes: () => { const v = ui.leaveAsk; ui.leaveAsk = null; leaveNet(); ui.screen = 'home'; ui.tab = v || 'jogar'; },
     leaveno: () => { ui.leaveAsk = null; },
     ruletab: d => { ui.ruleTab = d.v; },
-    mode: d => { ui.mode = ui.mode === d.v ? null : d.v; },
+    mode: d => { if (ui.mode !== d.v) { jogarFlip(); ui.mode = d.v; window.Fx.sound('metal'); } },
+    modevolta: () => { jogarFlip(); ui.mode = null; window.Fx.sound('metalpasso'); },
     tilesel: d => { ui.deckSel = ui.deckSel === d.k ? null : d.k; ui.delAsk = null; },
     deckfilter: d => { ui.deckFilter = d.v; },
     noop: () => {},
@@ -14143,6 +14386,39 @@ window.CENTRAL = {
     g.classList.remove('arrastando');
     if (moved) { dropped = Date.now(); slideTo(0); }
   });
+  /* Jogar: parallax das artes (mouse sobre o cartão; no celular, a inclinação do aparelho) e tinido ao passar o mouse */
+  let pxRaf = 0, pxEv = null, somCard = null;
+  app.addEventListener('pointermove', ev => {
+    if (ev.pointerType !== 'mouse' || !ev.target.closest || !ev.target.closest('.jogar')) return;
+    pxEv = ev;
+    if (pxRaf) return;
+    pxRaf = requestAnimationFrame(() => {
+      pxRaf = 0;
+      const e = pxEv, card = e.target.closest && e.target.closest('.modo-card');
+      app.querySelectorAll('.modo-card').forEach(c => { if (c !== card) { c.style.removeProperty('--px'); c.style.removeProperty('--py'); } });
+      if (!card) { somCard = null; return; }
+      const r = card.getBoundingClientRect();
+      card.style.setProperty('--px', ((e.clientX - r.left) / r.width - 0.5).toFixed(3));
+      card.style.setProperty('--py', ((e.clientY - r.top) / r.height - 0.5).toFixed(3));
+      if (somCard !== card) { somCard = card; window.Fx.sound('metalpasso'); }
+    });
+  });
+  if (window.DeviceOrientationEvent && matchMedia('(pointer: coarse)').matches) {
+    let gRaf = 0, g = null;
+    window.addEventListener('deviceorientation', ev => {
+      if (ui.screen !== 'home' || ui.tab !== 'jogar' || ev.gamma == null) return;
+      g = ev;
+      if (gRaf) return;
+      gRaf = requestAnimationFrame(() => {
+        gRaf = 0;
+        const j = app.querySelector('.jogar');
+        if (!j) return;
+        const deitado = window.innerWidth > window.innerHeight;
+        const gx = Math.max(-1, Math.min(1, (deitado ? g.beta : g.gamma) / 25)), gy = Math.max(-1, Math.min(1, ((deitado ? -g.gamma : g.beta) - 35) / 25));
+        j.style.setProperty('--gx', gx.toFixed(3)); j.style.setProperty('--gy', gy.toFixed(3));
+      });
+    });
+  }
   app.addEventListener('wheel', ev => {
     const g = ev.target.closest && ev.target.closest('.carrossel');
     if (!g || Math.abs(ev.deltaY) < Math.abs(ev.deltaX)) return;

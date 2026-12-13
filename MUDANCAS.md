@@ -15,6 +15,21 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
+## 2026-12-13 · Claude (conta Pro) · direto no `main` · Alpha 0.2.2 revisão 2
+- **Tela Jogar refeita** (`jogarView`, `modoCard`, `brasao`, `RUNAS_SVG` em `src/ui.js`; bloco "TELA JOGAR" no fim de `src/style.css`):
+  estandartes com moldura no vermelho clássico e ouro (pedido do dono: vermelho em vez do ferro prateado), arte por modo
+  (Mesmo aparelho = rudiguer, Contra um jogador = amalia, Contra o bot = gorrion; recortes com os rostos à vista), brasões SVG,
+  runas desenhadas (sem fonte) que acendem no hover e no modo escolhido, parallax (mouse; inclinação no celular), névoa e brasas
+  (só transform/opacity, somem no modo desempenho), sons `metal`/`metalpasso` sintetizados em `fx.js`.
+  Escolher o modo: FLIP dos cartões para a coluna (`jogarFlip`/`jogarDesliza`) e painel `.modo-palco` com a preparação;
+  botão "‹ Modalidades" (`modevolta`). O modo não desmarca mais ao tocar de novo e nada é apagado ao trocar.
+- **Decks/abas**: a transição entre abas anima só `transform` (antes opacidade de painéis cheios de artes: vermelho transparente e lento).
+- **Partida**: música fora do Web Audio (`tap()` desligado; `latencyHint: 'playback'`), sem `filter` animado em pousar/entrar/estilhaços,
+  Percepção com véu em vez de filtro na tela inteira, brilhos sem fim em box-shadow/background-position trocados por fixos ou transform.
+  Rastro com CPU 4×: o recálculo de estilos continua sendo o maior custo (animações sem fim da mesa); próximo passo, se ainda pesar, é
+  reduzir as animações contínuas da mesa (gemas de mana, orbe, essência).
+- `node test.js` ok. Celular em pé mostra o aviso de girar (o jogo é deitado), por isso o layout em pé da tela Jogar é só reserva.
+
 ## 2026-12-13 · Claude (conta Pro) · direto no `main` · Alpha 0.2.2 revisão 1
 - **Carta ampliada** (`src/ui.js`, clique em `.overlay.zoomtela`): fecha ao tocar em qualquer lugar fora da carta da frente, inclusive na
   área do carrossel das relacionadas; tocar numa relacionada a traz para a frente (`slideTo`). Saíram os botões Adicionar/Tirar uma do zoom

@@ -97,6 +97,15 @@ window.CENTRAL = {
       "Desempenho no celular: as janelas não desfocam mais o fundo (era o que mais pesava), a mesa para as animações enquanto uma janela está aberta e o modo desempenho automático liga sozinho se o aparelho estiver ficando lento.",
       "Ícones da tela inicial levemente animados."
      ]
+    ],
+    [
+     "Correções (revisão 2)",
+     [
+      "Tela Jogar refeita: as modalidades viram estandartes com moldura vermelha e ouro, a arte de um personagem para cada modo (com profundidade ao mover o mouse ou inclinar o celular), brasão de metal, runas gravadas que acendem, névoa e brasas ao fundo e um tinido de metal ao escolher.",
+      "Escolher a modalidade leva o estandarte para o lado e abre a preparação (deck, dificuldade, sala) com uma transição suave. Trocar de modo não apaga mais o que você já preencheu, e tocar de novo no mesmo modo não fecha a escolha.",
+      "Decks: trocar de aba não deixa mais o painel transparente nem pesa no celular.",
+      "Partida mais leve: a música não engasga mais quando a tela pesa, e as animações de invocar, pousar, destruir e os brilhos que piscam (cartas jogáveis, alvos, roubo de vida, Fúria, Ataque Rápido) foram refeitos para o celular desenhar sem esforço."
+     ]
     ]
    ],
    "animacoes": [],

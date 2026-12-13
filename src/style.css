@@ -3290,3 +3290,170 @@ body.janela .mesa *,body.janela .mesa *::before,body.janela .mesa *::after{anima
 @keyframes ic-golpe{0%,70%,100%{transform:none}76%{transform:scale(1.12) rotate(-8deg)}82%{transform:scale(.96) rotate(4deg)}88%{transform:scale(1.03)}}
 @keyframes ic-pula{0%,80%,100%{transform:none}86%{transform:translateY(-3px)}92%{transform:translateY(0) scaleY(.94)}96%{transform:none}}
 @keyframes ic-gira{to{transform:rotate(360deg)}}
+/* ---- desempenho na partida (0.2.2 rev2): animações sem fim só com transform/opacity (o celular faz na placa de vídeo).
+   Antes vários brilhos animavam box-shadow ou background-position, o que obrigava a redesenhar cartas inteiras a cada quadro. ---- */
+.hcard.on img{animation:none;box-shadow:0 0 0 2px var(--el,var(--soul)),0 0 14px 3px var(--el,var(--soul))}
+.feitico.retiravel{animation:none;box-shadow:0 0 0 2px var(--el,var(--mana)),0 0 14px 3px var(--el,var(--mana))}
+.unit.alvo{animation:none;box-shadow:0 0 0 3px var(--spell),0 0 22px 5px var(--spell)}
+.unit.kw-roubo_de_vida,.a-roubo_de_vida{animation:none}
+.a-barreira,.a-oculto{animation:none}
+.a-furia>i{left:0;right:auto;width:calc(100% + 120px);filter:none;animation:a-chama-t 1.6s linear infinite}
+@keyframes a-chama-t{to{transform:translateX(-120px)}}
+.a-ataque_rapido>i{left:0;right:auto;width:calc(100% + 40px);animation:desliza-40 .5s linear infinite}
+.relogio.urgente{animation:none;box-shadow:0 0 10px var(--bad)}
+.tm-aura .lv-back{animation:none}
+.fu-wall.trinca{animation:fu-crack-t .35s steps(3) infinite}
+@keyframes fu-crack-t{50%{transform:skewX(8deg) scaleY(1.04)}}
+/* fantasma do arrasto e unidades que entram: sombra fixa em vez de filtro animado */
+.dragging{filter:none}
+.fx-veu-cinza{position:fixed;background:radial-gradient(ellipse at 50% 50%,#2a221899,#120c08cc);pointer-events:none}
+/* ================= TELA JOGAR (0.2.2 rev2): ferro envelhecido, ouro, runas, brasões, névoa e brasas ================= */
+.painel.jogar{position:relative;overflow-x:hidden}
+.jogar{--ferro1:#5c554e;--ferro2:#1c1916;--ouro-a:#fbe7ad;--ouro-b:#c0903e;--ouro-c:#5a3510;position:relative;z-index:1;display:grid;grid-template-columns:1fr;gap:clamp(10px,2vh,18px);min-height:100%}
+/* fundo: escuridão carmesim, névoa que passa e brasas que sobem (só transform/opacity) */
+.jg-fundo{position:fixed;z-index:-1;top:0;bottom:0;right:0;left:var(--nav,0px);overflow:hidden;pointer-events:none;
+  background:radial-gradient(120% 80% at 50% 110%,#3a0c12 0,#1a0609 45%,#0b0305 80%),#0b0305}
+.jg-fundo::after{content:"";position:absolute;inset:0;background:radial-gradient(70% 55% at 50% 45%,transparent 30%,#000a 100%)}
+.jg-nevoa{position:absolute;left:-50%;width:200%;height:55%;bottom:-8%;opacity:.55;will-change:transform;
+  background:radial-gradient(28% 40% at 20% 60%,#b4a09622,transparent 70%),radial-gradient(22% 35% at 45% 50%,#a8928a1c,transparent 70%),radial-gradient(30% 45% at 72% 62%,#c0aaa01f,transparent 70%),radial-gradient(18% 30% at 92% 55%,#a0908a1a,transparent 70%);
+  animation:jg-nevoa 46s linear infinite alternate}
+.jg-nevoa.n2{bottom:18%;height:45%;opacity:.35;animation-duration:64s;animation-direction:alternate-reverse}
+.jg-nevoa.n3{bottom:-20%;height:40%;opacity:.7;animation-duration:38s}
+@keyframes jg-nevoa{from{transform:translateX(-12%)}to{transform:translateX(12%)}}
+.jg-brasas i{position:absolute;bottom:-12px;left:var(--x);width:var(--s);height:var(--s);border-radius:50%;opacity:0;will-change:transform,opacity;
+  background:radial-gradient(circle,#fff3c4 0,#ffb347 35%,#ff5a1f 60%,transparent 72%);animation:jg-brasa var(--t) linear var(--d) infinite}
+@keyframes jg-brasa{0%{transform:translate(0,0) scale(1);opacity:0}10%{opacity:.95}70%{opacity:.6}100%{transform:translate(var(--dx),-92vh) scale(.4);opacity:0}}
+body.leve .jg-brasas,body.leve .jg-nevoa.n2,body.leve .jg-nevoa.n3{display:none}body.leve .jg-nevoa{animation:none}
+/* título */
+.jg-cabeca{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+.jg-cabeca h2{margin:0;font:400 clamp(20px,3.4vw,34px) var(--display);letter-spacing:.14em;text-transform:uppercase;color:#f0d08a;text-shadow:0 1px 0 #3a2208,0 0 18px #ffb34744,0 2px 8px #000}
+.jg-filete{width:min(360px,60%);height:12px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 12'%3E%3Cpath d='M0 6H150M210 6H360' stroke='%23c0903e' stroke-width='1'/%3E%3Cpath d='M180 0l8 6-8 6-8-6z' fill='%23f0d08a'/%3E%3Ccircle cx='158' cy='6' r='2' fill='%23c0903e'/%3E%3Ccircle cx='202' cy='6' r='2' fill='%23c0903e'/%3E%3C/svg%3E") center/100% 100% no-repeat}
+/* cartões das modalidades */
+.jg-modos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,2vw,26px);align-items:stretch;justify-content:center;max-width:1100px;width:100%;margin:0 auto}
+.modo-card{--px:0;--py:0;position:relative;display:block;height:clamp(240px,calc(100dvh - 260px),560px);padding:0;border:0;border-radius:3px;overflow:hidden;cursor:pointer;text-align:center;color:#f3e4cc;
+  background:#0c0908;box-shadow:0 0 0 1px #0a0706,0 0 0 2px #7a5420,0 14px 34px #000d;transition:transform .25s cubic-bezier(.2,.8,.3,1),box-shadow .25s;isolation:isolate}
+.modo-card::before{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;border:9px solid #2a2622;
+  border-image:linear-gradient(155deg,#6c645c 0,#2a2622 22%,#45403a 48%,#1a1714 70%,#4d463f 100%) 1;
+  box-shadow:inset 0 0 0 1px #c0903e,inset 0 0 0 2px #0a0706,inset 0 0 0 3px #5a3d1a,inset 0 0 26px #000e}
+.modo-card::after{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;opacity:0;transition:opacity .3s;box-shadow:inset 0 0 0 9px #0000,inset 0 0 22px 12px #ffb34755,inset 0 0 0 11px #f0d08a99}
+.mc-arte{position:absolute;inset:9px;z-index:0;overflow:hidden;animation:mc-respira 9s ease-in-out infinite alternate}
+.mc-arte img{position:absolute;inset:-6%;width:112%;height:112%;object-fit:cover;max-width:none;will-change:transform;
+  transform:translate3d(calc(var(--px) * -18px + var(--gx,0) * -10px),calc(var(--py) * -12px + var(--gy,0) * -8px),0);transition:transform .35s cubic-bezier(.2,.8,.3,1);filter:saturate(.9) contrast(1.05)}
+@keyframes mc-respira{from{transform:scale(1)}to{transform:scale(1.045)}}
+.mc-veu{position:absolute;inset:9px;z-index:1;background:linear-gradient(180deg,#0b0305aa 0,transparent 22%,transparent 48%,#0b0305e6 76%,#0b0305 100%),radial-gradient(90% 70% at 50% 40%,transparent 50%,#000a)}
+.mc-canto{position:absolute;z-index:5;width:clamp(26px,3.4vw,40px);height:clamp(26px,3.4vw,40px);pointer-events:none}
+.mc-canto svg{width:100%;height:100%;display:block;filter:drop-shadow(0 1px 1px #000)}
+.mc-canto.tl{top:2px;left:2px}.mc-canto.tr{top:2px;right:2px;transform:scaleX(-1)}.mc-canto.bl{bottom:2px;left:2px;transform:scaleY(-1)}.mc-canto.br{bottom:2px;right:2px;transform:scale(-1)}
+/* runas gravadas no ferro: acendem ao passar o mouse e no modo escolhido */
+.mc-runas{position:absolute;z-index:4;left:9px;right:9px;height:16px;display:block;background:linear-gradient(180deg,#36312c,#1b1815 55%,#2a2622);box-shadow:inset 0 1px 0 #6c645c88,inset 0 -1px 0 #000,0 1px 0 #c0903e66,0 -1px 0 #c0903e66}
+.mc-runas.cima{top:9px}.mc-runas.baixo{bottom:9px}
+.mc-runas>span{position:absolute;inset:2px 10px;display:block}.mc-runas svg{width:100%;height:100%;display:block;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.mc-runas .r-gravada svg{stroke:#0d0b09;stroke-width:1.5;filter:drop-shadow(0 .6px 0 #6c645c99)}
+.mc-runas .r-acesa{opacity:0;transition:opacity .35s}.mc-runas .r-acesa svg{stroke:#ffd27a;stroke-width:1.3;filter:drop-shadow(0 0 2px #ff9a3c) drop-shadow(0 0 5px #ff7a1a)}
+.mc-brasao{position:absolute;z-index:4;left:50%;bottom:clamp(74px,13vh,108px);width:clamp(46px,7vh,70px);height:auto;transform:translate(calc(-50% + var(--px) * 6px),calc(var(--py) * 4px));
+  filter:drop-shadow(0 4px 6px #000);transition:transform .35s cubic-bezier(.2,.8,.3,1)}
+.mc-placa{position:absolute;z-index:4;left:9px;right:9px;bottom:25px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 14px 8px}
+.mc-placa b{font:400 clamp(15px,2vw,22px) var(--display);letter-spacing:.12em;text-transform:uppercase;color:#f0d08a;text-shadow:0 1px 0 #2a1606,0 2px 6px #000,0 0 14px #000}
+.mc-placa small{font:500 clamp(11px,1.2vw,13px)/1.35 var(--body);color:#d9c6ad;text-shadow:0 1px 3px #000;max-width:26ch}
+@media (hover:hover){.modo-card:hover{transform:translateY(-4px)}.modo-card:hover .r-acesa{opacity:1}.modo-card:hover::after{opacity:.55}}
+.modo-card:active{transform:scale(.985)}
+.modo-card.on{box-shadow:0 0 0 1px #0a0706,0 0 0 2px #f0d08a,0 0 26px #ffb34755,0 14px 34px #000d}
+.modo-card.on::after{opacity:1}.modo-card.on .r-acesa{opacity:1}
+.modo-card:focus-visible{outline:2px solid #f0d08a;outline-offset:3px}
+/* placas de ferro (continuar, tapete) */
+.jg-rodape{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.jg-placa{display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 20px 6px 8px;border:0;color:#f3e4cc;text-align:left;cursor:pointer;
+  clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 50%,calc(100% - 10px) 100%,10px 100%,0 50%);
+  background:linear-gradient(180deg,#4a443e,#24201c 45%,#1a1714 55%,#37312c);box-shadow:inset 0 0 0 1px #c0903e,inset 0 0 0 2px #0a0706,inset 0 0 0 3px #5a3d1a}
+.jg-placa:hover{filter:brightness(1.12)}.jg-placa:active{transform:scale(.97)}
+.jg-placa .tp-mini{flex:none;width:58px;height:38px;border-radius:2px;box-shadow:0 0 0 1px #c0903e}
+.jg-pl-txt{display:flex;flex-direction:column}.jg-pl-txt small{font:600 10px var(--body);letter-spacing:.14em;text-transform:uppercase;color:#c9a46a}.jg-pl-txt b{font:400 16px var(--display);letter-spacing:.06em;color:#f0d08a}
+.jg-continuar{padding-left:20px;background:linear-gradient(180deg,#f6dc95,#c0903e 50%,#8a5a1c 52%,#d9a94e);box-shadow:inset 0 0 0 1px #fff3c4,inset 0 0 0 2px #5a3510}
+.jg-continuar .jg-pl-txt small{color:#4a2a08}.jg-continuar .jg-pl-txt b{color:#2a1404;text-shadow:0 1px 0 #fff3c466}
+/* modo escolhido: os cartões viram uma coluna e a preparação abre ao lado */
+.jogar.escolhido{grid-template-columns:minmax(170px,240px) minmax(0,1fr);grid-template-areas:"cab cab" "modos palco" "rod palco";align-items:start}
+.jogar.escolhido .jg-cabeca{grid-area:cab}.jogar.escolhido .jg-modos{grid-area:modos;grid-template-columns:1fr;gap:10px}
+.jogar.escolhido .modo-palco{grid-area:palco}.jogar.escolhido .jg-rodape{grid-area:rod;flex-direction:column;align-items:stretch}
+.jogar.escolhido .modo-card{height:clamp(70px,calc((100dvh - 250px) / 3),150px)}
+.jogar.escolhido .mc-runas.cima,.jogar.escolhido .mc-placa small{display:none}
+.jogar.escolhido .mc-brasao{left:14px;bottom:auto;top:50%;width:clamp(30px,5vh,46px);transform:translateY(-50%)}
+.jogar.escolhido .mc-placa{left:clamp(48px,7vh,66px);right:12px;top:0;bottom:16px;justify-content:center;align-items:flex-start;padding:0}
+.jogar.escolhido .mc-placa b{font-size:clamp(12px,1.5vw,16px);text-align:left}
+.jogar.escolhido .mc-veu{background:linear-gradient(90deg,#0b0305f2 0,#0b0305b0 45%,transparent 100%)}
+.jogar.escolhido .mc-arte img{inset:-10% -6%;object-position:var(--pos-rail,50% 22%)}
+.jogar.escolhido .mc-canto{width:22px;height:22px}
+/* palco da preparação: ferro com cantos de ouro e o pergaminho escuro por dentro */
+.modo-palco{position:relative;padding:20px clamp(14px,2.4vw,28px) 18px;border:9px solid #2a2622;border-image:linear-gradient(155deg,#6c645c 0,#2a2622 22%,#45403a 48%,#1a1714 70%,#4d463f 100%) 1;
+  background:radial-gradient(120% 90% at 50% 0,#2a1512f2,#140a09f7 60%),#120908;box-shadow:inset 0 0 0 1px #c0903e,inset 0 0 0 2px #0a0706,inset 0 0 40px #000c,0 14px 34px #000d;max-height:calc(100dvh - 150px);overflow:auto;scrollbar-width:none}
+.modo-palco::-webkit-scrollbar{display:none}
+.modo-palco .mc-canto{position:absolute;width:34px;height:34px}.modo-palco .mc-canto.tl{top:-9px;left:-9px}.modo-palco .mc-canto.tr{top:-9px;right:-9px}.modo-palco .mc-canto.bl{bottom:-9px;left:-9px}.modo-palco .mc-canto.br{bottom:-9px;right:-9px}
+.palco-corpo{display:flex;flex-direction:column;gap:10px}
+.palco-corpo h3{margin:0 0 4px;font:400 clamp(17px,2.2vw,24px) var(--display);letter-spacing:.12em;text-transform:uppercase;color:#f0d08a;text-shadow:0 2px 6px #000;padding-bottom:8px;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 8'%3E%3Cpath d='M0 4H86M114 4H200' stroke='%23c0903e' stroke-width='.8'/%3E%3Cpath d='M100 0l5 4-5 4-5-4z' fill='%23f0d08a'/%3E%3C/svg%3E") left bottom/min(260px,80%) 8px no-repeat}
+.jg-volta{position:absolute;top:10px;right:12px;padding:4px 12px;border:0;font:600 11px var(--body);letter-spacing:.12em;text-transform:uppercase;color:#c9a46a;background:none;cursor:pointer}
+.jg-volta:hover{color:#f0d08a}
+.jogar .modo-palco .muted{color:#c9b394}
+.jogar .modo-palco input[type=text],.jogar .modo-palco input:not([type]){background:#0d0807;border:1px solid #3d342c;border-radius:0;box-shadow:inset 0 2px 6px #000,0 1px 0 #6c645c44;color:#f3e4cc;font-family:var(--body)}
+.jogar .modo-palco input:focus{outline:none;border-color:#c0903e;box-shadow:inset 0 2px 6px #000,0 0 0 1px #c0903e66}
+.jogar .modo-palco button{border-radius:0;border:0;font:400 13px var(--display);letter-spacing:.1em;text-transform:uppercase;color:#f0d08a;
+  background:linear-gradient(180deg,#4a443e,#24201c 45%,#1a1714 55%,#37312c);box-shadow:inset 0 0 0 1px #c0903e99,inset 0 0 0 2px #0a0706;clip-path:polygon(6px 0,calc(100% - 6px) 0,100% 50%,calc(100% - 6px) 100%,6px 100%,0 50%)}
+.jogar .modo-palco button:hover:not(:disabled){filter:brightness(1.15)}
+.jogar .modo-palco button.main{padding:12px 22px;font-size:15px;color:#2a1404;text-shadow:0 1px 0 #fff3c466;background:linear-gradient(180deg,#f6dc95,#c0903e 50%,#8a5a1c 52%,#d9a94e);box-shadow:inset 0 0 0 1px #fff3c4,inset 0 0 0 2px #5a3510}
+.jogar .modo-palco .jg-volta{clip-path:none;background:none;box-shadow:none;font:600 11px var(--body)}
+.jogar .modo-palco .dslot{border-radius:0;background:linear-gradient(90deg,#1e1311,#140b0a);border:1px solid #3d342c;box-shadow:inset 0 0 0 1px #000,inset 0 0 18px #000a}
+.jogar .modo-palco .dslot .capa{border-radius:0;box-shadow:0 0 0 1px #c0903e,0 0 0 2px #000}
+.jogar .modo-palco .nivel{border-radius:0;background:linear-gradient(90deg,#1e1311,#120a09);border:1px solid #3d342c;clip-path:none}
+.jogar .modo-palco .nivel.on{border-color:#c0903e;box-shadow:inset 0 0 0 1px #f0d08a66,inset 0 0 16px #ffb34733}
+.jogar .modo-palco .nivel .estrelas{color:#c0903e;letter-spacing:.1em}
+.jogar .modo-palco .nivel b{font-family:var(--display);letter-spacing:.08em;color:#f0d08a}
+.jogar .modo-palco .nivel,.jogar .modo-palco .nivel b,.jogar .modo-palco .nivel small{text-transform:none}
+/* celular deitado e telas baixas */
+@media (max-height:520px){
+  .jg-cabeca h2{font-size:18px}.jg-filete{height:8px}
+  .modo-card{height:calc(100dvh - 190px);min-height:200px}
+  .mc-brasao{bottom:64px;width:42px}.mc-placa{bottom:22px;padding:4px 8px}.mc-placa small{font-size:10.5px}
+  .jogar.escolhido .jg-cabeca{display:none}.jogar.escolhido{grid-template-areas:"modos palco" "rod palco"}
+  .jogar.escolhido .modo-card{height:calc((100dvh - 170px) / 3);min-height:56px}
+  .modo-palco{max-height:calc(100dvh - 90px)}
+  .jg-placa{min-height:42px}
+}
+/* celular em pé: cartões em faixas e a preparação embaixo */
+@media (max-width:760px) and (orientation:portrait){
+  .jg-modos{grid-template-columns:1fr}.modo-card{height:clamp(130px,21vh,190px)}
+  .mc-runas.cima{display:none}.mc-brasao{left:16px;bottom:auto;top:50%;transform:translateY(-50%)}
+  .mc-placa{left:84px;right:12px;top:0;bottom:16px;justify-content:center;align-items:flex-start;text-align:left}
+  .mc-veu{background:linear-gradient(90deg,#0b0305f2 0,#0b0305aa 50%,transparent 100%)}
+  .jogar.escolhido{grid-template-columns:1fr;grid-template-areas:"cab" "modos" "palco" "rod"}
+  .jogar.escolhido .jg-modos{grid-template-columns:repeat(3,1fr)}.jogar.escolhido .modo-card{height:64px}
+  .jogar.escolhido .mc-placa{left:8px;right:8px;align-items:center}.jogar.escolhido .mc-placa b{font-size:11px;text-align:center}.jogar.escolhido .mc-brasao{display:none}
+  .modo-palco{max-height:none}
+}
+@media (prefers-reduced-motion:reduce){.jg-brasas,.jg-nevoa{animation:none}.mc-arte{animation:none}}
+.jogar .modo-palco .nivel{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:12px;align-items:center;text-align:left;padding:8px 12px;letter-spacing:0}
+.jogar .modo-palco .nivel .estrelas{grid-row:1 / 3;font-size:12px}
+.jogar .modo-palco .nivel b{font:400 15px var(--display);letter-spacing:.08em}
+.jogar .modo-palco .nivel small{font:500 12px/1.35 var(--body);letter-spacing:0;color:#cdb79a}
+.jogar .modo-palco .dslot .col button{padding:6px 12px;font-size:11.5px}
+@media (max-height:520px){
+  .mc-brasao{bottom:auto;top:28px;width:38px}
+  .mc-placa b{font-size:15px;line-height:1.15}
+  .mc-placa small{display:none}
+  .mc-placa{bottom:24px}
+}
+.jg-modos{position:relative;z-index:2}.modo-palco{z-index:1}
+@media (max-height:520px){
+  .jogar:not(.escolhido) .mc-brasao{top:auto;bottom:29px;left:16px;width:28px;transform:none}
+  .jogar:not(.escolhido) .mc-placa{left:44px;right:12px;align-items:flex-start;text-align:left;padding:0 0 4px}
+  .jogar:not(.escolhido) .mc-placa b{font-size:14px}
+}
+/* pedido do dono: o vermelho clássico do jogo no lugar do ferro prateado (o ouro continua) */
+.modo-card::before,.modo-palco{border-image:linear-gradient(155deg,#a0283a 0,#5a0c18 22%,#7a1424 48%,#3a0710 70%,#8a1c2c 100%) 1}
+.modo-card::before{border-color:#5a0c18}
+.mc-runas{background:linear-gradient(180deg,#6a1420,#3a0710 55%,#52101a);box-shadow:inset 0 1px 0 #c0485888,inset 0 -1px 0 #1a0306,0 1px 0 #c0903e88,0 -1px 0 #c0903e88}
+.mc-runas .r-gravada svg{stroke:#1e0306;filter:drop-shadow(0 .6px 0 #c0485899)}
+.modo-palco{background:radial-gradient(120% 90% at 50% 0,#3a0d16f2,#1a0509f7 60%),#14040a}
+.jg-placa,.jogar .modo-palco button{background:linear-gradient(180deg,#8a1c2c,#4a0912 45%,#3a0710 55%,#6a1420)}
+.jogar .modo-palco button.main,.jg-continuar{background:linear-gradient(180deg,#f6dc95,#c0903e 50%,#8a5a1c 52%,#d9a94e)}
+.jogar .modo-palco .jg-volta{background:none}
+.jogar .modo-palco input[type=text],.jogar .modo-palco input:not([type]){background:#12030a;border-color:#5a1420}
+.jogar .modo-palco .dslot,.jogar .modo-palco .nivel{background:linear-gradient(90deg,#2a0810,#170409);border-color:#5a1420}
