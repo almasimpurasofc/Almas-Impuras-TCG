@@ -3489,3 +3489,10 @@ body.animando :is(.orbe-luz,.mesa .recursos .gems.runas,.orb .essencia,.hcard .f
    no instante em que o painel "Gerenciar deck" trocava de conteúdo; o celular mostrava um quadro com pedaços ainda não desenhados
    (cartas e ícones sumindo por um instante em Decks). Mesmo visual; só não há mais camada nova no meio do toque. */
 .dtiles .dtile,.dtiles .dt-moldura,.g-capa .dtile,.g-capa .dt-moldura{will-change:transform}
+/* rev13: ornamentos de ouro da Central de Novidades por cima do conteúdo. Eles ficavam no fundo da caixa, cobertos pelo menu e pelo
+   texto (que têm fundo próprio): só apareciam no primeiro quadro, antes do conteúdo ser desenhado, e sumiam logo depois. */
+.overlay .box.central-box{position:relative}
+.overlay .box.central-box::after{content:"";position:absolute;inset:0;z-index:6;pointer-events:none;border-radius:inherit;
+  background-image:var(--o-tl),var(--o-tr),var(--o-bl),var(--o-br);background-repeat:no-repeat;background-size:34px 34px;
+  background-position:left 4px top 4px,right 4px top 4px,left 4px bottom 4px,right 4px bottom 4px;
+  box-shadow:inset 0 0 0 3px rgba(18,4,8,.6),inset 0 0 0 4px rgba(211,168,92,.22)}

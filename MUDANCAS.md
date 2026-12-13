@@ -18,6 +18,12 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
+## 2026-12-13 · Claude (conta Pro) · direto no `main` · Alpha 0.2.2 revisão 13
+- **Ornamentos da Central de Novidades**: os cantos de filigrana (`--o-tl..--o-br`) e o filete estavam no fundo de `.central-box`, cobertos
+  por `.pn-menu`/`.pn-corpo` (fundo próprio); só apareciam no 1º quadro ao abrir (antes do conteúdo ser desenhado) e sumiam. Agora vão num
+  `.central-box::after` por cima do conteúdo (z 6, sem toque). Fim do `style.css`.
+- `REVISAO=13`.
+
 ## 2026-12-13 · Claude (conta Pro) · direto no `main` · Alpha 0.2.2 revisão 12
 - O dono confirmou: depois da rev11 (parallax do giroscópio) só a aba **Decks** ainda piscava (mesmo com o celular parado na mesa).
   Vídeo: ao tocar num deck, capas e ícones de região de outros decks somem por um quadro. Causa: o `:active` (scale .94) e o `:hover`

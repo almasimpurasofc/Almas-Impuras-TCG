@@ -183,6 +183,12 @@ window.CENTRAL = {
       "Decks: tocar num deck não faz mais as outras capas e os ícones de região sumirem por um instante.",
       "No aplicativo para Android, a tela é desenhada com antecedência, evitando quadros com pedaços faltando durante as animações."
      ]
+    ],
+    [
+     "Correções (revisão 13)",
+     [
+      "Novidades: os ornamentos de ouro em volta da janela voltaram e ficam o tempo todo (antes apareciam por um instante ao abrir e sumiam)."
+     ]
     ]
    ],
    "animacoes": [],
