@@ -22,7 +22,7 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
   do sistema); aba Replays no perfil (5 últimas), enviar replay a amigo, recebidos. Teste com dois navegadores e PeerJS falso (roteador no script).
 - Lembretes a cada 8 h com frase de campeão (`src/lembretes.js`, plugin `@capacitor/local-notifications` no app Android).
 - Forja: conta/nuvem (`docs/criador/js/nuvem.js`) e notícia da Forja com link na central (Novidades).
-- **Pendente do dono:** colar as regras novas do Firestore (CONTA.md, seção 0.2.2). Sem elas: mensagens só com os dois online e a Forja só no navegador.
+- Regras novas do Firestore (CONTA.md, seção 0.2.2) **publicadas pelo dono em 2026-12-13**: caixa de entrada dos amigos e nuvem da Forja liberadas.
   Não testado aqui: login real (sem acesso ao Firebase), notificações agendadas no Android (só no aparelho).
 
 ## 2026-12-13 · Claude (conta Pro) · direto no `main` · Frederick 1/5 (NÃO publicado) + moldura de magia de campeão
