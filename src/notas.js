@@ -155,6 +155,14 @@ window.CENTRAL = {
       "Vitória: a última alma volta a se estilhaçar e o estandarte se monta antes de aparecer o resultado.",
       "Combate e efeitos mais leves: os enfeites que pulsam na mesa pausam enquanto a animação toca."
      ]
+    ],
+    [
+     "Correções (revisão 9)",
+     [
+      "O visual dos menus voltou a ser o de antes: janelas sem a moldura vermelha, com os ornamentos, a transparência e o efeito de abrir; a arte do início volta a acompanhar o dedo, o mouse e a inclinação do celular.",
+      "Ao abrir uma janela (Novidades, Decks...) ela não aparece mais por um instante sem o fundo escuro: a animação só começa quando a janela já está desenhada.",
+      "Ao jogar uma magia, nenhuma carta da mão fica mais levantada sozinha."
+     ]
     ]
    ],
    "animacoes": [],

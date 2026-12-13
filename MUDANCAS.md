@@ -15,6 +15,22 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
+## 2026-12-13 · Claude (conta Pro) · direto no `main` · Alpha 0.2.2 revisão 9: visual da revisão 5 de volta
+- **O dono pediu tudo como era antes**: as revisões 6–8 trocaram o visual (moldura vermelha nas janelas, botões forjados em toda a interface,
+  sem o fade das janelas, sem o parallax da arte do início no toque) e ele não gostou. `src/style.css` voltou a ser exatamente o da rev5
+  (657c396) + um bloco curto no fim ("rev9"): bot escolhido aceso, brilho fixo do elemento nas cartas, `body.leve` com brilho fixo,
+  `body.animando` (pausa enfeites durante o combate), `#zoom-solto`. Transições de `ui.js` iguais às da rev5 (fades de volta).
+  **Não refazer** a moldura carmesim nas janelas nem o "estilo Jogar em tudo" sem o dono pedir.
+- **Piscada de verdade** (vídeo do dono, quadro a quadro): no primeiro quadro da janela/painel novo, a animação de entrada (compositor)
+  já rodava e o WebView mostrava a janela sem o fundo escuro (só texto e arte), porque o fundo ainda não estava rasterizado; com o modo
+  desempenho (sem animação) o navegador esperava o desenho e não piscava. Correção: `animaPronto(el, quadros, opc)` em `ui.js` deixa o
+  elemento parado no 1º quadro da animação por 2 frames e só então chama `animate` (mesma aparência, sem buraco).
+- Ficam das rev7/8: workflows com novas tentativas, desempenho automático só com ≤ 3 GB, ler cartas no combate, `seguro()` no render,
+  socorro do fim de combate sem cortar a vitória, `.entra` da arte removida no `animationend`.
+- Carta da mão erguida sozinha após jogar magia: a rev1 trocou `:has(:focus-visible)` por `:focus-within` (o toque deixa foco). Agora
+  `html.teclado` (Tab liga, qualquer toque desliga) é exigido para erguer pelo foco.
+- `REVISAO=9`. `node test.js` ok.
+
 ## 2026-12-13 · Claude (conta Pro) · direto no `main` · Alpha 0.2.2 revisão 8
 - **Piscadas (de novo)**: nos vídeos do dono, a "piscada" era a janela abrindo com fade de opacidade (quase invisível nos primeiros
   quadros). O dono notou que o modo desempenho (que desliga transições) acabava com elas. `transicoes()` agora só usa transform nas

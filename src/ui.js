@@ -2677,19 +2677,26 @@
       c.animate([{ transformOrigin: '0 0', transform: `translate(${a.left - b.left}px,${a.top - b.top}px) scale(${a.width / b.width},${a.height / b.height})` }, { transformOrigin: '0 0', transform: 'none' }], { duration: 460, easing: 'cubic-bezier(.22,.8,.25,1)' });
     });
     const palco = app.querySelector('.modo-palco');
-    if (palco) palco.animate([{ transform: 'translateX(28px)' }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.22,.8,.25,1)' });
+    if (palco) animaPronto(palco, [{ opacity: 0, transform: 'translateX(40px)' }, { opacity: 0, transform: 'translateX(40px)', offset: .45 }, { opacity: 1, transform: 'none' }], { duration: 640, easing: 'cubic-bezier(.22,.8,.25,1)' });
     return true;
+  }
+  /* carta da mão erguida pelo foco só com teclado (Tab): no toque, a carta tocada guardava o foco e ficava levantada depois de jogar uma magia */
+  document.addEventListener('keydown', e => { if (e.key === 'Tab') document.documentElement.classList.add('teclado'); }, true);
+  document.addEventListener('pointerdown', () => document.documentElement.classList.remove('teclado'), true);
+  /* a animação de entrada só começa dois quadros depois: no primeiro quadro o celular ainda está desenhando a janela/painel novo,
+     e com a animação já rodando ele mostrava a tela sem o fundo escuro (a "piscada" das Novidades, Decks...). Nesses dois quadros
+     o elemento fica parado no começo da animação (mesma aparência), já desenhado; aí a animação roda normal. */
+  function animaPronto(el, quadros, opc) {
+    const k0 = quadros[0], props = Object.keys(k0).filter(p => p !== 'offset');
+    props.forEach(p => { el.style[p] = p === 'opacity' ? String(Math.max(0.01, +k0[p])) : k0[p]; });
+    requestAnimationFrame(() => requestAnimationFrame(() => { props.forEach(p => { el.style[p] = ''; }); el.animate(quadros, opc); }));
   }
   function transicoes() {
     const deslizou = jogarDesliza();
     if (ui.screen === 'game' || !app.animate) { navAntes = 'game'; janelasAntes = new Set(); return; }
     const chave = [ui.screen, ui.tab, ui.mode, ui.perfilTab, ui.deckFilter, ui.screen === 'deck' ? ui.editing : ''].join('|');
     const caixas = [...app.querySelectorAll('.overlay > .box')], janelas = new Set(caixas.map(chaveJanela));
-    /* (body.janela, logo depois do paint) janela aberta: o que fica embaixo para de animar (style.css). Animações embaixo obrigavam a janela inteira,
-       e o texto rolável dela, a virar camadas próprias do tamanho da tela; no celular deitado passava de 60 MP de camadas e o
-       WebView descartava pedaços por um quadro (a janela "piscava" mostrando o que estava atrás) */
     const central = ui.notas ? ui.central.cat + '|' + ui.central.ver : '';
-    let trocou = deslizou;
     if (!calmoUI()) {
       const suave = { duration: 280, easing: 'cubic-bezier(.2,.8,.3,1)' };
       if (navAntes !== null && navAntes !== 'game' && chave !== navAntes) {
@@ -2699,21 +2706,15 @@
            de um painel cheio de artes deixava o vermelho transparente e pesava no celular) */
         const so = navAntes.split('|'), ag = chave.split('|'), soModo = so[0] === ag[0] && so[1] === ag[1] && so[2] !== ag[2];
         const alvos = deslizou ? [] : soModo ? [...app.querySelectorAll('.modo-palco .palco-corpo')] : [...(app.querySelector('.painel') || { children: [] }).children];
-        for (const el of alvos) el.animate([{ transform: 'translateY(10px)' }, { transform: 'none' }], { duration: 240, easing: 'cubic-bezier(.2,.8,.3,1)' });
-        trocou = true;
+        for (const el of alvos) animaPronto(el, [{ transform: 'translateY(10px)' }, { transform: 'none' }], { duration: 240, easing: 'cubic-bezier(.2,.8,.3,1)' });
       }
       for (const b of caixas) if (!janelasAntes.has(chaveJanela(b))) {
-        trocou = true;
-        /* só transform: a janela continua translúcida como sempre, mas não "aparece aos poucos". O fade de opacidade deixava a
-           janela inteira quase invisível nos primeiros quadros (no celular parecia uma piscada mostrando a tela de trás) */
-        b.animate([{ transform: 'scale(.965) translateY(6px)' }, { transform: 'none' }], Object.assign({}, suave, { duration: 220 }));
+        animaPronto(b, [{ opacity: 0, transform: 'scale(.96) translateY(8px)' }, { opacity: 1, transform: 'none' }], Object.assign({}, suave, { duration: 240 }));
+        animaPronto(b.parentNode, [{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'ease-out' });
       }
-      if (central && centralAntes && central !== centralAntes) { const c = document.getElementById('pn-corpo'); if (c) for (const el of c.children) el.animate([{ transform: 'translateX(10px)' }, { transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.2,.8,.3,1)' }); }
+      if (central && centralAntes && central !== centralAntes) { const c = document.getElementById('pn-corpo'); if (c) for (const el of c.children) animaPronto(el, [{ opacity: .3, transform: 'translateX(10px)' }, { opacity: 1, transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.2,.8,.3,1)' }); }
     }
     navAntes = chave; janelasAntes = janelas; centralAntes = central;
-    /* durante a troca (painel deslizando, janela abrindo) o fundo animado pausa por um instante: no modo desempenho, que o
-       desliga, as piscadas sumiam. Só pausa (não recomeça) e volta logo depois que a transição termina. */
-    if (trocou) { document.body.classList.add('trocando'); clearTimeout(transicoes.t); transicoes.t = setTimeout(() => document.body.classList.remove('trocando'), 420); }
   }
 
   /* o guia da magia troca de texto sem piscar: o novo texto surge suave no mesmo painel */
@@ -2812,8 +2813,7 @@
     document.body.classList.toggle('jogo', !!app.querySelector('.mesa'));
     document.documentElement.classList.toggle('jogo', document.body.classList.contains('jogo'));
     /* janela aberta por cima da mesa: as animações sem fim da mesa param (ninguém vê e o celular agradece) */
-    document.body.classList.toggle('janela', app.querySelector('.mesa') ? !!app.querySelector('.overlay.tela')
-      : [...app.querySelectorAll('.overlay')].some(o => !o.classList.contains('zoomtela')));
+    document.body.classList.toggle('janela', !!app.querySelector('.mesa') && !!app.querySelector('.overlay.tela'));
     /* depois do desenho, cada passo roda protegido: se um deles falhasse (fala, música, ficha, tapete...), o render inteiro caía
        no socorro do fim do combate, que parava os efeitos (a alma deixava de se estilhaçar) e mostrava o resultado antes da cena */
     const seguro = (nome, f) => { try { f(); } catch (e) { erroGuardado(nome, e); } };
