@@ -15,6 +15,15 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
+## 2026-12-13 · Claude (conta Pro) · direto no `main` · Forja de Cartas 1.0.2: abertura e logo inspirada na original
+- **"Procurando atualizações..."** (`docs/criador/js/abertura.js`, `#abertura` no `index.html`, estilos `.ab-*` no fim de `forja.css`):
+  logotipo, anel girando e o status. Aplicativos: versão maior no site → "Baixar atualização" (.apk/.exe) ou "Continuar". Site: se o
+  `<meta name="forja-build">` da página difere do `versao.json`, recarrega uma vez (cache velho). Sem internet, segue sozinho.
+  `forja/montar.py` grava o mesmo build nos dois (o hash ignora o próprio meta e o versao.json). A verificação antiga saiu de `aplicativo.js`.
+- **Logo refeita, inspirada na original** (pedido do dono): o olho de dragão da marca em tons de brasa com aro de ouro, dois martelos cruzados,
+  bigorna e a faixa "FORJA" (mesma família da faixa "TCG"). Desenho em `forja/logo-forja-desenho.js`; `logo-forja.svg` (a do medalhão) saiu.
+- `FORJA = '1.0.2'`.
+
 ## 2026-12-13 · Claude (conta Pro) · direto no `main` · Alpha 0.2.2 revisão 3: logo nova do TCG
 - Ícone novo (pedido do dono, para diferenciar da Ficha/APP, que usa o olho de dragão redondo): o olho numa carta com moldura de ouro e
   losango de mana, duas cartas vermelhas em leque atrás e a faixa "TCG". `build.py` (`app_icon`) passou a usar `assets/marca/icone-tcg.png`

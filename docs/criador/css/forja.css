@@ -33,7 +33,7 @@ i[data-ic] svg { width: 100%; height: 100%; fill: none; stroke: currentColor; st
 .topo { height: 58px; display: flex; align-items: center; gap: 16px; padding: 0 16px; background: linear-gradient(180deg, #2a1212, #160909); border-bottom: 1px solid var(--ouro-esc); box-shadow: 0 2px 0 #000, 0 8px 20px #0008; position: relative; z-index: 5; }
 .topo::after { content: ""; position: absolute; left: 0; right: 0; bottom: -3px; height: 2px; background: linear-gradient(90deg, transparent, var(--ouro), transparent); opacity: .6; }
 .marca { display: flex; align-items: center; gap: 10px; min-width: 0; }
-.marca img { width: 42px; height: 42px; border-radius: 50%; filter: drop-shadow(0 2px 4px #000); }
+.marca img { width: 42px; height: 42px; border-radius: 9px; filter: drop-shadow(0 2px 4px #000); }
 .marca b { display: block; font: 21px/1 Marcellus, serif; color: var(--ouro-cl); letter-spacing: .04em; text-shadow: 0 2px 0 #000; }
 .marca small { color: var(--tinta2); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; }
 .acoes-topo { margin-left: auto; display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; }
@@ -215,3 +215,22 @@ input[type=range] { width: 100%; accent-color: var(--ouro); }
 
 .erro-txt{color:var(--erro);font-size:13px}
 #btConta.on{border-color:var(--ok);color:#cfeccf}
+
+/* ---- abertura: "Procurando atualizações..." (js/abertura.js) ---- */
+#abertura{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;background:radial-gradient(70% 60% at 50% 55%,#3a1006,#160507 55%,#070203);transition:opacity .5s}
+#abertura.saindo{opacity:0;pointer-events:none}#abertura[hidden]{display:none}
+.ab-in{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:20px}
+.ab-in img{width:168px;height:168px;border-radius:30px;filter:drop-shadow(0 10px 24px #000) drop-shadow(0 0 30px #ff7a1a44);animation:ab-surge .8s cubic-bezier(.2,.8,.3,1) both}
+.ab-nome{font:400 28px Marcellus,serif;letter-spacing:.08em;color:var(--ouro-cl);text-shadow:0 2px 0 #000,0 0 18px #ffb34744}
+.ab-anel{position:relative;width:46px;height:46px;margin:6px 0 2px}
+.ab-anel i{position:absolute;inset:0;border-radius:50%;border:3px solid #ffffff14;border-top-color:var(--ouro);border-right-color:#ff8a2a;animation:ab-gira 1s linear infinite}
+#abertura.pronta .ab-anel{opacity:0;transition:opacity .3s}
+.ab-status{margin:0;font:600 13px Montserrat,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--ouro)}
+.ab-status i{font-style:normal;animation:ab-ponto 1.2s infinite}.ab-status i:nth-child(2){animation-delay:.2s}.ab-status i:nth-child(3){animation-delay:.4s}
+.ab-botoes{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.ab-botoes:empty{display:none}
+.ab-botoes small{flex-basis:100%;color:var(--tinta2);font-size:12px}
+.ab-ver{color:var(--tinta2);font-size:11px;letter-spacing:.12em}
+@keyframes ab-surge{from{opacity:0;transform:scale(.85) translateY(10px)}to{opacity:1;transform:none}}
+@keyframes ab-gira{to{transform:rotate(360deg)}}
+@keyframes ab-ponto{0%,100%{opacity:.2}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.ab-in img,.ab-anel i,.ab-status i{animation:none}}

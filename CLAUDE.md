@@ -150,4 +150,4 @@ Estão na tela "Regras" do jogo, seção "Como o jogo interpreta as cartas".
 ## Forja de Cartas como aplicativo
 `forja/` (ver MUDANCAS.md): `python3 forja/montar.py` monta `forja/site` e `docs/criador/versao.json`; suba `FORJA` nele a cada mudança da Forja.
 Android em `forja/android` (Capacitor), Windows em `forja/windows` (Electron), automação `.github/workflows/forja.yml` (release `forja-v<versão>`, não "latest").
-`docs/criador/js/aplicativo.js` cuida de salvar (Android), atualização e voltar; no site não faz nada.
+`docs/criador/js/aplicativo.js` cuida de salvar (Android) e do voltar; no site não faz nada. `docs/criador/js/abertura.js` é o "Procurando atualizações..." (site e aplicativos), comparando o `<meta name="forja-build">` com o `versao.json` (os dois gravados por `montar.py`).

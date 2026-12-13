@@ -3,7 +3,7 @@
 import glob, os
 from PIL import Image, ImageDraw
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
-# a logo da Forja (forja/logo-forja.svg, renderizada em docs/criador/logo-forja.png): medalhão carmesim, carta na bigorna e martelo
+# a logo da Forja (docs/criador/logo-forja.png; desenho em forja/logo-forja-desenho.js): olho de dragão em brasa, martelos, bigorna e faixa FORJA
 icon = Image.open('../docs/criador/logo-forja.png').convert('RGBA').resize((512, 512), Image.LANCZOS)
 RES = 'android/android/app/src/main/res/'
 for dd, s in [('mdpi', 48), ('hdpi', 72), ('xhdpi', 96), ('xxhdpi', 144), ('xxxhdpi', 192)]:
