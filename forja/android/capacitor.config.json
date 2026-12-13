@@ -1,0 +1,8 @@
+{
+  "appId": "com.almasimpuras.forja",
+  "appName": "Forja de Cartas",
+  "webDir": "../site",
+  "backgroundColor": "#0c0508",
+  "android": { "backgroundColor": "#0c0508", "allowMixedContent": false, "captureInput": false, "webContentsDebuggingEnabled": false },
+  "server": { "androidScheme": "https" }
+}

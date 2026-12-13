@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Forja de Cartas</string>
+    <string name="title_activity_main">Forja de Cartas</string>
+    <string name="package_name">com.almasimpuras.forja</string>
+    <string name="custom_url_scheme">com.almasimpuras.forja</string>
+</resources>

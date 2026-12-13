@@ -1,0 +1,101 @@
+# Monta a Forja de Cartas como aplicativo Android (.apk) e Windows (.exe) a partir de docs/criador (forja/montar.py).
+# No main, publica em Releases com a tag forja-v<versão> (sem virar a "mais recente": essa continua sendo a do jogo).
+name: Forja de Cartas (Android e Windows)
+
+on:
+  push:
+    paths: ['docs/criador/**', 'docs/fontes/**', 'forja/**', '.github/workflows/forja.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: forja-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    outputs:
+      numero: ${{ steps.v.outputs.numero }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21', cache: gradle }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: Montar a Forja
+        run: python3 forja/montar.py
+      - id: v
+        run: echo "numero=$(jq -r .numero docs/criador/versao.json)" >> "$GITHUB_OUTPUT"
+      - name: Preparar o Capacitor
+        working-directory: forja/android
+        run: npm ci && npx cap sync android
+      - name: Montar o APK
+        working-directory: forja/android/android
+        env:
+          FORJA_KEYSTORE_B64: ${{ secrets.FORJA_KEYSTORE_B64 }}
+          FORJA_KEYSTORE_PASSWORD: ${{ secrets.FORJA_KEYSTORE_PASSWORD }}
+          FORJA_KEY_ALIAS: ${{ secrets.FORJA_KEY_ALIAS }}
+          FORJA_KEY_PASSWORD: ${{ secrets.FORJA_KEY_PASSWORD }}
+        run: |
+          if [ -n "$FORJA_KEYSTORE_B64" ]; then
+            echo "$FORJA_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/forja.keystore"
+            export FORJA_KEYSTORE_FILE="$RUNNER_TEMP/forja.keystore"
+          else
+            unset FORJA_KEYSTORE_PASSWORD FORJA_KEY_ALIAS FORJA_KEY_PASSWORD
+          fi
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon -PversionCode=${{ github.run_number }} -PversionName="${{ steps.v.outputs.numero }}"
+          cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/Forja-de-Cartas.apk"
+      - uses: actions/upload-artifact@v4
+        with: { name: forja-android, path: Forja-de-Cartas.apk, if-no-files-found: error }
+
+  windows:
+    runs-on: windows-latest
+    env: { PYTHONUTF8: '1' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: Montar a Forja
+        shell: bash
+        run: python forja/montar.py
+      - name: Montar o instalador e a versão portátil
+        working-directory: forja/windows
+        shell: bash
+        run: |
+          npm ci
+          npm version "$(jq -r .numero ../../docs/criador/versao.json)" --no-git-tag-version --allow-same-version
+          npx electron-builder --win nsis portable --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: forja-windows
+          if-no-files-found: error
+          path: |
+            forja/windows/dist/Forja-de-Cartas-Setup.exe
+            forja/windows/dist/Forja-de-Cartas-Portatil.exe
+
+  publicar:
+    if: github.ref == 'refs/heads/main'
+    needs: [android, windows]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: saida, merge-multiple: true }
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: forja-v${{ needs.android.outputs.numero }}
+          name: Forja de Cartas ${{ needs.android.outputs.numero }}
+          make_latest: false
+          body: |
+            **Forja de Cartas ${{ needs.android.outputs.numero }}** (criador de cartas do Almas Impuras TCG)
+
+            - **Android:** baixe `Forja-de-Cartas.apk` no celular e abra. Na primeira vez, permita "instalar apps desconhecidos". As cartas exportadas vão para Documentos/Forja de Cartas e abrem a janela de compartilhar.
+            - **Windows:** `Forja-de-Cartas-Setup.exe` instala com atalho na área de trabalho; `Forja-de-Cartas-Portatil.exe` roda sem instalar. Se aparecer "O Windows protegeu o computador", toque em *Mais informações* e *Executar assim mesmo*.
+            - Entre com e-mail e senha (a mesma conta do jogo) para guardar as cartas na nuvem. O login com Google só funciona no site.
+          files: |
+            saida/Forja-de-Cartas.apk
+            saida/Forja-de-Cartas-Setup.exe
+            saida/Forja-de-Cartas-Portatil.exe

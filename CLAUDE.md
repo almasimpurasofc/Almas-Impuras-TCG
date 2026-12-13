@@ -146,3 +146,8 @@ Estão na tela "Regras" do jogo, seção "Como o jogo interpreta as cartas".
 - 0.2.2 — Replays: aba `replays` no perfil (`meusReplays()` = 5 mais novas com `init`), cartão `repCartao` (estilo Duel Links), enviar a amigo (`repPara`/`repmanda` ou botão Replay na conversa), recebidos em `almas:replaysrec` (10). `abreReplay(id)` acha no histórico, nos recebidos ou nas conversas; ao sair volta para a aba ou a conversa (`ui.replayVolta`). Nuvem leva replays das 5 mais novas.
 - 0.2.2 — Lembretes a cada 8 h (`src/lembretes.js`): Android agenda 21 notificações locais (`@capacitor/local-notifications`, ícone `ic_stat_almas`), refeitas a cada abertura; PC/navegador avisam com o jogo aberto em segundo plano. Opção em Configurações › Lembretes (`almas:lembretes`).
 - Forja: conta e nuvem (`docs/criador/js/nuvem.js`, as mesmas contas do jogo): `users/{uid}/forja/{id}`, artes em pedaços `users/{uid}/forjaArtes/{chave}/p/{n}`, exclusões em `users/{uid}/forjaMeta/apagadas`. Precisa das regras do CONTA.md.
+
+## Forja de Cartas como aplicativo
+`forja/` (ver MUDANCAS.md): `python3 forja/montar.py` monta `forja/site` e `docs/criador/versao.json`; suba `FORJA` nele a cada mudança da Forja.
+Android em `forja/android` (Capacitor), Windows em `forja/windows` (Electron), automação `.github/workflows/forja.yml` (release `forja-v<versão>`, não "latest").
+`docs/criador/js/aplicativo.js` cuida de salvar (Android), atualização e voltar; no site não faz nada.

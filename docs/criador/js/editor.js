@@ -595,7 +595,8 @@
   ligar.exportar = () => {};
 
   /* ---------- exportar ---------- */
-  function baixar(blob, nome) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nome; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000); }
+  /* nos aplicativos (Android e Windows) quem salva é js/aplicativo.js; no site, o download do navegador */
+  function baixar(blob, nome) { if (root.ForjaApp && root.ForjaApp.salvar) return root.ForjaApp.salvar(blob, nome); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nome; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000); }
   const nomeArq = (c, k) => ((c.dados.idJogo ? idDe(c.dados.idJogo) : idDe(c.formas.base.nome)).replace(/_/g, '-') || 'carta') + (k === 'evoluida' ? '-evoluida' : '');
   async function prontoParaExportar(c) {
     await document.fonts.ready;
@@ -798,7 +799,7 @@
       + (st.erro ? '<p class="erro-txt">' + esc(st.erro) + '</p>' : '<p class="dica">' + (st.trabalhando ? 'Sincronizando…' : st.quando ? 'Sincronizado às ' + st.quando + '.' : '') + '</p>')
       + '<div class="botoes"><button class="bt ouro" data-acao="contaSync">Sincronizar agora</button><button class="bt perigo" data-acao="contaSair">Sair</button></div>';
     else corpo.innerHTML = '<p>Entre com a mesma conta do jogo para não perder as cartas que você cria ou importa.</p>'
-      + '<div class="botoes"><button class="bt ouro" data-acao="contaGoogle">Entrar com Google</button></div>'
+      + (root.ForjaApp && root.ForjaApp.app ? '' : '<div class="botoes"><button class="bt ouro" data-acao="contaGoogle">Entrar com Google</button></div>')
       + '<div class="linha"><label class="campo"><span>E-mail</span><input type="text" id="contaMail" autocomplete="email"></label><label class="campo"><span>Senha</span><input type="password" id="contaSenha" autocomplete="current-password"></label></div>'
       + '<div class="botoes"><button class="bt" data-acao="contaEntrar">Entrar</button><button class="bt" data-acao="contaCriar">Criar conta</button></div>'
       + (st.erro ? '<p class="erro-txt">' + esc(st.erro) + '</p>' : '');

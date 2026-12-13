@@ -15,6 +15,19 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
+## 2026-12-13 · Claude (conta Pro) · direto no `main` · Forja de Cartas 1.0.0 como aplicativo (Android e Windows)
+- `forja/montar.py` copia `docs/criador` para `forja/site` (ignorado) com as fontes e o ícone de `docs/` (a página usa `../fontes`, `../icon-192.png`)
+  e grava `docs/criador/versao.json` ({numero, build, apk, exe}). **Suba `FORJA` em `montar.py` a cada mudança publicada** da Forja para os
+  aplicativos avisarem da versão nova.
+- `forja/android`: Capacitor 8, `com.almasimpuras.forja`, webDir `../site`, plugins Filesystem e Share; chave `forja/android/assinatura-forja.keystore`
+  (senha `almasimpuras`, alias `forja`; segredos `FORJA_KEYSTORE_*` têm prioridade). `forja/windows`: Electron 45 servindo `app://forja/`.
+  Ícone: o do jogo com selo de bigorna (`forja/recursos.py`).
+- `docs/criador/js/aplicativo.js` (só age dentro dos aplicativos): salvar no Android = Documentos/Forja de Cartas + janela de compartilhar;
+  aviso de versão nova; voltar do Android fecha o diálogo aberto. `editor.js`: `baixar()` passa por `ForjaApp.salvar`; sem botão Google nos apps.
+- `.github/workflows/forja.yml`: monta .apk e .exe (instalador + portátil) e publica a release `forja-v<versão>` com `make_latest: false`
+  (a "mais recente" continua sendo a do jogo, usada pelos links de download do jogo).
+- Testado aqui: a Forja abre no Electron (Linux) com fontes, ícone e modo aplicativo. Não testado: o .apk no celular (exportar/compartilhar).
+
 ## 2026-12-13 · Claude (conta Pro) · direto no `main` · Alpha 0.2.2 revisão 2
 - **Tela Jogar refeita** (`jogarView`, `modoCard`, `brasao`, `RUNAS_SVG` em `src/ui.js`; bloco "TELA JOGAR" no fim de `src/style.css`):
   estandartes com moldura no vermelho clássico e ouro (pedido do dono: vermelho em vez do ferro prateado), arte por modo

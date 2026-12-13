@@ -1,0 +1,26 @@
+{
+  "name": "almas-impuras-forja",
+  "productName": "Forja de Cartas",
+  "version": "1.0.0",
+  "description": "Forja de Cartas do Almas Impuras TCG",
+  "author": "Almas Impuras",
+  "private": true,
+  "main": "main.js",
+  "scripts": { "start": "electron .", "dist": "electron-builder --win nsis portable --publish never" },
+  "devDependencies": { "electron": "^45.0.0", "electron-builder": "^26.0.0" },
+  "build": {
+    "appId": "com.almasimpuras.forja",
+    "productName": "Forja de Cartas",
+    "copyright": "Almas Impuras",
+    "directories": { "output": "dist", "buildResources": "build" },
+    "files": ["main.js", "preload.js", "package.json", "build/icon.png"],
+    "extraResources": [{ "from": "../site", "to": "site", "filter": ["**/*"] }],
+    "win": { "icon": "build/icon.ico", "target": ["nsis", "portable"] },
+    "nsis": {
+      "oneClick": false, "allowToChangeInstallationDirectory": true, "createDesktopShortcut": true, "createStartMenuShortcut": true,
+      "shortcutName": "Forja de Cartas", "artifactName": "Forja-de-Cartas-Setup.${ext}",
+      "installerIcon": "build/icon.ico", "uninstallerIcon": "build/icon.ico", "language": "1046"
+    },
+    "portable": { "artifactName": "Forja-de-Cartas-Portatil.${ext}" }
+  }
+}
