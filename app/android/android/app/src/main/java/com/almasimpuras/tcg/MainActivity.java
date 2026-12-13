@@ -18,6 +18,9 @@ public class MainActivity extends BridgeActivity {
             WebSettings s = getBridge().getWebView().getSettings();
             s.setMediaPlaybackRequiresUserGesture(false);
             s.setTextZoom(100);
+            // desenha a tela inteira com antecedência: sem isso, numa animação o WebView às vezes mostrava um quadro com pedaços
+            // ainda não desenhados (as "piscadas" em Decks e nas janelas)
+            s.setOffscreenPreRaster(true);
             getBridge().getWebView().setOverScrollMode(android.view.View.OVER_SCROLL_NEVER);
         }
         esconderBarras();

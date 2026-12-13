@@ -3485,3 +3485,7 @@ body.animando :is(.orbe-luz,.mesa .recursos .gems.runas,.orb .essencia,.hcard .f
 /* botões ao lado do artefato de ação ("Não usar", "Confirmar alvo"...): a coluna é isolada (isolation:isolate), então o z-index deles só
    valia dentro dela e as cartas em combate (.lanes, z 1) ficavam por cima, roubando o toque. A coluna inteira fica acima da arena. */
 .mesa .lado-acao{z-index:2}
+/* rev12: cartas de deck sempre em camada própria. O toque (scale) e o erguer (hover) animavam o transform e criavam/destruíam camadas
+   no instante em que o painel "Gerenciar deck" trocava de conteúdo; o celular mostrava um quadro com pedaços ainda não desenhados
+   (cartas e ícones sumindo por um instante em Decks). Mesmo visual; só não há mais camada nova no meio do toque. */
+.dtiles .dtile,.dtiles .dt-moldura,.g-capa .dtile,.g-capa .dt-moldura{will-change:transform}

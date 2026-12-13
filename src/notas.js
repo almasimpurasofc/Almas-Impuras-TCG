@@ -176,6 +176,13 @@ window.CENTRAL = {
       "As janelas voltam a desfocar o fundo, como antes.",
       "A arte do início segue o dedo, o mouse e a inclinação do celular sem deixar os menus se redesenhando o tempo todo (o tremor da mão é ignorado e a arte para quando chega na posição). Era o que provocava as piscadas ao abrir janelas e trocar de tela."
      ]
+    ],
+    [
+     "Correções (revisão 12)",
+     [
+      "Decks: tocar num deck não faz mais as outras capas e os ícones de região sumirem por um instante.",
+      "No aplicativo para Android, a tela é desenhada com antecedência, evitando quadros com pedaços faltando durante as animações."
+     ]
     ]
    ],
    "animacoes": [],

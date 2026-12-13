@@ -3496,12 +3496,16 @@ body.animando :is(.orbe-luz,.mesa .recursos .gems.runas,.orb .essencia,.hcard .f
 /* botões ao lado do artefato de ação ("Não usar", "Confirmar alvo"...): a coluna é isolada (isolation:isolate), então o z-index deles só
    valia dentro dela e as cartas em combate (.lanes, z 1) ficavam por cima, roubando o toque. A coluna inteira fica acima da arena. */
 .mesa .lado-acao{z-index:2}
+/* rev12: cartas de deck sempre em camada própria. O toque (scale) e o erguer (hover) animavam o transform e criavam/destruíam camadas
+   no instante em que o painel "Gerenciar deck" trocava de conteúdo; o celular mostrava um quadro com pedaços ainda não desenhados
+   (cartas e ícones sumindo por um instante em Decks). Mesmo visual; só não há mais camada nova no meio do toque. */
+.dtiles .dtile,.dtiles .dt-moldura,.g-capa .dtile,.g-capa .dt-moldura{will-change:transform}
 </style>
 </head>
 <body>
 <div id="app"></div>
 <script>
-const BUILD='8231655b';
+const BUILD='f0f2b9ce';
 const VERSAO={"numero": "0.2.2", "fase": "Alpha", "nome": "Alpha 0.2.2"};
 </script>
 <script>
@@ -10207,6 +10211,13 @@ window.CENTRAL = {
      [
       "As janelas voltam a desfocar o fundo, como antes.",
       "A arte do início segue o dedo, o mouse e a inclinação do celular sem deixar os menus se redesenhando o tempo todo (o tremor da mão é ignorado e a arte para quando chega na posição). Era o que provocava as piscadas ao abrir janelas e trocar de tela."
+     ]
+    ],
+    [
+     "Correções (revisão 12)",
+     [
+      "Decks: tocar num deck não faz mais as outras capas e os ícones de região sumirem por um instante.",
+      "No aplicativo para Android, a tela é desenhada com antecedência, evitando quadros com pedaços faltando durante as animações."
      ]
     ]
    ],

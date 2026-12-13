@@ -18,6 +18,16 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
+## 2026-12-13 · Claude (conta Pro) · direto no `main` · Alpha 0.2.2 revisão 12
+- O dono confirmou: depois da rev11 (parallax do giroscópio) só a aba **Decks** ainda piscava (mesmo com o celular parado na mesa).
+  Vídeo: ao tocar num deck, capas e ícones de região de outros decks somem por um quadro. Causa: o `:active` (scale .94) e o `:hover`
+  grudado do toque animam o `transform` do `.dtile`/`.dt-moldura`, criando camadas novas no mesmo instante em que o painel "Gerenciar deck"
+  troca de conteúdo; o WebView mostrava o quadro antes de rasterizar. Correção sem mudar o visual: `will-change:transform` fixo nas cartas
+  de deck (fim do `style.css`). Medido: com o painel aberto, trocar de deck não cria camada nova (66→66).
+- APK do TCG: `WebSettings.setOffscreenPreRaster(true)` no `MainActivity.java` (rasteriza a tela toda com antecedência; menos quadros
+  "meio desenhados" em animações).
+- `REVISAO=12`.
+
 ## 2026-12-13 · Claude (conta Pro) · direto no `main` · Alpha 0.2.2 revisão 11
 - **Desfoque das janelas de volta** (pedido do dono): saiu o bloco da 0.2.2 rev1 que zerava `backdrop-filter` em tudo e escurecia os fundos;
   valem de novo os valores originais (`.overlay.tela` blur 4px etc.). `body.leve` continua sem desfoque.
