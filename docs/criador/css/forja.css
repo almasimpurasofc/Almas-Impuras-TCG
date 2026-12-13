@@ -321,3 +321,6 @@ dialog{overscroll-behavior:contain}
 .ex-ver{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px;border:1px solid var(--linha);border-radius:10px;background:#0003}
 .ex-ver canvas{width:100%;height:auto;border-radius:6px;box-shadow:0 4px 12px #000a}.ex-ver b{font-size:12px;color:var(--tinta2);font-weight:500}
 #fColecao{max-width:180px}
+/* miniatura ainda sendo desenhada (carta importada) */
+.cartao img.sem-min { background: linear-gradient(110deg, #ffffff08 30%, #ffffff18 50%, #ffffff08 70%) 0 0/200% 100%, #0006; border-radius: 6px; animation: semMin 1.2s linear infinite; }
+@keyframes semMin { to { background-position: -200% 0, 0 0; } }

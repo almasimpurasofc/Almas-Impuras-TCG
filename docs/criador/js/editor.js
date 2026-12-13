@@ -55,7 +55,11 @@
   let tSalvar = null, sujo = false;
   function estadoSalvo(txt, ok) { const s = $('#estadoSalvo'); s.textContent = txt; s.classList.toggle('ok', !!ok); }
   function agendarSalvar() { sujo = true; estadoSalvo('Alterações não salvas'); clearTimeout(tSalvar); tSalvar = setTimeout(salvar, 1200); }
+  /* miniatura da biblioteca: espera moldura, peças e arte carregarem antes de desenhar (senão sai vazia) */
+  const MINIV = 2;
   async function miniatura(c) {
+    try { await prontoParaExportar(c); } catch (e) { /* desenha com o que houver */ }
+    c.minV = MINIV;
     const cv = document.createElement('canvas'); cv.width = 300; cv.height = 420;
     R.desenhar(cv.getContext('2d'), c, c.formas[c.forma] ? c.forma : 'base', { escala: 300 / R.W });
     return cv.toDataURL('image/webp', .82);
@@ -715,6 +719,7 @@
           const r = await CC.importar(j);
           for (const ar of r.artes) { await A.salvarImagem(ar.chave, ar.blob); R.registrarArte(ar.chave, URL.createObjectURL(ar.blob)); }
           r.carta.modo = (E.carta && E.carta.modo) || 'simples';
+          r.carta.miniatura = await miniatura(r.carta);
           await A.salvar(r.carta); ultima = r.carta; n++;
           if (r.avisos.length) await aviso('Importada do Card Conjurer: ' + esc(r.carta.formas.base.nome), '<ul>' + r.avisos.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>');
         } else throw new Error('Formato desconhecido');
@@ -731,18 +736,36 @@
     }
     for (const f of Object.values(c.formas)) { if (!f) continue; if (f.arte && mapa[f.arte.chave]) f.arte.chave = mapa[f.arte.chave]; f.camadas.forEach(l => { if (l.chave && mapa[l.chave]) l.chave = mapa[l.chave]; }); }
     if (await A.obter(c.id)) c.id = R.uid();
+    c.miniatura = await miniatura(c);
     await A.salvar(c);
+    if (root.AINuvem) root.AINuvem.salvar(c);
     return c;
   }
 
   /* ---------- biblioteca ---------- */
+  /* cartas importadas (projeto/biblioteca .json não levam miniatura) ou feitas antes da arte carregar: refaz uma por vez, enquanto a biblioteca está aberta */
+  let refazendo = false;
+  async function refazerMiniaturas(lista) {
+    if (refazendo) return; refazendo = true;
+    try {
+      for (const c0 of lista.filter(c => !c.miniatura || c.minV !== MINIV)) {
+        if (!$('#dlgBiblioteca').open) break;
+        const c = await A.obter(c0.id); if (!c) continue;
+        c.miniatura = await miniatura(c);
+        await A.salvar(c);
+        if (E.carta && E.carta.id === c.id) { E.carta.miniatura = c.miniatura; E.carta.minV = c.minV; }
+        const img = document.querySelector('#grade .cartao[data-id="' + c.id + '"] img');
+        if (img) { img.src = c.miniatura; img.classList.remove('sem-min'); }
+      }
+    } finally { refazendo = false; }
+  }
   async function montarBiblioteca() {
     const todas = await A.listar();
     const q = D.slug($('#busca').value), ft = $('#fTipo').value, fe = $('#fElemento').value, fr = $('#fRegiao').value;
     const lista = todas.filter(c => (!q || D.slug(c.formas.base.nome + ' ' + (c.formas.evoluida ? c.formas.evoluida.nome : '')).includes(q)) && (!ft || c.dados.tipo === ft) && (!fe || c.dados.elemento === fe) && (!fr || c.dados.regiao === fr));
     const g = $('#grade');
     g.innerHTML = lista.length ? lista.map(c => '<div class="cartao ' + (E.carta && c.id === E.carta.id ? 'atual' : '') + '" data-id="' + c.id + '"><input type="checkbox" class="marcar" title="Marcar para exportar em lote">'
-      + '<img src="' + (c.miniatura || '') + '" alt="" data-abrir>'
+      + '<img ' + (c.miniatura ? 'src="' + c.miniatura + '"' : 'class="sem-min"') + ' alt="" data-abrir>'
       + '<div class="nome-c">' + esc(c.formas.base.nome || '(sem nome)') + '</div><div class="meta">' + esc([D.TIPOS[c.dados.tipo], c.dados.elemento, c.dados.regiao].filter(Boolean).join(' · ')) + (c.formas.evoluida ? ' · 2 formas' : '') + '</div>'
       + '<div class="acoes-c"><button class="bt mini" data-abrir>' + ic('abrir') + 'Abrir</button><button class="bt mini ico" data-dup title="Duplicar">' + ic('copiar') + '</button><button class="bt mini ico perigo" data-del title="Excluir">' + ic('lixo') + '</button></div></div>').join('')
       : '<div class="vazio">' + (todas.length ? 'Nenhuma carta com esses filtros.' : 'A biblioteca está vazia. As cartas que você criar aparecem aqui sozinhas.') + '</div>';
@@ -763,6 +786,7 @@
       el.querySelector('.marcar').onchange = () => { $('#btLote').disabled = !g.querySelector('.marcar:checked'); };
     });
     $('#btLote').disabled = true;
+    refazerMiniaturas(lista);
   }
   async function duplicar(c, abrir) {
     const n = JSON.parse(JSON.stringify(c)); n.id = R.uid(); n.criada = n.atualizada = Date.now(); n.formas.base.nome = (n.formas.base.nome || 'Carta') + ' (cópia)'; n.magia = ''; n.campeao = ''; delete n.hist;
@@ -834,6 +858,8 @@
     telaCheia: () => { palco.classList.toggle('cheio'); document.documentElement.classList.toggle('travado', palco.classList.contains('cheio') || !!document.querySelector('dialog[open]')); E.ajustado = true; setTimeout(aplicarZoom, 30); },
     /* a carta impressa em 3D: frente desenhada com cantos arredondados, verso real; campeões trocam entre base e evoluída */
     ver3d: async () => {
+      if (ACOES.ver3d.ocupado) return; ACOES.ver3d.ocupado = true;
+      try {
       const c = E.carta; await prontoParaExportar(c);
       const abre = async k => {
         const b = await imagemDa(c, k, 0.6, 'image/png', 1, true);
@@ -842,6 +868,7 @@
       };
       root.ForjaVisao.formas = abre;
       await abre(fk());
+      } finally { setTimeout(() => { ACOES.ver3d.ocupado = false; }, 400); }
     },
     comparar: async () => {
       const c = E.carta; if (!c.formas.evoluida) { toast('Crie a forma evoluída primeiro.'); return; }

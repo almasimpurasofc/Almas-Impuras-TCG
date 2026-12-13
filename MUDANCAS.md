@@ -18,6 +18,15 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
+## 2026-12-13 · Claude (conta Pro) · direto no `main` · Forja 1.1.1
+- **Cartas importadas sem imagem na biblioteca**: projeto/biblioteca .json não levam `miniatura` e só a última importada era salva com uma.
+  Agora `importarProjeto` e a importação do Card Conjurer geram a miniatura; `miniatura()` espera `prontoParaExportar` (moldura/arte
+  carregadas, antes saía sem arte); `c.minV = 2` marca as boas. Ao abrir a biblioteca, `refazerMiniaturas` refaz, uma por vez, as que faltam
+  ou são antigas (enquanto a janela está aberta); cartão sem miniatura mostra um brilho de espera (`img.sem-min`). Planilha também espera.
+- **Botão 3D falhava**: o 3D da prévia fica embaixo do "Fechar" da janela; o segundo toque/clique atrasado fechava na hora. `visao3d.js`
+  ignora cliques nos primeiros 600 ms (`abertaEm`); fundo só fecha com toque fora da janela; `ACOES.ver3d.ocupado` evita abrir duas vezes.
+- `FORJA='1.1.1'`.
+
 ## 2026-12-13 · Claude (conta Pro) · direto no `main` · Alpha 0.2.2 revisão 15
 - **Conta salva mais**: `PREFS` em `ui.js` (tapete, tapeteinimigo, hide, fit, desempenho, token, notasvistas, conversas) + volumes (`almas:volsfx/
   volmusic`) e `almas:semfalas` vão em `prefs`/`prefsAt` no documento da conta; na mesclagem vale o `prefsAt` mais novo (conversas se juntam,

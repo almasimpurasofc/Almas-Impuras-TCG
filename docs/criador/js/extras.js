@@ -185,7 +185,7 @@
           palavras: v('palavras').split(/[;|]/).map(achaPal).filter(Boolean) });
         if (v('colecao')) c.colecoes = v('colecao').split('|').map(s => s.trim()).filter(Boolean);
         if (c.dados.tipo === 'campeao') F.R.criarEvoluida(c);
-        const cv = document.createElement('canvas'); cv.width = 300; cv.height = 420; try { F.R.desenhar(cv.getContext('2d'), c, 'base', { escala: 300 / F.R.W }); c.miniatura = cv.toDataURL('image/webp', .82); } catch (er) { /* sem miniatura */ }
+        const cv = document.createElement('canvas'); cv.width = 300; cv.height = 420; try { await F.prontoParaExportar(c); F.R.desenhar(cv.getContext('2d'), c, 'base', { escala: 300 / F.R.W }); c.miniatura = cv.toDataURL('image/webp', .82); c.minV = 2; } catch (er) { /* sem miniatura */ }
         await F.A.salvar(c); if (root.AINuvem) root.AINuvem.salvar(c); n++;
       }
       $('#exCsvRes').textContent = n ? n + ' carta(s) criada(s). Elas já estão na biblioteca.' : 'Nenhuma linha com nome.';

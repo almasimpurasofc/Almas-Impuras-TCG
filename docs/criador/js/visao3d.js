@@ -4,7 +4,7 @@
 (function (root) {
   'use strict';
   const $ = s => document.querySelector(s);
-  let rx = -8, ry = -18, vx = 0, vy = 0, arrasto = null, raf = 0, sozinha = true, t0 = 0, alvoRy = null, urlAtual = '';
+  let abertaEm = 0, rx = -8, ry = -18, vx = 0, vy = 0, arrasto = null, raf = 0, sozinha = true, t0 = 0, alvoRy = null, urlAtual = '';
   const CAMADAS = 9; // espessura: camadas entre a frente e o verso
 
   function montar() {
@@ -29,14 +29,16 @@
     });
     const solta = () => { if (!arrasto) return; arrasto = null; palco.classList.remove('arrastando'); t0 = performance.now(); };
     palco.addEventListener('pointerup', solta); palco.addEventListener('pointercancel', solta);
-    palco.addEventListener('dblclick', virar);
+    palco.addEventListener('dblclick', () => { if (performance.now() - abertaEm > 600) virar(); });
+    /* o botão 3D da prévia fica embaixo do "Fechar": o segundo toque (ou o clique atrasado do celular) logo depois de abrir não pode fechar a janela */
     d.addEventListener('click', e => {
+      if (performance.now() - abertaEm < 600) { e.preventDefault(); e.stopPropagation(); return; }
       const b = e.target.closest('[data-v3d]'); if (b) { const a = b.dataset.v3d;
         if (a === 'fechar') d.close(); if (a === 'virar') virar();
         if (a === 'girar') { sozinha = !sozinha; b.textContent = sozinha ? 'Parar' : 'Balançar'; t0 = performance.now(); }
         if (a === 'forma' && root.ForjaVisao.formas) root.ForjaVisao.formas(b.dataset.k);
         return; }
-      if (e.target === d) d.close();
+      if (e.target === d) { const r = d.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) d.close(); }
     });
     d.addEventListener('close', () => { cancelAnimationFrame(raf); raf = 0; if (urlAtual) { URL.revokeObjectURL(urlAtual); urlAtual = ''; } });
   }
@@ -64,7 +66,7 @@
     if (urlAtual && urlAtual !== url) URL.revokeObjectURL(urlAtual);
     urlAtual = url; $('#v3dFrente').src = url;
     $('#v3dFormas').innerHTML = (formas || []).length > 1 ? formas.map(([k, l, on]) => `<button class="bt${on ? ' ouro' : ''}" data-v3d="forma" data-k="${k}">${l}</button>`).join('') : '';
-    const d = $('#dlg3d'); if (!d.open) { rx = -8; ry = -200; vy = 0; alvoRy = -18; sozinha = true; $('#v3dGirar').textContent = 'Parar'; d.showModal(); t0 = performance.now(); }
+    const d = $('#dlg3d'); if (!d.open) { rx = -8; ry = -200; vy = 0; alvoRy = -18; sozinha = true; $('#v3dGirar').textContent = 'Parar'; d.showModal(); t0 = abertaEm = performance.now(); }
     if (!raf) raf = requestAnimationFrame(quadro);
   }
   root.ForjaVisao = { abrir, formas: null };
