@@ -577,7 +577,7 @@
 
   /* ---------- exportar ---------- */
   function baixar(blob, nome) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nome; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000); }
-  const nomeArq = (c, k) => (idDe(c.formas.base.nome).replace(/_/g, '-') || 'carta') + (k === 'evoluida' ? '-evoluida' : '');
+  const nomeArq = (c, k) => ((c.dados.idJogo ? idDe(c.dados.idJogo) : idDe(c.formas.base.nome)).replace(/_/g, '-') || 'carta') + (k === 'evoluida' ? '-evoluida' : '');
   async function prontoParaExportar(c) {
     await document.fonts.ready;
     await carregarArtesDa(c);
@@ -758,7 +758,8 @@
         arquivos.push({ nome: nome + '.png', dados: new Uint8Array(await b.arrayBuffer()) });
       }
       const p = await projetoComArtes(c);
-      arquivos.push({ nome: 'projetos/' + nomeArq(c, 'base') + '.forja.json', dados: enc.encode(JSON.stringify(p)) });
+      let np = nomeArq(c, 'base'); while (usados.has('p:' + np)) np += '-2'; usados.add('p:' + np);
+      arquivos.push({ nome: 'projetos/' + np + '.forja.json', dados: enc.encode(JSON.stringify(p)) });
     }
     const saida = []; for (const c of cartas) saida.push(...dadosDa(c));
     arquivos.push({ nome: 'dados.json', dados: enc.encode(JSON.stringify({ formato: 'almas-impuras-dados', versao: 1, cartas: saida }, null, 1)) });

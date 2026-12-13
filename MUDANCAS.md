@@ -15,6 +15,15 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
+## 2026-12-13 · Claude (conta Pro) · direto no `main` · Cartas atuais na moldura nova (Forja)
+- As 64 imagens de carta atuais (56 projetos: campeões com as duas formas; Marko transfigurado à parte) foram refeitas na Forja.
+  Textos transcritos das imagens (assets/cartas) com os códigos {bold}/{i}; números e tipos do motor; nomes das imagens (sem "nível 2").
+  Arte: recorte interno da carta atual (1360 × 1000, sem a borda do Angular) ou a original de assets/arte quando o SIFT alinhou
+  (amalia, amalia_up, baldric_up, cleiton, lancas, marko, pocao, sold_fordoho, templarios). Vínculos campeão ↔ magia preenchidos.
+- Entregues ao dono: `cartas-almas-impuras.forja.json` (biblioteca para importar na Forja) e ZIP com as imagens WebP + dados.json.
+  Os arquivos não estão no repositório (23 MB + 28 MB); o jogo continua usando as cartas antigas até o dono decidir trocar.
+- Forja: nome dos arquivos exportados usa o ID da carta quando há (`magma-campeao`), e projetos no ZIP do lote não repetem nome.
+
 ## 2026-12-12 · Claude (conta Pro) · direto no `main` · Alpha 0.2.1 revisão 2 (`REVISAO=2`)
 - Fim de partida travado (vídeo do dono, online): se o redesenho final da reprodução falhasse, a saída de emergência punha só
   `gameOver()` em `#app` (sem mesa: fundo e estandarte fora da tela, sem botões). Agora: `Fx.table`/`almaFere`/`fimDePartida`
