@@ -3500,12 +3500,15 @@ body.animando :is(.hcard.on,.feitico.retiravel,.token,.relogio.urgente,.a-furia,
 body.animando :is(.orbe-luz,.mesa .recursos .gems.runas,.orb .essencia,.hcard .fugaz-fx b,.olho-maya,.feitico .volta svg){animation-play-state:paused}
 /* carta ampliada durante uma animação (camada fora do #app) */
 #zoom-solto{position:fixed;inset:0;z-index:9500}
+/* botões ao lado do artefato de ação ("Não usar", "Confirmar alvo"...): a coluna é isolada (isolation:isolate), então o z-index deles só
+   valia dentro dela e as cartas em combate (.lanes, z 1) ficavam por cima, roubando o toque. A coluna inteira fica acima da arena. */
+.mesa .lado-acao{z-index:2}
 </style>
 </head>
 <body>
 <div id="app"></div>
 <script>
-const BUILD='af5294f0';
+const BUILD='0031f0ac';
 const VERSAO={"numero": "0.2.2", "fase": "Alpha", "nome": "Alpha 0.2.2"};
 </script>
 <script>
@@ -10198,6 +10201,12 @@ window.CENTRAL = {
       "O visual dos menus voltou a ser o de antes: janelas sem a moldura vermelha, com os ornamentos, a transparência e o efeito de abrir; a arte do início volta a acompanhar o dedo, o mouse e a inclinação do celular.",
       "Ao abrir uma janela (Novidades, Decks...) ela não aparece mais por um instante sem o fundo escuro: a animação só começa quando a janela já está desenhada.",
       "Ao jogar uma magia, nenhuma carta da mão fica mais levantada sozinha."
+     ]
+    ],
+    [
+     "Correções (revisão 10)",
+     [
+      "Rüdiguer: o botão \"Não usar\" volta a funcionar (as cartas em combate ficavam por cima dele e pegavam o toque). Vale também para os outros botões que aparecem ao lado do botão de ação."
      ]
     ]
    ],

@@ -3489,3 +3489,6 @@ body.animando :is(.hcard.on,.feitico.retiravel,.token,.relogio.urgente,.a-furia,
 body.animando :is(.orbe-luz,.mesa .recursos .gems.runas,.orb .essencia,.hcard .fugaz-fx b,.olho-maya,.feitico .volta svg){animation-play-state:paused}
 /* carta ampliada durante uma animação (camada fora do #app) */
 #zoom-solto{position:fixed;inset:0;z-index:9500}
+/* botões ao lado do artefato de ação ("Não usar", "Confirmar alvo"...): a coluna é isolada (isolation:isolate), então o z-index deles só
+   valia dentro dela e as cartas em combate (.lanes, z 1) ficavam por cima, roubando o toque. A coluna inteira fica acima da arena. */
+.mesa .lado-acao{z-index:2}

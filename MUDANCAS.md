@@ -15,6 +15,12 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
+## 2026-12-13 · Claude (conta Pro) · direto no `main` · Alpha 0.2.2 revisão 10
+- **"Não usar" do Rüdiguer não respondia**: `.mesa .lado-acao` tem `isolation:isolate`, então o `z-index:3` dos botões ao lado do artefato
+  (`.actions.orbecol .secs`, posicionados por cima da arena) só valia dentro da coluna; `.lanes` (z 1) ficava por cima e pegava o toque
+  (`elementsFromPoint` confirmou). Fim do `style.css`: `.mesa .lado-acao{z-index:2}`. Testado: o toque chega e a pergunta some.
+- `REVISAO=10`.
+
 ## 2026-12-13 · Claude (conta Pro) · direto no `main` · Alpha 0.2.2 revisão 9: visual da revisão 5 de volta
 - **O dono pediu tudo como era antes**: as revisões 6–8 trocaram o visual (moldura vermelha nas janelas, botões forjados em toda a interface,
   sem o fade das janelas, sem o parallax da arte do início no toque) e ele não gostou. `src/style.css` voltou a ser exatamente o da rev5

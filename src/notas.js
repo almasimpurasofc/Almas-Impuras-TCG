@@ -163,6 +163,12 @@ window.CENTRAL = {
       "Ao abrir uma janela (Novidades, Decks...) ela não aparece mais por um instante sem o fundo escuro: a animação só começa quando a janela já está desenhada.",
       "Ao jogar uma magia, nenhuma carta da mão fica mais levantada sozinha."
      ]
+    ],
+    [
+     "Correções (revisão 10)",
+     [
+      "Rüdiguer: o botão \"Não usar\" volta a funcionar (as cartas em combate ficavam por cima dele e pegavam o toque). Vale também para os outros botões que aparecem ao lado do botão de ação."
+     ]
     ]
    ],
    "animacoes": [],
