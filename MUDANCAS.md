@@ -18,6 +18,17 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
+## 2026-12-13 · Claude (conta Pro) · direto no `main` · Forja 1.2.0
+- **Comparar com as cartas do jogo** (`js/mais.js`, seção em Informações `#cmpOficiais`): lê `cartas/oficiais.json` (gerado pelo `build.py`
+  do jogo a partir de `src/engine.js`; no app da Forja, do site) e mostra as 6 oficiais mais parecidas e a média de ataque/vida/palavras
+  para o custo (forte/ok/fraca).
+- **Modelos de texto**: botão "Modelos ▾" na barra de Habilidades (`D.MODELOS` em `js/dados.js`).
+- **Impressão por coleção e cópias por carta**: "Coleção…" (agora abre sem marcadas) tem Verso e Imprimir por coleção; a folha lista as
+  cartas com cópias de cada uma (`c.copias`, guardado na carta). **Verso por coleção**: imagem no IndexedDB `verso:<nome>` (só no aparelho).
+- **Link da carta**: Exportação › "Gerar link" (`#carta=FC1.` + gzip do projeto, artes reduzidas a 900 px); abrir o link importa como cópia.
+- "Enviar ao TCG" (cartas da Forja jogáveis na mesa de testes) foi feito e **retirado a pedido do dono**: o TCG não recebe cartas da Forja.
+- `FORJA='1.2.0'`.
+
 ## 2026-12-13 · Claude (conta Pro) · direto no `main` · Alpha 0.2.2 revisão 16
 - **Desempenho dos menus / Jogar**: os ícones animados do menu e do topo (`ic-respira`, `ic-balanca`, `ic-golpe`, `ic-pula`, `ic-gira`) eram
   animados direto no `<svg>` (com `filter: drop-shadow`): SVG não vai para o compositor, então o celular recalculava estilo e redesenhava

@@ -296,6 +296,7 @@
         : '<p class="dica">Crie a forma evoluída (copia nome, números e palavras-chave da base).</p><div class="botoes"><button class="bt ouro" data-acao="criarEvoluida">Criar forma evoluída</button></div>'));
     }
     if (camp || magia) h += secao(camp ? 'Magia do campeão' : 'Campeão desta magia', '<div class="linha">' + campo(camp ? 'Magia vinculada' : 'Campeão vinculado', '<select data-vinculo>' + '<option value="">Nenhuma</option></select>') + '</div>' + (camp ? '<div class="botoes"><button class="bt" data-acao="criarMagia">Criar magia do campeão</button><button class="bt" data-acao="abrirVinculo">Abrir vinculada</button></div>' : '<div class="botoes"><button class="bt" data-acao="abrirVinculo">Abrir campeão</button></div>'));
+    h += secao('Comparar com as cartas do jogo', '<div id="cmpOficiais"><p class="dica">Carregando as cartas oficiais…</p></div>');
     h += secao('Identificador', '<div class="linha">' + campo('ID para o jogo', txt('idJogo', c.dados.idJogo || '', idAuto(c)), 'vazio = automático') + '</div>');
     return h;
   }
@@ -307,6 +308,7 @@
       + '<button class="bt" data-fmt="bold" title="Destaque (negrito vermelho, como palavra-chave)"><b>B</b></button>'
       + '<button class="bt" data-fmt="i" title="Itálico"><em>I</em></button>'
       + '<button class="bt" data-fmt="kw" title="Inserir palavra-chave">Palavra-chave ▾</button>'
+      + '<button class="bt" data-fmt="modelo" title="Frases prontas no formato certo">Modelos ▾</button>'
       + '<button class="bt" data-fmt="num" title="Inserir número (código {2} do Card Conjurer)">{N}</button>'
       + '<button class="bt" data-fmt="sim" title="Inserir símbolo">Símbolo ▾</button>'
       + '<button class="bt" data-fmt="subir" title="Inserir Subir de Nível:">Subir de Nível</button>'
@@ -361,6 +363,7 @@
       else if (k === 'i') envolver(ta, '{i}', '{/i}');
       else if (k === 'num') envolver(ta, '{' + (prompt('Número:', '1') || '1').replace(/\D/g, '').slice(0, 2) + '}', '');
       else if (k === 'subir') envolver(ta, '{bold}' + D.SUBIR + '{/bold} ', '');
+      else if (k === 'modelo') menuEm(b, D.MODELOS.map(m => ({ html: esc(m.nome) + '<small>' + esc(m.t.replace(/\{\/?(bold|i)\}/g, '')) + '</small>', fn: () => envolver(ta, m.t, '') })));
       else if (k === 'kw') menuEm(b, D.PALAVRAS.map(p => ({ html: esc(p.nome) + '<small>' + esc(p.desc) + '</small>', fn: () => envolver(ta, '{bold}' + p.nome + (p.n ? '{1}' : '') + '{/bold}', '') })));
       else if (k === 'sim') menuEm(b, [{ html: 'Runa de mana {mana}', fn: () => envolver(ta, '{mana}', '') }]
         .concat(D.ELEMENTOS.map(e => ({ html: svgIco(root.Icones.elemento(e)).replace('width="24" height="24"', 'width="18" height="18" style="vertical-align:middle"') + ' ' + e, fn: () => envolver(ta, '{elemento:' + e + '}', '') })))
@@ -597,6 +600,7 @@
       + '<p class="dica">Importar aceita: projeto desta forja (.json), backup da biblioteca, carta salva no Card Conjurer (.json) e template .cct (só leitura).</p>');
     h += secao('Card Conjurer', '<div class="botoes"><button class="bt" data-acao="ccCamadas">' + ic('baixar') + 'Carta em camadas (template Angular)</button><button class="bt" data-acao="ccImagem">' + ic('baixar') + 'Carta pronta como imagem</button></div>'
       + '<p class="dica"><b>Em camadas</b>: nome, custo, tipo, regras, ataque, vida, elemento, região e arte editáveis no Card Conjurer, com as molduras do Angular (as do jogo atual). <b>Como imagem</b>: a carta exatamente como aqui, numa camada só.</p>');
+    h += secao('Compartilhar por link', '<p class="dica">Gera um link que abre esta carta (com a arte, em resolução menor) na Forja de outra pessoa, como cópia na biblioteca dela.</p><div class="botoes"><button class="bt" data-acao="linkCarta">' + ic('copiar') + 'Gerar link</button></div>');
     h += secao('Dados para o jogo', '<div class="botoes"><button class="bt" data-acao="exportarDados">' + ic('baixar') + 'Dados estruturados (JSON)</button></div><p class="dica">Nome, identificador, tipo, região, elemento, custo, ataque, vida, palavras-chave, habilidades, evolução e vínculos campeão/evoluída/magia. Não altera o jogo: serve para conferir e cadastrar.</p>');
     return h;
   }

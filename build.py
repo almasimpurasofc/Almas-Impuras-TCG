@@ -32,6 +32,11 @@ music={'menu':[{'name':n,'src':'audio/%s.mp3'%f} for f,n in menu],'game':[{'name
 sound=lambda m:js('const SFX_DATA=%s;\nconst MUSIC=%s;\n'%(json.dumps(sfx),json.dumps(m)))
 # site/aplicativos: as cartas são arquivos em docs/cartas/ (index.html leve); a prévia do chat leva tudo embutido
 cartas=json.load(open('assets/cartas.json'))
+# Forja: lista das cartas oficiais (números, palavras-chave, elemento, região) para comparar cartas novas com as do jogo
+import subprocess
+_of=subprocess.run(['node','-e',"const E=require('./src/engine.js');const o={};for(const[k,c]of Object.entries(E.CARDS))if(!c.created&&!c.token)o[k]={n:c.name,t:c.type,c:c.cost,a:c.power??null,v:c.health??null,e:c.elements||[],r:c.region||'',k:c.keywords||[],b:c.barrier||0};process.stdout.write(JSON.stringify(o))"],capture_output=True,text=True)
+if _of.returncode==0 and _of.stdout:
+  open('docs/cartas/oficiais.json','w',encoding='utf-8').write(_of.stdout)
 marca=''.join(l+'\n' for l in r('assets/cards.js').split('\n') if l.startswith(('const IMG_LOGO','const IMG_ICON','const IMG_BACK')))
 cards_site=('const IMG_FULL=%s;\nconst IMG_ART=%s;\n'%(json.dumps({k:'cartas/%s.jpg?%s'%(k,h) for k,h in cartas.items()}),json.dumps({k:'cartas/%s-a.jpg?%s'%(k,h) for k,h in cartas.items()})))+marca
 body=lambda net,m=None,cards=None:('<div id="app"></div>\n'+js("const BUILD='%s';\nconst VERSAO=%s;\n"%(version,json.dumps({'numero':VERSAO,'fase':FASE,'nome':NOME_VERSAO})))+js(cards or r('assets/cards.js'))+jsid(r('src/engine.js'),'src-engine')+jsid(r('src/bot.js'),'src-bot')+net+sound(m)+js(r('src/runas.js'))+js(r('src/termos.js')+'\nwindow.ARTES=%s;'%json.dumps(sorted(f[:-4] for f in os.listdir('docs/arte') if f.endswith('.jpg') and not f.endswith('-p.jpg'))))+js(r('src/icones.js'))+js(r('src/fx.js'))+js(r('src/dialogos.js'))+js(r('src/conta.js'))+js(r('src/chat.js'))+js(r('src/abertura.js'))+js(r('src/notas.js'))+js(r('src/lembretes.js'))+js(r('src/ui.js')))

@@ -36,6 +36,26 @@
     { nome: 'Reação', desc: 'Magia de reação.' }
   ];
   const SUBIR = 'Subir de Nível:';
+  /* modelos de texto (Forja 1.2): frases prontas com os códigos de formatação */
+  const MODELOS = [
+    { nome: 'Ao me invocar', t: 'Ao me invocar, ' },
+    { nome: 'Quando eu atacar', t: 'Quando eu atacar, ' },
+    { nome: 'Quando eu bloquear', t: 'Quando eu bloquear, ' },
+    { nome: 'Quando eu morrer', t: 'Quando eu morrer, ' },
+    { nome: 'Início da rodada', t: 'No início da rodada, ' },
+    { nome: 'Fim da rodada', t: 'No fim da rodada, ' },
+    { nome: 'Causar dano', t: 'cause {2} de dano a uma unidade inimiga.' },
+    { nome: 'Dano na Alma', t: 'cause {2} de dano à Alma inimiga.' },
+    { nome: 'Curar', t: 'cure {2} de vida de um aliado.' },
+    { nome: 'Comprar carta', t: 'compre {1} carta.' },
+    { nome: 'Bônus na rodada', t: 'conceda +{1}/+{1} a um aliado nesta rodada.' },
+    { nome: 'Conceder Barreira', t: 'conceda {bold}Barreira{1}{/bold} a um aliado.' },
+    { nome: 'Conceder palavra-chave', t: 'conceda {bold}Atropelar{/bold} a um aliado nesta rodada.' },
+    { nome: 'Paralisar', t: 'deixe uma unidade inimiga {bold}Paralisada{/bold} nesta rodada.' },
+    { nome: 'Criar carta', t: 'crie uma cópia de {i}nome da carta{/i} no seu baralho.' },
+    { nome: 'Recuperar mana', t: 'recupere {1} {mana}.' },
+    { nome: 'Subir de nível', t: '{bold}Subir de Nível:{/bold} ' }
+  ];
 
   /* cores dos elementos (as mesmas do molde) */
   const COR = {
@@ -104,6 +124,6 @@
     return dados.tipo === 'magia' && dados.velocidade ? t + ' · ' + dados.velocidade : t;
   }
 
-  root.AIDados = { LIVRE, W, H, TIPOS, ELEMENTOS, REGIOES, VELOCIDADES, PALAVRAS, SUBIR, COR, ARTE, ESTILO, TINTA, slug, caixas, variante, elementoMoldura, mostraNumeros, classificacao,
+  root.AIDados = { LIVRE, W, H, TIPOS, ELEMENTOS, REGIOES, VELOCIDADES, PALAVRAS, SUBIR, MODELOS, COR, ARTE, ESTILO, TINTA, slug, caixas, variante, elementoMoldura, mostraNumeros, classificacao,
     CREDITOS: '© {ano} Almas Impuras · Yuri Andrade Silva' };
 })(window);

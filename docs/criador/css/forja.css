@@ -315,7 +315,7 @@ dialog{overscroll-behavior:contain}
 .ex-corpo .linha{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .ex-tg{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--tinta)}
 .ex-lista{display:flex;flex-direction:column;gap:6px}
-.ex-col{display:grid;grid-template-columns:1fr auto auto;gap:6px;align-items:center;padding:6px 10px;border:1px solid var(--linha);border-radius:8px;background:#0003}
+.ex-col{display:grid;grid-template-columns:1fr repeat(4,auto);gap:6px;align-items:center;padding:6px 10px;border:1px solid var(--linha);border-radius:8px;background:#0003}
 .ex-tags{display:flex;flex-wrap:wrap;gap:4px;margin:2px 0 4px}.ex-tags span{font-size:10.5px;padding:1px 7px;border-radius:99px;background:#d9a94e22;color:var(--ouro-cl);border:1px solid #d9a94e55}
 .ex-hist{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
 .ex-ver{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px;border:1px solid var(--linha);border-radius:10px;background:#0003}
@@ -331,3 +331,11 @@ dialog{overscroll-behavior:contain}
 .cartao.marcada img { filter: brightness(.82); }
 .cartao .marcar { width: 24px; height: 24px; }
 #grade.selecionando .cartao img, #grade.selecionando .cartao .nome-c { cursor: copy; }
+/* Forja 1.2: comparar com as oficiais, cópias por carta, verso da coleção */
+.cmp-ver{padding:8px 10px;border-radius:8px;border:1px solid var(--linha);background:#0004;font-size:13px;line-height:1.45;margin-bottom:8px}
+.cmp-ver.forte{border-color:#e0354a;background:#5a0a1633}.cmp-ver.fraca{border-color:#5a9ad0;background:#0a2a4a33}.cmp-ver.ok{border-color:#6ab06a;background:#0a3a1a33}
+.cmp-lista{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.cmp-c{margin:0;display:grid;gap:4px}.cmp-c img{width:100%;aspect-ratio:5/7;object-fit:cover;border-radius:6px;box-shadow:0 2px 8px #000a;background:#0006}
+.cmp-c figcaption{display:grid;font-size:11px;line-height:1.25}.cmp-c b{font-family:Marcellus,serif;font-weight:400;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cmp-c small{color:var(--tinta2)}
+.ex-copias{display:grid;gap:4px;max-height:34vh;overflow:auto;margin:6px 0}.ex-copias label{display:grid;grid-template-columns:1fr 64px;gap:8px;align-items:center;font-size:13px}.ex-copias input{padding:4px 6px}
+.ex-verso{display:grid;place-items:center;margin:6px 0}.ex-verso img{width:140px;aspect-ratio:63/88;object-fit:cover;border-radius:8px;box-shadow:0 4px 14px #000b}

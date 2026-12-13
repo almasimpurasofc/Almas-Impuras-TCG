@@ -45,7 +45,7 @@
     $('#grade').addEventListener('change', e => { if (e.target.classList.contains('marcar')) syncBotoes(); });
   }
   const marcadas = () => $$('#grade .cartao .marcar:checked').map(i => i.closest('.cartao').dataset.id);
-  function syncBotoes() { const n = marcadas().length; ['#btLote', '#btColecao', '#btImprimir'].forEach(s => { const b = $(s); if (b) b.disabled = !n; }); }
+  function syncBotoes() { const n = marcadas().length; ['#btLote', '#btImprimir'].forEach(s => { const b = $(s); if (b) b.disabled = !n; }); const bc = $('#btColecao'); if (bc) bc.disabled = !n && !nomesColecoes().length; }
   async function filtra() {
     await atualizaLista();
     const sel = $('#fColecao'); if (!sel) return;
@@ -61,27 +61,53 @@
     syncBotoes();
   }
   function janelaColecao() {
-    const ids = marcadas(); if (!ids.length) return;
+    const ids = marcadas();
     const ns = nomesColecoes();
-    const d = janela('dlgColecao', 'Coleção', `<p class="dica">${ids.length} carta(s) marcada(s). Uma carta pode estar em várias coleções (ex.: "Deck da Maya" e "Kurogane").</p>
-      ${ns.length ? `<div class="ex-lista">${ns.map(n => `<div class="ex-col"><b>${escH(n)}</b><button class="bt mini" data-por="${escH(n)}">Pôr</button><button class="bt mini" data-tirar="${escH(n)}">Tirar</button></div>`).join('')}</div>` : ''}
+    const d = janela('dlgColecao', 'Coleção', `<p class="dica">${ids.length ? ids.length + ' carta(s) marcada(s). ' : 'Marque cartas para pôr ou tirar. '}Uma carta pode estar em várias coleções (ex.: "Deck da Maya" e "Kurogane"). "Verso" escolhe o verso impresso da coleção; "Imprimir" monta a folha da coleção inteira.</p>
+      ${ns.length ? `<div class="ex-lista">${ns.map(n => `<div class="ex-col"><b>${escH(n)}</b><button class="bt mini" data-por="${escH(n)}">Pôr</button><button class="bt mini" data-tirar="${escH(n)}">Tirar</button><button class="bt mini" data-verso="${escH(n)}" title="Verso próprio desta coleção (impressão)">Verso</button><button class="bt mini" data-impcol="${escH(n)}" title="Imprimir a coleção inteira">Imprimir</button></div>`).join('')}</div>` : ''}
       <label class="campo"><span>Nova coleção</span><input type="text" id="exNovaCol" placeholder="Ex.: Deck da Maya"></label>
       <div class="botoes"><button class="bt ouro" id="exCriaCol">Criar e pôr as marcadas</button></div>`);
     const aplica = async (nome, por) => {
+      if (!ids.length) { F.toast('Marque as cartas primeiro.'); return; }
       for (const id of ids) { const c = await F.A.obter(id); if (!c) continue; const s = new Set(colecoesDe(c)); por ? s.add(nome) : s.delete(nome); c.colecoes = [...s]; c.atualizada = Date.now(); await F.A.salvar(c); if (root.AINuvem) root.AINuvem.salvar(c); if (F.E.carta && F.E.carta.id === id) F.E.carta.colecoes = c.colecoes; }
       d.close(); F.toast((por ? 'Na coleção ' : 'Fora da coleção ') + nome + ': ' + ids.length + ' carta(s).'); await filtra();
     };
     d.querySelectorAll('[data-por]').forEach(b => b.onclick = () => aplica(b.dataset.por, true));
     d.querySelectorAll('[data-tirar]').forEach(b => b.onclick = () => aplica(b.dataset.tirar, false));
+    d.querySelectorAll('[data-verso]').forEach(b => b.onclick = () => janelaVerso(b.dataset.verso));
+    d.querySelectorAll('[data-impcol]').forEach(b => b.onclick = () => { d.close(); janelaImprimir(null, b.dataset.impcol); });
     d.querySelector('#exCriaCol').onclick = () => { const n = d.querySelector('#exNovaCol').value.trim(); if (n) aplica(n, true); else F.toast('Dê um nome à coleção.'); };
+  }
+
+  /* verso próprio de uma coleção (fica no aparelho, junto das artes): imagem recortada em 63×88 */
+  const chaveVerso = n => 'verso:' + n;
+  async function versoDaColecao(n) { const b = await F.A.obterImagem(chaveVerso(n)); return b ? new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(b); }) : null; }
+  function janelaVerso(nome) {
+    const d = janela('dlgVerso', 'Verso: ' + nome, `<p class="dica">Imagem do verso das cartas desta coleção na folha de impressão (cortada no formato da carta). Sem imagem, usa o verso do jogo.</p>
+      <div class="ex-verso"><img id="exVersoImg" alt="Verso"></div>
+      <div class="botoes"><label class="bt ouro"><i data-ic="subir"></i><span>Escolher imagem</span><input type="file" accept="image/*" id="exVersoArq" hidden></label><button class="bt" id="exVersoPadrao">Usar o do jogo</button></div>`);
+    const mostra = async () => { d.querySelector('#exVersoImg').src = (await versoDaColecao(nome)) || 'verso.webp'; };
+    mostra();
+    d.querySelector('#exVersoArq').onchange = async e => {
+      const f = e.target.files[0]; if (!f) return;
+      const im = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = URL.createObjectURL(f); });
+      const W = 744, H = 1039, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const k = Math.max(W / im.width, H / im.height), w = im.width * k, h = im.height * k;
+      cv.getContext('2d').drawImage(im, (W - w) / 2, (H - h) / 2, w, h);
+      await F.A.salvarImagem(chaveVerso(nome), await new Promise(ok => cv.toBlob(ok, 'image/jpeg', .9))); mostra(); F.toast('Verso da coleção ' + nome + ' salvo.');
+    };
+    d.querySelector('#exVersoPadrao').onclick = async () => { await F.A.salvarImagem(chaveVerso(nome), new Blob([], { type: 'image/jpeg' })); mostra(); F.toast('Volta a usar o verso do jogo.'); };
   }
 
   /* ================= imprimir ================= */
   let jspdf = null;
   const carregaScript = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
-  function janelaImprimir() {
-    const ids = marcadas(); if (!ids.length) return;
-    const d = janela('dlgImprimir', 'Folha para imprimir', `<p class="dica">${ids.length} carta(s). Tamanho Magic (63 × 88 mm), 9 por folha. Imprima em 100% (tamanho real, sem "ajustar à página").</p>
+  async function janelaImprimir(_, colecao) {
+    await atualizaLista();
+    const ids = colecao ? todas.filter(c => colecoesDe(c).includes(colecao)).map(c => c.id) : marcadas(); if (!ids.length) { F.toast('Nenhuma carta para imprimir.'); return; }
+    const porId = new Map(todas.map(c => [c.id, c]));
+    const d = janela('dlgImprimir', colecao ? 'Imprimir: ' + colecao : 'Folha para imprimir', `<p class="dica">${ids.length} carta(s). Tamanho Magic (63 × 88 mm), 9 por folha. Imprima em 100% (tamanho real, sem "ajustar à página").</p>
+      <div class="ex-copias">${ids.map(id => { const c = porId.get(id); return c ? `<label><span>${escH(c.formas.base.nome || '(sem nome)')}</span><input type="number" min="0" max="9" data-cop="${id}" value="${c.copias ?? ''}" placeholder="="></label>` : ''; }).join('')}</div>
+      <p class="dica">Cópias por carta: vazio = o número de baixo. Fica guardado na carta (ex.: 3 cópias da Guardiã no Deck da Maya).</p>
       <div class="linha"><label class="campo"><span>Papel</span><select id="exPapel"><option value="a4">A4</option><option value="letter">Carta (Letter)</option></select></label>
       <label class="campo"><span>Cópias de cada carta</span><input type="number" id="exCopias" min="1" max="9" value="1"></label></div>
       <label class="ex-tg"><input type="checkbox" id="exVerso" checked> Páginas de verso (frente e verso: vire pela borda longa)</label>
@@ -91,7 +117,8 @@
       <div class="botoes"><button class="bt ouro" id="exGerar"><i data-ic="baixar"></i><span>Gerar PDF</span></button></div><p class="dica" id="exProg"></p>`);
     d.querySelector('#exGerar').onclick = async () => {
       const b = d.querySelector('#exGerar'); b.disabled = true;
-      try { await gerarPDF(ids, { papel: $('#exPapel').value, copias: Math.max(1, Math.min(9, +$('#exCopias').value || 1)), verso: $('#exVerso').checked, evol: $('#exEvol').checked, marcas: $('#exMarcas').checked, gap: $('#exEspaco').checked ? 2 : 0 }, t => { $('#exProg').textContent = t; }); d.close(); }
+      const copias = {}; for (const i of d.querySelectorAll('[data-cop]')) { const v = i.value.trim(); const c = porId.get(i.dataset.cop); if (c && String(c.copias ?? '') !== v) { c.copias = v === '' ? undefined : Math.max(0, Math.min(9, +v)); if (c.copias === undefined) delete c.copias; c.atualizada = Date.now(); await F.A.salvar(c); if (root.AINuvem) root.AINuvem.salvar(c); } if (v !== '') copias[i.dataset.cop] = Math.max(0, Math.min(9, +v)); }
+      try { await gerarPDF(ids, { colecao, copiasDe: copias, papel: $('#exPapel').value, copias: Math.max(1, Math.min(9, +$('#exCopias').value || 1)), verso: $('#exVerso').checked, evol: $('#exEvol').checked, marcas: $('#exMarcas').checked, gap: $('#exEspaco').checked ? 2 : 0 }, t => { $('#exProg').textContent = t; }); d.close(); }
       catch (e) { console.error(e); $('#exProg').textContent = 'Não consegui gerar o PDF.'; }
       b.disabled = false;
     };
@@ -104,7 +131,9 @@
       prog('Preparando ' + (c.formas.base.nome || 'carta') + '…');
       await F.prontoParaExportar(c);
       const formas = ['base']; if (o.evol && c.dados.tipo === 'campeao' && c.formas.evoluida) formas.push('evoluida');
-      for (const k of formas) { const b = await F.imagemDa(c, k, 744 / F.R.W, 'image/jpeg', .92, false); const u = await new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(b); }); for (let i = 0; i < o.copias; i++) faces.push(u); }
+      const n = o.copiasDe && o.copiasDe[id] != null ? o.copiasDe[id] : o.copias;
+      let vc = null; for (const nome of (o.colecao ? [o.colecao] : colecoesDe(c))) { vc = await versoDaColecao(nome).catch(() => null); if (vc && vc.length > 40) break; vc = null; }
+      for (const k of formas) { const b = await F.imagemDa(c, k, 744 / F.R.W, 'image/jpeg', .92, false); const u = await new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(b); }); for (let i = 0; i < n; i++) faces.push({ u, v: vc }); }
     }
     const doc = new jspdf({ unit: 'mm', format: o.papel, compress: true }), PW = doc.internal.pageSize.getWidth(), PH = doc.internal.pageSize.getHeight();
     const CW = 63, CH = 88, G = o.gap, cols = 3, rows = 3, gw = cols * CW + (cols - 1) * G, gh = rows * CH + (rows - 1) * G, x0 = (PW - gw) / 2, y0 = (PH - gh) / 2;
@@ -124,11 +153,11 @@
       if (p) doc.addPage();
       const pg = faces.slice(p * porFolha, (p + 1) * porFolha);
       prog('Montando a folha ' + (p + 1) + '…');
-      pg.forEach((u, i) => { const c = i % cols, r = Math.floor(i / cols); doc.addImage(u, 'JPEG', x0 + c * (CW + G), y0 + r * (CH + G), CW, CH, undefined, 'FAST'); });
+      pg.forEach((f, i) => { const c = i % cols, r = Math.floor(i / cols); doc.addImage(f.u, 'JPEG', x0 + c * (CW + G), y0 + r * (CH + G), CW, CH, undefined, 'FAST'); });
       marcas();
       if (verso) { // verso espelhado na horizontal: a coluna da esquerda cai atrás da da direita ao virar pela borda longa
         doc.addPage();
-        pg.forEach((_, i) => { const c = cols - 1 - (i % cols), r = Math.floor(i / cols); doc.addImage(verso, 'JPEG', x0 + c * (CW + G), y0 + r * (CH + G), CW, CH, undefined, 'FAST'); });
+        pg.forEach((f, i) => { const c = cols - 1 - (i % cols), r = Math.floor(i / cols); doc.addImage(f.v || verso, 'JPEG', x0 + c * (CW + G), y0 + r * (CH + G), CW, CH, undefined, 'FAST'); });
         marcas();
       }
     }
