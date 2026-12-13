@@ -15,6 +15,16 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
+## 2026-12-13 · Claude (conta Pro) · direto no `main` · Frederick 1/5 (NÃO publicado) + moldura de magia de campeão
+- Frederick Conrad: 1/4 → **1/5** (pedido do dono) em `src/engine.js` e no teste de stats (`test.js`); `node test.js` ok (95).
+  **Ainda não publicado**: `docs/` não foi remontado e a imagem do jogo (`assets/cartas/frederick.jpg`) ainda mostra 4.
+  Na próxima publicação: subir a versão, nota de balanceamento e trocar a imagem (a nova está no pacote da Forja).
+- Forja: variante de moldura `magiacampeao` (magia de campeão: caixa da magia + ouro e coroa do campeão), 9 elementos,
+  gerada por `node criador/gerar_molduras.js <pasta> magiacampeao`; opção "Magia de campeão" (`dados.magiaCampeao`) e galeria. Publicada.
+- Pacote das cartas para o dono refeito: artes originais enviadas por ele (alfred — ornamento da capa removido —, arthon, timur,
+  timur_up, helena, isabel — sem as faixas de cinema —, ava, amanda, frederick, filipe) e rostos enquadrados abaixo da faixa do nome
+  também em marcus, rudiguer, rudiguer_up; poção de mana centralizada; 7 magias de campeão na moldura dourada.
+
 ## 2026-12-13 · Claude (conta Pro) · direto no `main` · Forja: prioridade dos rostos
 - Pedido do dono: "Priorize sempre mostrar os rostos na arte". A faixa do nome cobre os ~90 px de cima da janela da arte
   (a do Angular ficava acima). Forja: `arte.rosto` (fração da imagem), botões "Marcar rosto" (clique na prévia) e "Ajustar ao rosto"

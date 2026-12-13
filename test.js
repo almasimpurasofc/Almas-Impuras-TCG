@@ -316,7 +316,7 @@ test('cartas neutras (poções) entram em deck com duas regiões', () => {
   assert(E.checkDeck(d).ok, JSON.stringify(E.checkDeck(d).errors));
 });
 test('valores das cartas de Panko e Fordoho', () => {
-  const v = { sold_panko: [1, 2, 1], luxan: [3, 2, 2], frederick: [3, 1, 4], carlos: [4, 3, 3], filipe: [4, 3, 2], victor: [6, 5, 4], timur: [4, 4, 4], timur_up: [4, 5, 5], lobo: [2, 2, 2] };
+  const v = { sold_panko: [1, 2, 1], luxan: [3, 2, 2], frederick: [3, 1, 5], carlos: [4, 3, 3], filipe: [4, 3, 2], victor: [6, 5, 4], timur: [4, 4, 4], timur_up: [4, 5, 5], lobo: [2, 2, 2] };
   for (const [id, [c, p, h]] of Object.entries(v)) { const d = E.CARDS[id]; assert.deepStrictEqual([d.cost, d.power, d.health], [c, p, h], id); }
   assert.deepStrictEqual(['corrente', 'comprar_equip', 'espada_escudo', 'ritmo', 'espada', 'escudo'].map(id => E.CARDS[id].cost), [7, 1, 2, 4, 3, 2]);
 });

@@ -40,7 +40,7 @@
     timur:         { name: 'Timur De Lest', short: 'Timur', type: 'campeao', cost: 4, power: 4, health: 4, keywords: ['ataque_rapido'], elements: ['Eletricidade'], region: 'Panko' },
     sold_panko:    { name: 'Soldados de Panko', short: 'Sold. Panko', type: 'criatura', cost: 1, power: 2, health: 1, elements: ['Neutro'], region: 'Panko' },
     luxan:         { name: 'Luxan Veritas', short: 'Luxan', type: 'criatura', cost: 3, power: 2, health: 2, elements: ['Luz'], region: 'Panko' },
-    frederick:     { name: 'Frederick Conrad', short: 'Frederick', type: 'criatura', cost: 3, power: 1, health: 4, elements: ['Luz'], region: 'Panko' },
+    frederick:     { name: 'Frederick Conrad', short: 'Frederick', type: 'criatura', cost: 3, power: 1, health: 5, elements: ['Luz'], region: 'Panko' },
     carlos:        { name: 'Carlos Martel', short: 'Carlos', type: 'criatura', cost: 4, power: 3, health: 3, keywords: ['ataque_rapido', 'oculto'], elements: ['Trevas'], region: 'Panko' },
     filipe:        { name: 'Filipe Constantino', short: 'Filipe', type: 'criatura', cost: 4, power: 3, health: 2, elements: ['Terra'], region: 'Panko' },
     faelin:        { name: 'Faelin Arwen', short: 'Faelin', type: 'criatura', cost: 2, power: 1, health: 3, keywords: ['elusivo'], elements: ['Ar'], region: 'Panko' },
