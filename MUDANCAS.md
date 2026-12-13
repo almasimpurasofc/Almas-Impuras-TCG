@@ -18,6 +18,18 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
+## 2026-12-13 · Claude (conta Pro) · direto no `main` · Forja 1.1.0
+- `docs/criador/js/extras.js` (novo; usa `window.__forja`, agora com `imagemDa`, `prontoParaExportar`, `baixar`, `montarBiblioteca`, `novaCarta`...;
+  evento `forja:pronta`):
+  - **Coleções**: `c.colecoes` (array) na carta → vai para a nuvem junto. Biblioteca: filtro `#fColecao`, "Marcar todas", "Coleção…".
+  - **Imprimir**: jsPDF (`js/jspdf.umd.min.js`, carregado só ao gerar) — A4/Carta, 63 × 88 mm (Magic), 3 × 3, marcas de corte, cópias, forma
+    evoluída, verso (`verso.webp`) espelhado para duplex pela borda longa, opção de 2 mm entre cartas. JPEG 744 px (300 dpi).
+  - **Planilha CSV** (`;` ou `,`, cabeçalho em qualquer ordem: nome, tipo, elemento, regiao, custo, ataque, vida, palavras, habilidades, frase,
+    velocidade, colecao) + modelo para baixar.
+  - **Histórico**: `salvar()` do editor guarda em `c.hist` uma versão (JSON sem miniatura) a cada 3 min de edição ou ao salvar à mão, até 15;
+    janela "Histórico" (botão ao lado de Salvar) com prévia e Restaurar. Duplicar não copia o histórico.
+- `FORJA = '1.1.0'`.
+
 ## 2026-12-13 · Claude (conta Pro) · direto no `main` · Alpha 0.2.2 revisão 14
 - O dono confirmou que as piscadas dos menus acabaram. Restava: no 1º toque numa modalidade de Jogar, o FLIP dos cartões quase não aparecia
   (o celular demorava montando o palco; `animate()` já tinha "andado"). `jogarDesliza` usa `animaPronto` (começa a contar 2 quadros depois,

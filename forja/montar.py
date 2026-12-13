@@ -4,7 +4,7 @@
 import hashlib, json, os, re, shutil
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 
-FORJA = '1.0.5'   # versão dos aplicativos da Forja: suba a cada mudança publicada
+FORJA = '1.1.0'   # versão dos aplicativos da Forja: suba a cada mudança publicada
 REL = f'https://github.com/almasimpurasofc/Almas-Impuras-TCG/releases/download/forja-v{FORJA}/'
 
 CRI = '../docs/criador'

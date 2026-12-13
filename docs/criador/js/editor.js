@@ -64,6 +64,10 @@
     clearTimeout(tSalvar);
     E.carta.atualizada = Date.now();
     try {
+      /* histórico da carta: uma versão a cada 3 min de edição (ou ao salvar à mão), até 15; vai junto com a carta (e para a nuvem) */
+      const foto = JSON.stringify(Object.assign({}, E.carta, { miniatura: undefined, hist: undefined })), hv = E.carta.hist || (E.carta.hist = []), ult = hv[hv.length - 1];
+      if (!ult || (ult.json !== foto && (Date.now() - ult.t > 180000 || salvar.forcar))) { hv.push({ t: Date.now(), json: foto }); if (hv.length > 15) hv.shift(); }
+      salvar.forcar = false;
       E.carta.miniatura = await miniatura(E.carta);
       await A.salvar(E.carta);
       if (root.AINuvem) root.AINuvem.salvar(E.carta);
@@ -761,7 +765,7 @@
     $('#btLote').disabled = true;
   }
   async function duplicar(c, abrir) {
-    const n = JSON.parse(JSON.stringify(c)); n.id = R.uid(); n.criada = n.atualizada = Date.now(); n.formas.base.nome = (n.formas.base.nome || 'Carta') + ' (cópia)'; n.magia = ''; n.campeao = '';
+    const n = JSON.parse(JSON.stringify(c)); n.id = R.uid(); n.criada = n.atualizada = Date.now(); n.formas.base.nome = (n.formas.base.nome || 'Carta') + ' (cópia)'; n.magia = ''; n.campeao = ''; delete n.hist;
     await A.salvar(n); if (abrir) await abrirCarta(n); toast('Carta duplicada.');
   }
   async function exportarLote() {
@@ -825,7 +829,7 @@
     biblioteca: () => { montarBiblioteca(); $('#dlgBiblioteca').showModal(); },
     nova: async () => { await abrirCarta(novaCarta()); trocarAba('info'); toast('Nova carta: escolha o tipo, o elemento e a região.'); },
     desfazer, refazer,
-    salvar: () => salvar().then(() => toast('Carta salva na biblioteca.')),
+    salvar: () => { salvar.forcar = true; return salvar().then(() => toast('Carta salva na biblioteca.')); },
     zoomMenos: () => zoomPor(1 / 1.15), zoomMais: () => zoomPor(1.15), zoomAjustar: () => { E.ajustado = true; aplicarZoom(); },
     telaCheia: () => { palco.classList.toggle('cheio'); document.documentElement.classList.toggle('travado', palco.classList.contains('cheio') || !!document.querySelector('dialog[open]')); E.ajustado = true; setTimeout(aplicarZoom, 30); },
     /* a carta impressa em 3D: frente desenhada com cantos arredondados, verso real; campeões trocam entre base e evoluída */
@@ -906,6 +910,7 @@
     trocarAba('info');
     if (A.volatil) toast('Este navegador não deixou usar o armazenamento local: as cartas ficam só nesta aba. Exporte o JSON para guardar.', 6000);
     if (root.AINuvem) root.AINuvem.configurar({ armazem: A, aoMudar: st => { contaMudou(st); if (!st.trabalhando && st.quando && !st.erro) aposSincronizar(); } });
-    root.__forja = { E, ACOES, render, salvar, abrirCarta, importarArquivos, R, A };
+    root.__forja = { E, ACOES, render, salvar, abrirCarta, importarArquivos, R, A, D, imagemDa, prontoParaExportar, toast, aviso, baixar, montarBiblioteca, novaCarta, nomeArq, esc, pintarIcones };
+    document.dispatchEvent(new Event('forja:pronta'));
   })();
 })(window);
