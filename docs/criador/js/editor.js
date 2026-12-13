@@ -772,7 +772,26 @@
     pintarIcones(g);
     g.querySelectorAll('.cartao').forEach(el => {
       const id = el.dataset.id;
-      el.querySelectorAll('[data-abrir]').forEach(b => b.onclick = async () => { const c = await A.obter(id); $('#dlgBiblioteca').close(); abrirCarta(c); });
+      /* seleção: segurar a carta marca; com alguma marcada, um toque na carta marca/desmarca em vez de abrir (botão Abrir continua abrindo) */
+      const caixa = el.querySelector('.marcar');
+      const alterna = () => { caixa.checked = !caixa.checked; caixa.dispatchEvent(new Event('change', { bubbles: true })); };
+      let segura = null, segurou = false;
+      const solta = () => { clearTimeout(segura); segura = null; };
+      el.addEventListener('pointerdown', e => {
+        if (e.button > 0 || e.target.closest('button,input')) return;
+        segurou = false; const x0 = e.clientX, y0 = e.clientY;
+        segura = setTimeout(() => { segura = null; segurou = true; alterna(); if (navigator.vibrate) try { navigator.vibrate(25); } catch (er) { /* sem vibração */ } }, 450);
+        el.onpointermove = ev => { if (Math.hypot(ev.clientX - x0, ev.clientY - y0) > 10) solta(); };
+      });
+      ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => el.addEventListener(t, solta));
+      el.addEventListener('contextmenu', e => e.preventDefault());
+      el.addEventListener('click', e => {
+        if (e.target.closest('button,input')) return;
+        if (segurou) { segurou = false; e.preventDefault(); e.stopPropagation(); return; }
+        if (g.querySelector('.marcar:checked')) { e.preventDefault(); e.stopPropagation(); alterna(); }
+      }, true);
+      el.querySelectorAll('img[data-abrir],.nome-c').forEach(b => b.onclick = async () => { const c = await A.obter(id); $('#dlgBiblioteca').close(); abrirCarta(c); });
+      el.querySelector('button[data-abrir]').onclick = async () => { const c = await A.obter(id); $('#dlgBiblioteca').close(); abrirCarta(c); };
       el.querySelector('[data-dup]').onclick = async () => { const c = await A.obter(id); await duplicar(c, false); montarBiblioteca(); };
       el.querySelector('[data-del]').onclick = async () => {
         const c = await A.obter(id);
@@ -783,7 +802,7 @@
         $('#dlgBiblioteca').open || $('#dlgBiblioteca').showModal();
         montarBiblioteca();
       };
-      el.querySelector('.marcar').onchange = () => { $('#btLote').disabled = !g.querySelector('.marcar:checked'); };
+      el.querySelector('.marcar').onchange = () => { el.classList.toggle('marcada', caixa.checked); g.classList.toggle('selecionando', !!g.querySelector('.marcar:checked')); $('#btLote').disabled = !g.querySelector('.marcar:checked'); };
     });
     $('#btLote').disabled = true;
     refazerMiniaturas(lista);

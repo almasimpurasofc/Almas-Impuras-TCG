@@ -18,6 +18,12 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
+## 2026-12-13 · Claude (conta Pro) · direto no `main` · Forja 1.1.2
+- **Selecionar cartas na biblioteca** (pedido do dono, a caixinha era difícil de acertar): segurar a carta 450 ms marca (vibra); com alguma
+  marcada, tocar na carta (arte/nome) marca/desmarca em vez de abrir; o botão Abrir continua abrindo. Marcada = borda e véu dourados
+  (`.cartao.marcada`), caixinha 24 px, sem seleção de texto/menu ao segurar. "Marcar todas" atualiza o visual. Arquivos: `js/editor.js`
+  (`montarBiblioteca`), `js/extras.js`, `css/forja.css`. `FORJA='1.1.2'`.
+
 ## 2026-12-13 · Claude (conta Pro) · direto no `main` · Forja 1.1.1
 - **Cartas importadas sem imagem na biblioteca**: projeto/biblioteca .json não levam `miniatura` e só a última importada era salva com uma.
   Agora `importarProjeto` e a importação do Card Conjurer geram a miniatura; `miniatura()` espera `prontoParaExportar` (moldura/arte

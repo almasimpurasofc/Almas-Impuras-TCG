@@ -38,7 +38,7 @@
       <button class="bt" id="btPlanilha" title="Criar cartas a partir de uma planilha (CSV)"><i data-ic="subir"></i><span>Planilha</span></button>`);
     if (F.pintarIcones) F.pintarIcones(bar);
     sel.onchange = filtra;
-    $('#btMarcar').onclick = () => { const vis = $$('#grade .cartao:not([hidden]) .marcar'); const todosMarcados = vis.every(i => i.checked); vis.forEach(i => { i.checked = !todosMarcados; }); syncBotoes(); };
+    $('#btMarcar').onclick = () => { const vis = $$('#grade .cartao:not([hidden]) .marcar'); const todosMarcados = vis.every(i => i.checked); vis.forEach(i => { i.checked = !todosMarcados; i.onchange && i.onchange(); }); syncBotoes(); };
     $('#btColecao').onclick = janelaColecao;
     $('#btImprimir').onclick = janelaImprimir;
     $('#btPlanilha').onclick = janelaPlanilha;

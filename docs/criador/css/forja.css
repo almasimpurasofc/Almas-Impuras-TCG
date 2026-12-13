@@ -324,3 +324,10 @@ dialog{overscroll-behavior:contain}
 /* miniatura ainda sendo desenhada (carta importada) */
 .cartao img.sem-min { background: linear-gradient(110deg, #ffffff08 30%, #ffffff18 50%, #ffffff08 70%) 0 0/200% 100%, #0006; border-radius: 6px; animation: semMin 1.2s linear infinite; }
 @keyframes semMin { to { background-position: -200% 0, 0 0; } }
+/* seleção na biblioteca: segurar marca; marcada ganha borda e véu dourados */
+.cartao { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.cartao img { -webkit-user-drag: none; }
+.cartao.marcada { border-color: var(--ouro); box-shadow: 0 0 0 2px var(--ouro) inset, 0 0 14px #d4a84a44; }
+.cartao.marcada img { filter: brightness(.82); }
+.cartao .marcar { width: 24px; height: 24px; }
+#grade.selecionando .cartao img, #grade.selecionando .cartao .nome-c { cursor: copy; }
