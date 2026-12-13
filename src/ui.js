@@ -2667,6 +2667,9 @@
     if (ui.screen === 'game' || !app.animate) { navAntes = 'game'; janelasAntes = new Set(); return; }
     const chave = [ui.screen, ui.tab, ui.mode, ui.perfilTab, ui.deckFilter, ui.screen === 'deck' ? ui.editing : ''].join('|');
     const caixas = [...app.querySelectorAll('.overlay > .box')], janelas = new Set(caixas.map(chaveJanela));
+    /* (body.janela, logo depois do paint) janela aberta: o que fica embaixo para de animar (style.css). Animações embaixo obrigavam a janela inteira,
+       e o texto rolável dela, a virar camadas próprias do tamanho da tela; no celular deitado passava de 60 MP de camadas e o
+       WebView descartava pedaços por um quadro (a janela "piscava" mostrando o que estava atrás) */
     const central = ui.notas ? ui.central.cat + '|' + ui.central.ver : '';
     if (!calmoUI()) {
       const suave = { duration: 280, easing: 'cubic-bezier(.2,.8,.3,1)' };
@@ -2784,7 +2787,8 @@
     document.body.classList.toggle('jogo', !!app.querySelector('.mesa'));
     document.documentElement.classList.toggle('jogo', document.body.classList.contains('jogo'));
     /* janela aberta por cima da mesa: as animações sem fim da mesa param (ninguém vê e o celular agradece) */
-    document.body.classList.toggle('janela', !!app.querySelector('.mesa') && !!app.querySelector('.overlay.tela'));
+    document.body.classList.toggle('janela', app.querySelector('.mesa') ? !!app.querySelector('.overlay.tela')
+      : [...app.querySelectorAll('.overlay')].some(o => !o.classList.contains('zoomtela')));
     fugazes(fz);
     paintTapete();
     if (!ui.net) window.Chat.reset();

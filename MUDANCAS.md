@@ -15,6 +15,23 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
+## 2026-12-13 · Claude (conta Pro) · direto no `main` · Alpha 0.2.2 revisão 7 + Forja 1.0.5
+- **Piscadas (TCG)**: no vídeo do dono (celular deitado), por um quadro a janela (Novidades, Meus decks) sumia mostrando o que estava atrás:
+  falta de memória de vídeo. Com a Central aberta havia 73 camadas / 62 MP (a 2,6×). Agora `body.janela` vale também fora da partida
+  (`render()` em `ui.js`, logo depois do `paint`): qualquer `.overlay` que não seja zoom para as animações de `#fundo`, `main.lor` e
+  `#notificacoes` (`animation:none; will-change:auto`, fim do `style.css`). Também: `.overlay .novidade` parado (o pontinho animado
+  fazia o texto rolável virar camada de 14 MP) e `.overlay.central-tela{overflow:hidden}`. Medido: 21 camadas / 45 MP.
+- **Dificuldade do bot**: `.jogar .modo-palco .nivel.on` aceso (moldura de ouro clara, recheio carmesim vivo, selo "Escolhido" no
+  `b::after`); as outras apagadas (opacidade .6). Antes a escolhida ficava mais escura que as outras (o botão forjado cobria o `.on`).
+- **APK falhou na rev6**: Maven Central respondeu 429 (Too Many Requests). `aplicativos.yml` agora com `cache: gradle` e até 4 tentativas
+  do `gradlew` (espera 45/90/135 s); `forja.yml` também tenta de novo.
+- **Forja 1.0.5**: abertura com martelo batendo numa carta sobre a bigorna (SVG em `index.html`, CSS `.ab-*` no fim do `forja.css`; só
+  transform/opacity), faíscas e brilho no golpe. Enquanto a abertura está na frente nada rola nem recebe toque/tecla (`js/travar.js`:
+  `ForjaTrava`, bloqueio de `touchmove`/`wheel`/`keydown`; `#abertura{touch-action:none}`). Abas (`.abas`) com `overflow-y:hidden` (rolavam
+  1 px na vertical e prendiam o dedo). Barra de rolagem: no aplicativo Android a nativa foi desligada (`MainActivity.java`); no celular, um fio
+  de ouro próprio aparece só enquanto rola (`js/rolagem.js`, `#rolagem`). No PC fica a barra dourada de antes.
+- `REVISAO=7`, `FORJA = '1.0.5'`.
+
 ## 2026-12-13 · Claude (conta Pro) · direto no `main` · Alpha 0.2.2 revisão 6 + Forja 1.0.4
 - **Piscar em várias telas (TCG)**: camadas de vídeo demais (≈13× a área da tela no celular de alta densidade). `#fundo`: a vinheta foi para
   o próprio `.arte::before` (uma camada a menos de tela inteira), `.brilho` menor e sem `mix-blend-mode`, `.arte` sem `translate3d` no toque;

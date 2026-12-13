@@ -15,7 +15,8 @@
   const maior = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
   const busca = (url, ms) => { const c = root.AbortController ? new AbortController() : null, t = setTimeout(() => c && c.abort(), ms);
     return fetch(url, { cache: 'no-store', signal: c && c.signal }).then(r => r.ok ? r.json() : null).catch(() => navigator.onLine === false ? 'offline' : null).finally(() => clearTimeout(t)); };
-  const sair = () => { tela.classList.add('saindo'); setTimeout(() => { tela.hidden = true; }, 520); };
+  const trava = () => { if (root.ForjaTrava) root.ForjaTrava(); };
+  const sair = () => { tela.classList.add('saindo'); trava(); setTimeout(() => { tela.hidden = true; trava(); }, 520); };
   const espera = ms => new Promise(ok => setTimeout(ok, ms));
 
   async function verificar() {
@@ -44,5 +45,5 @@
       ok(); }; });
   }
   verificar().then(sair, sair);
-  root.ForjaAbertura = { verificar: () => { tela.hidden = false; tela.classList.remove('saindo', 'pronta'); q('.ab-botoes').innerHTML = ''; status('Procurando atualizações', true); return verificar().then(sair, sair); } };
+  root.ForjaAbertura = { verificar: () => { tela.hidden = false; tela.classList.remove('saindo', 'pronta'); trava(); q('.ab-botoes').innerHTML = ''; status('Procurando atualizações', true); return verificar().then(sair, sair); } };
 })(window);

@@ -135,6 +135,14 @@ window.CENTRAL = {
       "O estilo da tela Jogar agora vale para o resto: botões forjados em carmesim e ouro, janelas com moldura vermelha e fios de ouro, campos gravados e filtros em plaquinhas.",
       "O contorno dourado dos botões acompanha o chanfro inteiro (antes parecia cortado nas pontas)."
      ]
+    ],
+    [
+     "Correções (revisão 7)",
+     [
+      "Janelas não piscam mais: com Novidades, Meus decks ou outra janela aberta, o fundo animado embaixo dela para (ninguém via o movimento, e ele fazia a janela sumir por um instante no celular).",
+      "A dificuldade do bot escolhida agora fica acesa em carmesim e ouro, com a marca \"Escolhido\"; as outras ficam apagadas.",
+      "O aplicativo para Android volta a ser montado mesmo quando o servidor de bibliotecas do Google demora a responder."
+     ]
     ]
    ],
    "animacoes": [],

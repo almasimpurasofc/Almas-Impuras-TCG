@@ -42,7 +42,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: '21' }
+        with: { distribution: temurin, java-version: '21', cache: gradle }
       - uses: actions/setup-node@v4
         with: { node-version: '22' }
       # a Forja de Cartas (docs/criador) é um site à parte: não vai dentro dos aplicativos
@@ -64,9 +64,14 @@ jobs:
             unset ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD
           fi
           chmod +x gradlew
-          ./gradlew assembleRelease --no-daemon \
-            -PversionCode=${{ github.run_number }} \
-            -PversionName="${{ needs.versao.outputs.numero }}-${{ needs.versao.outputs.fase }}"
+          # o Maven Central às vezes responde 429 (muitas requisições): tenta de novo
+          for t in 1 2 3 4; do
+            ./gradlew assembleRelease --no-daemon \
+              -PversionCode=${{ github.run_number }} \
+              -PversionName="${{ needs.versao.outputs.numero }}-${{ needs.versao.outputs.fase }}" && break
+            [ $t = 4 ] && exit 1
+            echo "Falhou (tentativa $t), esperando para tentar de novo"; sleep $((t*45))
+          done
           cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/Almas-Impuras.apk"
       - uses: actions/upload-artifact@v4
         with: { name: android, path: Almas-Impuras.apk, if-no-files-found: error }

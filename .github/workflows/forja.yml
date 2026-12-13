@@ -47,7 +47,11 @@ jobs:
             unset FORJA_KEYSTORE_PASSWORD FORJA_KEY_ALIAS FORJA_KEY_PASSWORD
           fi
           chmod +x gradlew
-          ./gradlew assembleRelease --no-daemon -PversionCode=${{ github.run_number }} -PversionName="${{ steps.v.outputs.numero }}"
+          for t in 1 2 3 4; do
+            ./gradlew assembleRelease --no-daemon -PversionCode=${{ github.run_number }} -PversionName="${{ steps.v.outputs.numero }}" && break
+            [ $t = 4 ] && exit 1
+            echo "Falhou (tentativa $t), esperando"; sleep $((t*45))
+          done
           cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/Forja-de-Cartas.apk"
       - uses: actions/upload-artifact@v4
         with: { name: forja-android, path: Forja-de-Cartas.apk, if-no-files-found: error }
