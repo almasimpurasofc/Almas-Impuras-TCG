@@ -720,7 +720,7 @@
   const MODES = [
     ['local', 'Mesmo aparelho', 'Dois jogadores revezando o celular ou o computador.'],
     ['online', 'Contra um jogador', 'Crie uma sala ou entre na de um amigo.'],
-    ['bot', 'Contra o bot', 'Treine contra o computador, em cinco dificuldades.']
+    ['bot', 'Contra o bot', `Treine contra o computador, em ${['zero', 'uma', 'duas', 'três', 'quatro', 'cinco', 'seis', 'sete', 'oito'][Object.keys(window.Bot.LEVELS).length] || Object.keys(window.Bot.LEVELS).length} dificuldades.`]
   ];
 
   /* qual baralho é este (salvo, pronto ou montado na hora) e qual carta é a capa dele */

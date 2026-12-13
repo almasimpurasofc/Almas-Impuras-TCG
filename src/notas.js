@@ -101,10 +101,11 @@ window.CENTRAL = {
     [
      "Correções (revisão 2)",
      [
+      "Contra o bot: a descrição agora diz seis dificuldades (eram seis, a tela dizia cinco).",
       "Tela Jogar refeita: as modalidades viram estandartes com moldura vermelha e ouro, a arte de um personagem para cada modo (com profundidade ao mover o mouse ou inclinar o celular), brasão de metal, runas gravadas que acendem, névoa e brasas ao fundo e um tinido de metal ao escolher.",
       "Escolher a modalidade leva o estandarte para o lado e abre a preparação (deck, dificuldade, sala) com uma transição suave. Trocar de modo não apaga mais o que você já preencheu, e tocar de novo no mesmo modo não fecha a escolha.",
       "Decks: trocar de aba não deixa mais o painel transparente nem pesa no celular.",
-      "Partida mais leve: a música não engasga mais quando a tela pesa, e as animações de invocar, pousar, destruir e os brilhos que piscam (cartas jogáveis, alvos, roubo de vida, Fúria, Ataque Rápido) foram refeitos para o celular desenhar sem esforço."
+      "Partida mais leve sem perder nada do visual: a música não engasga mais quando a tela pesa, e as animações de invocar, pousar e destruir (sombra, clarão, brasa e o brilho roxo dos estilhaços) e o cinza da Percepção Divina foram refeitos para o celular desenhar pela placa de vídeo."
      ]
     ]
    ],

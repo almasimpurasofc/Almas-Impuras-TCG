@@ -3305,16 +3305,10 @@ body.janela .mesa *,body.janela .mesa *::before,body.janela .mesa *::after{anima
    Antes vários brilhos animavam box-shadow ou background-position, o que obrigava a redesenhar cartas inteiras a cada quadro. ---- */
 .hcard.on img{animation:none;box-shadow:0 0 0 2px var(--el,var(--soul)),0 0 14px 3px var(--el,var(--soul))}
 .feitico.retiravel{animation:none;box-shadow:0 0 0 2px var(--el,var(--mana)),0 0 14px 3px var(--el,var(--mana))}
-.unit.alvo{animation:none;box-shadow:0 0 0 3px var(--spell),0 0 22px 5px var(--spell)}
 .unit.kw-roubo_de_vida,.a-roubo_de_vida{animation:none}
-.a-barreira,.a-oculto{animation:none}
-.a-furia>i{left:0;right:auto;width:calc(100% + 120px);filter:none;animation:a-chama-t 1.6s linear infinite}
-@keyframes a-chama-t{to{transform:translateX(-120px)}}
-.a-ataque_rapido>i{left:0;right:auto;width:calc(100% + 40px);animation:desliza-40 .5s linear infinite}
-.relogio.urgente{animation:none;box-shadow:0 0 10px var(--bad)}
-.tm-aura .lv-back{animation:none}
-.fu-wall.trinca{animation:fu-crack-t .35s steps(3) infinite}
-@keyframes fu-crack-t{50%{transform:skewX(8deg) scaleY(1.04)}}
+.a-barreira{animation:none}
+.a-oculto{animation:a-oculto-o 3.6s ease-in-out infinite alternate}
+@keyframes a-oculto-o{from{opacity:.75}to{opacity:1}}
 /* fantasma do arrasto e unidades que entram: sombra fixa em vez de filtro animado */
 .dragging{filter:none}
 .fx-veu-cinza{position:fixed;background:radial-gradient(ellipse at 50% 50%,#2a221899,#120c08cc);pointer-events:none}
@@ -3468,6 +3462,13 @@ body.leve .jg-brasas,body.leve .jg-nevoa.n2,body.leve .jg-nevoa.n3{display:none}
 .jogar .modo-palco .jg-volta{background:none}
 .jogar .modo-palco input[type=text],.jogar .modo-palco input:not([type]){background:#12030a;border-color:#5a1420}
 .jogar .modo-palco .dslot,.jogar .modo-palco .nivel{background:linear-gradient(90deg,#2a0810,#170409);border-color:#5a1420}
+
+/* sombra que acompanha a carta ao pousar/entrar (no lugar do filtro animado) e véu que tira a cor da mesa (Percepção) */
+.fx-sombra-pouso{position:absolute;pointer-events:none;border-radius:50%;background:radial-gradient(closest-side,#000c,#0006 55%,transparent);will-change:transform,opacity}
+.fx-veu-cinza{background:#7a7a7a;mix-blend-mode:saturation}
+.fx-veu-cinza::after{content:"";position:absolute;inset:0;background:#0b06041f}
+.fx-tinta{position:absolute;inset:0;pointer-events:none;opacity:0;will-change:opacity}
+.fx-ghost{isolation:isolate}
 </style>
 </head>
 <body>
@@ -7674,6 +7675,13 @@ window.ARTES=["alfred", "amalia", "amalia_up", "amanda", "arthon", "ava", "baldr
     setTimeout(() => el.remove(), life);
     return el;
   }
+  /* cores por cima de um pedaço de carta, só com opacidade (antes: filtros animados, pesados no celular). passos: [cor, [quadros de opacidade]] */
+  function tinge(el, passos, dur, ease) {
+    for (const [cor, ops, blend] of passos) {
+      const t = document.createElement('div'); t.className = 'fx-tinta'; t.style.background = cor; if (blend) t.style.mixBlendMode = blend;
+      el.appendChild(t); t.animate(ops, { duration: dur, easing: ease || 'ease-in-out', fill: 'forwards' });
+    }
+  }
   const make = (cls, html) => { const el = document.createElement('div'); el.className = cls; if (html) el.innerHTML = html; return el; };
   const inView = r => ({ left: Math.max(0, Math.min(r.left, root.innerWidth - r.width)), top: Math.max(0, Math.min(r.top, root.innerHeight - r.height)), width: r.width, height: r.height });
   /* deslocamento e escala que levam o retângulo "to" a parecer o "from" */
@@ -8317,7 +8325,7 @@ window.ARTES=["alfred", "amalia", "amalia_up", "amanda", "arthon", "ava", "baldr
       go(); play('sino'); play('wind', 0.1);
       const onda = make('fx-onda-maya'); put(onda, { left: mid.x - 20, top: mid.y - 20, width: 40, height: 40 }, 1500);
       onda.animate([{ transform: 'scale(.2)', opacity: .9 }, { transform: 'scale(' + Math.max(root.innerWidth, root.innerHeight) / 18 + ')', opacity: 0 }], { duration: 1300, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'forwards' });
-      { const veu = make('fx-veu-cinza'); put(veu, { left: 0, top: 0, width: root.innerWidth, height: root.innerHeight }, 2500); veu.animate([{ opacity: 0 }, { opacity: 1, offset: .25 }, { opacity: 1, offset: .8 }, { opacity: 0 }], { duration: 2400, easing: 'ease-in-out', fill: 'both' }); }
+      { const veu = make('fx-veu-cinza'); put(veu, { left: 0, top: 0, width: root.innerWidth, height: root.innerHeight }, 2500); veu.animate([{ opacity: 0 }, { opacity: .65, offset: .25 }, { opacity: .65, offset: .8 }, { opacity: 0 }], { duration: 2400, easing: 'ease-in-out', fill: 'both' }); }
       const ids = f.revela || [];
       if (ids.length) {
         play('cordas', 0.35);
@@ -8853,6 +8861,13 @@ window.ARTES=["alfred", "amalia", "amalia_up", "amanda", "arthon", "ava", "baldr
           { transform: 'none', opacity: 1, offset: 0.9 },
           { transform: 'none', opacity: 1 }
         ], { duration: 1900, easing: 'ease-in-out', fill: 'forwards' });
+        tinge(piece, [
+          ['#fff', [{ opacity: .85 }, { opacity: 0, offset: .16 }, { opacity: 0 }]],
+          ['#ff7a1a', [{ opacity: 0 }, { opacity: .55, offset: .16 }, { opacity: 0, offset: .42 }, { opacity: 0 }], 'color'],
+          ['#2a2a2a', [{ opacity: 0, offset: .16 }, { opacity: .6, offset: .42 }, { opacity: 0, offset: .6 }, { opacity: 0 }], 'saturation'],
+          ['#6a3cff', [{ opacity: 0, offset: .42 }, { opacity: .5, offset: .6 }, { opacity: .35, offset: .9 }, { opacity: 0 }], 'color'],
+          ['#d8c4ff', [{ opacity: 0, offset: .7 }, { opacity: .45, offset: .9 }, { opacity: 0 }]]
+        ], 1900);
         return piece;
       });
       await pause(1100);
@@ -9014,6 +9029,11 @@ window.ARTES=["alfred", "amalia", "amalia_up", "amanda", "arthon", "ava", "baldr
         { transform: 'translate(' + x * 0.12 + 'px,' + y * 0.12 + 'px)', opacity: 1, offset: 0.4 },
         { transform: 'translate(' + x + 'px,' + (y + 40) + 'px) rotate(' + turn + 'deg) scale(.7)', opacity: 0 }
       ], { duration: 1050, easing: 'ease-in', fill: 'forwards' });
+      tinge(piece, [
+        ['#fff', [{ opacity: .85 }, { opacity: 0, offset: .25 }, { opacity: 0 }]],
+        ['#ff7a1a', [{ opacity: 0 }, { opacity: .6, offset: .25 }, { opacity: .5, offset: .4 }, { opacity: 0 }], 'color'],
+        ['#1a1a1a', [{ opacity: 0, offset: .4 }, { opacity: .7 }], 'saturation']
+      ], 1050, 'ease-in');
     });
     burst({ x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 });
   }
@@ -9022,10 +9042,19 @@ window.ARTES=["alfred", "amalia", "amalia_up", "amanda", "arthon", "ava", "baldr
   let dropMark = null;
   const dropAt = (x, y) => { dropMark = { x, y, t: Date.now() }; };
   /* unidade posta no campo de ataque ou de bloqueio: desce e assenta no "chão", com o som de invocar */
+  /* sombra no chão sob a carta que desce (antes: drop-shadow animado na própria carta) */
+  function sombraPouso(el, dur, dx, dy) {
+    const r = el.getBoundingClientRect(); if (!r.width) return;
+    const sb = make('fx-sombra-pouso');
+    put(sb, { left: r.left - r.width * 0.08, top: r.top + r.height * 0.55, width: r.width * 1.16, height: r.height * 0.6 }, dur + 60);
+    const de = dx !== undefined ? 'translate(' + dx * 0.9 + 'px,' + (dy * 0.9 + 26) + 'px) scale(1.3)' : 'translateY(22px) scale(1.25)';
+    sb.animate([{ transform: de, opacity: 0.35 }, { transform: 'translateY(4px) scale(1.02)', opacity: 0.85, offset: 0.72 }, { transform: 'none', opacity: 0 }], { duration: dur, easing: 'cubic-bezier(.3,.7,.35,1)', fill: 'forwards' });
+  }
   function pousa(el, i) {
     if (!el || calm()) return;
     setTimeout(() => {
       if (!el.isConnected) return;
+      sombraPouso(el, 360);
       el.animate([{ transform: 'translateY(-16px) scale(1.12)' }, { transform: 'translateY(2px) scale(.97)', offset: 0.72 }, { transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.4,0,.6,1)' });
       setTimeout(() => { if (!el.isConnected) return; const r = el.getBoundingClientRect(); put(make('fx-ring'), { left: r.left, top: r.top, width: r.width, height: r.height }, 700); }, 230);
       play('play');
@@ -9067,6 +9096,7 @@ window.ARTES=["alfred", "amalia", "amalia_up", "amanda", "arthon", "ava", "baldr
         if (u.owner === viewer) dropMark = null;
         if (fromPt) {
           const c = center(r), dx = fromPt.x - c.x, dy = fromPt.y - c.y;
+          sombraPouso(el, 560, dx, dy);
           el.animate([{ transform: 'translate(' + dx + 'px,' + dy + 'px) scale(1.25) rotate(' + (u.owner === viewer ? -4 : 4) + 'deg)', opacity: 0.85 },
             { transform: 'translateY(-12px) scale(1.08)', opacity: 1, offset: 0.72 }, { transform: 'none' }], { duration: 560, easing: 'cubic-bezier(.3,.7,.35,1)' });
         } else el.animate([{ transform: 'scale(1.7) translateY(-14px)', opacity: 0 }, { transform: 'scale(.92)', opacity: 1, offset: 0.7 }, { transform: 'none' }], { duration: 480, easing: 'ease-in' });
@@ -10076,10 +10106,11 @@ window.CENTRAL = {
     [
      "Correções (revisão 2)",
      [
+      "Contra o bot: a descrição agora diz seis dificuldades (eram seis, a tela dizia cinco).",
       "Tela Jogar refeita: as modalidades viram estandartes com moldura vermelha e ouro, a arte de um personagem para cada modo (com profundidade ao mover o mouse ou inclinar o celular), brasão de metal, runas gravadas que acendem, névoa e brasas ao fundo e um tinido de metal ao escolher.",
       "Escolher a modalidade leva o estandarte para o lado e abre a preparação (deck, dificuldade, sala) com uma transição suave. Trocar de modo não apaga mais o que você já preencheu, e tocar de novo no mesmo modo não fecha a escolha.",
       "Decks: trocar de aba não deixa mais o painel transparente nem pesa no celular.",
-      "Partida mais leve: a música não engasga mais quando a tela pesa, e as animações de invocar, pousar, destruir e os brilhos que piscam (cartas jogáveis, alvos, roubo de vida, Fúria, Ataque Rápido) foram refeitos para o celular desenhar sem esforço."
+      "Partida mais leve sem perder nada do visual: a música não engasga mais quando a tela pesa, e as animações de invocar, pousar e destruir (sombra, clarão, brasa e o brilho roxo dos estilhaços) e o cinza da Percepção Divina foram refeitos para o celular desenhar pela placa de vídeo."
      ]
     ]
    ],
@@ -11715,7 +11746,7 @@ window.CENTRAL = {
   const MODES = [
     ['local', 'Mesmo aparelho', 'Dois jogadores revezando o celular ou o computador.'],
     ['online', 'Contra um jogador', 'Crie uma sala ou entre na de um amigo.'],
-    ['bot', 'Contra o bot', 'Treine contra o computador, em cinco dificuldades.']
+    ['bot', 'Contra o bot', `Treine contra o computador, em ${['zero', 'uma', 'duas', 'três', 'quatro', 'cinco', 'seis', 'sete', 'oito'][Object.keys(window.Bot.LEVELS).length] || Object.keys(window.Bot.LEVELS).length} dificuldades.`]
   ];
 
   /* qual baralho é este (salvo, pronto ou montado na hora) e qual carta é a capa dele */

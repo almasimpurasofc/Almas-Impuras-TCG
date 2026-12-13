@@ -24,8 +24,10 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
   Escolher o modo: FLIP dos cartões para a coluna (`jogarFlip`/`jogarDesliza`) e painel `.modo-palco` com a preparação;
   botão "‹ Modalidades" (`modevolta`). O modo não desmarca mais ao tocar de novo e nada é apagado ao trocar.
 - **Decks/abas**: a transição entre abas anima só `transform` (antes opacidade de painéis cheios de artes: vermelho transparente e lento).
-- **Partida**: música fora do Web Audio (`tap()` desligado; `latencyHint: 'playback'`), sem `filter` animado em pousar/entrar/estilhaços,
-  Percepção com véu em vez de filtro na tela inteira, brilhos sem fim em box-shadow/background-position trocados por fixos ou transform.
+- **Partida**: música fora do Web Audio (`tap()` desligado; `latencyHint: 'playback'`). Sem `filter` animado em pousar/entrar/estilhaços,
+  mas com o mesmo visual (o dono pediu para não perder qualidade): sombra no chão `sombraPouso`, cores dos estilhaços por camadas
+  `tinge()` (opacidade + mix-blend, peças com `isolation`), Percepção com véu `mix-blend-mode:saturation` em vez de filtro na tela inteira.
+  Brilhos pulsantes continuam pelas camadas `::after` que já existiam. A descrição do bot conta as dificuldades de `Bot.LEVELS` (6).
   Rastro com CPU 4×: o recálculo de estilos continua sendo o maior custo (animações sem fim da mesa); próximo passo, se ainda pesar, é
   reduzir as animações contínuas da mesa (gemas de mana, orbe, essência).
 - `node test.js` ok. Celular em pé mostra o aviso de girar (o jogo é deitado), por isso o layout em pé da tela Jogar é só reserva.

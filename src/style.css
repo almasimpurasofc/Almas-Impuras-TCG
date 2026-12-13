@@ -3294,16 +3294,10 @@ body.janela .mesa *,body.janela .mesa *::before,body.janela .mesa *::after{anima
    Antes vários brilhos animavam box-shadow ou background-position, o que obrigava a redesenhar cartas inteiras a cada quadro. ---- */
 .hcard.on img{animation:none;box-shadow:0 0 0 2px var(--el,var(--soul)),0 0 14px 3px var(--el,var(--soul))}
 .feitico.retiravel{animation:none;box-shadow:0 0 0 2px var(--el,var(--mana)),0 0 14px 3px var(--el,var(--mana))}
-.unit.alvo{animation:none;box-shadow:0 0 0 3px var(--spell),0 0 22px 5px var(--spell)}
 .unit.kw-roubo_de_vida,.a-roubo_de_vida{animation:none}
-.a-barreira,.a-oculto{animation:none}
-.a-furia>i{left:0;right:auto;width:calc(100% + 120px);filter:none;animation:a-chama-t 1.6s linear infinite}
-@keyframes a-chama-t{to{transform:translateX(-120px)}}
-.a-ataque_rapido>i{left:0;right:auto;width:calc(100% + 40px);animation:desliza-40 .5s linear infinite}
-.relogio.urgente{animation:none;box-shadow:0 0 10px var(--bad)}
-.tm-aura .lv-back{animation:none}
-.fu-wall.trinca{animation:fu-crack-t .35s steps(3) infinite}
-@keyframes fu-crack-t{50%{transform:skewX(8deg) scaleY(1.04)}}
+.a-barreira{animation:none}
+.a-oculto{animation:a-oculto-o 3.6s ease-in-out infinite alternate}
+@keyframes a-oculto-o{from{opacity:.75}to{opacity:1}}
 /* fantasma do arrasto e unidades que entram: sombra fixa em vez de filtro animado */
 .dragging{filter:none}
 .fx-veu-cinza{position:fixed;background:radial-gradient(ellipse at 50% 50%,#2a221899,#120c08cc);pointer-events:none}
@@ -3457,3 +3451,10 @@ body.leve .jg-brasas,body.leve .jg-nevoa.n2,body.leve .jg-nevoa.n3{display:none}
 .jogar .modo-palco .jg-volta{background:none}
 .jogar .modo-palco input[type=text],.jogar .modo-palco input:not([type]){background:#12030a;border-color:#5a1420}
 .jogar .modo-palco .dslot,.jogar .modo-palco .nivel{background:linear-gradient(90deg,#2a0810,#170409);border-color:#5a1420}
+
+/* sombra que acompanha a carta ao pousar/entrar (no lugar do filtro animado) e véu que tira a cor da mesa (Percepção) */
+.fx-sombra-pouso{position:absolute;pointer-events:none;border-radius:50%;background:radial-gradient(closest-side,#000c,#0006 55%,transparent);will-change:transform,opacity}
+.fx-veu-cinza{background:#7a7a7a;mix-blend-mode:saturation}
+.fx-veu-cinza::after{content:"";position:absolute;inset:0;background:#0b06041f}
+.fx-tinta{position:absolute;inset:0;pointer-events:none;opacity:0;will-change:opacity}
+.fx-ghost{isolation:isolate}

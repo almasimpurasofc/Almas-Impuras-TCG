@@ -1224,6 +1224,13 @@
     setTimeout(() => el.remove(), life);
     return el;
   }
+  /* cores por cima de um pedaço de carta, só com opacidade (antes: filtros animados, pesados no celular). passos: [cor, [quadros de opacidade]] */
+  function tinge(el, passos, dur, ease) {
+    for (const [cor, ops, blend] of passos) {
+      const t = document.createElement('div'); t.className = 'fx-tinta'; t.style.background = cor; if (blend) t.style.mixBlendMode = blend;
+      el.appendChild(t); t.animate(ops, { duration: dur, easing: ease || 'ease-in-out', fill: 'forwards' });
+    }
+  }
   const make = (cls, html) => { const el = document.createElement('div'); el.className = cls; if (html) el.innerHTML = html; return el; };
   const inView = r => ({ left: Math.max(0, Math.min(r.left, root.innerWidth - r.width)), top: Math.max(0, Math.min(r.top, root.innerHeight - r.height)), width: r.width, height: r.height });
   /* deslocamento e escala que levam o retângulo "to" a parecer o "from" */
@@ -1867,7 +1874,7 @@
       go(); play('sino'); play('wind', 0.1);
       const onda = make('fx-onda-maya'); put(onda, { left: mid.x - 20, top: mid.y - 20, width: 40, height: 40 }, 1500);
       onda.animate([{ transform: 'scale(.2)', opacity: .9 }, { transform: 'scale(' + Math.max(root.innerWidth, root.innerHeight) / 18 + ')', opacity: 0 }], { duration: 1300, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'forwards' });
-      { const veu = make('fx-veu-cinza'); put(veu, { left: 0, top: 0, width: root.innerWidth, height: root.innerHeight }, 2500); veu.animate([{ opacity: 0 }, { opacity: 1, offset: .25 }, { opacity: 1, offset: .8 }, { opacity: 0 }], { duration: 2400, easing: 'ease-in-out', fill: 'both' }); }
+      { const veu = make('fx-veu-cinza'); put(veu, { left: 0, top: 0, width: root.innerWidth, height: root.innerHeight }, 2500); veu.animate([{ opacity: 0 }, { opacity: .65, offset: .25 }, { opacity: .65, offset: .8 }, { opacity: 0 }], { duration: 2400, easing: 'ease-in-out', fill: 'both' }); }
       const ids = f.revela || [];
       if (ids.length) {
         play('cordas', 0.35);
@@ -2403,6 +2410,13 @@
           { transform: 'none', opacity: 1, offset: 0.9 },
           { transform: 'none', opacity: 1 }
         ], { duration: 1900, easing: 'ease-in-out', fill: 'forwards' });
+        tinge(piece, [
+          ['#fff', [{ opacity: .85 }, { opacity: 0, offset: .16 }, { opacity: 0 }]],
+          ['#ff7a1a', [{ opacity: 0 }, { opacity: .55, offset: .16 }, { opacity: 0, offset: .42 }, { opacity: 0 }], 'color'],
+          ['#2a2a2a', [{ opacity: 0, offset: .16 }, { opacity: .6, offset: .42 }, { opacity: 0, offset: .6 }, { opacity: 0 }], 'saturation'],
+          ['#6a3cff', [{ opacity: 0, offset: .42 }, { opacity: .5, offset: .6 }, { opacity: .35, offset: .9 }, { opacity: 0 }], 'color'],
+          ['#d8c4ff', [{ opacity: 0, offset: .7 }, { opacity: .45, offset: .9 }, { opacity: 0 }]]
+        ], 1900);
         return piece;
       });
       await pause(1100);
@@ -2564,6 +2578,11 @@
         { transform: 'translate(' + x * 0.12 + 'px,' + y * 0.12 + 'px)', opacity: 1, offset: 0.4 },
         { transform: 'translate(' + x + 'px,' + (y + 40) + 'px) rotate(' + turn + 'deg) scale(.7)', opacity: 0 }
       ], { duration: 1050, easing: 'ease-in', fill: 'forwards' });
+      tinge(piece, [
+        ['#fff', [{ opacity: .85 }, { opacity: 0, offset: .25 }, { opacity: 0 }]],
+        ['#ff7a1a', [{ opacity: 0 }, { opacity: .6, offset: .25 }, { opacity: .5, offset: .4 }, { opacity: 0 }], 'color'],
+        ['#1a1a1a', [{ opacity: 0, offset: .4 }, { opacity: .7 }], 'saturation']
+      ], 1050, 'ease-in');
     });
     burst({ x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 });
   }
@@ -2572,10 +2591,19 @@
   let dropMark = null;
   const dropAt = (x, y) => { dropMark = { x, y, t: Date.now() }; };
   /* unidade posta no campo de ataque ou de bloqueio: desce e assenta no "chão", com o som de invocar */
+  /* sombra no chão sob a carta que desce (antes: drop-shadow animado na própria carta) */
+  function sombraPouso(el, dur, dx, dy) {
+    const r = el.getBoundingClientRect(); if (!r.width) return;
+    const sb = make('fx-sombra-pouso');
+    put(sb, { left: r.left - r.width * 0.08, top: r.top + r.height * 0.55, width: r.width * 1.16, height: r.height * 0.6 }, dur + 60);
+    const de = dx !== undefined ? 'translate(' + dx * 0.9 + 'px,' + (dy * 0.9 + 26) + 'px) scale(1.3)' : 'translateY(22px) scale(1.25)';
+    sb.animate([{ transform: de, opacity: 0.35 }, { transform: 'translateY(4px) scale(1.02)', opacity: 0.85, offset: 0.72 }, { transform: 'none', opacity: 0 }], { duration: dur, easing: 'cubic-bezier(.3,.7,.35,1)', fill: 'forwards' });
+  }
   function pousa(el, i) {
     if (!el || calm()) return;
     setTimeout(() => {
       if (!el.isConnected) return;
+      sombraPouso(el, 360);
       el.animate([{ transform: 'translateY(-16px) scale(1.12)' }, { transform: 'translateY(2px) scale(.97)', offset: 0.72 }, { transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.4,0,.6,1)' });
       setTimeout(() => { if (!el.isConnected) return; const r = el.getBoundingClientRect(); put(make('fx-ring'), { left: r.left, top: r.top, width: r.width, height: r.height }, 700); }, 230);
       play('play');
@@ -2617,6 +2645,7 @@
         if (u.owner === viewer) dropMark = null;
         if (fromPt) {
           const c = center(r), dx = fromPt.x - c.x, dy = fromPt.y - c.y;
+          sombraPouso(el, 560, dx, dy);
           el.animate([{ transform: 'translate(' + dx + 'px,' + dy + 'px) scale(1.25) rotate(' + (u.owner === viewer ? -4 : 4) + 'deg)', opacity: 0.85 },
             { transform: 'translateY(-12px) scale(1.08)', opacity: 1, offset: 0.72 }, { transform: 'none' }], { duration: 560, easing: 'cubic-bezier(.3,.7,.35,1)' });
         } else el.animate([{ transform: 'scale(1.7) translateY(-14px)', opacity: 0 }, { transform: 'scale(.92)', opacity: 1, offset: 0.7 }, { transform: 'none' }], { duration: 480, easing: 'ease-in' });
