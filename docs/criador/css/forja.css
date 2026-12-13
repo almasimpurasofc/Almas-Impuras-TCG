@@ -339,3 +339,4 @@ dialog{overscroll-behavior:contain}
 .cmp-c figcaption{display:grid;font-size:11px;line-height:1.25}.cmp-c b{font-family:Marcellus,serif;font-weight:400;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cmp-c small{color:var(--tinta2)}
 .ex-copias{display:grid;gap:4px;max-height:34vh;overflow:auto;margin:6px 0}.ex-copias label{display:grid;grid-template-columns:1fr 64px;gap:8px;align-items:center;font-size:13px}.ex-copias input{padding:4px 6px}
 .ex-verso{display:grid;place-items:center;margin:6px 0}.ex-verso img{width:140px;aspect-ratio:63/88;object-fit:cover;border-radius:8px;box-shadow:0 4px 14px #000b}
+.val-lista{margin:6px 0 8px;padding-left:20px;display:grid;gap:3px}.val-lista li{color:#ffd8a8}

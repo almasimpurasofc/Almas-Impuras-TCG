@@ -72,9 +72,35 @@
     } catch (e) { console.error(e); F.toast('Não consegui abrir o link da carta.'); }
   }
 
+  /* ---------- validação antes de forjar (salvar à mão ou exportar a imagem) ---------- */
+  async function faltas(c) {
+    const out = [], d = c.dados || {}, tipo = d.tipo || 'criatura', unidade = tipo === 'campeao' || tipo === 'criatura';
+    for (const [k, rot] of [['base', ''], ['evoluida', ' (forma evoluída)']]) {
+      const f = c.formas[k]; if (!f) continue;
+      if (!(f.nome || '').trim()) out.push('Nome da carta' + rot);
+      if (!(f.arte && f.arte.chave) && !(f.camadas || []).some(l => l.chave)) out.push('Arte' + rot);
+      if (String(f.custo ?? '').trim() === '') out.push('Custo de mana' + rot);
+      if (unidade && (String(f.ataque ?? '').trim() === '' || String(f.vida ?? '').trim() === '')) out.push('Ataque e vida' + rot);
+      if (!unidade && !(f.habilidades || '').trim()) out.push('Texto da habilidade' + rot + ' (magias e equipamentos precisam dizer o que fazem)');
+    }
+    if (!d.elemento) out.push('Elemento');
+    if (!d.regiao) out.push('Região');
+    if (tipo === 'campeao') { if (!c.formas.evoluida) out.push('Forma evoluída do campeão'); if (!(c.formas.base.evolucao || '').trim()) out.push('Requisito para subir de nível'); }
+    try { const nome = (c.formas.base.nome || '').trim().toLowerCase(); if (nome) { const outra = (await F.A.listar()).find(x => x.id !== c.id && (x.formas.base.nome || '').trim().toLowerCase() === nome); if (outra) out.push('Já existe outra carta com o nome "' + c.formas.base.nome.trim() + '" na biblioteca'); } } catch (e) { /* sem biblioteca */ }
+    return out;
+  }
+  async function confirmaForjar(acao) {
+    const c = F.E.carta; if (!c) return false;
+    const L = await faltas(c); if (!L.length) return true;
+    const r = await F.aviso('Forjar a carta?', `<p>Tem certeza que quer forjar <b>${escH(c.formas.base.nome || 'esta carta')}</b> assim? Ainda falta:</p><ul class="val-lista">${L.map(x => '<li>' + escH(x) + '</li>').join('')}</ul><p class="dica">Dá para ${acao} mesmo assim e completar depois.</p>`, [['Voltar e completar', false], ['Forjar assim mesmo', true, 'ouro']]);
+    return !!r;
+  }
+  function protege(nome, acao) { const orig = F.ACOES[nome]; if (!orig) return; F.ACOES[nome] = async (...a) => { if (await confirmaForjar(acao)) return orig(...a); }; }
+
   function inicia() {
     F = root.__forja; if (!F) return;
     Object.assign(F.ACOES, { linkCarta });
+    protege('salvar', 'salvar'); protege('exportarPNG', 'exportar'); protege('exportarWebP', 'exportar');
     const painel = $('#painel');
     let t = null; const agenda = () => { clearTimeout(t); t = setTimeout(comparar, 250); };
     new MutationObserver(() => { if ($('#cmpOficiais') && !$('#cmpOficiais').dataset.ok) { $('#cmpOficiais').dataset.ok = 1; agenda(); } }).observe(painel, { childList: true });

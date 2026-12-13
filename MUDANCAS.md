@@ -18,6 +18,12 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
+## 2026-12-13 · Claude (conta Pro) · direto no `main` · Forja 1.2.1
+- **Validação ao forjar** (pedido do dono): `ACOES.salvar`, `exportarPNG` e `exportarWebP` passam por `confirmaForjar` (`js/mais.js`): se faltar
+  algo (nome, arte, custo, ataque/vida, texto de magia/equipamento, elemento, região, forma evoluída e requisito do campeão, nome repetido),
+  pergunta "Forjar a carta?" com a lista; "Forjar assim mesmo" segue. Sem faltas, segue direto. O salvamento automático não pergunta.
+- `FORJA='1.2.1'`.
+
 ## 2026-12-13 · Claude (conta Pro) · direto no `main` · Forja 1.2.0
 - **Comparar com as cartas do jogo** (`js/mais.js`, seção em Informações `#cmpOficiais`): lê `cartas/oficiais.json` (gerado pelo `build.py`
   do jogo a partir de `src/engine.js`; no app da Forja, do site) e mostra as 6 oficiais mais parecidas e a média de ataque/vida/palavras
