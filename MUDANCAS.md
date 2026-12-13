@@ -15,6 +15,17 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
+## 2026-12-13 · Claude (conta Pro) · direto no `main` · Alpha 0.2.2 revisão 5: tela Jogar sem piscar e mais leve
+- **Piscar ao trocar Decks/Jogar**: o `.jg-fundo` (position:fixed) ficava dentro do painel que desliza com `transform` na troca de aba;
+  durante a animação ele virava um retângulo preso ao painel e a arte da tela inicial aparecia em volta. Agora é montado em `shell()`,
+  no **fim** do `<main>` (no começo mudaria a posição de todos os filhos e o patch do DOM remontaria a tela).
+- **Lentidão**: o fundo do campeão (`#fundo`: 24 partículas + assinatura animada) seguia animando coberto pela tela Jogar → `#fundo.coberto`
+  com `display:none`. Brasas 18→10, névoa 3→2, sem a "respiração" da arte, cartões sem `border-radius`/`isolation` (recorte de camadas).
+  Medido com CPU 4×: recálculo de estilo 0,54 s→0,28 s por 5 s parada; elementos por quadro 52→15.
+- **Giroscópio**: antes gravava variáveis CSS no `.jogar` a cada leitura (recalculava a tela inteira) e brigava com uma transição de 0,35 s.
+  Agora um rAF aproxima o alvo e escreve só o `transform` das 3 imagens; a inclinação conta a partir de uma média lenta (como a pessoa
+  segura) e usa `screen.orientation.angle` para os eixos com a tela deitada. `REVISAO=5`. `node test.js` ok.
+
 ## 2026-12-13 · Claude (conta Pro) · direto no `main` · TCG 0.2.2 revisão 4 + Forja 1.0.3
 - **Logo do TCG**: as duas cartas em leque atrás do olho mostram o verso real das cartas (imagem do dono, `assets/marca/verso-carta.png`,
   sem a borda preta). Desenho atualizado em `assets/marca/icone-tcg-desenho.js`; ícones regerados. `REVISAO=4`.

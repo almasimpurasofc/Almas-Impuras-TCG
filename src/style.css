@@ -3458,3 +3458,14 @@ body.leve .jg-brasas,body.leve .jg-nevoa.n2,body.leve .jg-nevoa.n3{display:none}
 .fx-veu-cinza::after{content:"";position:absolute;inset:0;background:#0b06041f}
 .fx-tinta{position:absolute;inset:0;pointer-events:none;opacity:0;will-change:opacity}
 .fx-ghost{isolation:isolate}
+
+/* tela Jogar mais leve (0.2.2 rev5): sem recorte arredondado de camadas animadas, sem filtro na arte, parallax só pelo JS */
+.modo-card{border-radius:0;isolation:auto}
+.mc-arte img{filter:none;transform:none;transition:none}
+.mc-brasao{transition:none}.jogar:not(.escolhido) .mc-brasao{transform:translateX(-50%)}
+@media (max-height:520px){.jogar:not(.escolhido) .mc-brasao{transform:none}}
+@media (max-width:760px) and (orientation:portrait){.jogar:not(.escolhido) .mc-brasao{transform:translateY(-50%)}}
+.jg-fundo{z-index:0}main.lor>.painel{position:relative;z-index:1}main.lor>.lateral{z-index:3}
+.mc-arte{animation:none}
+.jg-brasas i:nth-child(n){left:calc(var(--x) * .9 + 5%)}
+#fundo.coberto .particulas,#fundo.coberto .assinatura,#fundo.coberto .brilho{display:none}#fundo.coberto .arte{visibility:hidden;animation:none}

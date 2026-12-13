@@ -119,6 +119,14 @@ window.CENTRAL = {
      [
       "As cartas atrás do ícone agora mostram o verso de verdade das cartas do Almas Impuras."
      ]
+    ],
+    [
+     "Correções (revisão 5)",
+     [
+      "Decks e Jogar não piscam mais ao trocar de aba (o fundo da tela Jogar perdia a posição enquanto o painel deslizava).",
+      "Tela Jogar mais leve: o fundo do campeão da tela inicial, que continuava animando escondido atrás dela, agora para; menos partículas e sem recortes pesados nos estandartes.",
+      "Inclinar o celular na tela Jogar move as artes de forma suave, a partir de como você está segurando o aparelho (antes tremia e às vezes ia para o lado errado com a tela deitada)."
+     ]
     ]
    ],
    "animacoes": [],

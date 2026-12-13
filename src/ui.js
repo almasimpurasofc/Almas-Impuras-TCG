@@ -774,12 +774,12 @@
       <span class="mc-placa"><b>${t}</b><small>${d}</small></span>${runaFaixa('baixo')}`,
       `class="modo-card mc-${k} ${on ? 'on' : ''}" data-v="${k}" aria-pressed="${on}"`);
   }
-  const brasasHTML = Array.from({ length: 18 }, (_, i) => `<i style="--x:${(i * 53 % 100)}%;--d:${(i * 0.73 % 7).toFixed(2)}s;--t:${(6 + i * 0.41 % 5).toFixed(2)}s;--s:${(2 + i % 3)}px;--dx:${((i % 5) - 2) * 14}px"></i>`).join('');
+  const brasasHTML = Array.from({ length: 10 }, (_, i) => `<i style="--x:${(i * 53 % 100)}%;--d:${(i * 0.73 % 7).toFixed(2)}s;--t:${(6 + i * 0.41 % 5).toFixed(2)}s;--s:${(2 + i % 3)}px;--dx:${((i % 5) - 2) * 14}px"></i>`).join('');
   function jogarView(saved) {
     const m = ui.mode, tp = tapeteDe(ui.tapete);
     const tbtn = btn('tapetes', `<span class="tp-mini ${tp[2] ? '' : 'sem-arte'} ${tp[0] === 'aleatorio' ? 'sorteio' : ''}" style="--cor:${tp[3]};${tp[2] ? `--img:url(arte/${tp[2]}-p.jpg);--pos:${tp[4]}` : ''}">${tp[0] === 'aleatorio' ? '<b>?</b>' : ''}</span><span class="jg-pl-txt"><small>Tapete de duelo <em class="selo-teste">Teste</em></small><b>${esc(tp[1])}</b></span>`, 'class="jg-placa jg-tapete" aria-label="Tapete de duelo"');
     const cont = saved ? btn('continue', `<span class="jg-pl-txt"><small>Partida salva</small><b>Continuar</b></span>`, 'class="jg-placa jg-continuar"') : '';
-    return `<div class="jogar ${m ? 'escolhido' : ''}"><div class="jg-fundo" aria-hidden="true"><i class="jg-nevoa n1"></i><i class="jg-nevoa n2"></i><i class="jg-nevoa n3"></i><span class="jg-brasas">${brasasHTML}</span></div>
+    return `<div class="jogar ${m ? 'escolhido' : ''}">
       <div class="jg-cabeca"><h2>Escolha o seu duelo</h2><span class="jg-filete"></span></div>
       <div class="jg-modos" role="group" aria-label="Modalidades">${MODES.map(([k, t, d]) => modoCard(k, t, d, m === k)).join('')}</div>
       ${m ? `<section class="modo-palco moldura-ferro" aria-label="Preparar a partida">${['tl', 'tr', 'bl', 'br'].map(c => `<span class="mc-canto ${c}">${CANTO}</span>`).join('')}${btn('modevolta', '<span aria-hidden="true">‹</span> Modalidades', 'class="jg-volta"')}<div class="palco-corpo">${detalheJogar()}</div></section>` : ''}
@@ -864,7 +864,10 @@
     const who = window.Conta.user() ? window.Conta.label() : myName();
     const pend = ui.amigos ? amigosPendentes() + naoLidasTotal() + (ui.desafioIn ? 1 : 0) : 0;
     const topo = `${ui.redeAmigos ? btn('amigos', `${icon('amigos')}<span class="badge" ${pend ? '' : 'hidden'}>${pend}</span>`, 'class="icobtn amigosbtn" aria-label="Amigos"') : ''}${window.Fx.playlist().length ? btn('musica', icon('note'), 'class="icobtn" aria-label="Músicas"') : ''}${btn('settings', icon('gear'), 'class="icobtn" aria-label="Configurações"')}${btn('conta', `${icon('user')}<span class="contanome">${esc(who)}</span>`, 'class="icobtn conta" aria-label="Conta"')}`;
-    return `<main class="lor ${withLogo ? 'com-logo' : 'sem-logo'}">${ui.screen === 'home' ? perfilBadge() : ''}<nav class="lateral" aria-label="Menu">${nav}</nav><div class="topo">${topo}</div><section class="painel ${panelCls}">${body}</section></main>`;
+    /* fundo da tela Jogar: fora do painel (o painel desliza ao trocar de aba; um fundo fixo dentro dele perdia a posição e piscava).
+       Vai no fim do <main>: no começo, entrar e sair da aba mudaria a posição de todos os outros elementos e a tela seria remontada */
+    const fundoJogar = ui.screen === 'home' && active === 'jogar' ? `<div class="jg-fundo" aria-hidden="true"><i class="jg-nevoa n1"></i><i class="jg-nevoa n3"></i><span class="jg-brasas">${brasasHTML}</span></div>` : '';
+    return `<main class="lor ${withLogo ? 'com-logo' : 'sem-logo'}">${ui.screen === 'home' ? perfilBadge() : ''}<nav class="lateral" aria-label="Menu">${nav}</nav><div class="topo">${topo}</div><section class="painel ${panelCls}">${body}</section>${fundoJogar}</main>`;
   }
 
   function home() {
@@ -2710,6 +2713,8 @@
     const lor = ui.screen === 'home' || ui.screen === 'room' || ui.screen === 'rooms' || ui.screen === 'perfil';
     document.body.classList.toggle('lor', lor);
     if (lor) paintFundo();
+    /* na aba Jogar o fundo do campeão fica todo coberto: desligado de verdade (partículas e assinatura não animam escondidas) */
+    fundo.classList.toggle('coberto', ui.screen === 'home' && ui.tab === 'jogar');
     if (ui.splash && ui.screen !== 'game') { app.innerHTML = splash(); window.Fx.music('menu'); return; }
     if (ui.login && ui.screen !== 'game') {
       if (!ui.loginDesde && !document.getElementById('abertura')) ui.loginDesde = Date.now();
@@ -3391,37 +3396,47 @@
     g.classList.remove('arrastando');
     if (moved) { dropped = Date.now(); slideTo(0); }
   });
-  /* Jogar: parallax das artes (mouse sobre o cartão; no celular, a inclinação do aparelho) e tinido ao passar o mouse */
-  let pxRaf = 0, pxEv = null, somCard = null;
-  app.addEventListener('pointermove', ev => {
-    if (ev.pointerType !== 'mouse' || !ev.target.closest || !ev.target.closest('.jogar')) return;
-    pxEv = ev;
-    if (pxRaf) return;
-    pxRaf = requestAnimationFrame(() => {
-      pxRaf = 0;
-      const e = pxEv, card = e.target.closest && e.target.closest('.modo-card');
-      app.querySelectorAll('.modo-card').forEach(c => { if (c !== card) { c.style.removeProperty('--px'); c.style.removeProperty('--py'); } });
-      if (!card) { somCard = null; return; }
-      const r = card.getBoundingClientRect();
-      card.style.setProperty('--px', ((e.clientX - r.left) / r.width - 0.5).toFixed(3));
-      card.style.setProperty('--py', ((e.clientY - r.top) / r.height - 0.5).toFixed(3));
-      if (somCard !== card) { somCard = card; window.Fx.sound('metalpasso'); }
+  /* Jogar: parallax das artes. Mouse sobre o cartão ou inclinação do celular viram um alvo; um único requestAnimationFrame aproxima
+     cada arte do alvo e escreve só o transform das 3 imagens (antes: variáveis CSS na tela inteira a cada leitura do sensor, que
+     recalculavam o estilo de tudo e brigavam com uma transição, deixando a arte tremendo). O laço para sozinho quando chega no alvo. */
+  const px = { alvo: new Map(), atual: new Map(), raf: 0, somCard: null, inc: { x: 0, y: 0 }, base: null };
+  function pxLaco() {
+    px.raf = 0;
+    const imgs = app.querySelectorAll('.jogar .modo-card .mc-arte img');
+    if (!imgs.length) { px.atual.clear(); return; }
+    let mexe = false;
+    imgs.forEach(img => {
+      const k = img.closest('.modo-card').dataset.v, m = px.alvo.get(k) || { x: 0, y: 0 }, a = px.atual.get(k) || { x: 0, y: 0 };
+      const tx = m.x + px.inc.x, ty = m.y + px.inc.y;
+      a.x += (tx - a.x) * 0.12; a.y += (ty - a.y) * 0.12;
+      if (Math.abs(tx - a.x) > 0.002 || Math.abs(ty - a.y) > 0.002) mexe = true; else { a.x = tx; a.y = ty; }
+      px.atual.set(k, a);
+      img.style.transform = `translate3d(${(-a.x * 18).toFixed(2)}px,${(-a.y * 12).toFixed(2)}px,0)`;
     });
+    if (mexe) px.raf = requestAnimationFrame(pxLaco);
+  }
+  const pxPede = () => { if (!px.raf) px.raf = requestAnimationFrame(pxLaco); };
+  app.addEventListener('pointermove', ev => {
+    if (ev.pointerType !== 'mouse' || !ev.target.closest) return;
+    const card = ev.target.closest('.jogar .modo-card');
+    px.alvo.forEach((v, k) => { if (!card || card.dataset.v !== k) px.alvo.set(k, { x: 0, y: 0 }); });
+    if (!card) { if (px.somCard) { px.somCard = null; pxPede(); } return; }
+    const r = card.getBoundingClientRect();
+    px.alvo.set(card.dataset.v, { x: (ev.clientX - r.left) / r.width - 0.5, y: (ev.clientY - r.top) / r.height - 0.5 });
+    if (px.somCard !== card.dataset.v) { px.somCard = card.dataset.v; window.Fx.sound('metalpasso'); }
+    pxPede();
   });
+  /* celular: a inclinação conta a partir de como a pessoa está segurando (média lenta), nos eixos certos para a tela deitada */
   if (window.DeviceOrientationEvent && matchMedia('(pointer: coarse)').matches) {
-    let gRaf = 0, g = null;
     window.addEventListener('deviceorientation', ev => {
-      if (ui.screen !== 'home' || ui.tab !== 'jogar' || ev.gamma == null) return;
-      g = ev;
-      if (gRaf) return;
-      gRaf = requestAnimationFrame(() => {
-        gRaf = 0;
-        const j = app.querySelector('.jogar');
-        if (!j) return;
-        const deitado = window.innerWidth > window.innerHeight;
-        const gx = Math.max(-1, Math.min(1, (deitado ? g.beta : g.gamma) / 25)), gy = Math.max(-1, Math.min(1, ((deitado ? -g.gamma : g.beta) - 35) / 25));
-        j.style.setProperty('--gx', gx.toFixed(3)); j.style.setProperty('--gy', gy.toFixed(3));
-      });
+      if (ui.screen !== 'home' || ui.tab !== 'jogar' || ev.beta == null || document.body.classList.contains('leve')) return;
+      const ang = (screen.orientation && screen.orientation.angle) || window.orientation || 0;
+      const x = ang === 90 ? ev.beta : ang === 270 || ang === -90 ? -ev.beta : ev.gamma, y = ang === 90 ? -ev.gamma : ang === 270 || ang === -90 ? ev.gamma : ev.beta;
+      if (!px.base) px.base = { x, y };
+      px.base.x += (x - px.base.x) * 0.02; px.base.y += (y - px.base.y) * 0.02;
+      const nx = Math.max(-1, Math.min(1, (x - px.base.x) / 14)), ny = Math.max(-1, Math.min(1, (y - px.base.y) / 14));
+      if (Math.abs(nx - px.inc.x) < 0.01 && Math.abs(ny - px.inc.y) < 0.01) return;
+      px.inc = { x: nx * 0.6, y: ny * 0.6 }; pxPede();
     });
   }
   app.addEventListener('wheel', ev => {
