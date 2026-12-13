@@ -107,6 +107,12 @@ window.CENTRAL = {
       "Decks: trocar de aba não deixa mais o painel transparente nem pesa no celular.",
       "Partida mais leve sem perder nada do visual: a música não engasga mais quando a tela pesa, e as animações de invocar, pousar e destruir (sombra, clarão, brasa e o brilho roxo dos estilhaços) e o cinza da Percepção Divina foram refeitos para o celular desenhar pela placa de vídeo."
      ]
+    ],
+    [
+     "Correções (revisão 3)",
+     [
+      "Ícone novo do jogo: o olho de dragão agora numa carta, com duas cartas em leque e a faixa TCG, para não se confundir com o ícone da Ficha."
+     ]
     ]
    ],
    "animacoes": [],

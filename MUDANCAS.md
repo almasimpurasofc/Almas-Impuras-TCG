@@ -15,6 +15,11 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
+## 2026-12-13 · Claude (conta Pro) · direto no `main` · Alpha 0.2.2 revisão 3: logo nova do TCG
+- Ícone novo (pedido do dono, para diferenciar da Ficha/APP, que usa o olho de dragão redondo): o olho numa carta com moldura de ouro e
+  losango de mana, duas cartas vermelhas em leque atrás e a faixa "TCG". `build.py` (`app_icon`) passou a usar `assets/marca/icone-tcg.png`
+  (desenho em `assets/marca/icone-tcg-desenho.js`); `app/recursos.py` regerou os ícones do Android e do Windows. `REVISAO=3`.
+
 ## 2026-12-13 · Claude (conta Pro) · direto no `main` · Forja de Cartas 1.0.1: logo própria
 - Logo nova da Forja (pedido do dono): medalhão carmesim com aro de ouro, carta sobre a bigorna, martelo batendo e faíscas.
   Fonte em `forja/logo-forja.svg`; imagens `docs/criador/logo-forja.png` (512) e `docs/criador/icone-192.png` (aba do navegador e cabeçalho).
