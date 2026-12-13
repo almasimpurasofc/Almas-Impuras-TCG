@@ -18,6 +18,19 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
+## 2026-12-13 · Claude (conta Pro) · direto no `main` · Alpha 0.2.3 "Lições de Campeão"
+- **Tutoriais** (pedido do dono): `src/tutorial.js` (também roda no Node) tem as 7 lições (`LICOES`: monta + passos info/espera/ate + fim),
+  cada uma numa situação montada (`monta`: mão, campo, mana; o Instrutor com baralho de Gorrions e mana 0, `jogadaInstrutor` bloqueia quando
+  a lição pede). O **campeão fala** com o jogador (balão `.tut-caixa` com retrato; textos na voz de cada um). Em `ui.js`: `ui.tut`,
+  `tutComeca`, `tutBarra` (barra jogadas fora do roteiro, antes de aplicar), `tutDepois`, `tutCaixa`, `tutDestaca` (`.tut-alvo`),
+  `tutPergunta` (primeira visita a Jogar; "Pular tutorial") e `tutLista` (Contra o bot: refazer, ✓ feitos em `tutfeitos`). A partida do
+  tutorial não é salva (`save` sai) e o bot dela é o Instrutor (`botWatch`). `test.js` confere que as 7 lições chegam ao fim.
+- **Estatísticas por deck**: `contaDeck` no fim da partida (não conta tutorial) guarda em `estatdeck[deckCode]` {v,d,e,cartas}; selo `.dt-est`
+  na capa (Decks) e `.deck-est` na montagem (mais jogadas).
+- **Desempenho da partida**: medido (CPU 4×): mesa parada ~170 ms/1,6 s, só animações de transform/opacity; o que pesava eram os ícones
+  SVG do menu (corrigido na rev16). Nada novo a mudar.
+- `VERSAO='0.2.3'`, `REVISAO=0`. Notas "Lições de Campeão".
+
 ## 2026-12-13 · Claude (conta Pro) · direto no `main` · Forja 1.2.1
 - **Validação ao forjar** (pedido do dono): `ACOES.salvar`, `exportarPNG` e `exportarWebP` passam por `confirmaForjar` (`js/mais.js`): se faltar
   algo (nome, arte, custo, ataque/vida, texto de magia/equipamento, elemento, região, forma evoluída e requisito do campeão, nome repetido),

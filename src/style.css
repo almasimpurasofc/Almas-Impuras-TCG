@@ -3511,3 +3511,26 @@ body.animando :is(.orbe-luz,.mesa .recursos .gems.runas,.orb .essencia,.hcard .f
 .fx-chain>i{position:absolute;left:0;top:10px;width:100%;height:14px;display:block;will-change:transform;background:
   radial-gradient(ellipse 7px 5px at 7px 50%,transparent 55%,#cfd3da 60%,#6b7078 80%,transparent 85%) 0 0/14px 100% repeat-x;filter:drop-shadow(0 0 6px #ffb199) drop-shadow(0 1px 2px #000)}
 .jogar.escolhido .modo-palco .mc-canto{width:34px;height:34px}
+/* 0.2.3: tutoriais */
+.tut-caixa{position:fixed;z-index:70;left:50%;top:50%;transform:translate(-50%,-50%);width:min(520px,54vw);max-height:46vh;overflow:auto;padding:8px 12px;pointer-events:none;
+  background:linear-gradient(180deg,#2a0d12f5,#14060af5);border:1px solid #c0903e;box-shadow:0 0 0 1px #000,0 10px 30px #000d,inset 0 0 18px #c0903e22;color:#f3e4cc;font:500 13px/1.4 var(--body)}
+.tut-caixa .tut-tit{display:flex;justify-content:space-between;gap:8px;font:400 14px var(--display);letter-spacing:.08em;color:#f0d08a;margin-bottom:4px}.tut-caixa .tut-tit small{color:#cdb79a;font:600 11px var(--body)}
+.tut-caixa p{margin:0 0 6px}.tut-aviso{color:#ffb0a0!important;font-weight:600}
+@media (orientation:portrait){.tut-caixa{width:92vw}}.tut-caixa p b{color:#ffd27a}
+.tut-bts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;pointer-events:auto}.tut-bts button{padding:7px 14px;font-size:13px}
+.tut-caixa.fim{bottom:auto;top:50%;transform:translate(-50%,-50%);text-align:center}.tut-caixa.fim .tut-bts{justify-content:center}
+.tut-alvo{outline:3px solid #ffd27a!important;outline-offset:3px;border-radius:8px;animation:tutPulso 1.2s ease-in-out infinite;z-index:6}
+@keyframes tutPulso{50%{outline-color:#ffd27a33}}
+.tut-escolha{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;margin:8px 0}
+.tut-camp{display:grid;gap:4px;padding:4px;border-radius:8px;border:1px solid #5a1420;background:#0006;color:#f3e4cc;font:600 12px var(--body);text-transform:none;letter-spacing:0}
+.tut-camp img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:6px}.tut-camp.feito{border-color:#c0903e}
+.tut-lista{margin-top:12px;padding-top:10px;border-top:1px solid #5a142088}
+.tut-box{max-width:min(640px,94vw)}
+/* estatísticas por deck */
+.dt-est{position:absolute;right:6px;bottom:6px;z-index:3;padding:1px 7px;border-radius:99px;background:#000b;border:1px solid #c0903e88;color:#f0d08a;font:700 10px var(--body);letter-spacing:.04em}
+.deck-est{display:grid;gap:2px;margin:6px 0 2px;font-size:12.5px;color:#f3e4cc}.deck-est small{color:#cdb79a}
+.tut-caixa{display:flex;gap:12px;align-items:flex-start}
+.tut-rosto{flex:none;width:76px;height:76px;border-radius:50%;object-fit:cover;object-position:50% 20%;box-shadow:0 0 0 2px #c0903e,0 0 0 4px #000,0 0 14px #ffb34766}
+.tut-fala{flex:1;min-width:0}.tut-caixa .tut-tit{align-items:baseline}
+.tut-caixa.fim{flex-direction:column;align-items:center}.tut-caixa.fim .tut-rosto{width:110px;height:110px}
+@media (max-height:520px){.tut-rosto{width:58px;height:58px}}

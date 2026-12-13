@@ -129,7 +129,7 @@
 
   /* lugar fixo de quem joga: online ou contra o bot; null quando dois dividem o aparelho */
   const solo = () => ui.net ? ui.net.me : ui.bot ? 0 : null;
-  function save() { if (state && !ui.net && !ui.replayV) store.set('save', state.phase === 'over' ? null : { state, seen: ui.seen, bot: ui.bot ? { level: ui.bot.level } : null, rec: ui.rec || null }); }
+  function save() { if (ui.tut) return; if (state && !ui.net && !ui.replayV) store.set('save', state.phase === 'over' ? null : { state, seen: ui.seen, bot: ui.bot ? { level: ui.bot.level } : null, rec: ui.rec || null }); }
 
   function syncViewer() {
     if (solo() !== null) { ui.viewer = solo(); ui.covered = false; return; }
@@ -149,10 +149,12 @@
     if (ui.replayV) return;
     if (ui.net) { sendOnline(action); return; }
     action.player = E.whoActs(state);
+    if (ui.tut && action.player === 0) { const barra = tutBarra(action); if (barra) { ui.tut.aviso = barra; ui.tut.avisoN = (ui.tut.avisoN || 0) + 1; render(); return; } ui.tut.aviso = ''; const pp = tutPasso(); ui.tut.cumpriu = !!(pp && pp.espera && pp.espera(action, state)); }
     const before = state.logCount, copia = JSON.parse(JSON.stringify(action)), palco = palcoDe();
     const res = E.apply(state, action);
     if (!res.ok) { ui.error = res.error; render(); return; }
     grava(copia);
+    if (ui.tut) tutDepois(action);
     limpaDepois(action, palco);
     ui.seen[action.player] = E.whoActs(state) === action.player ? state.logCount : before;
     syncViewer();
@@ -825,7 +827,7 @@
       const lv = window.Bot.LEVELS, cur = lv[ui.botLevel];
       const list = Object.entries(lv).map(([k, l], i) => btn('botlevel', `<span class="estrelas" aria-hidden="true">${'◆'.repeat(i + 1)}${'◇'.repeat(5 - i)}</span><b>${l.name}</b><small>${l.desc}</small>`, `class="nivel ${ui.botLevel === k ? 'on' : ''}" data-v="${k}" aria-pressed="${ui.botLevel === k}"`)).join('');
       return `<h3>Contra o bot</h3>${nameField(0, 'Seu nome')}${slot(0, 'Seu deck')}<span class="muted">Dificuldade</span><div class="niveis">${list}</div>${slot(1, 'Deck do bot')}
-        ${btn('startbot', `Jogar contra o bot ${cur.name}`, 'class="main"')}`;
+        ${btn('startbot', `Jogar contra o bot ${cur.name}`, 'class="main"')}${tutLista()}`;
     }
     if (m === 'online') {
       if (!online) return '<h3>Contra um jogador</h3><p class="muted">Partidas online não estão disponíveis neste navegador.</p>';
@@ -843,7 +845,7 @@
   const regIcons = cards => E.regionsOf(cards).map(r => window.Icones.regiao(r)).join('');
   const total = cards => Object.values(cards).reduce((a, b) => a + b, 0);
   /* capa do deck numa moldura ornamentada, com os brasões das regiões embaixo */
-  const dtile = (x, act, attrs, cls) => btn(act, `<span class="dt-moldura">${capa(x.cards, x.key)}<span class="dt-regioes">${regIcons(x.cards)}</span>${x.own ? '' : '<span class="dt-selo">Pronto</span>'}</span><b>${esc(x.name)}</b>`, `class="dtile ${cls || ''}" ${attrs}`);
+  const dtile = (x, act, attrs, cls) => { const st = estatDeck(x.cards); return btn(act, `<span class="dt-moldura">${capa(x.cards, x.key)}<span class="dt-regioes">${regIcons(x.cards)}</span>${x.own ? '' : '<span class="dt-selo">Pronto</span>'}${st && st.v + st.d ? `<span class="dt-est" title="${esc(estatTexto(st))}">${st.v}V · ${st.d}D</span>` : ''}</span><b>${esc(x.name)}</b>`, `class="dtile ${cls || ''}" ${attrs}`); };
   /* curva de mana: quantas cartas de cada custo */
   function curva(cards) {
     const b = [0, 0, 0, 0, 0, 0, 0];
@@ -1176,7 +1178,7 @@
         <input type="text" id="deckname" maxlength="24" placeholder="Nome do baralho..." aria-label="Nome do baralho" value="${esc(ui.draftName)}">
         <div class="linhas">${rows || '<p class="muted vazio">Arraste as cartas à direita para cá para montar o baralho. Toque no X de uma linha (ou arraste a linha para as cartas) para tirar uma cópia.</p>'}</div>
         ${sh}
-        <div class="contadores"><span title="Campeões"><b>${check.champions}</b>/6 campeões</span><span title="Cartas"><b>${check.total}</b>/30 cartas</span><span title="Regiões"><b>${check.regions.length}</b>/2 regiões</span></div>
+        <div class="contadores"><span title="Campeões"><b>${check.champions}</b>/6 campeões</span><span title="Cartas"><b>${check.total}</b>/30 cartas</span><span title="Regiões"><b>${check.regions.length}</b>/2 regiões</span></div>${(() => { const st = estatDeck(ui.draft); if (!st || !(st.v + st.d)) return ''; const top = Object.entries(st.cartas || {}).filter(([id]) => C[id]).sort((a, b) => b[1] - a[1]).slice(0, 3); return `<div class="deck-est"><b>${esc(estatTexto(st))}</b>${top.length ? `<small>Mais jogadas: ${top.map(([id, n]) => esc(C[id].short) + ' (' + n + ')').join(', ')}</small>` : ''}</div>`; })()}
         <div class="row">${btn('savedeck', 'Concluído', `class="main grow" ${check.ok ? '' : 'disabled'}`)}${btn('canceldeck', 'Cancelar')}</div>
         <div class="row mini">${btn('mydecks', 'Meus decks', `data-p="${ui.editing}"`)}${btn('presets', 'Prontos', `data-p="${ui.editing}"`)}${btn('emptydeck', 'Esvaziar')}</div>
       </aside>
@@ -2525,6 +2527,7 @@
   function botWatch() {
     clearTimeout(ui.botT);
     if (!ui.bot || ui.screen !== 'game' || !state || state.phase === 'over' || ui.playing || E.whoActs(state) !== 1) return;
+    if (ui.tut && window.Tutoriais) { const seq0 = state.seq; ui.botT = setTimeout(() => { if (ui.tut && state && state.seq === seq0 && E.whoActs(state) === 1 && !ui.playing) { send(window.Tutoriais.jogadaInstrutor(E, state, ui.tut.L)); clearTimeout(ui.botT); ui.botT = setTimeout(botWatch, 80); } }, 550); return; }
     const seq = state.seq, lv = window.Bot.LEVELS[window.Bot.levelKey(ui.bot.level)], t0 = Date.now();
     const tries = ui.botTries[seq] = (ui.botTries[seq] || 0) + 1;
     const alive = () => state && ui.bot && state.seq === seq && ui.screen === 'game' && !ui.playing;
@@ -2810,6 +2813,7 @@
         out = board();
         if (decision && !ui.peek) out += prompt();
       }
+      if (ui.tut) out += tutCaixa();
       if (ui.logOpen) out += logView();
       out += replayBar();
       if (ui.quit) out += overlay(`<h2>Sair da partida?</h2><p class="muted">${!ui.net ? 'Ela fica salva neste aparelho para continuar depois.' : ui.net.espectador ? 'Você para de assistir.' : ui.net.me === 0 ? 'Você pode voltar à sala pela tela inicial.' : `Para voltar, entre de novo com o código ${ui.net.code}.`}</p><div class="row center">${btn('home', 'Sair', 'class="main"')}${btn('stay', 'Voltar ao jogo')}</div>`);
@@ -2827,6 +2831,7 @@
     /* central de novidades: abre sozinha na primeira visita à tela inicial depois de uma atualização */
     if (ui.screen === 'home' && !ui.notasAuto && notasNovas() && !ui.settings && !ui.contaOpen) { ui.notasAuto = true; handlers.notas(); }
     if (ui.screen === 'home' && ui.notas) out += notasView();
+    if (ui.screen === 'home' && ui.tab === 'jogar' && !ui.notas && !ui.settings && !ui.contaOpen && !store.get('tutvisto', false)) out += tutPergunta();
     /* carta ampliada por cima de tudo (inclusive das cartas das notas de atualização) */
     if (ui.zoom) out += zoom();
     if (ui.arteTela && C[ui.arteTela]) out += arteTela();
@@ -2839,6 +2844,7 @@
     if (ui.amigoAviso && ui.screen !== 'game') out += avisoView();
     const fz = fugazMede();
     paint(out);
+    if (ui.tut) tutDestaca();
     transicoes();
     guiaAnima();
     document.body.classList.toggle('jogo', !!app.querySelector('.mesa'));
@@ -2928,7 +2934,76 @@
     const k = ui.deckSel, l = ui.lib.find(x => 'lib:' + x.id === k), p = E.PRESETS.find(x => 'preset:' + x.id === k);
     return l ? { own: true, id: l.id, name: l.name, cards: l.cards } : p ? { own: false, id: p.id, name: p.name, cards: p.cards } : null;
   };
+  /* ---------- tutoriais (0.2.3): partida guiada por campeão contra o Instrutor (src/tutorial.js tem as lições) ---------- */
+  const TUT = () => window.Tutoriais ? window.Tutoriais.LICOES : [];
+  const tutFeitos = () => store.get('tutfeitos', {});
+  function tutComeca(id) {
+    const L = TUT().find(x => x.id === id); if (!L) return;
+    leaveNet && ui.net && leaveNet();
+    store.set('tutvisto', true);
+    state = L.monta(E); state.players[0].name = myName();
+    ui.tut = { L, passo: 0, fim: false };
+    ui.bot = { level: 'comum' }; clearTimeout(ui.botT); ui.botTries = {};
+    clearSelection(); ui.seen = [state.logCount, state.logCount]; ui.played = null; ui.screen = 'game'; ui.viewer = 0; ui.covered = false; ui.error = '';
+    ui.introKey = state.seed; ui.intro = null; ui.rec = null;
+    tutAvanca(); render();
+  }
+  const tutPasso = () => ui.tut && !ui.tut.fim ? ui.tut.L.passos[ui.tut.passo] : null;
+  function tutAvanca() {
+    const t = ui.tut; if (!t || t.fim) return;
+    while (t.passo < t.L.passos.length) {
+      const p = t.L.passos[t.passo];
+      if (p.ate) { if (p.ate(state)) { t.passo++; continue; } return; }
+      return;
+    }
+    t.fim = true; const f = tutFeitos(); f[t.L.id] = Date.now(); store.set('tutfeitos', f);
+  }
+  /* o que o passo atual não deixa fazer agora (respostas, confirmar magia e o combate seguem livres) */
+  function tutBarra(a) {
+    const p = tutPasso(); if (!p || p.livre || !p.espera) return p && !p.espera && !p.ate && !p.livre && a.type !== 'answer' ? 'Escute primeiro e toque em Continuar.' : '';
+    if (p.espera(a, state)) return '';
+    if (['answer', 'block', 'retract'].includes(a.type)) return '';
+    if (a.type === 'ok' && (state.added || E.context(state) !== 'main')) return '';
+    return 'Calma! Primeiro faça o que eu pedi.';
+  }
+  function tutDepois(a) {
+    const t = ui.tut, p = tutPasso(); if (!t || !p) return;
+    if (p.espera && a.player === 0 && t.cumpriu) { t.passo++; t.cumpriu = false; }
+    tutAvanca();
+  }
+  function tutCaixa() {
+    const t = ui.tut; tutAvanca();
+    const cid = t.fim && C[t.L.campeao + '_up'] ? t.L.campeao + '_up' : t.L.campeao, rosto = `<img class="tut-rosto" src="${IMG_ART[cid] || IMG_ART[t.L.campeao]}" alt="">`, quem = esc(C[t.L.campeao].short);
+    if (t.fim) return `<div class="tut-caixa fim" role="dialog" aria-label="Tutorial">${rosto}<div class="tut-fala"><b class="tut-tit">${quem}<small>Tutorial concluído</small></b><p>${t.L.fim}</p><div class="tut-bts">${btn('tutcont', 'Continuar jogando', 'class="main"')}${btn('tutsair', 'Sair')}</div></div></div>`;
+    const p = tutPasso(), n = t.L.passos.length;
+    return `<div class="tut-caixa" role="status" aria-live="polite">${rosto}<div class="tut-fala"><b class="tut-tit">${quem}<small>Tutorial ${t.passo + 1}/${n}</small></b><p>${p.txt}</p>${t.aviso ? `<p class="tut-aviso" data-n="${t.avisoN}">${esc(t.aviso)}</p>` : ''}
+      <div class="tut-bts">${!p.espera && !p.ate ? btn('tutnext', 'Continuar', 'class="main"') : ''}${btn('tutpula', 'Pular tutorial')}</div></div></div>`;
+  }
+  /* destaca a carta/unidade do passo atual */
+  function tutDestaca() {
+    app.querySelectorAll('.tut-alvo').forEach(e => e.classList.remove('tut-alvo'));
+    const p = tutPasso(); if (!p || !p.alvo || !state) return;
+    const [onde, id] = p.alvo.split(':'), pl = onde === 'inimigo' ? 1 : 0;
+    const lista = onde === 'mao' ? state.players[0].hand : state.players[pl].board, c = lista.find(x => x.id.startsWith(id)); if (!c) return;
+    const el = onde === 'mao' ? (app.querySelector('.hand [data-uid="' + c.uid + '"]') || {}).closest?.('.hcard') : app.querySelector('.unit[data-uid="' + c.uid + '"]');
+    if (el) el.classList.add('tut-alvo');
+  }
+  function tutPergunta() {
+    return overlay(`<h2>Primeira vez por aqui?</h2><p class="muted">Partidas curtas contra o Instrutor, em que cada campeão conversa com você e mostra, numa situação montada, como ele joga. Dá para refazer quando quiser em Jogar › Contra o bot.</p>
+      <div class="tut-escolha">${TUT().map(L => btn('tutorial', `<img src="${IMG_ART[L.campeao]}" alt=""><span>${esc(C[L.campeao].short)}</span>`, `data-v="${L.id}" class="tut-camp"`)).join('')}</div>
+      <div class="row center">${btn('tutorial', 'Começar com o Baldric', 'data-v="baldric" class="main"')}${btn('tutvisto', 'Pular tutorial')}</div>`, 'tela', 'tut-box');
+  }
+  function tutLista() {
+    const f = tutFeitos();
+    return `<div class="tut-lista"><span class="muted">Tutoriais (um por campeão)</span><div class="tut-escolha">${TUT().map(L => btn('tutorial', `<img src="${IMG_ART[L.campeao]}" alt=""><span>${esc(C[L.campeao].short)}${f[L.id] ? ' ✓' : ''}</span>`, `data-v="${L.id}" class="tut-camp${f[L.id] ? ' feito' : ''}" title="${f[L.id] ? 'Refazer' : 'Fazer'} o tutorial: ${esc(L.titulo)}"`)).join('')}</div></div>`;
+  }
   const handlers = {
+    tutorial: d => tutComeca(d.v),
+    tutvisto: () => { store.set('tutvisto', true); },
+    tutnext: () => { if (ui.tut && tutPasso() && !tutPasso().espera && !tutPasso().ate) { ui.tut.passo++; tutAvanca(); } },
+    tutpula: () => { ui.tut = null; ui.bot = null; clearTimeout(ui.botT); state = null; ui.screen = 'home'; ui.tab = 'jogar'; ui.mode = 'bot'; },
+    tutsair: () => { ui.tut = null; ui.bot = null; clearTimeout(ui.botT); state = null; ui.screen = 'home'; ui.tab = 'jogar'; ui.mode = 'bot'; },
+    tutcont: () => { ui.tut = null; ui.error = ''; clearTimeout(ui.botT); ui.botT = setTimeout(botWatch, 200); },
     tab: d => {
       if (ui.screen === 'room') { ui.leaveAsk = d.v; return; }
       if (ui.screen === 'rooms') ui.screen = 'home';
@@ -3790,6 +3865,19 @@
   const novaGravacao = (modo, extra) => { ui.rec = Object.assign({ init: JSON.parse(JSON.stringify(state)), actions: [], modo }, extra || {}); };
   const grava = a => { if (ui.rec && !ui.rec.fim) ui.rec.actions.push(JSON.parse(JSON.stringify(a))); };
   const champsDe = (st, p) => [...new Set(st.players[p].deck.concat(st.players[p].hand).map(c => c.id))].filter(id => id && C[id] && C[id].type === 'campeao' && !LEVEL_UP.has(id));
+  /* estatísticas por deck (0.2.3): vitórias, derrotas e as cartas que você mais jogou, pela composição do deck */
+  const estatDeck = cards => { try { return store.get('estatdeck', {})[E.deckCode(cards)] || null; } catch (e) { return null; } };
+  function contaDeck(r, me, res) {
+    if (ui.tut || !r.init) return;
+    const deck = {}; [...(r.init.players[me].hand || []), ...(r.init.players[me].deck || [])].forEach(c => { if (c && c.id) deck[c.id] = (deck[c.id] || 0) + 1; });
+    if (!Object.keys(deck).length) return;
+    const chave = E.deckCode(deck), todos = store.get('estatdeck', {}), st = todos[chave] || { v: 0, d: 0, e: 0, cartas: {} };
+    st[res === 'vitoria' ? 'v' : res === 'derrota' ? 'd' : 'e']++;
+    const porUid = {}; [...(r.init.players[me].hand || []), ...(r.init.players[me].deck || [])].forEach(c => { porUid[c.uid] = c.id; });
+    for (const a of r.actions || []) if (a && a.type === 'play' && a.player === me && porUid[a.card]) st.cartas[porUid[a.card]] = (st.cartas[porUid[a.card]] || 0) + 1;
+    st.at = Date.now(); todos[chave] = st; store.set('estatdeck', todos);
+  }
+  const estatTexto = st => { if (!st) return ''; const n = st.v + st.d + (st.e || 0); return n ? `${n} partida${n > 1 ? 's' : ''} · ${st.v} vitória${st.v === 1 ? '' : 's'} · ${st.d} derrota${st.d === 1 ? '' : 's'} (${Math.round(st.v / n * 100)}%)` : ''; };
   function fimDePartida() {
     const r = ui.rec;
     if (!r || r.fim || !state || state.phase !== 'over' || ui.replayV || !r.init || r.init.seed !== state.seed) return;
@@ -3803,6 +3891,7 @@
     /* guarda as 30 últimas; só as 12 mais novas mantêm o replay (cabe no armazenamento) */
     const hs = [h].concat(historico()).slice(0, 30).map((x, i) => i < 12 ? x : Object.assign({}, x, { init: undefined, actions: undefined }));
     store.set('historico', hs);
+    try { contaDeck(r, me, res); } catch (e) { /* estatística é extra */ }
     if (store.get('historico', []).length !== hs.length) store.set('historico', hs.map((x, i) => i < 5 ? x : Object.assign({}, x, { init: undefined, actions: undefined })));
     /* maestria: só contra o bot e online (no modo local os dois jogam no mesmo aparelho) */
     ui.ganho = null;

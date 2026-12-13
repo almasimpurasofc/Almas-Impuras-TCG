@@ -991,3 +991,32 @@ test('bots jogam com a Maya (perguntas de troca e Percepção Divina)', () => {
   }
 });
 console.log(passed + ' testes ok; ' + finished + ' partidas aleatórias terminadas');
+
+/* 0.2.3: cada tutorial chega ao fim no motor (com a sequência de jogadas que o roteiro pede) */
+{
+  const T = require('./src/tutorial.js');
+  const un = (s, id, p = 0) => s.players[p].board.find(x => x.id === id), mao = (s, pre) => s.players[0].hand.find(c => c.id.startsWith(pre)), alvo = s => s.players[1].board[0] && s.players[1].board[0].uid;
+  const scripts = {
+    baldric: s => s.prompt ? null : mao(s, 'baldric') ? { type: 'play', card: mao(s, 'baldric').uid } : s.added ? { type: 'ok' } : mao(s, 'mun_') && alvo(s) ? { type: 'play', card: mao(s, 'mun_').uid, target: alvo(s) } : null,
+    amalia: s => s.prompt ? { type: 'answer', choice: s.prompt.targets[0] } : mao(s, 'amalia') ? { type: 'play', card: mao(s, 'amalia').uid } : E.context(s) === 'main' && !s.combat && E.canAttack(s, 0) && un(s, 'amalia') ? { type: 'attack', units: [un(s, 'amalia').uid] } : null,
+    timur: s => s.prompt ? null : mao(s, 'timur') ? { type: 'play', card: mao(s, 'timur').uid } : s.added ? { type: 'ok' } : (mao(s, 'escudo') || mao(s, 'espada')) && un(s, 'timur') ? { type: 'play', card: (mao(s, 'escudo') || mao(s, 'espada')).uid, target: un(s, 'timur').uid } : null,
+    marko: s => s.prompt ? null : s.added ? { type: 'ok' } : mao(s, 'mun_') && alvo(s) ? { type: 'play', card: mao(s, 'mun_').uid, target: alvo(s) } : null,
+    rudiguer: s => s.prompt ? { type: 'answer', choice: s.prompt.targets ? s.prompt.targets[0] : 'no' } : E.context(s) === 'main' && !s.combat && E.canAttack(s, 0) && un(s, 'rudiguer') ? { type: 'attack', units: s.players[0].board.map(u => u.uid) } : null,
+    cleiton: s => s.prompt ? null : s.added ? { type: 'ok' } : mao(s, 'magma') && alvo(s) ? { type: 'play', card: mao(s, 'magma').uid, target: alvo(s) } : null,
+    maya: () => null
+  };
+  for (const L of T.LICOES) test('tutorial ' + L.id + ' chega ao fim', () => {
+    const s = L.monta(E); let passo = 0;
+    const avanca = () => { while (passo < L.passos.length) { const p = L.passos[passo]; if (p.espera) return; if (p.ate) { if (p.ate(s)) { passo++; continue; } return; } passo++; } };
+    const bot = () => { let g = 0; while (E.whoActs(s) === 1 && g++ < 40 && s.phase !== 'over') assert.ok(E.apply(s, T.jogadaInstrutor(E, s, L)).ok, 'instrutor'); };
+    avanca();
+    for (let i = 0; i < 60 && passo < L.passos.length && s.phase !== 'over'; i++) {
+      if (E.whoActs(s) !== 0) { bot(); avanca(); continue; }
+      const a = scripts[L.id](s) || E.idleActions(s)[0]; a.player = 0; const p = L.passos[passo];
+      if (p && p.espera && p.espera(a, s)) passo++;
+      assert.ok(E.apply(s, a).ok, 'jogada ' + a.type); bot(); avanca();
+    }
+    assert.ok(passo >= L.passos.length, 'parou no passo ' + passo);
+  });
+  console.log('tutoriais conferidos');
+}

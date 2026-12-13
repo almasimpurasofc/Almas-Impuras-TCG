@@ -31,6 +31,30 @@ window.CENTRAL = {
   ]
  ],
  "notas": [
+{
+  "versao": "Alpha 0.2.3",
+  "numero": "0.2.3",
+  "titulo": "Lições de Campeão",
+  "data": "2026-12-13",
+  "arte": "baldric",
+  "intro": "Cada campeão agora ensina pessoalmente: tutoriais curtos contra o Instrutor, em situações montadas, em que o próprio campeão conversa com você e mostra como ele joga. E cada deck passa a contar as suas vitórias.",
+  "melhorias": [
+   [
+    "Tutoriais",
+    [
+     "Na primeira visita a Jogar, o jogo oferece os tutoriais. Dá para pular, e para refazer quando quiser em Jogar › Contra o bot.",
+     "Um tutorial para cada campeão: Baldric (munições e abates), Amalia (ataque ao ser invocada e Atropelar), Timur (equipamentos), Marko (magias para se libertar), Rüdiguer (troca de posição e mana máxima), Cleiton (Disparos de Magma) e Maya (compras). Em todos você chega a subir o campeão de nível.",
+     "O campeão fala com você num balão, com o retrato dele, e destaca a carta da vez. No fim, dá para continuar a partida contra o bot ou sair. O ✓ marca os tutoriais já feitos."
+    ]
+   ],
+   [
+    "Estatísticas por deck",
+    [
+     "Cada deck conta as partidas, vitórias e derrotas (aparece na capa do deck, em Decks) e, na montagem, quais cartas você mais jogou com ele."
+    ]
+   ]
+  ]
+ },
   {
    "versao": "Alpha 0.2.2",
    "numero": "0.2.2",

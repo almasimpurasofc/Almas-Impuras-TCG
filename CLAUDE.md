@@ -154,3 +154,8 @@ Android em `forja/android` (Capacitor), Windows em `forja/windows` (Electron), a
 
 ## Regra do dono
 Antes de mudar algo que já estava definido (visual, comportamento, efeitos), pergunte ao dono. Corrigir bug não é tirar coisas do jogo.
+
+
+## Tutoriais (0.2.3)
+`src/tutorial.js` (lições por campeão, roda no Node também; `test.js` confere) + funções `tut*` em `ui.js`. O campeão conversa com o
+jogador (balão com retrato). Barrar jogada = `tutBarra` antes de aplicar em `send`. Lição nova: acrescente em `LICOES` e no script do `test.js`.

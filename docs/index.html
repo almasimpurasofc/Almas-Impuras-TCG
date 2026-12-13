@@ -3522,13 +3522,36 @@ body.animando :is(.orbe-luz,.mesa .recursos .gems.runas,.orb .essencia,.hcard .f
 .fx-chain>i{position:absolute;left:0;top:10px;width:100%;height:14px;display:block;will-change:transform;background:
   radial-gradient(ellipse 7px 5px at 7px 50%,transparent 55%,#cfd3da 60%,#6b7078 80%,transparent 85%) 0 0/14px 100% repeat-x;filter:drop-shadow(0 0 6px #ffb199) drop-shadow(0 1px 2px #000)}
 .jogar.escolhido .modo-palco .mc-canto{width:34px;height:34px}
+/* 0.2.3: tutoriais */
+.tut-caixa{position:fixed;z-index:70;left:50%;top:50%;transform:translate(-50%,-50%);width:min(520px,54vw);max-height:46vh;overflow:auto;padding:8px 12px;pointer-events:none;
+  background:linear-gradient(180deg,#2a0d12f5,#14060af5);border:1px solid #c0903e;box-shadow:0 0 0 1px #000,0 10px 30px #000d,inset 0 0 18px #c0903e22;color:#f3e4cc;font:500 13px/1.4 var(--body)}
+.tut-caixa .tut-tit{display:flex;justify-content:space-between;gap:8px;font:400 14px var(--display);letter-spacing:.08em;color:#f0d08a;margin-bottom:4px}.tut-caixa .tut-tit small{color:#cdb79a;font:600 11px var(--body)}
+.tut-caixa p{margin:0 0 6px}.tut-aviso{color:#ffb0a0!important;font-weight:600}
+@media (orientation:portrait){.tut-caixa{width:92vw}}.tut-caixa p b{color:#ffd27a}
+.tut-bts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;pointer-events:auto}.tut-bts button{padding:7px 14px;font-size:13px}
+.tut-caixa.fim{bottom:auto;top:50%;transform:translate(-50%,-50%);text-align:center}.tut-caixa.fim .tut-bts{justify-content:center}
+.tut-alvo{outline:3px solid #ffd27a!important;outline-offset:3px;border-radius:8px;animation:tutPulso 1.2s ease-in-out infinite;z-index:6}
+@keyframes tutPulso{50%{outline-color:#ffd27a33}}
+.tut-escolha{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;margin:8px 0}
+.tut-camp{display:grid;gap:4px;padding:4px;border-radius:8px;border:1px solid #5a1420;background:#0006;color:#f3e4cc;font:600 12px var(--body);text-transform:none;letter-spacing:0}
+.tut-camp img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:6px}.tut-camp.feito{border-color:#c0903e}
+.tut-lista{margin-top:12px;padding-top:10px;border-top:1px solid #5a142088}
+.tut-box{max-width:min(640px,94vw)}
+/* estatísticas por deck */
+.dt-est{position:absolute;right:6px;bottom:6px;z-index:3;padding:1px 7px;border-radius:99px;background:#000b;border:1px solid #c0903e88;color:#f0d08a;font:700 10px var(--body);letter-spacing:.04em}
+.deck-est{display:grid;gap:2px;margin:6px 0 2px;font-size:12.5px;color:#f3e4cc}.deck-est small{color:#cdb79a}
+.tut-caixa{display:flex;gap:12px;align-items:flex-start}
+.tut-rosto{flex:none;width:76px;height:76px;border-radius:50%;object-fit:cover;object-position:50% 20%;box-shadow:0 0 0 2px #c0903e,0 0 0 4px #000,0 0 14px #ffb34766}
+.tut-fala{flex:1;min-width:0}.tut-caixa .tut-tit{align-items:baseline}
+.tut-caixa.fim{flex-direction:column;align-items:center}.tut-caixa.fim .tut-rosto{width:110px;height:110px}
+@media (max-height:520px){.tut-rosto{width:58px;height:58px}}
 </style>
 </head>
 <body>
 <div id="app"></div>
 <script>
-const BUILD='28a3f4d5';
-const VERSAO={"numero": "0.2.2", "fase": "Alpha", "nome": "Alpha 0.2.2"};
+const BUILD='c43ccc70';
+const VERSAO={"numero": "0.2.3", "fase": "Alpha", "nome": "Alpha 0.2.3"};
 </script>
 <script>
 const IMG_FULL={"alfred": "cartas/alfred.jpg?adbfac", "amalia": "cartas/amalia.jpg?6e331a", "amalia_up": "cartas/amalia_up.jpg?94387c", "amanda": "cartas/amanda.jpg?d056e2", "arthon": "cartas/arthon.jpg?f7cf2d", "ava": "cartas/ava.jpg?9b2b83", "baldric": "cartas/baldric.jpg?6b6502", "baldric_up": "cartas/baldric_up.jpg?40d77a", "barbaros_deserto": "cartas/barbaros_deserto.jpg?3330f9", "carlos": "cartas/carlos.jpg?b43aa9", "cleiton": "cartas/cleiton.jpg?66b9f2", "cleiton_up": "cartas/cleiton_up.jpg?f22157", "comprar_equip": "cartas/comprar_equip.jpg?3795d2", "corrente": "cartas/corrente.jpg?37746a", "criar_mun": "cartas/criar_mun.jpg?e00308", "dante": "cartas/dante.jpg?155ffc", "escudo": "cartas/escudo.jpg?1f316e", "escudo_petreo": "cartas/escudo_petreo.jpg?c7012a", "escudo_roch": "cartas/escudo_roch.jpg?8be724", "espada": "cartas/espada.jpg?482336", "espada_escudo": "cartas/espada_escudo.jpg?25d2b6", "espadas": "cartas/espadas.jpg?3e1243", "faelin": "cartas/faelin.jpg?5fb388", "filipe": "cartas/filipe.jpg?0eec9d", "fissura": "cartas/fissura.jpg?af648f", "frederick": "cartas/frederick.jpg?bd0ef8", "fusao": "cartas/fusao.jpg?04de2b", "gorrion": "cartas/gorrion.jpg?7a1e65", "helena": "cartas/helena.jpg?698032", "isabel": "cartas/isabel.jpg?845d15", "lancas": "cartas/lancas.jpg?42cec9", "lobo": "cartas/lobo.jpg?0b9c57", "luxan": "cartas/luxan.jpg?e8997d", "machado": "cartas/machado.jpg?a76f3e", "magma": "cartas/magma.jpg?be94f9", "magma_campeao": "cartas/magma_campeao.jpg?0f51d9", "marcus": "cartas/marcus.jpg?7ad094", "marko": "cartas/marko.jpg?61a92f", "marko_tf": "cartas/marko_tf.jpg?e7e520", "marko_up": "cartas/marko_up.jpg?d7209d", "marko_up_tf": "cartas/marko_up_tf.jpg?b689a6", "maya": "cartas/maya.jpg?5b24b4", "maya_up": "cartas/maya_up.jpg?0b8deb", "mun_fogo": "cartas/mun_fogo.jpg?de6741", "mun_incap": "cartas/mun_incap.jpg?f59892", "mun_veneno": "cartas/mun_veneno.jpg?2ae995", "percepcao": "cartas/percepcao.jpg?eba12c", "pocao": "cartas/pocao.jpg?9e3412", "pocao_mana": "cartas/pocao_mana.jpg?afe3db", "remanejo": "cartas/remanejo.jpg?836963", "resiliencia": "cartas/resiliencia.jpg?803e20", "ritmo": "cartas/ritmo.jpg?0fbd7e", "rudiguer": "cartas/rudiguer.jpg?0db08a", "rudiguer_up": "cartas/rudiguer_up.jpg?00a28e", "sold_crimson": "cartas/sold_crimson.jpg?4e3ffa", "sold_fordoho": "cartas/sold_fordoho.jpg?325364", "sold_panko": "cartas/sold_panko.jpg?e9341f", "sold_valandur": "cartas/sold_valandur.jpg?9f8b3d", "templarios": "cartas/templarios.jpg?b7b082", "timur": "cartas/timur.jpg?5d074e", "timur_up": "cartas/timur_up.jpg?1bbb4f", "transfiguracao": "cartas/transfiguracao.jpg?fde7af", "troca": "cartas/troca.jpg?0d9560", "victor": "cartas/victor.jpg?39b79d"};
@@ -10095,6 +10118,30 @@ window.CENTRAL = {
   ]
  ],
  "notas": [
+{
+  "versao": "Alpha 0.2.3",
+  "numero": "0.2.3",
+  "titulo": "Lições de Campeão",
+  "data": "2026-12-13",
+  "arte": "baldric",
+  "intro": "Cada campeão agora ensina pessoalmente: tutoriais curtos contra o Instrutor, em situações montadas, em que o próprio campeão conversa com você e mostra como ele joga. E cada deck passa a contar as suas vitórias.",
+  "melhorias": [
+   [
+    "Tutoriais",
+    [
+     "Na primeira visita a Jogar, o jogo oferece os tutoriais. Dá para pular, e para refazer quando quiser em Jogar › Contra o bot.",
+     "Um tutorial para cada campeão: Baldric (munições e abates), Amalia (ataque ao ser invocada e Atropelar), Timur (equipamentos), Marko (magias para se libertar), Rüdiguer (troca de posição e mana máxima), Cleiton (Disparos de Magma) e Maya (compras). Em todos você chega a subir o campeão de nível.",
+     "O campeão fala com você num balão, com o retrato dele, e destaca a carta da vez. No fim, dá para continuar a partida contra o bot ou sair. O ✓ marca os tutoriais já feitos."
+    ]
+   ],
+   [
+    "Estatísticas por deck",
+    [
+     "Cada deck conta as partidas, vitórias e derrotas (aparece na capa do deck, em Decks) e, na montagem, quais cartas você mais jogou com ele."
+    ]
+   ]
+  ]
+ },
   {
    "versao": "Alpha 0.2.2",
    "numero": "0.2.2",
@@ -11185,6 +11232,110 @@ window.CENTRAL = {
 })(window);
 </script>
 <script>
+/* Tutoriais (0.2.3): uma partida guiada contra o "Instrutor" para cada campeão, em situações montadas de propósito.
+   Cada lição: monta(E) cria o estado; passos = info (botão Continuar), espera (uma jogada sua que combina) ou ate (até o estado mudar).
+   Enquanto um passo "espera", outras jogadas suas são barradas com uma dica (respostas, confirmar magia e combate seguem livres).
+   O Instrutor não joga cartas (baralho só de cartas caras, mana zero); bloqueia quando a lição pede. O jogador pode pular a qualquer
+   momento e refazer em Jogar › Contra o bot. Também roda no Node (test.js confere que cada lição chega ao fim). */
+(function (root) {
+  'use strict';
+  const unidade = (s, id, p = 0) => s.players[p].board.find(u => u.id === id);
+  const naMao = (s, pre) => s.players[0].hand.find(c => c.id.startsWith(pre));
+  const nivel = id => s => !!unidade(s, id + '_up');
+  const joga = pre => (a, s) => a.type === 'play' && (() => { const c = s.players[0].hand.find(x => x.uid === a.card); return c && c.id.startsWith(pre); })();
+  function monta(E, c) {
+    const { makeUnit, makeCard } = E._internal;
+    const s = E.createGame({ names: [c.nome || 'Você', 'Instrutor'], decks: [E.DEFAULT_DECK, E.DEFAULT_DECK], seed: 11, firstPlayer: 0, autoPass: 'wait', swap: false });
+    E.apply(s, { type: 'mulligan', player: 0, uids: [] }); E.apply(s, { type: 'mulligan', player: 1, uids: [] });
+    const [p0, p1] = s.players;
+    p0.hand = c.mao.map(id => makeCard(s, id));
+    p0.board = (c.campo || []).map(id => { const u = makeUnit(s, id, 0); u.summonSick = false; return u; });
+    p0.mana = p0.maxMana = c.mana; p0.deck = (c.deck || Array(12).fill('sold_valandur')).map(id => makeCard(s, id));
+    if (c.prep) c.prep(s, E);
+    p1.hand = []; p1.board = (c.inimigos || []).map(id => { const u = makeUnit(s, id, 1); u.summonSick = false; return u; });
+    p1.mana = p1.maxMana = 0; p1.deck = Array.from({ length: 12 }, () => makeCard(s, 'gorrion'));
+    s.tutorial = true;
+    return s;
+  }
+  /* O Instrutor: bloqueia com a primeira unidade que puder (quando a lição pede) e, de resto, faz a jogada mais passiva */
+  function jogadaInstrutor(E, s, licao) {
+    const ctx = E.context(s);
+    if (!s.prompt && ctx === 'block' && licao.bloqueia) {
+      const blocks = Object.assign({}, E.forcedBlocks(s)), usados = new Set(Object.values(blocks));
+      s.combat.lanes.forEach((l, i) => { if (blocks[i]) return; const b = s.players[1].board.find(u => !usados.has(u.uid) && !u.stun); if (b) { blocks[i] = b.uid; usados.add(b.uid); } });
+      const tenta = { type: 'block', player: 1, blocks }, copia = JSON.parse(JSON.stringify(s));
+      return E.apply(copia, tenta).ok ? tenta : E.idleActions(s)[0];
+    }
+    return E.idleActions(s)[0];
+  }
+  const LICOES = [
+    { id: 'baldric', campeao: 'baldric', titulo: 'Baldric · munições e abates',
+      monta: E => monta(E, { mao: ['baldric', 'mun_fogo', 'mun_fogo', 'mun_fogo'], mana: 8, inimigos: ['sold_valandur', 'sold_valandur', 'sold_valandur'] }),
+      passos: [
+        { txt: 'Tá, tá, você é o novato. Eu sou <b>Baldric Eldrac</b>, o Cavaleiro do Tormento. Todo começo de rodada eu tiro uma <b>Munição Alquímica</b> do bolso pra você. E quando eu vejo <b>3 criaturas</b> caírem, eu fico bem mais perigoso.' },
+        { txt: 'Primeiro me põe em campo. Arrasta a minha carta da mão pra mesa: custo <b>2</b> de mana, aquele número no canto. A sua mana é o artefato ali do lado.', alvo: 'mao:baldric', espera: joga('baldric') },
+        { txt: 'Agora sim. Com eu em campo, sou eu que disparo as munições. Arrasta uma <b>Munição Flamejante</b> e toca num desses Soldados.', alvo: 'mao:mun_', espera: joga('mun_') },
+        { txt: 'Viu a seta na minha carta? Cada um que cai conta. Derruba os outros dois Soldados e eu subo de nível. Promessa é promessa.', alvo: 'campo:baldric', ate: nivel('baldric'), livre: true }
+      ],
+      fim: 'Subi de nível! Na sua partida, as munições chegam uma por rodada: guarde pra quem mais incomoda. E não conta pra ninguém que eu prometi.' },
+    { id: 'amalia', campeao: 'amalia', titulo: 'Amalia · ataque ao invocar e Atropelar', bloqueia: true,
+      monta: E => monta(E, { mao: ['amalia'], mana: 5, inimigos: ['amanda', 'sold_valandur'] }),
+      passos: [
+        { txt: 'Sou <b>Amalia Gowen</b>, a Princesa de Crimson. Eu tenho <b>Atropelar</b>: o dano que sobra depois de derrubar quem me bloqueia vai direto para a Alma deles. E, ao chegar, eu ataco um inimigo à sua escolha, com <b>Barreira 2</b>. Dois abates e eu mostro meu verdadeiro poder.' },
+        { txt: 'Me invoque: arraste a minha carta para o campo. Custo <b>5</b>.', alvo: 'mao:amalia', espera: joga('amalia') },
+        { txt: 'Escolha a <b>Amanda Mitler</b>. Toque nela e confirme: eu cuido do resto.', alvo: 'inimigo:amanda', ate: s => ((unidade(s, 'amalia') || {}).kills || 0) >= 1 && !s.prompt, livre: true },
+        { txt: 'Um já foi, olhe a seta na minha carta. Agora ataque comigo: arraste-me para o campo de combate e toque em <b>Atacar</b>.', alvo: 'campo:amalia', espera: (a, s) => a.type === 'attack' && (a.units || []).includes((unidade(s, 'amalia') || {}).uid) },
+        { txt: 'Ele pôs o Soldado na minha frente. Ótimo. Deixe o combate se resolver.', ate: nivel('amalia'), livre: true }
+      ],
+      fim: 'Agora sim. Use a minha chegada para tirar do caminho quem bloquearia o seu ataque. O poder define quem merece governar.' },
+    { id: 'timur', campeao: 'timur', titulo: 'Timur · equipamentos',
+      monta: E => monta(E, { mao: ['timur', 'escudo', 'espada'], mana: 9, inimigos: ['amanda'] }),
+      passos: [
+        { txt: 'Sou <b>Timur De Lest</b>. Tenho <b>Ataque Rápido</b>: eu golpeio antes de quem me bloqueia. Quando chego, ponho o <b>Escudo da Ignorância</b> e a <b>Espada da Honra</b> no seu baralho; no início da rodada posso dar Barreira 1 a um aliado. Equipado com os dois, eu subo de nível.' },
+        { txt: 'Me chame para a mesa: arraste minha carta. Custo <b>4</b>.', alvo: 'mao:timur', espera: joga('timur') },
+        { txt: 'Hoje o escudo e a espada já vieram para a sua mão. Arraste o <b>Escudo da Ignorância</b> e toque em mim para eu equipá-lo.', alvo: 'mao:escudo', espera: joga('escudo') },
+        { txt: 'Agora a <b>Espada da Honra</b>, também em mim. A coragem alimenta as guerras.', alvo: 'mao:espada', ate: nivel('timur'), livre: true }
+      ],
+      fim: 'Equipado e completo. Na partida, os equipamentos vêm do baralho: compre e equipe assim que puder.' },
+    { id: 'marko', campeao: 'marko', titulo: 'Marko · magias e Desafiador',
+      monta: E => monta(E, { mao: ['mun_fogo', 'mun_fogo', 'mun_fogo'], campo: ['marko'], mana: 9, inimigos: ['amanda', 'sold_valandur'] }),
+      passos: [
+        { txt: 'EU SOU <b>MARKO</b>, AVATAR DE CLOCK! <b>Desafiador</b>: eu escolho quem é obrigado a me bloquear. <b>Escudo de Feitiço</b>: a primeira magia contra mim não me pega. E todo início de rodada o adversário perde 1 runa de mana. Três magias conjuradas na minha frente e eu me liberto!' },
+        { txt: 'Conjure! Arraste uma <b>Munição Flamejante</b> e toque num inimigo.', alvo: 'mao:mun_', espera: joga('mun_') },
+        { txt: 'MAIS! Mais duas magias e as correntes quebram. Olhe a minha seta!', alvo: 'campo:marko', ate: nivel('marko'), livre: true }
+      ],
+      fim: 'LIVRE! Na partida, ataque comigo e arraste um inimigo para a minha frente: o Desafiador o obriga a me bloquear.' },
+    { id: 'rudiguer', campeao: 'rudiguer', titulo: 'Rüdiguer · troca de posição e mana máxima',
+      monta: E => monta(E, { mao: [], campo: ['rudiguer', 'sold_valandur'], mana: 8, inimigos: ['amanda'] }),
+      passos: [
+        { txt: 'Eu sou <b>Rüdiguer Beenfrost</b>. Tenho <b>Fúria</b>: ganho +1/+1 enquanto ataco. Antes de um ataque se resolver, posso trocar de lugar com um aliado. E quando a sua mana chega ao máximo, 9, eu subo de nível.' },
+        { txt: 'Vamos juntos: arraste eu e o <b>Soldado</b> para o campo de combate e toque em Atacar.', alvo: 'campo:rudiguer', espera: (a, s) => a.type === 'attack' && (a.units || []).includes((unidade(s, 'rudiguer') || {}).uid) },
+        { txt: 'Antes dos golpes, eu posso trocar de posição com um aliado. Toque no Soldado para trocar, ou em Não usar. Depois resolva o combate.', ate: s => !s.combat && !s.prompt, livre: true },
+        { txt: 'Sua mana máxima está em 8. Toque em <b>Passar a vez</b>: na próxima rodada ela chega a 9, e aí eu mostro o que um homem com tempo pode fazer.', ate: nivel('rudiguer'), livre: true }
+      ],
+      fim: 'Pronto. A mana máxima sobe 1 por rodada: quanto mais longa a batalha, mais forte eu fico.' },
+    { id: 'cleiton', campeao: 'cleiton', titulo: 'Cleiton · Disparos de Magma',
+      monta: E => monta(E, { mao: ['magma', 'magma', 'magma'], campo: ['cleiton'], mana: 6, inimigos: ['amanda', 'sold_valandur', 'alfred'] }),
+      passos: [
+        { txt: 'Sou o <b>Cleiton</b>. <b>Ataque Rápido</b>. Todo início de rodada eu te dou um <b>Disparo de Magma</b>. Três disparos e eu subo de nível. Não preciso de mil feitiços.' },
+        { txt: 'Arraste um <b>Disparo de Magma</b> e toque num inimigo.', alvo: 'mao:magma', espera: joga('magma') },
+        { txt: 'De novo. Mais dois. Olhe a seta na minha carta.', alvo: 'campo:cleiton', ate: nivel('cleiton'), livre: true }
+      ],
+      fim: 'Os disparos são Fugazes: somem no fim da rodada. Use-os na mesma rodada em que chegam.' },
+    { id: 'maya', campeao: 'maya', titulo: 'Maya · compras e Elusivo',
+      monta: E => monta(E, { mao: [], campo: ['maya'], mana: 3, inimigos: ['amanda'], prep: (s, E) => { s.players[0].drawn = (E.MAYA_COMPRAS || 10) - 1; } }),
+      passos: [
+        { txt: 'Oi! Eu sou a <b>Maya Lazaya</b>. Sou <b>Elusiva</b>: só outra unidade Elusiva consegue me bloquear. No começo da rodada, quando você compra a primeira carta, pode ficar com ela ou embaralhá-la de volta e comprar outra. Depois de <b>10 compras</b>, eu evoluo.' },
+        { txt: 'Já te vi comprar 9 cartas. Toque em <b>Passar a vez</b> (e de novo para encerrar a rodada): a próxima compra é a décima.', ate: s => s.round >= 2 || !!s.prompt || nivel('maya')(s), livre: true },
+        { txt: 'Agora escolha: fica com a carta ou troca por outra? As duas contam para mim.', ate: nivel('maya'), livre: true }
+      ],
+      fim: 'Evoluí! Troque as cartas que não servem agora: cada compra conta para mim. De que serve enxergar tão longe, se não percebo quem está ao meu lado?' }
+  ];
+  const api = { LICOES, monta, jogadaInstrutor };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Tutoriais = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
 (function () {
   'use strict';
   const E = window.Engine, C = E.CARDS;
@@ -11316,7 +11467,7 @@ window.CENTRAL = {
 
   /* lugar fixo de quem joga: online ou contra o bot; null quando dois dividem o aparelho */
   const solo = () => ui.net ? ui.net.me : ui.bot ? 0 : null;
-  function save() { if (state && !ui.net && !ui.replayV) store.set('save', state.phase === 'over' ? null : { state, seen: ui.seen, bot: ui.bot ? { level: ui.bot.level } : null, rec: ui.rec || null }); }
+  function save() { if (ui.tut) return; if (state && !ui.net && !ui.replayV) store.set('save', state.phase === 'over' ? null : { state, seen: ui.seen, bot: ui.bot ? { level: ui.bot.level } : null, rec: ui.rec || null }); }
 
   function syncViewer() {
     if (solo() !== null) { ui.viewer = solo(); ui.covered = false; return; }
@@ -11336,10 +11487,12 @@ window.CENTRAL = {
     if (ui.replayV) return;
     if (ui.net) { sendOnline(action); return; }
     action.player = E.whoActs(state);
+    if (ui.tut && action.player === 0) { const barra = tutBarra(action); if (barra) { ui.tut.aviso = barra; ui.tut.avisoN = (ui.tut.avisoN || 0) + 1; render(); return; } ui.tut.aviso = ''; const pp = tutPasso(); ui.tut.cumpriu = !!(pp && pp.espera && pp.espera(action, state)); }
     const before = state.logCount, copia = JSON.parse(JSON.stringify(action)), palco = palcoDe();
     const res = E.apply(state, action);
     if (!res.ok) { ui.error = res.error; render(); return; }
     grava(copia);
+    if (ui.tut) tutDepois(action);
     limpaDepois(action, palco);
     ui.seen[action.player] = E.whoActs(state) === action.player ? state.logCount : before;
     syncViewer();
@@ -12012,7 +12165,7 @@ window.CENTRAL = {
       const lv = window.Bot.LEVELS, cur = lv[ui.botLevel];
       const list = Object.entries(lv).map(([k, l], i) => btn('botlevel', `<span class="estrelas" aria-hidden="true">${'◆'.repeat(i + 1)}${'◇'.repeat(5 - i)}</span><b>${l.name}</b><small>${l.desc}</small>`, `class="nivel ${ui.botLevel === k ? 'on' : ''}" data-v="${k}" aria-pressed="${ui.botLevel === k}"`)).join('');
       return `<h3>Contra o bot</h3>${nameField(0, 'Seu nome')}${slot(0, 'Seu deck')}<span class="muted">Dificuldade</span><div class="niveis">${list}</div>${slot(1, 'Deck do bot')}
-        ${btn('startbot', `Jogar contra o bot ${cur.name}`, 'class="main"')}`;
+        ${btn('startbot', `Jogar contra o bot ${cur.name}`, 'class="main"')}${tutLista()}`;
     }
     if (m === 'online') {
       if (!online) return '<h3>Contra um jogador</h3><p class="muted">Partidas online não estão disponíveis neste navegador.</p>';
@@ -12030,7 +12183,7 @@ window.CENTRAL = {
   const regIcons = cards => E.regionsOf(cards).map(r => window.Icones.regiao(r)).join('');
   const total = cards => Object.values(cards).reduce((a, b) => a + b, 0);
   /* capa do deck numa moldura ornamentada, com os brasões das regiões embaixo */
-  const dtile = (x, act, attrs, cls) => btn(act, `<span class="dt-moldura">${capa(x.cards, x.key)}<span class="dt-regioes">${regIcons(x.cards)}</span>${x.own ? '' : '<span class="dt-selo">Pronto</span>'}</span><b>${esc(x.name)}</b>`, `class="dtile ${cls || ''}" ${attrs}`);
+  const dtile = (x, act, attrs, cls) => { const st = estatDeck(x.cards); return btn(act, `<span class="dt-moldura">${capa(x.cards, x.key)}<span class="dt-regioes">${regIcons(x.cards)}</span>${x.own ? '' : '<span class="dt-selo">Pronto</span>'}${st && st.v + st.d ? `<span class="dt-est" title="${esc(estatTexto(st))}">${st.v}V · ${st.d}D</span>` : ''}</span><b>${esc(x.name)}</b>`, `class="dtile ${cls || ''}" ${attrs}`); };
   /* curva de mana: quantas cartas de cada custo */
   function curva(cards) {
     const b = [0, 0, 0, 0, 0, 0, 0];
@@ -12363,7 +12516,7 @@ window.CENTRAL = {
         <input type="text" id="deckname" maxlength="24" placeholder="Nome do baralho..." aria-label="Nome do baralho" value="${esc(ui.draftName)}">
         <div class="linhas">${rows || '<p class="muted vazio">Arraste as cartas à direita para cá para montar o baralho. Toque no X de uma linha (ou arraste a linha para as cartas) para tirar uma cópia.</p>'}</div>
         ${sh}
-        <div class="contadores"><span title="Campeões"><b>${check.champions}</b>/6 campeões</span><span title="Cartas"><b>${check.total}</b>/30 cartas</span><span title="Regiões"><b>${check.regions.length}</b>/2 regiões</span></div>
+        <div class="contadores"><span title="Campeões"><b>${check.champions}</b>/6 campeões</span><span title="Cartas"><b>${check.total}</b>/30 cartas</span><span title="Regiões"><b>${check.regions.length}</b>/2 regiões</span></div>${(() => { const st = estatDeck(ui.draft); if (!st || !(st.v + st.d)) return ''; const top = Object.entries(st.cartas || {}).filter(([id]) => C[id]).sort((a, b) => b[1] - a[1]).slice(0, 3); return `<div class="deck-est"><b>${esc(estatTexto(st))}</b>${top.length ? `<small>Mais jogadas: ${top.map(([id, n]) => esc(C[id].short) + ' (' + n + ')').join(', ')}</small>` : ''}</div>`; })()}
         <div class="row">${btn('savedeck', 'Concluído', `class="main grow" ${check.ok ? '' : 'disabled'}`)}${btn('canceldeck', 'Cancelar')}</div>
         <div class="row mini">${btn('mydecks', 'Meus decks', `data-p="${ui.editing}"`)}${btn('presets', 'Prontos', `data-p="${ui.editing}"`)}${btn('emptydeck', 'Esvaziar')}</div>
       </aside>
@@ -13712,6 +13865,7 @@ window.CENTRAL = {
   function botWatch() {
     clearTimeout(ui.botT);
     if (!ui.bot || ui.screen !== 'game' || !state || state.phase === 'over' || ui.playing || E.whoActs(state) !== 1) return;
+    if (ui.tut && window.Tutoriais) { const seq0 = state.seq; ui.botT = setTimeout(() => { if (ui.tut && state && state.seq === seq0 && E.whoActs(state) === 1 && !ui.playing) { send(window.Tutoriais.jogadaInstrutor(E, state, ui.tut.L)); clearTimeout(ui.botT); ui.botT = setTimeout(botWatch, 80); } }, 550); return; }
     const seq = state.seq, lv = window.Bot.LEVELS[window.Bot.levelKey(ui.bot.level)], t0 = Date.now();
     const tries = ui.botTries[seq] = (ui.botTries[seq] || 0) + 1;
     const alive = () => state && ui.bot && state.seq === seq && ui.screen === 'game' && !ui.playing;
@@ -13997,6 +14151,7 @@ window.CENTRAL = {
         out = board();
         if (decision && !ui.peek) out += prompt();
       }
+      if (ui.tut) out += tutCaixa();
       if (ui.logOpen) out += logView();
       out += replayBar();
       if (ui.quit) out += overlay(`<h2>Sair da partida?</h2><p class="muted">${!ui.net ? 'Ela fica salva neste aparelho para continuar depois.' : ui.net.espectador ? 'Você para de assistir.' : ui.net.me === 0 ? 'Você pode voltar à sala pela tela inicial.' : `Para voltar, entre de novo com o código ${ui.net.code}.`}</p><div class="row center">${btn('home', 'Sair', 'class="main"')}${btn('stay', 'Voltar ao jogo')}</div>`);
@@ -14014,6 +14169,7 @@ window.CENTRAL = {
     /* central de novidades: abre sozinha na primeira visita à tela inicial depois de uma atualização */
     if (ui.screen === 'home' && !ui.notasAuto && notasNovas() && !ui.settings && !ui.contaOpen) { ui.notasAuto = true; handlers.notas(); }
     if (ui.screen === 'home' && ui.notas) out += notasView();
+    if (ui.screen === 'home' && ui.tab === 'jogar' && !ui.notas && !ui.settings && !ui.contaOpen && !store.get('tutvisto', false)) out += tutPergunta();
     /* carta ampliada por cima de tudo (inclusive das cartas das notas de atualização) */
     if (ui.zoom) out += zoom();
     if (ui.arteTela && C[ui.arteTela]) out += arteTela();
@@ -14026,6 +14182,7 @@ window.CENTRAL = {
     if (ui.amigoAviso && ui.screen !== 'game') out += avisoView();
     const fz = fugazMede();
     paint(out);
+    if (ui.tut) tutDestaca();
     transicoes();
     guiaAnima();
     document.body.classList.toggle('jogo', !!app.querySelector('.mesa'));
@@ -14115,7 +14272,76 @@ window.CENTRAL = {
     const k = ui.deckSel, l = ui.lib.find(x => 'lib:' + x.id === k), p = E.PRESETS.find(x => 'preset:' + x.id === k);
     return l ? { own: true, id: l.id, name: l.name, cards: l.cards } : p ? { own: false, id: p.id, name: p.name, cards: p.cards } : null;
   };
+  /* ---------- tutoriais (0.2.3): partida guiada por campeão contra o Instrutor (src/tutorial.js tem as lições) ---------- */
+  const TUT = () => window.Tutoriais ? window.Tutoriais.LICOES : [];
+  const tutFeitos = () => store.get('tutfeitos', {});
+  function tutComeca(id) {
+    const L = TUT().find(x => x.id === id); if (!L) return;
+    leaveNet && ui.net && leaveNet();
+    store.set('tutvisto', true);
+    state = L.monta(E); state.players[0].name = myName();
+    ui.tut = { L, passo: 0, fim: false };
+    ui.bot = { level: 'comum' }; clearTimeout(ui.botT); ui.botTries = {};
+    clearSelection(); ui.seen = [state.logCount, state.logCount]; ui.played = null; ui.screen = 'game'; ui.viewer = 0; ui.covered = false; ui.error = '';
+    ui.introKey = state.seed; ui.intro = null; ui.rec = null;
+    tutAvanca(); render();
+  }
+  const tutPasso = () => ui.tut && !ui.tut.fim ? ui.tut.L.passos[ui.tut.passo] : null;
+  function tutAvanca() {
+    const t = ui.tut; if (!t || t.fim) return;
+    while (t.passo < t.L.passos.length) {
+      const p = t.L.passos[t.passo];
+      if (p.ate) { if (p.ate(state)) { t.passo++; continue; } return; }
+      return;
+    }
+    t.fim = true; const f = tutFeitos(); f[t.L.id] = Date.now(); store.set('tutfeitos', f);
+  }
+  /* o que o passo atual não deixa fazer agora (respostas, confirmar magia e o combate seguem livres) */
+  function tutBarra(a) {
+    const p = tutPasso(); if (!p || p.livre || !p.espera) return p && !p.espera && !p.ate && !p.livre && a.type !== 'answer' ? 'Escute primeiro e toque em Continuar.' : '';
+    if (p.espera(a, state)) return '';
+    if (['answer', 'block', 'retract'].includes(a.type)) return '';
+    if (a.type === 'ok' && (state.added || E.context(state) !== 'main')) return '';
+    return 'Calma! Primeiro faça o que eu pedi.';
+  }
+  function tutDepois(a) {
+    const t = ui.tut, p = tutPasso(); if (!t || !p) return;
+    if (p.espera && a.player === 0 && t.cumpriu) { t.passo++; t.cumpriu = false; }
+    tutAvanca();
+  }
+  function tutCaixa() {
+    const t = ui.tut; tutAvanca();
+    const cid = t.fim && C[t.L.campeao + '_up'] ? t.L.campeao + '_up' : t.L.campeao, rosto = `<img class="tut-rosto" src="${IMG_ART[cid] || IMG_ART[t.L.campeao]}" alt="">`, quem = esc(C[t.L.campeao].short);
+    if (t.fim) return `<div class="tut-caixa fim" role="dialog" aria-label="Tutorial">${rosto}<div class="tut-fala"><b class="tut-tit">${quem}<small>Tutorial concluído</small></b><p>${t.L.fim}</p><div class="tut-bts">${btn('tutcont', 'Continuar jogando', 'class="main"')}${btn('tutsair', 'Sair')}</div></div></div>`;
+    const p = tutPasso(), n = t.L.passos.length;
+    return `<div class="tut-caixa" role="status" aria-live="polite">${rosto}<div class="tut-fala"><b class="tut-tit">${quem}<small>Tutorial ${t.passo + 1}/${n}</small></b><p>${p.txt}</p>${t.aviso ? `<p class="tut-aviso" data-n="${t.avisoN}">${esc(t.aviso)}</p>` : ''}
+      <div class="tut-bts">${!p.espera && !p.ate ? btn('tutnext', 'Continuar', 'class="main"') : ''}${btn('tutpula', 'Pular tutorial')}</div></div></div>`;
+  }
+  /* destaca a carta/unidade do passo atual */
+  function tutDestaca() {
+    app.querySelectorAll('.tut-alvo').forEach(e => e.classList.remove('tut-alvo'));
+    const p = tutPasso(); if (!p || !p.alvo || !state) return;
+    const [onde, id] = p.alvo.split(':'), pl = onde === 'inimigo' ? 1 : 0;
+    const lista = onde === 'mao' ? state.players[0].hand : state.players[pl].board, c = lista.find(x => x.id.startsWith(id)); if (!c) return;
+    const el = onde === 'mao' ? (app.querySelector('.hand [data-uid="' + c.uid + '"]') || {}).closest?.('.hcard') : app.querySelector('.unit[data-uid="' + c.uid + '"]');
+    if (el) el.classList.add('tut-alvo');
+  }
+  function tutPergunta() {
+    return overlay(`<h2>Primeira vez por aqui?</h2><p class="muted">Partidas curtas contra o Instrutor, em que cada campeão conversa com você e mostra, numa situação montada, como ele joga. Dá para refazer quando quiser em Jogar › Contra o bot.</p>
+      <div class="tut-escolha">${TUT().map(L => btn('tutorial', `<img src="${IMG_ART[L.campeao]}" alt=""><span>${esc(C[L.campeao].short)}</span>`, `data-v="${L.id}" class="tut-camp"`)).join('')}</div>
+      <div class="row center">${btn('tutorial', 'Começar com o Baldric', 'data-v="baldric" class="main"')}${btn('tutvisto', 'Pular tutorial')}</div>`, 'tela', 'tut-box');
+  }
+  function tutLista() {
+    const f = tutFeitos();
+    return `<div class="tut-lista"><span class="muted">Tutoriais (um por campeão)</span><div class="tut-escolha">${TUT().map(L => btn('tutorial', `<img src="${IMG_ART[L.campeao]}" alt=""><span>${esc(C[L.campeao].short)}${f[L.id] ? ' ✓' : ''}</span>`, `data-v="${L.id}" class="tut-camp${f[L.id] ? ' feito' : ''}" title="${f[L.id] ? 'Refazer' : 'Fazer'} o tutorial: ${esc(L.titulo)}"`)).join('')}</div></div>`;
+  }
   const handlers = {
+    tutorial: d => tutComeca(d.v),
+    tutvisto: () => { store.set('tutvisto', true); },
+    tutnext: () => { if (ui.tut && tutPasso() && !tutPasso().espera && !tutPasso().ate) { ui.tut.passo++; tutAvanca(); } },
+    tutpula: () => { ui.tut = null; ui.bot = null; clearTimeout(ui.botT); state = null; ui.screen = 'home'; ui.tab = 'jogar'; ui.mode = 'bot'; },
+    tutsair: () => { ui.tut = null; ui.bot = null; clearTimeout(ui.botT); state = null; ui.screen = 'home'; ui.tab = 'jogar'; ui.mode = 'bot'; },
+    tutcont: () => { ui.tut = null; ui.error = ''; clearTimeout(ui.botT); ui.botT = setTimeout(botWatch, 200); },
     tab: d => {
       if (ui.screen === 'room') { ui.leaveAsk = d.v; return; }
       if (ui.screen === 'rooms') ui.screen = 'home';
@@ -14977,6 +15203,19 @@ window.CENTRAL = {
   const novaGravacao = (modo, extra) => { ui.rec = Object.assign({ init: JSON.parse(JSON.stringify(state)), actions: [], modo }, extra || {}); };
   const grava = a => { if (ui.rec && !ui.rec.fim) ui.rec.actions.push(JSON.parse(JSON.stringify(a))); };
   const champsDe = (st, p) => [...new Set(st.players[p].deck.concat(st.players[p].hand).map(c => c.id))].filter(id => id && C[id] && C[id].type === 'campeao' && !LEVEL_UP.has(id));
+  /* estatísticas por deck (0.2.3): vitórias, derrotas e as cartas que você mais jogou, pela composição do deck */
+  const estatDeck = cards => { try { return store.get('estatdeck', {})[E.deckCode(cards)] || null; } catch (e) { return null; } };
+  function contaDeck(r, me, res) {
+    if (ui.tut || !r.init) return;
+    const deck = {}; [...(r.init.players[me].hand || []), ...(r.init.players[me].deck || [])].forEach(c => { if (c && c.id) deck[c.id] = (deck[c.id] || 0) + 1; });
+    if (!Object.keys(deck).length) return;
+    const chave = E.deckCode(deck), todos = store.get('estatdeck', {}), st = todos[chave] || { v: 0, d: 0, e: 0, cartas: {} };
+    st[res === 'vitoria' ? 'v' : res === 'derrota' ? 'd' : 'e']++;
+    const porUid = {}; [...(r.init.players[me].hand || []), ...(r.init.players[me].deck || [])].forEach(c => { porUid[c.uid] = c.id; });
+    for (const a of r.actions || []) if (a && a.type === 'play' && a.player === me && porUid[a.card]) st.cartas[porUid[a.card]] = (st.cartas[porUid[a.card]] || 0) + 1;
+    st.at = Date.now(); todos[chave] = st; store.set('estatdeck', todos);
+  }
+  const estatTexto = st => { if (!st) return ''; const n = st.v + st.d + (st.e || 0); return n ? `${n} partida${n > 1 ? 's' : ''} · ${st.v} vitória${st.v === 1 ? '' : 's'} · ${st.d} derrota${st.d === 1 ? '' : 's'} (${Math.round(st.v / n * 100)}%)` : ''; };
   function fimDePartida() {
     const r = ui.rec;
     if (!r || r.fim || !state || state.phase !== 'over' || ui.replayV || !r.init || r.init.seed !== state.seed) return;
@@ -14990,6 +15229,7 @@ window.CENTRAL = {
     /* guarda as 30 últimas; só as 12 mais novas mantêm o replay (cabe no armazenamento) */
     const hs = [h].concat(historico()).slice(0, 30).map((x, i) => i < 12 ? x : Object.assign({}, x, { init: undefined, actions: undefined }));
     store.set('historico', hs);
+    try { contaDeck(r, me, res); } catch (e) { /* estatística é extra */ }
     if (store.get('historico', []).length !== hs.length) store.set('historico', hs.map((x, i) => i < 5 ? x : Object.assign({}, x, { init: undefined, actions: undefined })));
     /* maestria: só contra o bot e online (no modo local os dois jogam no mesmo aparelho) */
     ui.ganho = null;
