@@ -15,6 +15,24 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
+## 2026-12-13 · Claude (conta Pro) · direto no `main` · Alpha 0.2.2 revisão 8
+- **Piscadas (de novo)**: nos vídeos do dono, a "piscada" era a janela abrindo com fade de opacidade (quase invisível nos primeiros
+  quadros). O dono notou que o modo desempenho (que desliga transições) acabava com elas. `transicoes()` agora só usa transform nas
+  janelas, na central e no palco do Jogar (a translucidez fixa das janelas continua). `body.trocando` (≈420 ms) pausa as animações de
+  `#fundo`/`.jg-fundo` durante cada troca. No celular, `#fundo .arte::before` sem a "respiração" (camada maior que a tela).
+- **Arte do início recomeçando**: rev7 punha `animation:none` com janela aberta e a classe `.entra` (fade de 1,2 s) ficava na arte; ao
+  voltar, a entrada tocava de novo. Agora `body.janela` só pausa e `.entra` sai no `animationend`.
+- **Modo desempenho automático**: só com `navigator.deviceMemory <= 3` (pedido do dono). Tirado o "aprende sozinho" por quadros lentos e
+  o critério de núcleos; `leveMedido` é apagado ao abrir.
+- **Brilho do elemento**: `.mesa .unit` e `.mesa .hcard:not(.on) img` com brilho fixo suave em `var(--el)`; `body.leve .hcard.on::after`
+  fica com opacidade fixa (antes sumia sem a pulsação).
+- **Durante o combate** (`ui.playing`): toque na mão abre a mão (classe direto no DOM) e toque numa carta/unidade amplia numa camada à
+  parte (`zoomSolto`, `#zoom-solto` fora do `#app`); ao fim da animação vira a carta ampliada normal. `carousel(g)` aceita o elemento.
+- **Vitória**: o render depois do `paint` roda cada passo em `seguro()` (erro isolado não derruba o render); o socorro do fim de combate
+  não chama mais `Fx.reset()` nem desenha o resultado antes da cena (antes cortava a alma estilhaçando e mostrava o estandarte cedo).
+- `body.animando` durante a animação pausa os enfeites infinitos da mesa (lista explícita no fim do `style.css`).
+- `REVISAO=8`. `node test.js` ok.
+
 ## 2026-12-13 · Claude (conta Pro) · direto no `main` · Alpha 0.2.2 revisão 7 + Forja 1.0.5
 - **Piscadas (TCG)**: no vídeo do dono (celular deitado), por um quadro a janela (Novidades, Meus decks) sumia mostrando o que estava atrás:
   falta de memória de vídeo. Com a Central aberta havia 73 camadas / 62 MP (a 2,6×). Agora `body.janela` vale também fora da partida

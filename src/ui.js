@@ -615,6 +615,7 @@
     fundo.dataset.heroi = h[0];
     fundo.querySelector('.assinatura').innerHTML = ASSINATURA[base] ? ASSINATURA[base](sobe) : '';
     arte.classList.remove('entra'); void arte.offsetWidth; arte.classList.add('entra');
+    arte.addEventListener('animationend', function fim(e) { if (e.target === arte && e.animationName === 'entra') { arte.classList.remove('entra'); arte.removeEventListener('animationend', fim); } });
     fundo.querySelector('.particulas').innerHTML = Array.from({ length: 24 }, (_, i) =>
       `<i style="left:${(i * 47 + 13) % 100}%;--d:${7 + (i * 7) % 9}s;--a:${-((i * 3) % 12)}s;--s:${3 + (i * 5) % 6}px;--x:${(i % 2 ? 1 : -1) * (10 + (i * 13) % 50)}px"></i>`).join('');
   }
@@ -1995,8 +1996,8 @@
   }
 
   /* posição de cada carta do carrossel em relação ao centro */
-  function carousel() {
-    const g = app.querySelector('.carrossel');
+  function carousel(g) {
+    g = g && g.nodeType === 1 ? g : app.querySelector('.carrossel');
     if (!g) return;
     const mid = g.scrollLeft + g.clientWidth / 2;
     let best = 0, bd = 1e9;
@@ -2022,6 +2023,19 @@
     g.scrollTo({ left: list[i].offsetLeft + list[i].offsetWidth / 2 - g.clientWidth / 2, behavior: calm ? 'auto' : 'smooth' });
   }
 
+  /* carta ampliada enquanto uma animação toca: a mesa é da animação e não pode ser redesenhada, então a carta abre numa camada
+     à parte (fora do #app). Tocar fora da carta fecha; ao fim da animação ela vira a carta ampliada de sempre. */
+  function zoomSolto(z) {
+    ui.zoom = z;
+    let c = document.getElementById('zoom-solto');
+    if (!c) {
+      c = document.createElement('div'); c.id = 'zoom-solto'; document.body.appendChild(c);
+      c.addEventListener('click', e => { if (e.target.closest('img.bigcard') && !e.target.closest('.carrossel .slide:not(.on)')) return; c.remove(); ui.zoom = null; });
+    }
+    try { c.innerHTML = zoom(); } catch (e) { c.remove(); ui.zoom = null; return; }
+    const g = c.querySelector('.carrossel'), sl = g && g.querySelectorAll('.slide')[ui.zoom.i || 0];
+    if (sl) { g.scrollLeft = sl.offsetLeft + sl.offsetWidth / 2 - g.clientWidth / 2; carousel(g); g.addEventListener('scroll', () => carousel(g), { passive: true }); }
+  }
   function zoom() {
     const z = ui.zoom;
     let id = z.id, extra = '', action = '', skin = null;
@@ -2274,6 +2288,7 @@
 
   async function playback(frames) {
     const token = ui.playing = { skip: false, frames, i: 0 }, viewer = ui.lastViewer, hidden = new Set();
+    document.body.classList.add('animando');
     const wait = ms => new Promise(done => setTimeout(done, ms));
     const live = () => !token.skip && ui.playing === token && state && ui.screen === 'game';
     /* desenha a mesa como estava naquele momento do combate */
@@ -2410,12 +2425,15 @@
     } finally {
       if (ui.playing === token) {
         ui.playing = null;
+        document.body.classList.remove('animando');
+        /* a carta ampliada durante a animação passa para a tela normal (ui.zoom continua) */
+        const solto = document.getElementById('zoom-solto'); if (solto) solto.remove();
         ui.shown = frames.filter(f => f.type === 'level').map(f => f.id);
         /* se o redesenho falhar, a tela não pode ficar presa no último quadro do combate */
         /* sem a mesa, só o quadro do fim ficava na tela (sem botões à vista): agora vem mesa + fim, e tenta de novo logo depois */
         try { render(); } catch (e) {
           erroGuardado('render', e);
-          try { window.Fx.reset(); app.innerHTML = state && state.phase === 'over' ? board() + gameOver() : board(); } catch (e2) { try { app.innerHTML = state && state.phase === 'over' ? gameOver() : ''; } catch (e3) { /* nada mais a fazer */ } }
+          try { if (!(state && state.phase === 'over')) window.Fx.reset(); app.innerHTML = board(); if (state && state.phase === 'over' && ui.overDone !== fimChave()) ui.overNow = true; } catch (e2) { try { app.innerHTML = state && state.phase === 'over' ? gameOver() : ''; } catch (e3) { /* nada mais a fazer */ } }
           setTimeout(() => { try { if (!ui.playing) render(); } catch (e4) { erroGuardado('render2', e4); } }, 400);
         }
       }
@@ -2659,7 +2677,7 @@
       c.animate([{ transformOrigin: '0 0', transform: `translate(${a.left - b.left}px,${a.top - b.top}px) scale(${a.width / b.width},${a.height / b.height})` }, { transformOrigin: '0 0', transform: 'none' }], { duration: 460, easing: 'cubic-bezier(.22,.8,.25,1)' });
     });
     const palco = app.querySelector('.modo-palco');
-    if (palco) palco.animate([{ opacity: 0, transform: 'translateX(40px)' }, { opacity: 0, transform: 'translateX(40px)', offset: .45 }, { opacity: 1, transform: 'none' }], { duration: 640, easing: 'cubic-bezier(.22,.8,.25,1)' });
+    if (palco) palco.animate([{ transform: 'translateX(28px)' }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.22,.8,.25,1)' });
     return true;
   }
   function transicoes() {
@@ -2671,6 +2689,7 @@
        e o texto rolável dela, a virar camadas próprias do tamanho da tela; no celular deitado passava de 60 MP de camadas e o
        WebView descartava pedaços por um quadro (a janela "piscava" mostrando o que estava atrás) */
     const central = ui.notas ? ui.central.cat + '|' + ui.central.ver : '';
+    let trocou = deslizou;
     if (!calmoUI()) {
       const suave = { duration: 280, easing: 'cubic-bezier(.2,.8,.3,1)' };
       if (navAntes !== null && navAntes !== 'game' && chave !== navAntes) {
@@ -2681,14 +2700,20 @@
         const so = navAntes.split('|'), ag = chave.split('|'), soModo = so[0] === ag[0] && so[1] === ag[1] && so[2] !== ag[2];
         const alvos = deslizou ? [] : soModo ? [...app.querySelectorAll('.modo-palco .palco-corpo')] : [...(app.querySelector('.painel') || { children: [] }).children];
         for (const el of alvos) el.animate([{ transform: 'translateY(10px)' }, { transform: 'none' }], { duration: 240, easing: 'cubic-bezier(.2,.8,.3,1)' });
+        trocou = true;
       }
       for (const b of caixas) if (!janelasAntes.has(chaveJanela(b))) {
-        b.animate([{ opacity: 0, transform: 'scale(.96) translateY(8px)' }, { opacity: 1, transform: 'none' }], Object.assign({}, suave, { duration: 240 }));
-        b.parentNode.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'ease-out' });
+        trocou = true;
+        /* só transform: a janela continua translúcida como sempre, mas não "aparece aos poucos". O fade de opacidade deixava a
+           janela inteira quase invisível nos primeiros quadros (no celular parecia uma piscada mostrando a tela de trás) */
+        b.animate([{ transform: 'scale(.965) translateY(6px)' }, { transform: 'none' }], Object.assign({}, suave, { duration: 220 }));
       }
-      if (central && centralAntes && central !== centralAntes) { const c = document.getElementById('pn-corpo'); if (c) for (const el of c.children) el.animate([{ opacity: .3, transform: 'translateX(10px)' }, { opacity: 1, transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.2,.8,.3,1)' }); }
+      if (central && centralAntes && central !== centralAntes) { const c = document.getElementById('pn-corpo'); if (c) for (const el of c.children) el.animate([{ transform: 'translateX(10px)' }, { transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.2,.8,.3,1)' }); }
     }
     navAntes = chave; janelasAntes = janelas; centralAntes = central;
+    /* durante a troca (painel deslizando, janela abrindo) o fundo animado pausa por um instante: no modo desempenho, que o
+       desliga, as piscadas sumiam. Só pausa (não recomeça) e volta logo depois que a transição termina. */
+    if (trocou) { document.body.classList.add('trocando'); clearTimeout(transicoes.t); transicoes.t = setTimeout(() => document.body.classList.remove('trocando'), 420); }
   }
 
   /* o guia da magia troca de texto sem piscar: o novo texto surge suave no mesmo painel */
@@ -2789,15 +2814,18 @@
     /* janela aberta por cima da mesa: as animações sem fim da mesa param (ninguém vê e o celular agradece) */
     document.body.classList.toggle('janela', app.querySelector('.mesa') ? !!app.querySelector('.overlay.tela')
       : [...app.querySelectorAll('.overlay')].some(o => !o.classList.contains('zoomtela')));
-    fugazes(fz);
-    paintTapete();
-    if (!ui.net) window.Chat.reset();
+    /* depois do desenho, cada passo roda protegido: se um deles falhasse (fala, música, ficha, tapete...), o render inteiro caía
+       no socorro do fim do combate, que parava os efeitos (a alma deixava de se estilhaçar) e mostrava o resultado antes da cena */
+    const seguro = (nome, f) => { try { f(); } catch (e) { erroGuardado(nome, e); } };
+    seguro('fugazes', () => fugazes(fz));
+    seguro('tapete', paintTapete);
+    seguro('chat', () => { if (!ui.net) window.Chat.reset(); });
     const hand1 = app.querySelector('.hand');
     if (hand1) hand1.scrollLeft = scroll;
     const hl = app.querySelector('.hist ol');
     if (hl) hl.scrollTop = hl.scrollHeight;
-    if (ui.intro && ui.intro.stage === 'arena') introFly();
-    if (ui.landing && ui.landing.length) { ui.landing.forEach((uid, i) => window.Fx.pousa(app.querySelector(`.lanes .unit[data-uid="${uid}"]`), i)); ui.landing = null; }
+    seguro('introFly', () => { if (ui.intro && ui.intro.stage === 'arena') introFly(); });
+    seguro('pousa', () => { if (ui.landing && ui.landing.length) { ui.landing.forEach((uid, i) => window.Fx.pousa(app.querySelector(`.lanes .unit[data-uid="${uid}"]`), i)); ui.landing = null; } });
     if (ui.toDeal && ui.toDeal.length && app.querySelector('.mcard')) {
       const hand = state.players[ui.viewer].hand, uids = ui.toDeal;
       ui.toDeal = [];
@@ -2809,20 +2837,19 @@
       });
     }
     const g = app.querySelector('.carrossel');
-    if (g) { const s = g.querySelectorAll('.slide')[ui.zoom.i || 0]; if (s) g.scrollLeft = s.offsetLeft + s.offsetWidth / 2 - g.clientWidth / 2; carousel(); }
-    if (ui.screen === 'game' && state && !ui.intro) window.Fx.update(state, solo(), ui.shown);
-    else { window.Fx.reset(); window.Talk.reset(); }
-    if (ui.screen === 'game' && state) window.Talk.watch(state);
+    if (g) seguro('carrossel', () => { const s = g.querySelectorAll('.slide')[ui.zoom.i || 0]; if (s) g.scrollLeft = s.offsetLeft + s.offsetWidth / 2 - g.clientWidth / 2; carousel(); });
+    seguro('fxUpdate', () => { if (ui.screen === 'game' && state && !ui.intro) window.Fx.update(state, solo(), ui.shown); else { window.Fx.reset(); window.Talk.reset(); } });
+    seguro('talk', () => { if (ui.screen === 'game' && state) window.Talk.watch(state); });
     if (ui.screen === 'game' && state && app.querySelector('.bench')) { try { window.Fx.table(app, state, ui.viewer); } catch (e) { erroGuardado('table', e); } ui.lastViewer = ui.viewer; }
     ui.shown = null;
-    idleWatch();
-    botWatch();
-    if (ui.overNow) { ui.overNow = false; endScene(); }
+    seguro('idle', idleWatch);
+    seguro('bot', botWatch);
+    if (ui.overNow) { ui.overNow = false; seguro('endScene', endScene); }
     /* a música do menu segue no carregamento e no VS; a da arena só começa quando a arena aparece */
-    window.Fx.music(ui.screen === 'game' && !(ui.intro && ui.intro.stage !== 'arena') ? 'game' : 'menu');
+    seguro('musica', () => window.Fx.music(ui.screen === 'game' && !(ui.intro && ui.intro.stage !== 'arena') ? 'game' : 'menu'));
     if (ui.error && ui.error !== lastError) window.Fx.error();
     lastError = ui.error;
-    if (ui.net) sharePreview();
+    if (ui.net) seguro('share', sharePreview);
   }
 
   /* ---------- toques ---------- */
@@ -3336,7 +3363,7 @@
      (a que está tocando continua; as que ainda viriam entram na fila) */
   const skipReplay = () => {
     const t = ui.playing, fr = t && t.frames ? t.frames : [];
-    ui.playing = null;
+    ui.playing = null; document.body.classList.remove('animando');
     window.Fx.reset(true);
     const faltam = fr.slice(t ? t.i : 0).filter(f => f.type === 'level' || (f.type === 'progress' && f.to >= f.max));
     for (const f of faltam) {
@@ -3490,7 +3517,8 @@
     segura = { x, y, t: setTimeout(() => {
       const u = E.findUnit(state, uid);
       segura = null;
-      if (!u || (drag && drag.ghost) || ui.playing) return;
+      if (!u || (drag && drag.ghost)) return;
+      if (ui.playing) { swallow = true; setTimeout(() => { swallow = false; }, 700); zoomSolto({ id: u.id, uid, from: 'board' }); return; }
       cancelDrag();
       swallow = true; setTimeout(() => { swallow = false; }, 700);
       ui.zoom = { id: u.id, uid, from: 'board' }; render();
@@ -3525,13 +3553,22 @@
     if (ui.foeOpen && !ev.target.closest('.foehand')) { ui.foeOpen = false; if (!ev.target.closest('[data-act]')) { render(); return; } }
     if (ui.handOpen && !ev.target.closest('.hand') && !ev.target.closest('.overlay')) {
       ui.handOpen = false; ui.handSel = null;
+      if (ui.playing) { const h = app.querySelector('.hand'); if (h) h.classList.remove('aberta'); return; }
       if (!ev.target.closest('[data-act]')) { render(); return; }
     }
     const el = ev.target.closest('[data-act]');
     if (!el || el.disabled) return;
     if (ui.playing) {
       /* pelo teclado não há toque antes do clique */
-      if (el.dataset.act === 'skipreplay') skipReplay();
+      const a = el.dataset.act;
+      if (a === 'skipreplay') skipReplay();
+      /* durante o combate (ou um efeito) a mesa não é redesenhada, mas dá para ler: abrir a mão e ampliar cartas */
+      else if (a === 'hand') {
+        const c = state && state.players[ui.viewer].hand.find(x => x.uid === +el.dataset.uid);
+        if (!ui.handOpen) { ui.handOpen = true; const h = app.querySelector('.hand'); if (h) h.classList.add('aberta'); }
+        else if (c) zoomSolto({ id: c.id, uid: c.uid, from: 'hand' });
+      } else if (a === 'unit' || a === 'info') { const u = state && E.findUnit(state, +el.dataset.uid); if (u) zoomSolto({ id: u.id, uid: u.uid, from: 'board' }); }
+      else if (a === 'zoomid' || a === 'zoomdeck') zoomSolto({ id: el.dataset.id });
       return;
     }
     if (el.dataset.act === 'slide') { slideTo(+el.dataset.d); return; }
@@ -3585,26 +3622,11 @@
 
   /* tamanho da área da mesa: a janela inteira ou uma caixa 16:9 / 16:10 centralizada */
   /* modo Desempenho: tira desfoques, brilhos animados e partículas (celulares mais fracos).
-     Automático liga sozinho em aparelhos com pouca memória ou poucos núcleos. */
-  const fraco = () => (navigator.deviceMemory || 8) <= 3 || (navigator.hardwareConcurrency || 8) <= 4 || store.get('leveMedido', false);
+     Automático liga sozinho só em aparelhos com 3 GB de RAM ou menos (pedido do dono). Antes também ligava com 4 núcleos ou menos
+     e "aprendia" sozinho ao medir quadros lentos (store leveMedido), o que desligava animações e brilhos sem o jogador pedir. */
+  store.set('leveMedido', false);
+  const fraco = () => !!navigator.deviceMemory && navigator.deviceMemory <= 3;
   const leveOn = () => ui.leve === 'on' || (ui.leve === 'auto' && fraco());
-  /* automático que aprende: na partida, mede os quadros com a mesa parada (sem cena no centro); se o aparelho passa
-     duas medições seguidas abaixo de ~40 quadros por segundo, liga o modo desempenho e lembra disso neste aparelho */
-  (() => {
-    let ult = 0, n = 0, lentos = 0, ruins = 0, ini = 0;
-    const quadro = t => {
-      requestAnimationFrame(quadro);
-      if (ui.leve !== 'auto' || fraco() || ui.screen !== 'game' || document.visibilityState !== 'visible' || ui.playing || ui.zoom || (window.Fx.emCena && window.Fx.emCena())) { ult = 0; return; }
-      if (ult) { n++; if (t - ult > 25) lentos++; }
-      ult = t;
-      if (!ini) ini = t;
-      if (t - ini < 4000) return;
-      const ruim = n > 30 && lentos / n > 0.5;
-      ruins = ruim ? ruins + 1 : 0; n = lentos = 0; ini = t;
-      if (ruins >= 2) { store.set('leveMedido', true); applyLeve(); notificar('Modo desempenho ligado sozinho para o jogo ficar mais leve neste aparelho (dá para mudar nas Configurações).', 'info'); }
-    };
-    requestAnimationFrame(quadro);
-  })();
   function applyLeve() { document.body.classList.toggle('leve', leveOn()); }
   applyLeve();
 
@@ -3795,7 +3817,7 @@
   }
   function sairReplay() {
     clearTimeout(ui.replayT);
-    ui.replayV = null; state = null; ui.playing = null;
+    ui.replayV = null; state = null; ui.playing = null; document.body.classList.remove('animando');
     const v = ui.replayVolta || {}; ui.replayVolta = null;
     ui.screen = 'perfil'; ui.perfilTab = v.tab || 'replays'; ui.perfilDe = null;
     if (v.chat && amigoDe(v.chat)) { ui.amigosOpen = true; ui.chatCom = v.chat; }

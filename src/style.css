@@ -3530,7 +3530,7 @@ body:not(.jogo) .overlay.tela:not(.zoomtela):not(.mulligano):not(.central-tela) 
    movimento, então tudo para enquanto a janela está aberta e volta ao fechar. */
 body.janela #fundo,body.janela #fundo *,body.janela #fundo *::before,body.janela #fundo *::after,
 body.janela main.lor>:not(.overlay),body.janela main.lor>:not(.overlay) *,body.janela main.lor>:not(.overlay) *::before,body.janela main.lor>:not(.overlay) *::after,
-body.janela #notificacoes,body.janela #notificacoes *{animation:none!important;will-change:auto!important}
+body.janela #notificacoes,body.janela #notificacoes *{animation-play-state:paused!important}
 /* o pontinho de novidade animado dentro de uma janela fazia o texto rolável inteiro dela virar camada (14 MP): lá dentro ele fica parado */
 .overlay .novidade{animation:none}
 /* a central já cabe na tela e rola por dentro: a janela de fora não precisa ser uma área rolável (eram mais duas camadas do tamanho da tela) */
@@ -3549,3 +3549,23 @@ body.janela #notificacoes,body.janela #notificacoes *{animation:none!important;w
 .jogar .modo-palco .nivel.on b::after{content:"Escolhido";display:inline-block;vertical-align:3px;margin-left:10px;padding:2px 8px 1px;
   font:700 9.5px/1.4 var(--body);letter-spacing:.12em;text-transform:uppercase;color:#3a0a12;text-shadow:none;
   background:linear-gradient(180deg,#fff1c4,#e0b04e);border-radius:2px;box-shadow:0 0 8px #ffcf6b99}
+
+/* ================= 0.2.2 rev8 ================= */
+/* janela aberta: o fundo só PAUSA (rev7 desligava as animações; ao fechar, elas recomeçavam do zero e a arte do campeão sumia e voltava) */
+/* brilho suave do elemento em volta das cartas (a moldura nova cobria o aro colorido de dentro, e o brilho tinha sumido) */
+.mesa .unit{box-shadow:0 0 0 1px color-mix(in srgb,var(--el,#8b858f) 70%,transparent),0 0 10px 1px color-mix(in srgb,var(--el,#8b858f) 55%,transparent)}
+.mesa .unit.can{box-shadow:0 0 0 2px var(--el,var(--soul)),0 0 14px 2px var(--el,var(--soul))}
+.mesa .hcard:not(.on) img{box-shadow:0 0 0 1px color-mix(in srgb,var(--el,#8b858f) 60%,transparent),0 0 9px 1px color-mix(in srgb,var(--el,#8b858f) 45%,transparent)}
+/* modo desempenho: o brilho pulsante vira brilho fixo (antes sumia, porque ele só aparecia enquanto pulsava) */
+body.leve .hcard.on::after,body.leve .feitico.retiravel::after{opacity:.55}
+/* durante o combate e os efeitos, os enfeites sem fim da mesa pausam: o celular fica só com a animação que importa */
+body.animando :is(.hcard.on,.feitico.retiravel,.token,.relogio.urgente,.a-furia,.a-furia>i)::after,body.animando :is(.a-barreira,.a-roubo_de_vida,.a-ataque_rapido>i,.a-furia>i,.hcard .fugaz-fx,.arena)::before,
+body.animando :is(.orbe-luz,.mesa .recursos .gems.runas,.orb,.orb .essencia,.hcard .fugaz-fx b,.olho-maya,.my-giro,.my-folha,.feitico .volta svg,.arena)::after,
+body.animando :is(.orbe-luz,.mesa .recursos .gems.runas,.orb .essencia,.hcard .fugaz-fx b,.olho-maya,.feitico .volta svg){animation-play-state:paused}
+/* carta ampliada durante uma animação (fora do #app, que pertence à animação) */
+#zoom-solto{position:fixed;inset:0;z-index:9500}
+#zoom-solto>.overlay{position:fixed}
+
+/* celular: a arte do início fica parada (a "respiração" lenta era uma camada maior que a tela animando o tempo todo e obrigava a tela inteira a virar camadas; com o modo desempenho, que a tirava, as piscadas paravam) */
+@media (pointer:coarse){#fundo .arte::before{animation:none}}
+body.trocando #fundo,body.trocando #fundo *,body.trocando #fundo *::before,body.trocando #fundo *::after,body.trocando .jg-fundo *{animation-play-state:paused!important}

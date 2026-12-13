@@ -143,6 +143,18 @@ window.CENTRAL = {
       "A dificuldade do bot escolhida agora fica acesa em carmesim e ouro, com a marca \"Escolhido\"; as outras ficam apagadas.",
       "O aplicativo para Android volta a ser montado mesmo quando o servidor de bibliotecas do Google demora a responder."
      ]
+    ],
+    [
+     "Correções (revisão 8)",
+     [
+      "Fim das piscadas nos menus: as janelas não \"aparecem aos poucos\" mais (nos primeiros quadros ficavam quase invisíveis e mostravam a tela de trás); continuam translúcidas como sempre. Durante a troca de tela, o fundo animado pausa por um instante.",
+      "A arte do campeão no início não recomeça mais do zero ao fechar uma janela ou voltar da tela Jogar.",
+      "O modo desempenho só liga sozinho em aparelhos com 3 GB de RAM ou menos (antes ligava sozinho também em outros celulares e tirava brilhos e animações).",
+      "Brilho suave na cor do elemento em volta das cartas da mesa e da mão; no modo desempenho o brilho fica fixo em vez de sumir.",
+      "Durante o combate dá para abrir a mão e ampliar cartas (da mão, da mesa ou das relacionadas).",
+      "Vitória: a última alma volta a se estilhaçar e o estandarte se monta antes de aparecer o resultado.",
+      "Combate e efeitos mais leves: os enfeites que pulsam na mesa pausam enquanto a animação toca."
+     ]
     ]
    ],
    "animacoes": [],
