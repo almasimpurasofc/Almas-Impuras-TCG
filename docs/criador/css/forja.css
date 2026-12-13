@@ -33,7 +33,7 @@ i[data-ic] svg { width: 100%; height: 100%; fill: none; stroke: currentColor; st
 .topo { height: 58px; display: flex; align-items: center; gap: 16px; padding: 0 16px; background: linear-gradient(180deg, #2a1212, #160909); border-bottom: 1px solid var(--ouro-esc); box-shadow: 0 2px 0 #000, 0 8px 20px #0008; position: relative; z-index: 5; }
 .topo::after { content: ""; position: absolute; left: 0; right: 0; bottom: -3px; height: 2px; background: linear-gradient(90deg, transparent, var(--ouro), transparent); opacity: .6; }
 .marca { display: flex; align-items: center; gap: 10px; min-width: 0; }
-.marca img { width: 38px; height: 38px; border-radius: 8px; box-shadow: 0 0 0 1px var(--ouro-esc); }
+.marca img { width: 42px; height: 42px; border-radius: 50%; filter: drop-shadow(0 2px 4px #000); }
 .marca b { display: block; font: 21px/1 Marcellus, serif; color: var(--ouro-cl); letter-spacing: .04em; text-shadow: 0 2px 0 #000; }
 .marca small { color: var(--tinta2); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; }
 .acoes-topo { margin-left: auto; display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; }

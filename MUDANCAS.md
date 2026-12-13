@@ -15,6 +15,12 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
+## 2026-12-13 · Claude (conta Pro) · direto no `main` · Forja de Cartas 1.0.1: logo própria
+- Logo nova da Forja (pedido do dono): medalhão carmesim com aro de ouro, carta sobre a bigorna, martelo batendo e faíscas.
+  Fonte em `forja/logo-forja.svg`; imagens `docs/criador/logo-forja.png` (512) e `docs/criador/icone-192.png` (aba do navegador e cabeçalho).
+  `forja/recursos.py` gera os ícones do Android/Windows a partir dela. A Forja não usa mais `../icon-192.png`.
+- `FORJA = '1.0.1'` em `forja/montar.py`, para os aplicativos já instalados oferecerem a atualização com o ícone novo.
+
 ## 2026-12-13 · Claude (conta Pro) · direto no `main` · Forja de Cartas 1.0.0 como aplicativo (Android e Windows)
 - `forja/montar.py` copia `docs/criador` para `forja/site` (ignorado) com as fontes e o ícone de `docs/` (a página usa `../fontes`, `../icon-192.png`)
   e grava `docs/criador/versao.json` ({numero, build, apk, exe}). **Suba `FORJA` em `montar.py` a cada mudança publicada** da Forja para os
