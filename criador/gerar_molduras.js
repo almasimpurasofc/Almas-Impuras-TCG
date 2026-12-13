@@ -19,8 +19,11 @@ const slug = s => s.toLowerCase().normalize('NFD').replace(/[^a-z]/g, '');
     await page.waitForTimeout(60);
     await page.locator('#carta').screenshot({ path: path.join(out, arq), omitBackground: true });
   };
-  for (const el of ELEMENTOS) for (const v of ['normal', 'campeao', 'magia'])
-    await foto({ elemento: el, campeao: v === 'campeao', tipo: v === 'magia' ? 'magia' : v === 'campeao' ? 'campeao' : 'criatura', parte: 'base' }, 'base-' + slug(el) + '-' + v + '.png');
+  /* magiacampeao: magia de campeão (caixa de texto da magia, placa e ouro do campeão, coroa) */
+  const so = process.argv[3] ? process.argv[3].split(',') : ['normal', 'campeao', 'magia', 'magiacampeao'];
+  for (const el of ELEMENTOS) for (const v of so)
+    await foto({ elemento: el, campeao: v === 'campeao' || v === 'magiacampeao', tipo: v === 'magia' || v === 'magiacampeao' ? 'magia' : v === 'campeao' ? 'campeao' : 'criatura', parte: 'base' }, 'base-' + slug(el) + '-' + v + '.png');
+  if (process.argv[3]) { await browser.close(); return; }
   for (const p of ['ataque', 'vida', 'brasao']) for (const v of ['normal', 'campeao'])
     await foto({ elemento: 'Neutro', campeao: v === 'campeao', tipo: 'criatura', parte: p }, p + '-' + v + '.png');
   /* brasões das regiões (o mesmo SVG do jogo, src/icones.js) */

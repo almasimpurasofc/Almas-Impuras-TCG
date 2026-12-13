@@ -261,6 +261,7 @@
     const c = E.carta, d = c.dados, f = forma(), camp = d.tipo === 'campeao', magia = d.tipo === 'magia', nums = D.mostraNumeros(d, f);
     let h = '';
     h += secao('Tipo de carta', '<div class="escolhas">' + Object.entries(D.TIPOS).map(([k, n]) => '<button class="escolha tipo ' + (d.tipo === k ? 'on' : '') + '" data-tipo="' + k + '">' + n + '</button>').join('') + '</div>'
+      + (magia ? '<label class="check" style="margin-top:10px"><input type="checkbox" data-magiacamp ' + (d.magiaCampeao ? 'checked' : '') + '> Magia de campeão (moldura dourada com coroa)</label>' : '')
       + (magia ? '<div class="linha" style="margin-top:10px">' + campo('Velocidade', '<select data-d="velocidade">' + D.VELOCIDADES.map(v => '<option ' + (d.velocidade === v ? 'selected' : '') + '>' + v + '</option>').join('') + '</select>') + '</div>' : ''));
     h += secao('Elemento', '<div class="escolhas">' + D.ELEMENTOS.map(e => '<button class="escolha ' + (d.elemento === e ? 'on' : '') + '" data-elemento="' + e + '">' + svgIco(root.Icones.elemento(e)) + e + '</button>').join('') + '</div>');
     h += secao('Região', '<div class="escolhas"><button class="escolha ' + (!d.regiao ? 'on' : '') + '" data-regiao="">Nenhuma</button>' + D.REGIOES.map(r => '<button class="escolha ' + (d.regiao === r ? 'on' : '') + '" data-regiao="' + r + '">' + svgIco(root.Icones.regiao(r)) + r + '</button>').join('') + '</div>');
@@ -333,6 +334,7 @@
     painel.querySelectorAll('[data-elemento]').forEach(b => b.onclick = () => { c.dados.elemento = b.dataset.elemento; mudou({ imediato: true, painel: true }); });
     painel.querySelectorAll('[data-regiao]').forEach(b => b.onclick = () => { c.dados.regiao = b.dataset.regiao; mudou({ imediato: true, painel: true }); });
     painel.querySelectorAll('[data-d]').forEach(i => i.onchange = () => { c.dados[i.dataset.d] = i.value; mudou({ imediato: true }); });
+    const mc = painel.querySelector('[data-magiacamp]'); if (mc) mc.onchange = () => { c.dados.magiaCampeao = mc.checked; mudou({ imediato: true, painel: true }); };
     painel.querySelectorAll('[data-f]').forEach(i => i.oninput = () => {
       const k = i.dataset.f;
       if (k === 'idJogo') c.dados.idJogo = i.value.trim(); else f[k] = i.value;
@@ -372,7 +374,7 @@
     let h = secao('Moldura', '<label class="check"><input type="checkbox" data-mauto ' + (auto ? 'checked' : '') + '> Automática (pelo tipo e pelo elemento)</label>'
       + '<label class="check"><input type="checkbox" data-numeros ' + (D.mostraNumeros(d, f) ? 'checked' : '') + '> Mostrar espada (ataque) e escudo (vida)</label>'
       + '<p class="dica">As molduras são as originais do Almas Impuras (molduras/molde.html), em 3000 × 4200, desenhadas por elemento em três versões.</p>');
-    for (const [v, nome] of [['normal', 'Criatura e equipamento'], ['campeao', 'Campeão'], ['magia', 'Magia (sem espada e escudo, caixa de texto maior)']]) {
+    for (const [v, nome] of [['normal', 'Criatura e equipamento'], ['campeao', 'Campeão'], ['magia', 'Magia (sem espada e escudo, caixa de texto maior)'], ['magiacampeao', 'Magia de campeão (dourada, com coroa)']]) {
       h += secao(nome, '<div class="galeria">' + D.ELEMENTOS.map(e => {
         const k = e + ':' + v;
         return '<button class="mini ' + (k === atual ? 'on' : '') + '" data-moldura="' + esc(k) + '"><img loading="lazy" src="molduras/mini-base-' + D.slug(e) + '-' + v + '.webp" alt=""><span>' + e + '</span></button>';
@@ -390,7 +392,7 @@
       /* se a escolha bate com o automático, continua automático */
       const fAuto = { ...f, molduraManual: '' };
       if (el === (d.elemento || 'Neutro') && v === D.variante(d, fAuto)) f.molduraManual = ''; else f.molduraManual = b.dataset.moldura;
-      if (v === 'magia') f.numeros = false;
+      if (v === 'magia' || v === 'magiacampeao') { f.numeros = false; E.carta.dados.magiaCampeao = v === 'magiacampeao'; }
       mudou({ imediato: true, painel: true });
     });
   };
@@ -801,7 +803,7 @@
     irForma: (b) => { E.carta.forma = b.dataset.v; aposTrocar(); },
     criarMagia: async () => {
       const c = E.carta;
-      const m = novaCarta({ dados: { tipo: 'magia', elemento: c.dados.elemento, regiao: c.dados.regiao, velocidade: 'Rápida' } });
+      const m = novaCarta({ dados: { tipo: 'magia', elemento: c.dados.elemento, regiao: c.dados.regiao, velocidade: 'Rápida', magiaCampeao: true } });
       m.campeao = c.id; m.formas.base.nome = 'Magia de ' + (c.formas.base.nome || 'campeão');
       c.magia = m.id; await salvar(); await A.salvar(m); await abrirCarta(m); toast('Magia do campeão criada e vinculada.');
     },

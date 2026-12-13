@@ -67,7 +67,7 @@
 
   /* caixas (x, y, w, h) de cada campo; dependem da variante da moldura */
   function caixas(variante, semNumeros) {
-    const magia = variante === 'magia';
+    const magia = variante === 'magia' || variante === 'magiacampeao';
     const gy = 1080, ty = magia ? 2010 : 1930;
     return {
       arte: { ...ARTE },
@@ -83,11 +83,13 @@
       brasao: { x: W - 150 - 64, y: 150 - 64, w: 128, h: 128 }
     };
   }
-  /* variante da moldura: campeão; magia (sem números, caixa maior); normal (criatura, equipamento e magia com números) */
+  /* variante da moldura: campeão; magia (sem números, caixa maior); magiacampeao (magia de campeão: a mesma caixa, com o ouro e a coroa do campeão);
+     normal (criatura, equipamento e magia com números) */
   function variante(dados, forma) {
     if (forma && forma.molduraManual) return forma.molduraManual.split(':')[1];
     if (dados.tipo === 'campeao') return 'campeao';
-    if (dados.tipo === 'magia' && !mostraNumeros(dados, forma)) return 'magia';
+    if (dados.tipo === 'magia' && !mostraNumeros(dados, forma)) return dados.magiaCampeao ? 'magiacampeao' : 'magia';
+    if (dados.tipo === 'magia' && dados.magiaCampeao) return 'campeao';
     return 'normal';
   }
   function elementoMoldura(dados, forma) { return forma && forma.molduraManual ? forma.molduraManual.split(':')[0] : (dados.elemento || 'Neutro'); }

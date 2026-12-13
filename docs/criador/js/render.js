@@ -40,7 +40,8 @@
   function iconeElemento(nome) { return root.Icones ? img(svgUrl(root.Icones.elemento(nome).replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128"'))) : null; }
   function iconeMana() { return root.RUNAS && root.RUNAS.mana ? img(root.RUNAS.mana) : null; }
   const srcMoldura = (el, v) => BASE_MOLDURAS + 'base-' + D.slug(el) + '-' + v + '.webp';
-  const srcPeca = (p, v) => BASE_MOLDURAS + p + '-' + (v === 'campeao' ? 'campeao' : 'normal') + '.webp';
+  const ouroCampeao = v => v === 'campeao' || v === 'magiacampeao';
+  const srcPeca = (p, v) => BASE_MOLDURAS + p + '-' + (ouroCampeao(v) ? 'campeao' : 'normal') + '.webp';
   const srcRegiao = r => BASE_MOLDURAS + 'regiao-' + D.slug(r) + '.webp';
 
   /* ---------- modelo ---------- */
@@ -115,7 +116,7 @@
   function caixaDe(c, f, L) {
     if (L.auto === false && L.box) return L.box;
     const v = D.variante(c.dados, f), cx = D.caixas(v, !D.mostraNumeros(c.dados, f));
-    if (L.tipo === 'peca') { const p = manifesto.pecas[L.peca + '-' + (v === 'campeao' ? 'campeao' : 'normal')]; return p ? { x: p.x, y: p.y, w: p.w, h: p.h } : { x: 0, y: 0, w: 0, h: 0 }; }
+    if (L.tipo === 'peca') { const p = manifesto.pecas[L.peca + '-' + (ouroCampeao(v) ? 'campeao' : 'normal')]; return p ? { x: p.x, y: p.y, w: p.w, h: p.h } : { x: 0, y: 0, w: 0, h: 0 }; }
     if (L.tipo === 'moldura') return { x: 0, y: 0, w: W, h: H };
     if (L.campo === 'regiao') return cx.brasao;
     if (L.fluxo || L.tipo === 'fluxo') return cx.texto;
