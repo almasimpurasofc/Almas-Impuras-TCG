@@ -11,5 +11,11 @@
   },
   "server": {
     "androidScheme": "https"
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_almas",
+      "iconColor": "#D9A94E"
+    }
   }
 }

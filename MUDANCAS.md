@@ -15,6 +15,16 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
+## 2026-12-13 · Claude (conta Pro) · direto no `main` · Alpha 0.2.2 "Laços de Alma"
+- Todas as cartas do jogo trocadas pelas da moldura nova (pacote da Forja), incluindo Frederick **1/5** (balanceamento publicado).
+  `assets.py` e `termos.py` adaptados à moldura nova (recorte da arte e caixa/OCR do texto escuro); `termos.js` regerado (141 marcações).
+- Mensagens entre amigos, caixa de saída e caixa de entrada no Firebase; avisos de mensagem, replay, pedido e aceite de amizade (no jogo e
+  do sistema); aba Replays no perfil (5 últimas), enviar replay a amigo, recebidos. Teste com dois navegadores e PeerJS falso (roteador no script).
+- Lembretes a cada 8 h com frase de campeão (`src/lembretes.js`, plugin `@capacitor/local-notifications` no app Android).
+- Forja: conta/nuvem (`docs/criador/js/nuvem.js`) e notícia da Forja com link na central (Novidades).
+- **Pendente do dono:** colar as regras novas do Firestore (CONTA.md, seção 0.2.2). Sem elas: mensagens só com os dois online e a Forja só no navegador.
+  Não testado aqui: login real (sem acesso ao Firebase), notificações agendadas no Android (só no aparelho).
+
 ## 2026-12-13 · Claude (conta Pro) · direto no `main` · Frederick 1/5 (NÃO publicado) + moldura de magia de campeão
 - Frederick Conrad: 1/4 → **1/5** (pedido do dono) em `src/engine.js` e no teste de stats (`test.js`); `node test.js` ok (95).
   **Ainda não publicado**: `docs/` não foi remontado e a imagem do jogo (`assets/cartas/frederick.jpg`) ainda mostra 4.

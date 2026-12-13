@@ -11,7 +11,7 @@ full={};art={}
 for k,f in MAP.items():
     im=Image.open(f).convert('RGB').resize((1500,2100),Image.LANCZOS)
     full[k]=uri(im.resize((600,840),Image.LANCZOS),80)
-    art[k]=uri(im.crop((60,215,1440,1225)).resize((300,220),Image.LANCZOS),80)
+    art[k]=uri(im.crop((212,212,1288,1001)).resize((300,220),Image.LANCZOS),80)  # parte livre da janela da arte (moldura nova: abaixo do nome, acima da fita)
 open('assets/cards.js','w').write('const IMG_FULL='+json.dumps(full)+';\nconst IMG_ART='+json.dumps(art)+';\n')
 # o site e os aplicativos carregam as cartas como arquivos (docs/cartas/), não dentro do index.html
 import hashlib
@@ -56,5 +56,5 @@ falas=re.search(r'const FALAS = \[(.*?)\n  \]', open('src/abertura.js',encoding=
 # (e as magias de campeão, para a arte em tela cheia da carta ampliada)
 for k in re.findall(r"\['([a-z_]+)',", falas)+['criar_mun','espada_escudo','resiliencia','transfiguracao','remanejo','magma_campeao']:
     if os.path.exists('assets/arte/%s.jpg'%k) or not os.path.exists('assets/cartas/%s.jpg'%k): continue
-    im=Image.open('assets/cartas/%s.jpg'%k).convert('RGB').crop((60,215,1440,1225))
+    im=Image.open('assets/cartas/%s.jpg'%k).convert('RGB').crop((90,214,1410,1000))
     im.save('docs/arte/%s.jpg'%k,quality=74,optimize=True,progressive=True)

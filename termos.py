@@ -61,7 +61,7 @@ PROPRIA = {'timur': 'timur', 'timur_up': 'timur', 'marko': 'marko', 'marko_up': 
            'amalia': 'amalia', 'amalia_up': 'amalia', 'cleiton': 'cleiton', 'cleiton_up': 'cleiton', 'magma': 'magma',
            'rudiguer': 'rudiguer', 'rudiguer_up': 'rudiguer'}
 
-CAIXA = (100, 1230, 1400, 1880)   # caixa de texto das cartas (1500 x 2100)
+CAIXA = (150, 1170, 1350, 2045)   # caixa de texto das cartas (1500 x 2100; moldura nova, pergaminho)
 norm = lambda s: re.sub(r'[^a-z0-9]', '', unicodedata.normalize('NFD', s.lower()).encode('ascii', 'ignore').decode())
 
 def parecido(a, b):
@@ -74,7 +74,9 @@ def palavras(arq):
     im = Image.open(arq).convert('L')
     W, H = im.size
     x0, y0, x1, y1 = [round(v * W / 1500) if i % 2 == 0 else round(v * H / 2100) for i, v in enumerate(CAIXA)]
-    corte = ImageOps.autocontrast(ImageOps.invert(im.crop((x0, y0, x1, y1))))
+    corte = im.crop((x0, y0, x1, y1))
+    # texto escuro no pergaminho (moldura nova); na moldura antiga era claro sobre fundo escuro
+    corte = ImageOps.autocontrast(corte if sum(corte.getdata()) / (corte.width * corte.height) > 128 else ImageOps.invert(corte))
     with tempfile.NamedTemporaryFile(suffix='.png') as t:
         corte.save(t.name)
         tsv = subprocess.run(['tesseract', t.name, '-', '-l', 'por', '--psm', '6', 'tsv'], capture_output=True, text=True).stdout

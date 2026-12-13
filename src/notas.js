@@ -32,6 +32,66 @@ window.CENTRAL = {
  ],
  "notas": [
   {
+  "versao": "Alpha 0.2.2",
+  "numero": "0.2.2",
+  "titulo": "Laços de Alma",
+  "data": "2026-12-13",
+  "arte": "rudiguer",
+  "intro": "Todas as cartas ganharam a moldura nova do Almas Impuras. E agora dá para conversar com os amigos, receber avisos de mensagens e pedidos de amizade, rever as suas últimas partidas e mandar o replay para um amigo assistir. E os campeões passam a chamar você de volta para a batalha.",
+  "cartas": [],
+  "balanceamento": [
+   {
+    "id": "frederick",
+    "antes": "Frederick Conrad com 1 de poder e 4 de vida",
+    "depois": "Frederick Conrad com 1 de poder e 5 de vida",
+    "porque": "Frederick existe para proteger os aliados (ele pode receber o dano no lugar deles). Com mais vida, ele aguenta cumprir esse papel por mais tempo."
+   }
+  ],
+  "melhorias": [
+   [
+    "Cartas com a moldura nova",
+    [
+     "Todas as cartas foram refeitas na moldura nova do Almas Impuras: caixa de texto maior (mais fácil de ler no celular), números na espada e no escudo e rostos sempre à vista.",
+     "As magias de campeão ganharam uma moldura dourada própria, com a coroa do campeão."
+    ]
+   ],
+   [
+    "Mensagens entre amigos",
+    [
+     "Na lista de Amigos, o botão de mensagem abre uma conversa com cada amigo.",
+     "Com o amigo offline, a mensagem fica guardada e chega quando ele abrir o jogo.",
+     "Também dá para mandar um replay direto pela conversa."
+    ]
+   ],
+   [
+    "Avisos",
+    [
+     "Chegam avisos de mensagem nova, de replay recebido, de pedido de amizade e de pedido aceito; tocar no aviso abre a conversa ou a lista de amigos.",
+     "O ícone de Amigos mostra quantas mensagens e pedidos estão esperando.",
+     "Com o jogo em segundo plano, os avisos também aparecem no sistema (é só permitir em Amigos)."
+    ]
+   ],
+   [
+    "Replays",
+    [
+     "Nova aba Replays no perfil: as suas 5 partidas mais recentes, prontas para assistir de novo.",
+     "Envie qualquer uma delas a um amigo; os replays que você recebe ficam guardados em \"Recebidos de amigos\".",
+     "Os replays das 5 partidas mais recentes também ficam na sua conta."
+    ]
+   ],
+   [
+    "Lembretes dos campeões",
+    [
+     "A cada 8 horas, um campeão manda uma frase chamando você de volta para a batalha.",
+     "No aplicativo de Android, chegam mesmo com o jogo fechado; no PC e no navegador, enquanto o jogo estiver aberto.",
+     "Dá para desligar em Configurações › Lembretes."
+    ]
+   ]
+  ],
+  "animacoes": [],
+  "correcoes": []
+ },
+  {
   "versao": "Alpha 0.2.1",
   "numero": "0.2.1",
   "titulo": "Cristal e Metal",
@@ -823,6 +883,7 @@ window.CENTRAL = {
   }
  ],
  "novidades": [
+  {"titulo": "Forja de Cartas: crie as suas cartas", "data": "2026-12-13", "arte": "maya_up", "texto": "Existe uma Forja de Cartas do Almas Impuras: um editor com as molduras do jogo, onde você escolhe o tipo, o elemento e a região, coloca a arte e o texto, e exporta a carta pronta. Campeões com a forma evoluída, magias de campeão, palavras-chave e importação de cartas do Card Conjurer. Entre com a mesma conta do jogo para guardar as cartas na nuvem e não perder nada.", "link": ["Abrir a Forja de Cartas", "https://almasimpurasofc.github.io/Almas-Impuras-TCG/criador/"]},
   {
    "titulo": "A ficha do RPG ganhou um aplicativo",
    "data": "2026-12-12",

@@ -212,3 +212,6 @@ input[type=range] { width: 100%; accent-color: var(--ouro); }
   .comparar-grade { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+.erro-txt{color:var(--erro);font-size:13px}
+#btConta.on{border-color:var(--ok);color:#cfeccf}

@@ -27,3 +27,34 @@ A `apiKey` do Firebase vai no código do site de propósito: o navegador precisa
 3. (Opcional) **Restrições de aplicativo > Referenciadores HTTP**: `https://almasimpurasofc.github.io/*`, `https://localhost/*` (aplicativo Android) e `app://jogo/*` (aplicativo Windows). Depois de salvar, teste o login no site e nos dois aplicativos; se algum parar de entrar, volte esta parte para "Nenhuma".
 4. Confira em **Firestore > Regras** que estão iguais às do passo 4 (cada jogador só lê e grava o próprio documento).
 5. No GitHub, abra o alerta (Security > Secret scanning) e feche como **"False positive"** ou **"Won't fix"**, explicando que é a chave web pública do Firebase, restrita por API e protegida pelas regras.
+
+## Regras para mensagens offline e nuvem da Forja (0.2.2)
+
+As mensagens entre amigos com o jogo fechado (caixa de entrada) e a conta da Forja de Cartas precisam destas regras.
+Em console.firebase.google.com › Firestore Database › Regras, substitua tudo por:
+
+```
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    // dados do jogador (TCG, Ficha e Forja de Cartas): só o dono lê e grava
+    match /users/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+      match /{resto=**} { allow read, write: if request.auth != null && request.auth.uid == uid; }
+    }
+    // dono de cada código de amigo (para a caixa de entrada)
+    match /donos/{cod} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null && request.resource.data.uid == request.auth.uid;
+    }
+    // caixa de entrada: qualquer jogador com conta deposita; só o dono do código lê e apaga
+    match /caixas/{cod}/itens/{id} {
+      allow create: if request.auth != null && request.resource.size() < 60;
+      allow read, delete: if request.auth != null && get(/databases/$(db)/documents/donos/$(cod)).data.uid == request.auth.uid;
+    }
+  }
+}
+```
+
+Clique em **Publicar**. Sem estas regras o jogo continua funcionando: as mensagens chegam quando os dois estão com o jogo aberto,
+e a Forja guarda as cartas só no navegador (a janela Conta avisa).

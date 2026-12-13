@@ -68,7 +68,38 @@
     return Promise.race([primeira, new Promise(ok => setTimeout(() => ok({ user, error: error || 'O serviço de contas demorou para responder.', timeout: true }), ms || 10000))]);
   }
 
+  /* caixa de entrada entre amigos (mensagens, replays, pedidos de amizade) para quem está com o jogo fechado.
+     caixas/{código}/itens: qualquer jogador com conta deposita; só o dono do código (donos/{código}.uid) lê e apaga.
+     Precisa das regras de CONTA.md; sem elas as chamadas falham e o jogo usa só a entrega direta (os dois online). */
+  let caixaOk = null, caixaOff = null;
+  const caixa = {
+    disponivel: () => !!(user && db) && caixaOk !== false,
+    async registrar(cod) {
+      if (!user || !db || !cod) return false;
+      try {
+        const d = db.collection('donos').doc(cod), s0 = await d.get();
+        if (!s0.exists) await d.set({ uid: user.uid, criado: Date.now() });
+        else if (s0.data().uid !== user.uid) { caixaOk = false; return false; }
+        caixaOk = true; return true;
+      } catch (e) { caixaOk = false; return false; }
+    },
+    async enviar(cod, item) {
+      if (!user || !db || caixaOk === false) return false;
+      try { await db.collection('caixas').doc(cod).collection('itens').add(Object.assign({}, item, { quando: Date.now() })); return true; }
+      catch (e) { return false; }
+    },
+    ouvir(cod, fn) {
+      if (caixaOff) { caixaOff(); caixaOff = null; }
+      if (!user || !db || !cod) return;
+      caixaOff = db.collection('caixas').doc(cod).collection('itens').onSnapshot(snap => {
+        snap.docChanges().forEach(ch => { if (ch.type !== 'added') return; try { fn(ch.doc.data()); } catch (e) { /* item ruim */ } ch.doc.ref.delete().catch(() => {}); });
+      }, () => { caixaOk = false; });
+    },
+    parar() { if (caixaOff) { caixaOff(); caixaOff = null; } }
+  };
+
   window.Conta = {
+    caixa,
     configured: () => !!FIREBASE, ready,
     user: () => user, error: () => error, working: () => working, synced: () => synced,
     label: () => user ? (user.displayName || user.email || 'Conta') : '',

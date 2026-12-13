@@ -28,6 +28,7 @@
     </div>
     <span class="sep"></span>
     <button class="bt ouro" data-acao="salvar" title="Salvar (Ctrl+S)"><i data-ic="salvar"></i><span>Salvar</span></button>
+    <button class="bt" data-acao="conta" id="btConta" title="Conta: guarde suas cartas na nuvem"><i data-ic="nuvem"></i><span id="contaNome">Conta</span></button>
     <span class="estado-salvo" id="estadoSalvo" aria-live="polite"></span>
   </nav>
 </header>
@@ -86,6 +87,11 @@
   <div class="comparar-grade"><figure><canvas id="cmpA"></canvas><figcaption>Forma base</figcaption></figure><figure><canvas id="cmpB"></canvas><figcaption>Forma evoluída</figcaption></figure></div>
 </dialog>
 
+<dialog class="janela moldurado pequena" id="dlgConta">
+  <div class="janela-topo"><h2>Conta</h2><button class="bt ico" data-fechar title="Fechar"><i data-ic="x"></i></button></div>
+  <div class="aviso-corpo" id="contaCorpo"></div>
+</dialog>
+
 <dialog class="janela moldurado pequena" id="dlgAviso">
   <div class="janela-topo"><h2 id="avisoTitulo">Aviso</h2><button class="bt ico" data-fechar title="Fechar"><i data-ic="x"></i></button></div>
   <div class="aviso-corpo" id="avisoCorpo"></div>
@@ -104,6 +110,7 @@
 <script src="js/armazem.js"></script>
 <script src="js/conjurer.js"></script>
 <script src="js/zip.js"></script>
+<script src="js/nuvem.js"></script>
 <script src="js/editor.js"></script>
 </body>
 </html>

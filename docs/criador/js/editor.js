@@ -17,6 +17,7 @@
     cadeado: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/>', aberto: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 017.5-2"/>',
     copiar: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 00-1-1H5a1 1 0 00-1 1v10a1 1 0 001 1h3"/>', lixo: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
     pega: '<path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" stroke-width="3"/>', abrir: '<path d="M4 4h7v7H4zM13 13h7v7h-7zM14 4h6v6M4 14v6h6"/>',
+    nuvem: '<path d="M7 18h10a4 4 0 00.6-7.95A6 6 0 006.2 9.1 4.5 4.5 0 007 18z"/><path d="M12 11v5M9.8 13.8 12 16l2.2-2.2"/>',
     girar: '<path d="M20 12a8 8 0 11-2.3-5.6M20 4v5h-5"/>', centro: '<circle cx="12" cy="12" r="2"/><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/>', lapis: '<path d="M4 20l4-1 11-11-3-3L5 16z"/>'
   };
   const ic = n => '<i data-ic="' + n + '"><svg viewBox="0 0 24 24">' + (IC[n] || '') + '</svg></i>';
@@ -65,6 +66,7 @@
     try {
       E.carta.miniatura = await miniatura(E.carta);
       await A.salvar(E.carta);
+      if (root.AINuvem) root.AINuvem.salvar(E.carta);
       sujo = false;
       const h = new Date(); estadoSalvo('Salvo às ' + String(h.getHours()).padStart(2, '0') + ':' + String(h.getMinutes()).padStart(2, '0') + (A.volatil ? ' (só nesta aba)' : ''), true);
       localStorage.setItem('criador:ultima', E.carta.id);
@@ -748,6 +750,7 @@
         const c = await A.obter(id);
         if (!(await aviso('Excluir carta', '<p>Excluir <b>' + esc(c.formas.base.nome || '(sem nome)') + '</b> da biblioteca? Não dá para desfazer.</p>', [['Cancelar', false], ['Excluir', true, 'ouro']]))) { $('#dlgBiblioteca').showModal(); return; }
         await A.apagar(id);
+        if (root.AINuvem) root.AINuvem.apagar(id);
         if (E.carta && E.carta.id === id) { const nova = novaCarta(); await abrirCarta(nova); }
         $('#dlgBiblioteca').open || $('#dlgBiblioteca').showModal();
         montarBiblioteca();
@@ -785,7 +788,39 @@
   }
 
   /* ---------- ações ---------- */
+  /* ---------- conta (nuvem) ---------- */
+  function montarConta() {
+    const N = root.AINuvem, u = N && N.usuario(), st = N ? N.E : {};
+    const corpo = $('#contaCorpo');
+    if (!N) { corpo.innerHTML = '<p>A conta não carregou.</p>'; return; }
+    if (u) corpo.innerHTML = '<p>Conectado como <b>' + esc(N.nome()) + '</b>.</p>'
+      + '<p class="dica">As cartas criadas e importadas ficam guardadas na sua conta (as mesmas do jogo) e voltam em qualquer aparelho ao entrar.</p>'
+      + (st.erro ? '<p class="erro-txt">' + esc(st.erro) + '</p>' : '<p class="dica">' + (st.trabalhando ? 'Sincronizando…' : st.quando ? 'Sincronizado às ' + st.quando + '.' : '') + '</p>')
+      + '<div class="botoes"><button class="bt ouro" data-acao="contaSync">Sincronizar agora</button><button class="bt perigo" data-acao="contaSair">Sair</button></div>';
+    else corpo.innerHTML = '<p>Entre com a mesma conta do jogo para não perder as cartas que você cria ou importa.</p>'
+      + '<div class="botoes"><button class="bt ouro" data-acao="contaGoogle">Entrar com Google</button></div>'
+      + '<div class="linha"><label class="campo"><span>E-mail</span><input type="text" id="contaMail" autocomplete="email"></label><label class="campo"><span>Senha</span><input type="password" id="contaSenha" autocomplete="current-password"></label></div>'
+      + '<div class="botoes"><button class="bt" data-acao="contaEntrar">Entrar</button><button class="bt" data-acao="contaCriar">Criar conta</button></div>'
+      + (st.erro ? '<p class="erro-txt">' + esc(st.erro) + '</p>' : '');
+    pintarIcones(corpo);
+  }
+  function contaMudou(st) {
+    const N = root.AINuvem, u = N && N.usuario();
+    $('#contaNome').textContent = u ? (st.trabalhando ? 'Sincronizando…' : st.semRegras ? 'Conta (sem nuvem)' : 'Na nuvem') : 'Conta';
+    $('#btConta').classList.toggle('on', !!u && !st.semRegras);
+    if ($('#dlgConta').open) montarConta();
+  }
+  async function aposSincronizar() {
+    if ($('#dlgBiblioteca').open) montarBiblioteca();
+    if (E.carta) { const c = await A.obter(E.carta.id); if (c && (c.atualizada || 0) > (E.carta.atualizada || 0)) abrirCarta(c); }
+  }
   const ACOES = {
+    conta: () => { const N = root.AINuvem; if (N) N.iniciar(); montarConta(); $('#dlgConta').showModal(); },
+    contaGoogle: () => root.AINuvem.google(),
+    contaEntrar: () => root.AINuvem.email($('#contaMail').value.trim(), $('#contaSenha').value, false),
+    contaCriar: () => root.AINuvem.email($('#contaMail').value.trim(), $('#contaSenha').value, true),
+    contaSair: () => root.AINuvem.sair().then(montarConta),
+    contaSync: () => root.AINuvem.sincronizar().then(n => { toast(n ? n + ' carta(s) vieram da nuvem.' : 'Tudo sincronizado.'); aposSincronizar(); }, () => {}),
     biblioteca: () => { montarBiblioteca(); $('#dlgBiblioteca').showModal(); },
     nova: async () => { await abrirCarta(novaCarta()); trocarAba('info'); toast('Nova carta: escolha o tipo, o elemento e a região.'); },
     desfazer, refazer,
@@ -858,6 +893,7 @@
     await abrirCarta(c);
     trocarAba('info');
     if (A.volatil) toast('Este navegador não deixou usar o armazenamento local: as cartas ficam só nesta aba. Exporte o JSON para guardar.', 6000);
+    if (root.AINuvem) root.AINuvem.configurar({ armazem: A, aoMudar: st => { contaMudou(st); if (!st.trabalhando && st.quando && !st.erro) aposSincronizar(); } });
     root.__forja = { E, ACOES, render, salvar, abrirCarta, importarArquivos, R, A };
   })();
 })(window);

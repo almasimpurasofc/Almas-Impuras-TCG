@@ -55,6 +55,8 @@
   const ICONS = {
     gear: 'M12 8.5a3.5 3.5 0 100 7 3.5 3.5 0 000-7zM19 12l2-1-1-3-2.2.3-1.4-1.9.9-2-2.8-1.4L13 5h-2L9.5 3 6.7 4.4l.9 2-1.4 1.9L4 8l-1 3 2 1v1l-2 1 1 3 2.2-.3 1.4 1.9-.9 2 2.8 1.4L11 20h2l1.5 2 2.8-1.4-.9-2 1.4-1.9 2.2.3 1-3-2-1z',
     chat: 'M4 5h16v11H11l-5 4v-4H4zM8 10h8',
+    bell: 'M12 3a6 6 0 00-6 6v4l-2 3h16l-2-3V9a6 6 0 00-6-6zm-2 15a2 2 0 004 0z',
+    voltar: 'M15.6 4.4 8 12l7.6 7.6-1.6 1.6L4.8 12l9.2-9.2z',
     lock: 'M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 017 0v3',
     open: 'M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 016.8-1.2',
     copy: 'M8 8h11v12H8zM5 16V4h11',
@@ -815,7 +817,7 @@
   function shell(body, panelCls, active, withLogo) {
     const nav = NAV.map(([k, label]) => btn('tab', `${icon(k)}<span>${label}</span>`, `class="nav ${active === k ? 'on' : ''}" data-v="${k}" aria-current="${active === k}"`)).join('');
     const who = window.Conta.user() ? window.Conta.label() : myName();
-    const pend = ui.amigos ? amigosPendentes() + (ui.desafioIn ? 1 : 0) : 0;
+    const pend = ui.amigos ? amigosPendentes() + naoLidasTotal() + (ui.desafioIn ? 1 : 0) : 0;
     const topo = `${ui.redeAmigos ? btn('amigos', `${icon('amigos')}<span class="badge" ${pend ? '' : 'hidden'}>${pend}</span>`, 'class="icobtn amigosbtn" aria-label="Amigos"') : ''}${window.Fx.playlist().length ? btn('musica', icon('note'), 'class="icobtn" aria-label="Músicas"') : ''}${btn('settings', icon('gear'), 'class="icobtn" aria-label="Configurações"')}${btn('conta', `${icon('user')}<span class="contanome">${esc(who)}</span>`, 'class="icobtn conta" aria-label="Conta"')}`;
     return `<main class="lor ${withLogo ? 'com-logo' : 'sem-logo'}">${ui.screen === 'home' ? perfilBadge() : ''}<nav class="lateral" aria-label="Menu">${nav}</nav><div class="topo">${topo}</div><section class="painel ${panelCls}">${body}</section></main>`;
   }
@@ -936,13 +938,14 @@
      Depois da abertura (e do "Toque para entrar" no site) o jogo confere a conta (Conta.ready).
      Conectado: segue com boas-vindas. Sem conta: tela de entrar / criar conta / convidado.
      Sem internet ou erro: segue e avisa que o progresso fica só neste aparelho. */
-  function notificar(msg, tipo) {
+  function notificar(msg, tipo, acao) {
     let box = document.getElementById('notificacoes');
     if (!box) { box = document.createElement('div'); box.id = 'notificacoes'; box.setAttribute('role', 'status'); document.body.appendChild(box); }
     const n = document.createElement('div');
     n.className = 'notificacao ' + (tipo || '');
-    n.innerHTML = `<i aria-hidden="true">${tipo === 'erro' ? '!' : tipo === 'ok' ? '✓' : 'i'}</i><span>${esc(msg)}</span>`;
-    n.addEventListener('click', () => n.remove());
+    n.innerHTML = `<i aria-hidden="true">${tipo === 'erro' ? '!' : tipo === 'ok' ? '✓' : tipo === 'amigo' ? '✉' : 'i'}</i><span>${esc(msg)}</span>`;
+    n.addEventListener('click', () => { n.remove(); if (acao) acao(); });
+    if (acao) n.classList.add('com-acao');
     box.appendChild(n);
     setTimeout(() => { n.classList.add('sai'); setTimeout(() => n.remove(), 500); }, tipo === 'erro' ? 7000 : 4500);
   }
@@ -1674,6 +1677,8 @@
           `<div class="row" role="group" aria-label="Proporção da tela">${[['auto', 'Automática'], ['16:9', '16:9'], ['16:10', '16:10']].map(([v, l]) => btn('fit', l, `class="chip ${ui.fit === v ? 'on' : ''}" data-v="${v}" aria-pressed="${ui.fit === v}"`)).join('')}</div>`)
         + line('Tapete de duelo <em class="selo-teste">Teste</em>', `Arte ao fundo da mesa durante a partida. Opção em teste. Agora: ${esc(tapeteDe(ui.tapete)[1])}.`, btn('tapetes', 'Escolher'))
         + line('Ver tapete inimigo <em class="selo-teste">Teste</em>', 'Online, a mesa se divide: a sua metade com o seu tapete e a de cima com o do oponente (com a mesma arte, não divide).', sw('tapeteinimigo', ui.tapeteInimigo))
+        + sec('Lembretes') + line('Lembretes dos campeões', `A cada 8 horas, um dos campeões manda uma frase chamando você de volta. ${window.Lembretes && window.Lembretes.nativo() ? 'Chegam mesmo com o jogo fechado.' : window.Lembretes && window.Lembretes.permissao() === 'denied' ? 'Os avisos do sistema estão bloqueados neste navegador.' : 'Neste aparelho, chegam enquanto o jogo estiver aberto (mesmo minimizado).'}`,
+          btn('lembretes', window.Lembretes && window.Lembretes.ligado() ? 'Ligados' : 'Desligados', `class="chave ${window.Lembretes && window.Lembretes.ligado() ? 'on' : ''}" role="switch" aria-checked="${!!(window.Lembretes && window.Lembretes.ligado())}"`))
         + sec('Desempenho') + line('Modo desempenho', `Para celulares mais fracos: tira desfoques, brilhos que piscam sem parar e partículas. As cartas e as animações de jogada continuam. ${ui.leve === 'auto' ? (fraco() ? 'Neste aparelho, o automático está ligado.' : 'Neste aparelho, o automático está desligado.') : ''}`,
           `<div class="row" role="group" aria-label="Modo desempenho">${[['auto', 'Automático'], ['on', 'Ligado'], ['off', 'Desligado']].map(([v, l]) => btn('desempenho', l, `class="chip ${ui.leve === v ? 'on' : ''}" data-v="${v}" aria-pressed="${ui.leve === v}"`)).join('')}</div>`)
         + (ui.screenNote ? `<p class="muted" role="status">${ui.screenNote}</p>` : '');
@@ -2702,7 +2707,8 @@
     if (!ui.zoom) dicaEsconde();
     if (ui.screen === 'home' && ui.coverFor) out += coverView();
     if (ui.contaOpen) out += contaView();
-    if (ui.amigosOpen && ui.screen !== 'game') out += amigosView();
+    if (ui.amigosOpen && ui.screen !== 'game') out += ui.chatCom ? chatView() : amigosView();
+    if (ui.repPara != null && ui.screen !== 'game') out += repParaView();
     if (ui.desafioIn && ui.screen !== 'game') out += desafioView();
     if (ui.amigoAviso && ui.screen !== 'game') out += avisoView();
     const fz = fugazMede();
@@ -2896,6 +2902,7 @@
     toggleRepeat: () => window.Fx.toggleRepeat(),
     cancelload: () => { clearTimeout(ui.introT); ui.intro = null; store.set('save', null); leaveNet(); ui.screen = 'home'; ui.bot = null; clearTimeout(ui.botT); clearSelection(); },
     fit: d => { ui.fit = d.v; store.set('fit', d.v); applyFit(); },
+    lembretes: () => { if (!window.Lembretes) return; window.Lembretes.ligar(!window.Lembretes.ligado()).then(() => render()); },
     desempenho: d => { ui.leve = d.v; store.set('desempenho', d.v); applyLeve(); },
     telamodo: d => { window.almasApp.definirTela({ modo: d.v }).then(t => { ui.telaPC = t; render(); }); },
     fullscreen: () => { if (document.fullscreenElement) { document.exitFullscreen(); ui.settings = false; } else goFull(false); },
@@ -3415,6 +3422,7 @@
     if (ev.key === 'Enter' && ev.target.id === 'code') { handlers.join(); render(); return; }
     if (ev.key === 'Enter' && ui.login === 'tela' && (ev.target.id === 'ctemail' || ev.target.id === 'ctpass')) { (ui.loginCriar ? handlers.contanova : handlers.contaemail)(); render(); return; }
     if (ev.key === 'Enter' && ev.target.id === 'codamigo') { handlers.addamigo(); render(); return; }
+    if (ev.key === 'Enter' && ev.target.id === 'chattxt') { ev.preventDefault(); handlers.chatenvia(); render(); return; }
     if (ev.key === 'Enter' && ev.target.id === 'emailamigo') { handlers.salvaemail(); render(); return; }
     if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.matches('div[data-act]')) { ev.preventDefault(); ev.target.click(); }
   });
@@ -3440,6 +3448,7 @@
     if (t.id === 'roomname') ui.roomName = t.value;
     if (t.id === 'codamigo') { ui.codAmigo = t.value.includes('@') ? t.value : t.value.toUpperCase(); if (t.value !== ui.codAmigo) t.value = ui.codAmigo; ui.amigoErr = ''; }
     if (t.id === 'emailamigo') ui.emailCampo = t.value;
+    if (t.id === 'chattxt') ui.chatTxt = t.value;
     if (t.id === 'roompass') ui.roomPass = t.value;
     if (t.dataset && t.dataset.pass) ui.passes[t.dataset.pass] = t.value;
     if (t.id === 'hide') { ui.hide = t.checked; store.set('hide', ui.hide); }
@@ -3477,8 +3486,8 @@
   /* conta: o que sincroniza entre aparelhos */
   window.Conta.bind({
     get: () => ({ lib: ui.lib, covers: ui.covers, hero: ui.hero, name: ui.names[0], decks: ui.decks, botlevel: ui.botLevel,
-      /* histórico: replays só das 4 partidas mais novas (o documento da conta tem limite de tamanho) */
-      historico: historico().map((x, i) => i < 4 ? x : Object.assign({}, x, { init: undefined, actions: undefined })),
+      /* histórico: replays só das 5 partidas mais novas (o documento da conta tem limite de tamanho) */
+      historico: historico().map((x, i) => i < 5 ? x : Object.assign({}, x, { init: undefined, actions: undefined })),
       maestria: maestria(), perfil: ui.perfil, amigos: ui.amigos, amigosfora: ui.amigosFora, amigocod: meuCod, amigoemail: ui.meuEmail }),
     merge: d => {
       const ids = new Set(ui.lib.map(x => x.id));
@@ -3579,7 +3588,7 @@
     /* guarda as 30 últimas; só as 12 mais novas mantêm o replay (cabe no armazenamento) */
     const hs = [h].concat(historico()).slice(0, 30).map((x, i) => i < 12 ? x : Object.assign({}, x, { init: undefined, actions: undefined }));
     store.set('historico', hs);
-    if (store.get('historico', []).length !== hs.length) store.set('historico', hs.map((x, i) => i < 4 ? x : Object.assign({}, x, { init: undefined, actions: undefined })));
+    if (store.get('historico', []).length !== hs.length) store.set('historico', hs.map((x, i) => i < 5 ? x : Object.assign({}, x, { init: undefined, actions: undefined })));
     /* maestria: só contra o bot e online (no modo local os dois jogam no mesmo aparelho) */
     ui.ganho = null;
     if (r.modo !== 'local' && campeoes.length) {
@@ -3597,9 +3606,19 @@
   };
 
   /* ---------- replay ---------- */
+  function achaReplay(id) {
+    const h = historico().find(x => String(x.id) === String(id));
+    if (h && h.init) return h;
+    const r = (ui.replaysRec || []).find(x => x.id === id);
+    if (r) return Object.assign({ id: r.id }, r.rep);
+    for (const [cod, l] of Object.entries(ui.conversas || {})) { const it = l.find(x => x.id === id && x.rep); if (it) return Object.assign({ id: it.id }, it.rep); }
+    return null;
+  }
   function abreReplay(id) {
-    const h = historico().find(x => x.id === +id);
+    const h = achaReplay(id);
     if (!h || !h.init) return;
+    ui.replayVolta = ui.chatCom && ui.amigosOpen ? { chat: ui.chatCom } : { tab: ui.screen === 'perfil' ? ui.perfilTab : 'replays' };
+    ui.amigosOpen = false;
     leaveNet();
     ui.rec = null; ui.bot = null; ui.covered = false;
     ui.replayV = { h, i: 0, tocando: true, vel: 1 };
@@ -3635,7 +3654,9 @@
   function sairReplay() {
     clearTimeout(ui.replayT);
     ui.replayV = null; state = null; ui.playing = null;
-    ui.screen = 'perfil'; ui.perfilTab = 'historico'; ui.perfilDe = null;
+    const v = ui.replayVolta || {}; ui.replayVolta = null;
+    ui.screen = 'perfil'; ui.perfilTab = v.tab || 'replays'; ui.perfilDe = null;
+    if (v.chat && amigoDe(v.chat)) { ui.amigosOpen = true; ui.chatCom = v.chat; }
   }
   const replayBar = () => {
     const v = ui.replayV;
@@ -3647,7 +3668,7 @@
   };
 
   /* ---------- telas do perfil ---------- */
-  const PTABS = [['resumo', 'Resumo', 'user'], ['historico', 'Histórico', 'hist'], ['maestria', 'Maestria', 'crown']];
+  const PTABS = [['resumo', 'Resumo', 'user'], ['historico', 'Histórico', 'hist'], ['replays', 'Replays', 'olho'], ['maestria', 'Maestria', 'crown']];
   const MODO_NOME = { bot: 'Contra o bot', online: 'Online', local: 'Local' };
   const dataCurta = t => { try { return new Date(t).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) + ' ' + new Date(t).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } };
   function perfilBadge() {
@@ -3674,6 +3695,12 @@
           <div class="pbox fav"><h4>Campeão da tela inicial</h4><div class="favdeck">${hero || '<span class="vazio">Sorteado</span>'}</div>${outro ? '' : btn('pickhero', 'Escolher campeão')}
           ${outro ? '' : `<div class="opt-linha"><span>Ocultar meu histórico</span>${btn('ocultarhist', ui.perfil.ocultar ? 'Oculto' : 'Visível', `class="chave ${ui.perfil.ocultar ? 'on' : ''}" role="switch" aria-checked="${ui.perfil.ocultar}"`)}</div><small class="muted">Amigos e oponentes veem seu perfil; o histórico só se estiver visível.</small>`}</div></div>
         </div></div>`;
+    } else if (tab === 'replays' && !outro) {
+      const meus = meusReplays(), rec = ui.replaysRec || [];
+      corpo = `<div class="preps"><h3 class="pc-sec">Suas últimas ${meus.length || 5} partidas</h3>
+        <div class="rep-grade">${meus.map(h => repCartao(repDe(h), `${btn('verrep', '▶ Assistir', `class="main" data-id="${h.id}"`)}${btn('repenviar', `${icon('amigos')} Enviar a um amigo`, `data-id="${h.id}"`)}`)).join('') || '<div class="pvazio"><p>Nenhuma partida ainda. Os replays das suas 5 partidas mais recentes aparecem aqui.</p></div>'}</div>
+        <h3 class="pc-sec">Recebidos de amigos</h3>
+        <div class="rep-grade">${rec.map(r => repCartao(r.rep, `${btn('verrep', '▶ Assistir', `class="main" data-id="${r.id}"`)}${btn('reprecdel', icon('lixo'), `class="icobtn mini" data-id="${r.id}" aria-label="Apagar replay"`)}`, r.nome)).join('') || '<div class="pvazio"><p>Quando um amigo mandar um replay, ele aparece aqui.</p></div>'}</div></div>`;
     } else if (tab === 'historico') {
       const hs = outro ? p.historico : historico().map(h => Object.assign(resumoPartida(h), { id: h.id }));
       if (!hs) corpo = `<div class="pvazio">${icon('lock')}<p>${esc(p.nome)} ocultou o histórico.</p></div>`;
@@ -3801,11 +3828,13 @@
       if (a && a.estado === 'enviado' && m.estado === 'amigo') { a.estado = 'amigo'; salvaAmigos(); }
       r = { t: 'oi', estado: a ? a.estado : null };
     } else if (m.t === 'pedido') {
-      if (!a) { ui.amigos.push({ cod: de, nome: String(m.nome || 'Jogador').slice(0, 18), estado: 'recebido' }); salvaAmigos(); vivo(de, m); }
+      if (!a) { ui.amigos.push({ cod: de, nome: String(m.nome || 'Jogador').slice(0, 18), estado: 'recebido' }); salvaAmigos(); vivo(de, m); avisa(`${String(m.nome || 'Um jogador').slice(0, 18)} quer ser seu amigo.`, () => { ui.amigosOpen = true; ui.chatCom = null; render(); }, 'Pedido de amizade'); }
       else if (a.estado === 'enviado') { a.estado = 'amigo'; salvaAmigos(); }
       r = { t: 'pedido', estado: amigoDe(de).estado === 'amigo' ? 'aceito' : 'recebido' };
     } else if (m.t === 'aceito') {
-      if (a && a.estado === 'enviado') { a.estado = 'amigo'; salvaAmigos(); }
+      if (a && a.estado === 'enviado') { a.estado = 'amigo'; salvaAmigos(); avisa(`${a.nome} aceitou o seu pedido de amizade.`, () => abreChat(de), 'Novo amigo'); }
+    } else if (m.t === 'msg' || m.t === 'replay') {
+      r = recebeItem(de, a, m);
     } else if (m.t === 'recusado' || m.t === 'removido') {
       if (a && (m.t === 'removido' || a.estado === 'enviado')) { if (m.t === 'recusado') ui.amigoAviso = `${a.nome} recusou o seu pedido de amizade.`; tiraAmigo(de); }
     } else if (m.t === 'desafio') {
@@ -3833,6 +3862,7 @@
     } else if (m.t === 'cancela') {
       if (ui.desafioIn && ui.desafioIn.cod === de) { ui.desafioIn = null; ui.amigoAviso = `${a ? a.nome : 'Seu amigo'} cancelou o desafio.`; }
     }
+    if (a && a.estado === 'amigo' && m.v === BUILD && ui.saida.some(x => x.cod === de)) setTimeout(() => esvaziaSaida(de), 300);
     setTimeout(redraw, 0);
     return Object.assign(eu(), r);
   }
@@ -3868,6 +3898,7 @@
         if (r) {
           nomeDe(a, r.nome);
           if (a.estado === 'enviado' && r.estado === 'aceito') { a.estado = 'amigo'; salvaAmigos(); }
+          if (a.estado === 'amigo' && r.v === BUILD && r.estado !== null) esvaziaSaida(a.cod);
           if (a.estado === 'amigo' && r.t === 'oi' && r.estado === null) tiraAmigo(a.cod); /* ele me removeu */
           else if (a.estado === 'recebido' && r.t === 'oi' && r.estado === null) tiraAmigo(a.cod); /* ele desistiu do pedido */
         }
@@ -3924,7 +3955,7 @@
       let acoes;
       if (ui.amigoDel === a.cod) acoes = `<span class="muted">Remover?</span>${btn('amigorem', 'Sim', `data-cod="${a.cod}"`)}${btn('amigodelno', 'Não')}`;
       else if (a.estado === 'recebido') acoes = `${btn('amigosim', 'Aceitar', `class="main" data-cod="${a.cod}"`)}${btn('amigonao', 'Recusar', `data-cod="${a.cod}"`)}`;
-      else acoes = `${a.estado === 'amigo' && o && o.on && o.sala && o.v === BUILD && !ocupado() ? btn('assistiramigo', `${icon('olho')} Assistir`, `data-cod="${a.cod}"`) : ''}${a.estado === 'amigo' && !(o && o.ocupado) ? btn('desafiar', `${icon('jogar')} Desafiar`, `class="main" data-cod="${a.cod}" ${pode ? '' : 'disabled'}`) : ''}${a.estado === 'amigo' && o && o.on ? btn('perfilamigo', icon('user'), `class="icobtn mini" data-cod="${a.cod}" aria-label="Perfil de ${esc(a.nome)}"`) : ''}${btn('amigodel', icon('lixo'), `class="icobtn mini" data-cod="${a.cod}" aria-label="Remover ${esc(a.nome)}"`)}`;
+      else acoes = `${a.estado === 'amigo' ? btn('amigochat', `${icon('chat')}<span class="badge" ${ui.naoLidas[a.cod] ? '' : 'hidden'}>${ui.naoLidas[a.cod] || ''}</span>`, `class="icobtn mini chatbtn" data-cod="${a.cod}" aria-label="Mensagens com ${esc(a.nome)}"`) : ''}${a.estado === 'amigo' && o && o.on && o.sala && o.v === BUILD && !ocupado() ? btn('assistiramigo', `${icon('olho')} Assistir`, `data-cod="${a.cod}"`) : ''}${a.estado === 'amigo' && !(o && o.ocupado) ? btn('desafiar', `${icon('jogar')} Desafiar`, `class="main" data-cod="${a.cod}" ${pode ? '' : 'disabled'}`) : ''}${a.estado === 'amigo' && o && o.on ? btn('perfilamigo', icon('user'), `class="icobtn mini" data-cod="${a.cod}" aria-label="Perfil de ${esc(a.nome)}"`) : ''}${btn('amigodel', icon('lixo'), `class="icobtn mini" data-cod="${a.cod}" aria-label="Remover ${esc(a.nome)}"`)}`;
       return `<div class="amigo st-${k}"><span class="am-av" aria-hidden="true">${esc((a.nome || '?').trim().charAt(0).toUpperCase())}<i class="ponto"></i></span><div class="grow"><b>${esc(a.nome)}</b><small>${esc(txt)} · <span class="cod">${a.email ? esc(a.email) : a.cod}</span></small></div><div class="row">${acoes}</div></div>`;
     };
     const pedidos = lista.filter(x => x[1][0] === 'pedido'), resto = lista.filter(x => x[1][0] !== 'pedido');
@@ -3939,6 +3970,7 @@
         <div class="pc-cartao"><h3 class="pc-sec">Adicionar amigo</h3>
           <div class="row addamigo"><input type="text" id="codamigo" maxlength="80" placeholder="Código ou e-mail do amigo" aria-label="Código ou e-mail do amigo" autocomplete="off" autocapitalize="none" spellcheck="false" value="${esc(ui.codAmigo)}">${btn('addamigo', ui.buscaEmail ? 'Procurando…' : 'Adicionar', `class="main" ${ui.buscaEmail ? 'disabled' : ''}`)}</div>
           <p class="muted pequeno">Troque códigos com quem você quer desafiar. O pedido chega na hora se o amigo estiver com o jogo aberto.</p>
+          ${'Notification' in window && Notification.permission === 'default' ? `<p class="muted pequeno">${btn('notifsis', `${icon('bell')} Avisar mensagens e pedidos com o jogo em segundo plano`, 'class="link"')}</p>` : ''}
           ${ui.amigoErr ? `<p role="alert" class="banner">${esc(ui.amigoErr)}</p>` : ''}${rede ? `<p class="muted pequeno" role="status">${esc(rede)}</p>` : ''}</div>
       </div>
       ${pedidos.length ? `<h3 class="pc-sec">Pedidos de amizade <small>${pedidos.length}</small></h3><div class="amigos-lista">${pedidos.map(cartao).join('')}</div>` : ''}
@@ -3946,6 +3978,155 @@
       <div class="amigos-lista">${resto.map(cartao).join('') || `<div class="pn-vazio pequeno"><span class="pc-selo" aria-hidden="true">${icon('amigos')}</span><p>Nenhum amigo ainda. Compartilhe o seu código para começar.</p></div>`}</div>
       <div class="row center pc-rodape">${btn('closeamigos', 'Fechar', 'class="main"')}</div>`, 'tela', 'moldurada painel-ornado amigos-box');
   }
+  /* ---------- mensagens e replays entre amigos (0.2.2) ----------
+     Entrega direta (os dois online). Amigo offline: com conta, a mensagem vai para a caixa de entrada dele no Firebase
+     (Conta.caixa; chega mesmo com o jogo dele fechado); sem a caixa, fica na caixa de saída (store 'caixasaida') e sai
+     quando ele aparecer. Conversas em 'conversas' ({código: [{id, de: 1 eu | 0 ele, txt | rep, t, ok}]}), não lidas em 'naolidas'. */
+  Object.assign(ui, { conversas: store.get('conversas', {}) || {}, naoLidas: store.get('naolidas', {}) || {}, saida: store.get('caixasaida', []) || [], replaysRec: store.get('replaysrec', []) || [], chatCom: null, chatTxt: '', repEscolher: false, repPara: null });
+  const salvaConversas = () => { store.set('conversas', ui.conversas); store.set('naolidas', ui.naoLidas); store.set('caixasaida', ui.saida); store.set('replaysrec', ui.replaysRec); };
+  const naoLidasTotal = () => Object.entries(ui.naoLidas || {}).reduce((t, [c, n]) => t + (amigoDe(c) ? (+n || 0) : 0), 0);
+  const novoId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  const hora = t => { try { const d = new Date(t), hoje = new Date().toDateString() === d.toDateString(); return (hoje ? '' : d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) + ' ') + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } };
+  /* aviso no jogo (toque abre) e, com o jogo em segundo plano, do sistema */
+  function avisa(texto, acao, titulo) {
+    notificar(texto, 'amigo', acao);
+    try { window.Fx.sound('tick'); } catch (e) { /* sem som */ }
+    try {
+      if ('Notification' in window && Notification.permission === 'granted' && document.visibilityState !== 'visible') {
+        const n = new Notification(titulo || 'Almas Impuras', { body: texto, icon: 'icon-192.png', tag: 'almas-amigos-' + novoId() });
+        n.onclick = () => { try { window.focus(); } catch (e) { /* janela */ } n.close(); if (acao) acao(); };
+      }
+    } catch (e) { /* aparelho sem avisos do sistema */ }
+  }
+  function guardaNaConversa(cod, item) {
+    const l = ui.conversas[cod] = ui.conversas[cod] || [];
+    if (l.some(x => x.id === item.id)) return false;
+    l.push(item); if (l.length > 80) l.splice(0, l.length - 80);
+    return true;
+  }
+  /* replay que chega: só o que o motor precisa, com tamanho limitado */
+  function repLimpo(r) {
+    if (!r || typeof r !== 'object' || !r.init || typeof r.init !== 'object' || !Array.isArray(r.init.players) || !Array.isArray(r.actions) || r.actions.length > 4000) return null;
+    if (JSON.stringify(r).length > 400000) return null;
+    const txt = (v, n) => String(v || '').slice(0, n), id = v => C[v] ? v : null;
+    return { eu: txt(r.eu, 18) || 'Jogador', op: txt(r.op, 18) || 'Oponente', res: ['vitoria', 'derrota', 'empate'].includes(r.res) ? r.res : 'derrota', data: +r.data || Date.now(), modo: txt(r.modo, 10), nivel: txt(r.nivel, 12), rodadas: +r.rodadas || 0,
+      campeoes: (r.campeoes || []).map(id).filter(Boolean).slice(0, 6), opCampeoes: (r.opCampeoes || []).map(id).filter(Boolean).slice(0, 6), opAvatar: id(r.opAvatar), me: r.me === 1 ? 1 : 0, init: r.init, actions: r.actions };
+  }
+  const repDe = h => ({ eu: h.eu, op: h.op, res: h.res, data: h.data, modo: h.modo, nivel: h.nivel, rodadas: h.rodadas, campeoes: h.campeoes, opCampeoes: h.opCampeoes, opAvatar: h.opAvatar, me: h.me, init: h.init, actions: h.actions });
+  /* últimas 5 partidas com replay */
+  const meusReplays = () => historico().filter(h => h.init && Array.isArray(h.actions)).slice(0, 5);
+  function recebeItem(de, a, m) {
+    if (!a || a.estado !== 'amigo') return { t: 'ok', erro: 'naoamigo' };
+    const id = String(m.id || '').slice(0, 24);
+    if (!id) return { t: 'ok' };
+    let item;
+    if (m.t === 'msg') { const txt = String(m.txt || '').slice(0, 500).trim(); if (!txt) return { t: 'ok', ok: id }; item = { id, de: 0, txt, t: +m.t0 || Date.now() }; }
+    else { const rp = repLimpo(m.rep); if (!rp) return { t: 'ok', ok: id }; item = { id, de: 0, rep: rp, t: +m.t0 || Date.now() }; }
+    if (guardaNaConversa(de, item)) {
+      if (item.rep && !ui.replaysRec.some(x => x.id === id)) { ui.replaysRec.unshift({ id, de, nome: a.nome, t: item.t, rep: item.rep }); ui.replaysRec = ui.replaysRec.slice(0, 10); }
+      const aberto = ui.chatCom === de && ui.amigosOpen && ui.screen !== 'game' && document.visibilityState === 'visible';
+      if (!aberto) ui.naoLidas[de] = (ui.naoLidas[de] || 0) + 1;
+      salvaConversas();
+      if (!aberto) avisa(item.rep ? `${a.nome} mandou um replay: ${item.rep.eu} × ${item.rep.op}` : `${a.nome}: ${item.txt}`, () => abreChat(de), item.rep ? 'Replay recebido' : 'Nova mensagem');
+      else setTimeout(rolaChat, 30);
+    }
+    return { t: 'ok', ok: id };
+  }
+  function marcaEntregue(id) { for (const l of Object.values(ui.conversas)) { const it = l.find(x => x.id === id); if (it && !it.ok) it.ok = true; } }
+  const filaSaida = (cod, m) => { if (!ui.saida.some(x => x.m.id === m.id)) ui.saida.push({ cod, m }); if (ui.saida.length > 200) ui.saida.splice(0, ui.saida.length - 200); };
+  /* caixa de entrada do Firebase (só com conta e as regras do CONTA.md) */
+  const caixaPronta = () => { const K = window.Conta; return !!(K && K.caixa && K.caixa.disponivel() && caixaLigada); };
+  function caixaEnvia(cod, m) { const K = window.Conta; if (!caixaPronta()) return Promise.resolve(false); return K.caixa.enviar(cod, Object.assign(eu(), m, { de: meuCod })); }
+  function entrega(cod, m) {
+    envia(cod, m, r => {
+      if (r && r.ok === m.id) { marcaEntregue(m.id); ui.saida = ui.saida.filter(x => x.m.id !== m.id); salvaConversas(); redraw(); return; }
+      if (r && r.erro === 'naoamigo') return;
+      if (r && r.v === BUILD && !r.ok) return; /* online e na mesma versão, mas não confirmou: tenta na próxima sondagem */
+      caixaEnvia(cod, m).then(ok => {
+        if (ok) { marcaEntregue(m.id); ui.saida = ui.saida.filter(x => x.m.id !== m.id); } else filaSaida(cod, m);
+        salvaConversas(); redraw();
+      });
+    });
+  }
+  function esvaziaSaida(cod) { for (const x of ui.saida.filter(y => y.cod === cod)) entrega(cod, x.m); }
+  function mandaItem(cod, base) {
+    const a = amigoDe(cod);
+    if (!a || a.estado !== 'amigo') return;
+    const id = novoId(), t0 = Date.now();
+    const m = base.t === 'msg' ? { t: 'msg', id, t0, txt: base.txt } : { t: 'replay', id, t0, rep: base.rep };
+    guardaNaConversa(cod, base.t === 'msg' ? { id, de: 1, txt: base.txt, t: t0, ok: false } : { id, de: 1, rep: base.rep, t: t0, ok: false });
+    filaSaida(cod, m); salvaConversas();
+    entrega(cod, m);
+  }
+  /* caixa de entrada: liga quando a conta entra; o que chega passa pelo mesmo caminho das mensagens diretas */
+  let caixaLigada = '';
+  function ligaCaixa() {
+    const K = window.Conta, u = K.user && K.user();
+    const chave = u && meuCod ? u.uid + '|' + meuCod : '';
+    if (chave === caixaLigada) return;
+    caixaLigada = '';
+    if (!chave || !K.caixa) { if (K.caixa) K.caixa.parar(); return; }
+    K.caixa.registrar(meuCod).then(ok => {
+      if (!ok) return;
+      caixaLigada = chave;
+      K.caixa.ouvir(meuCod, d => { const r = amigoMsg(Object.assign({}, d)); if (r) redraw(); });
+      for (const a of ui.amigos) if (a.estado === 'amigo' && ui.saida.some(x => x.cod === a.cod)) esvaziaSaida(a.cod);
+    });
+  }
+  window.Conta.subscribe(() => setTimeout(ligaCaixa, 0));
+  setTimeout(ligaCaixa, 3000);
+  function rolaChat() { const l = document.querySelector('.chat-lista'); if (l) l.scrollTop = l.scrollHeight; }
+  function abreChat(cod) {
+    if (!amigoDe(cod)) return;
+    ui.amigosOpen = true; ui.chatCom = cod; ui.repEscolher = false; ui.settings = false;
+    delete ui.naoLidas[cod]; salvaConversas();
+    render(); setTimeout(() => { rolaChat(); const i = document.getElementById('chattxt'); if (i && !matchMedia('(pointer: coarse)').matches) i.focus(); }, 40);
+  }
+  const repStatus = it => it.de ? `<small class="estado">${hora(it.t)} ${it.ok ? '✓' : '· guardada, sai quando ele aparecer'}</small>` : `<small class="estado">${hora(it.t)}</small>`;
+  const resNome = r => r === 'vitoria' ? 'Vitória' : r === 'empate' ? 'Empate' : 'Derrota';
+  /* cartão de replay (estilo Duel Links): os dois lados com os campeões e o resultado de quem jogou */
+  function repCartao(rp, acoes, de) {
+    const ladoEu = `<div class="rp-lado"><span class="av" style="background-image:url(${avatarImg(rp.campeoes[0])})"></span><b>${esc(rp.eu)}</b><span class="mini">${rp.campeoes.map(id => `<img src="${avatarImg(id)}" alt="${esc(C[id].name)}">`).join('')}</span></div>`;
+    const ladoOp = `<div class="rp-lado op"><span class="av" style="background-image:url(${avatarImg(rp.opAvatar || rp.opCampeoes[0])})"></span><b>${esc(rp.op)}</b><span class="mini">${rp.opCampeoes.map(id => `<img src="${avatarImg(id)}" alt="${esc(C[id].name)}">`).join('')}</span></div>`;
+    return `<div class="rp-cartao ${rp.res}"><div class="rp-faixa">${de ? `${esc(de)} · ` : ''}${resNome(rp.res)} de ${esc(rp.eu)}</div><div class="rp-vs">${ladoEu}<span class="rp-x">VS</span>${ladoOp}</div>
+      <small class="muted">${MODO_NOME[rp.modo] || ''}${rp.nivel ? ' · ' + esc(rp.nivel) : ''} · ${rp.rodadas} rodada${rp.rodadas === 1 ? '' : 's'} · ${dataCurta(rp.data)}</small><div class="row center">${acoes}</div></div>`;
+  }
+  function chatView() {
+    const a = amigoDe(ui.chatCom);
+    if (!a) { ui.chatCom = null; return amigosView(); }
+    const [k, est] = ESTADO_AMIGO(a), l = ui.conversas[a.cod] || [];
+    const bolha = it => it.rep ? `<div class="msg ${it.de ? 'eu' : 'ele'} msg-rep">${repCartao(it.rep, btn('verrep', '▶ Assistir', `class="main" data-id="${it.id}"`), it.de ? '' : a.nome)}${repStatus(it)}</div>`
+      : `<div class="msg ${it.de ? 'eu' : 'ele'}"><p>${esc(it.txt)}</p>${repStatus(it)}</div>`;
+    const aviso = k === 'off' || k === 'procura' ? `<p class="muted pequeno chat-aviso">${esc(a.nome)} está offline. ${caixaPronta() ? 'A mensagem fica na caixa de entrada dele e chega quando ele abrir o jogo.' : 'A mensagem fica guardada e é entregue quando vocês dois estiverem com o jogo aberto.'}</p>` : '';
+    const reps = meusReplays();
+    const escolher = ui.repEscolher ? `<div class="chat-reps"><h4>Enviar um replay das suas últimas partidas</h4>${reps.length ? reps.map(h => btn('enviarep', `<span class="r-res ${h.res}">${resNome(h.res)}</span><span>${esc(h.eu)} × ${esc(h.op)}</span><small>${dataCurta(h.data)}</small>`, `class="rep-linha" data-id="${h.id}"`)).join('') : '<p class="muted">Jogue uma partida para ter replays.</p>'}</div>` : '';
+    return overlay(`<div class="chat-topo">${btn('chatvolta', `${icon('voltar')}<span>Amigos</span>`, 'class="voltar"')}<span class="am-av st-${k}" aria-hidden="true">${esc((a.nome || '?').charAt(0).toUpperCase())}<i class="ponto"></i></span><div class="grow"><b>${esc(a.nome)}</b><small>${esc(est)}</small></div></div>
+      <div class="chat-lista" role="log" aria-live="polite">${l.map(bolha).join('') || `<div class="pn-vazio pequeno"><p>Nenhuma mensagem ainda. Diga oi para ${esc(a.nome)}!</p></div>`}</div>${aviso}${escolher}
+      <div class="chat-envio">${btn('chatrep', `${icon('olho')}<span>Replay</span>`, `class="chat-repbtn ${ui.repEscolher ? 'on' : ''}" aria-label="Enviar replay"`)}<input id="chattxt" type="text" maxlength="500" placeholder="Mensagem para ${esc(a.nome)}" aria-label="Mensagem" autocomplete="off" value="${esc(ui.chatTxt)}">${btn('chatenvia', 'Enviar', 'class="main"')}</div>`, 'tela', `moldurada painel-ornado chat-box st-${k}`);
+  }
+  /* enviar um replay da aba Replays: escolher o amigo */
+  function repParaView() {
+    const h = meusReplays().find(x => x.id === ui.repPara);
+    if (!h) { ui.repPara = null; return ''; }
+    const amigos = ui.amigos.filter(a => a.estado === 'amigo');
+    return overlay(`<h2>Enviar replay</h2>${repCartao(repDe(h), '')}
+      <h3 class="pc-sec">Para quem?</h3><div class="amigos-lista">${amigos.map(a => { const [k, est] = ESTADO_AMIGO(a); return `<div class="amigo st-${k}"><span class="am-av" aria-hidden="true">${esc(a.nome.charAt(0).toUpperCase())}<i class="ponto"></i></span><div class="grow"><b>${esc(a.nome)}</b><small>${esc(est)}</small></div>${btn('repmanda', 'Enviar', `class="main" data-cod="${a.cod}"`)}</div>`; }).join('') || '<p class="muted">Adicione amigos em Amigos para mandar replays.</p>'}</div>
+      <div class="row center">${btn('repfecha', 'Fechar')}</div>`, 'tela', 'moldurada painel-ornado');
+  }
+  Object.assign(handlers, {
+    amigochat: d => abreChat(d.cod),
+    chatvolta: () => { ui.chatCom = null; ui.repEscolher = false; },
+    chatenvia: () => { const t = String(ui.chatTxt || '').trim(); if (!t || !ui.chatCom) return; ui.chatTxt = ''; mandaItem(ui.chatCom, { t: 'msg', txt: t.slice(0, 500) }); setTimeout(() => { rolaChat(); const i = document.getElementById('chattxt'); if (i) { i.value = ''; i.focus(); } }, 30); },
+    chatrep: () => { ui.repEscolher = !ui.repEscolher; },
+    enviarep: d => { const h = meusReplays().find(x => x.id === +d.id); if (!h || !ui.chatCom) return; mandaItem(ui.chatCom, { t: 'replay', rep: repDe(h) }); ui.repEscolher = false; setTimeout(rolaChat, 30); },
+    verrep: d => abreReplay(d.id),
+    repenviar: d => { ui.repPara = +d.id; },
+    repmanda: d => { const h = meusReplays().find(x => x.id === ui.repPara), a = amigoDe(d.cod); if (!h || !a) return; mandaItem(a.cod, { t: 'replay', rep: repDe(h) }); ui.repPara = null; notificar(`Replay enviado para ${a.nome}.`, 'ok'); },
+    repfecha: () => { ui.repPara = null; },
+    reprecdel: d => { ui.replaysRec = ui.replaysRec.filter(x => x.id !== d.id); salvaConversas(); },
+    notifsis: () => { try { Notification.requestPermission().then(() => render()); } catch (e) { /* sem avisos */ } }
+  });
+
   function desafioView() {
     const d = ui.desafioIn;
     return overlay(`<div class="desafio-in"><span class="selo" aria-hidden="true">${icon('jogar')}</span><h2>Desafio!</h2>
@@ -3989,11 +4170,12 @@
       envia(cod, { t: 'pedido' }, r => {
         if (!amigoDe(cod)) return;
         vivo(cod, r);
+        if (!r) caixaEnvia(cod, { t: 'pedido' });
         if (r) { nomeDe(novo, r.nome); if (r.estado === 'aceito') { novo.estado = 'amigo'; salvaAmigos(); } }
         redraw();
       });
     },
-    amigosim: d => { const a = amigoDe(d.cod); if (!a) return; a.estado = 'amigo'; salvaAmigos(); envia(a.cod, { t: 'aceito' }, r => { vivo(a.cod, r); redraw(); }); },
+    amigosim: d => { const a = amigoDe(d.cod); if (!a) return; a.estado = 'amigo'; salvaAmigos(); envia(a.cod, { t: 'aceito' }, r => { vivo(a.cod, r); if (!r) caixaEnvia(a.cod, { t: 'aceito' }); redraw(); }); },
     amigonao: d => { tiraAmigo(d.cod); envia(d.cod, { t: 'recusado' }); },
     amigodel: d => { ui.amigoDel = d.cod; },
     amigodelno: () => { ui.amigoDel = null; },
