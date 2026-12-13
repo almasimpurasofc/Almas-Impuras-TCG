@@ -46,6 +46,8 @@
 
   /* janela da arte (retângulo com cantos chanfrados) */
   const ARTE = { x: 78, y: 120, w: W - 156, h: 1000, ch: 40 };
+  /* parte da arte que fica livre: abaixo da faixa do nome (y 212) e acima da fita do elemento (y 1080). Rostos vão aqui. */
+  const LIVRE = { y0: 214, y1: 1078 };
 
   /* estilos padrão de cada texto, copiados do molde */
   const OURO_CLARO = '#fbe9c0', CREME = '#fff4dc', BORDA = '#2a0406';
@@ -100,6 +102,6 @@
     return dados.tipo === 'magia' && dados.velocidade ? t + ' · ' + dados.velocidade : t;
   }
 
-  root.AIDados = { W, H, TIPOS, ELEMENTOS, REGIOES, VELOCIDADES, PALAVRAS, SUBIR, COR, ARTE, ESTILO, TINTA, slug, caixas, variante, elementoMoldura, mostraNumeros, classificacao,
+  root.AIDados = { LIVRE, W, H, TIPOS, ELEMENTOS, REGIOES, VELOCIDADES, PALAVRAS, SUBIR, COR, ARTE, ESTILO, TINTA, slug, caixas, variante, elementoMoldura, mostraNumeros, classificacao,
     CREDITOS: '© {ano} Almas Impuras · Yuri Andrade Silva' };
 })(window);

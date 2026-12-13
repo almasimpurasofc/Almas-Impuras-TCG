@@ -15,6 +15,16 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
+## 2026-12-13 · Claude (conta Pro) · direto no `main` · Forja: prioridade dos rostos
+- Pedido do dono: "Priorize sempre mostrar os rostos na arte". A faixa do nome cobre os ~90 px de cima da janela da arte
+  (a do Angular ficava acima). Forja: `arte.rosto` (fração da imagem), botões "Marcar rosto" (clique na prévia) e "Ajustar ao rosto"
+  (`AIRender.ajustarAoRosto`: cobre a janela e põe o rosto na parte livre `AIDados.LIVRE` = y 214–1078), detecção automática
+  ao importar quando o navegador tem `FaceDetector`, círculo do rosto na aba Arte e aviso quando o rosto fica sob a faixa/cortado.
+- Conversão das cartas refeita: com arte original alinhada (SIFT), o que a carta antiga mostrava fica inteiro abaixo da faixa do nome
+  (dante, faelin, helena, maya, maya_up, percepcao, timur_up, espadas, fissura, lobo, magma, rudiguer, amalia, amalia_up, baldric_up,
+  cleiton, lancas, marko, pocao, sold_fordoho, templarios). Sem original com margem, rosto ainda sob a faixa: alfred, arthon, amanda,
+  ava, isabel, frederick, timur (pedir as artes originais ao dono).
+
 ## 2026-12-13 · Claude (conta Pro) · direto no `main` · Cartas atuais na moldura nova (Forja)
 - As 64 imagens de carta atuais (56 projetos: campeões com as duas formas; Marko transfigurado à parte) foram refeitas na Forja.
   Textos transcritos das imagens (assets/cartas) com os códigos {bold}/{i}; números e tipos do motor; nomes das imagens (sem "nível 2").

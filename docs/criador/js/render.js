@@ -146,6 +146,43 @@
     const s = cover * (a.escala || 1);
     return { sx: im.naturalWidth * r.l, sy: im.naturalHeight * r.t, sw, sh, s, cx: D.ARTE.x + D.ARTE.w / 2 + (a.x || 0), cy: D.ARTE.y + D.ARTE.h / 2 + (a.y || 0), rot: (a.rot || 0) * Math.PI / 180 };
   }
+  /* onde o rosto marcado (arte.rosto = fração da imagem) cai na carta */
+  function rostoNaCarta(f, im) {
+    const a = f.arte; if (!a || !a.rosto || !im) return null;
+    const g = geoArte(f, im), px = a.rosto.x * im.naturalWidth - g.sx - g.sw / 2, py = a.rosto.y * im.naturalHeight - g.sy - g.sh / 2;
+    const c = Math.cos(g.rot), s = Math.sin(g.rot);
+    return { x: g.cx + (px * c - py * s) * g.s, y: g.cy + (px * s + py * c) * g.s, r: (a.rosto.r || .08) * g.sw * g.s };
+  }
+  /* enquadra pela prioridade do rosto: a arte cobre a janela inteira e o rosto fica na parte livre (abaixo da faixa do nome) */
+  function ajustarAoRosto(f, im) {
+    const a = f.arte; if (!a || !a.rosto || !im) return false;
+    a.rot = 0;
+    const g0 = geoArte({ arte: { ...a, escala: 1, x: 0, y: 0 } }, im);
+    const fx = a.rosto.x * im.naturalWidth - g0.sx, fy = a.rosto.y * im.naturalHeight - g0.sy, r = (a.rosto.r || .08) * g0.sw;
+    let escala = Math.max(1, a.escala || 1);
+    /* se o rosto (com cabelo e queixo) não cabe na parte livre, volta para a escala que cobre a janela */
+    const livre = D.LIVRE.y1 - D.LIVRE.y0;
+    if (r * 3.2 * g0.s * escala > livre) escala = 1;
+    const s = g0.s * escala, dw = g0.sw * s, dh = g0.sh * s;
+    const alvoX = D.ARTE.x + D.ARTE.w / 2, alvoY = D.LIVRE.y0 + livre * .42;
+    /* posição do centro da imagem para o rosto cair no alvo, limitada para não abrir espaço vazio */
+    let cx = alvoX - (fx - g0.sw / 2) * s, cy = alvoY - (fy - g0.sh / 2) * s;
+    const mx = (dw - D.ARTE.w) / 2, my = (dh - D.ARTE.h) / 2, c0x = D.ARTE.x + D.ARTE.w / 2, c0y = D.ARTE.y + D.ARTE.h / 2;
+    cx = Math.min(c0x + mx, Math.max(c0x - mx, cx)); cy = Math.min(c0y + my, Math.max(c0y - my, cy));
+    a.escala = escala; a.x = Math.round(cx - c0x); a.y = Math.round(cy - c0y);
+    return true;
+  }
+  /* detector de rostos do navegador (Chrome no Android e no Mac, quando disponível) */
+  async function detectarRosto(im) {
+    if (!('FaceDetector' in root)) return null;
+    try {
+      const fd = new root.FaceDetector({ fastMode: false, maxDetectedFaces: 5 });
+      const r = await fd.detect(im);
+      if (!r.length) return null;
+      const b = r.sort((p, q) => q.boundingBox.width * q.boundingBox.height - p.boundingBox.width * p.boundingBox.height)[0].boundingBox;
+      return { x: (b.x + b.width / 2) / im.naturalWidth, y: (b.y + b.height / 2) / im.naturalHeight, r: b.width / 2 / im.naturalWidth };
+    } catch (e) { return null; }
+  }
   function desenharArte(ctx, f, L, solta) {
     if (!f.arte || !f.arte.chave) return;
     const url = urlArte(f.arte.chave); const im = url && img(url);
@@ -214,9 +251,14 @@
       ctx.restore();
     }
     ctx.restore();
+    if (f.arte && f.arte.rosto && f.arte.chave) {
+      const im = img(urlArte(f.arte.chave)), p = rostoNaCarta(f, im);
+      if (p && (p.y - p.r * .9 < D.LIVRE.y0 || p.y + p.r * .6 > D.LIVRE.y1 || p.x < D.ARTE.x || p.x > D.ARTE.x + D.ARTE.w)) avisos.push({ camada: 'arte', msg: 'O rosto está cortado ou sob a faixa do nome: use "Ajustar ao rosto" na aba Arte.' });
+      if (p && op.marcarRosto) { ctx.save(); ctx.strokeStyle = '#ffd36a'; ctx.lineWidth = 4 / escala; ctx.setLineDash([12, 8]); ctx.beginPath(); ctx.arc(p.x, p.y, Math.max(20, p.r), 0, Math.PI * 2); ctx.stroke(); ctx.restore(); }
+    }
     return { avisos, caixas };
   }
 
-  root.AIRender = { W, H, img, esperar, registrarArte, urlArte, carregarManifesto, desenhar, novaCarta, novaForma, criarEvoluida, camadasPadrao, textoDo, aparece, caixaDe, estiloDe, geoArte, uid,
+  root.AIRender = { W, H, img, esperar, registrarArte, urlArte, carregarManifesto, desenhar, novaCarta, novaForma, criarEvoluida, camadasPadrao, textoDo, aparece, caixaDe, estiloDe, geoArte, rostoNaCarta, ajustarAoRosto, detectarRosto, uid,
     srcMoldura, srcPeca, srcRegiao, caminhoJanela, set aoCarregar(fn) { aoCarregar = fn; }, get manifesto() { return manifesto; } };
 })(window);

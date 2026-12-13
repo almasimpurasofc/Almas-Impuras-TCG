@@ -93,7 +93,7 @@
     const e = escalaTela(), W = Math.round(R.W * e), H = Math.round(R.H * e);
     if (tela.width !== W || tela.height !== H) { tela.width = W; tela.height = H; }
     const ctx = tela.getContext('2d');
-    const r = R.desenhar(ctx, E.carta, fk(), { escala: e });
+    const r = R.desenhar(ctx, E.carta, fk(), { escala: e, marcarRosto: E.aba === 'arte' });
     ultimasCaixas = r.caixas;
     $('#avisos').textContent = r.avisos.map(a => a.msg).join(' ');
     desenharSelecao();
@@ -133,6 +133,16 @@
   let arrasto = null;
   tela.addEventListener('pointerdown', ev => {
     if (!E.carta) return;
+    if (E.marcandoRosto) {
+      const f = forma(), im = f.arte && R.img(R.urlArte(f.arte.chave));
+      if (im) {
+        const p = pontoCarta(ev), g = R.geoArte(f, im), dx = p.x - g.cx, dy = p.y - g.cy, c = Math.cos(-g.rot), s = Math.sin(-g.rot);
+        const ix = (dx * c - dy * s) / g.s + g.sw / 2 + g.sx, iy = (dx * s + dy * c) / g.s + g.sh / 2 + g.sy;
+        f.arte.rosto = { x: Math.min(1, Math.max(0, ix / im.naturalWidth)), y: Math.min(1, Math.max(0, iy / im.naturalHeight)), r: .07 };
+        E.marcandoRosto = false; R.ajustarAoRosto(f, im); mudou({ imediato: true }); montarPainel(); toast('Rosto marcado e enquadrado.');
+      }
+      return;
+    }
     const p = pontoCarta(ev), f = forma();
     let L;
     if (E.carta.modo === 'avancado') { L = camadaEm(p); E.sel = L ? L.id : null; if (L && L.campo && L.tipo !== 'arte') E.camadaTexto = L.id; if (E.aba === 'camadas' || E.aba === 'textos') montarPainel(); desenharSelecao(); }
@@ -201,9 +211,11 @@
     if (!arquivo || !/^image\//.test(arquivo.type)) { toast('Escolha um arquivo de imagem (PNG, JPG, WebP…).'); return; }
     const chave = await guardarImagem(arquivo);
     forma().arte = { chave, x: 0, y: 0, escala: 1, rot: 0, recorte: { l: 0, t: 0, r: 0, b: 0 }, nome: arquivo.name };
+    const im = R.img(R.urlArte(chave)), rosto = im && await R.detectarRosto(im);
+    if (rosto) { forma().arte.rosto = rosto; R.ajustarAoRosto(forma(), im); }
     mudou({ imediato: true });
     if (E.aba === 'arte') montarPainel();
-    toast('Arte aplicada: arraste na carta para posicionar e use a roda do mouse para o tamanho.');
+    toast(forma().arte.rosto ? 'Arte aplicada com o rosto enquadrado abaixo do nome.' : 'Arte aplicada. Marque o rosto (aba Arte) para ele ficar sempre visível.');
   }
 
   /* ---------- carregar / trocar de carta ---------- */
@@ -392,6 +404,7 @@
       h += secao('Posição', '<p class="dica">Arraste a arte na pré-visualização. Roda do mouse: tamanho.</p>'
         + '<div class="linha">' + campo('Escala', '<input type="range" min="10" max="400" step="1" data-a="escala" value="' + Math.round((a.escala || 1) * 100) + '">', Math.round((a.escala || 1) * 100) + '%') + campo('Rotação', '<input type="range" min="-180" max="180" step="1" data-a="rot" value="' + (a.rot || 0) + '">', (a.rot || 0) + '°') + '</div>'
         + '<div class="linha">' + campo('X', '<input type="number" data-a="x" value="' + Math.round(a.x || 0) + '">') + campo('Y', '<input type="number" data-a="y" value="' + Math.round(a.y || 0) + '">') + '</div>'
+        + '<div class="botoes"><button class="bt ouro" data-arte="rosto" title="Enquadra o rosto na parte livre da arte, abaixo da faixa do nome">Ajustar ao rosto</button><button class="bt ' + (E.marcandoRosto ? 'on' : '') + '" data-arte="marcar" title="Clique depois no rosto, na pré-visualização">' + (a.rosto ? 'Remarcar rosto' : 'Marcar rosto') + '</button></div><p class="dica">' + (a.rosto ? 'Rosto marcado: ele tem prioridade no enquadramento.' : 'Marque o rosto para que ele fique sempre visível (fora da faixa do nome).') + '</p>'
         + '<div class="botoes"><button class="bt" data-arte="centro">' + ic('centro') + 'Centralizar</button><button class="bt" data-arte="cobrir">Ajustar à área</button><button class="bt" data-arte="conter">Mostrar inteira</button><button class="bt" data-arte="girar">' + ic('girar') + '90°</button><button class="bt" data-arte="restaurar">Restaurar</button></div>');
       const r = a.recorte || { l: 0, t: 0, r: 0, b: 0 };
       h += secao('Recorte', '<p class="dica">Corta as bordas da imagem original antes de enquadrar.</p><div class="linha">'
@@ -416,7 +429,9 @@
     painel.querySelectorAll('[data-rec]').forEach(i => i.oninput = () => { a.recorte = a.recorte || { l: 0, t: 0, r: 0, b: 0 }; a.recorte[i.dataset.rec] = +i.value / 100; i.closest('.campo').querySelector('em').textContent = i.value + '%'; mudou(); });
     painel.querySelectorAll('[data-arte]').forEach(b => b.onclick = () => {
       const k = b.dataset.arte, im = R.img(R.urlArte(a.chave));
-      if (k === 'centro') { a.x = 0; a.y = 0; }
+      if (k === 'rosto') { if (!a.rosto) { E.marcandoRosto = true; montarPainel(); toast('Clique no rosto na pré-visualização.'); return; } R.ajustarAoRosto(f, im); }
+      else if (k === 'marcar') { E.marcandoRosto = !E.marcandoRosto; montarPainel(); if (E.marcandoRosto) toast('Clique no rosto na pré-visualização.'); return; }
+      else if (k === 'centro') { a.x = 0; a.y = 0; }
       else if (k === 'cobrir') { a.x = 0; a.y = 0; a.escala = 1; }
       else if (k === 'conter' && im) { const g = R.geoArte({ arte: { ...a, escala: 1 } }, im); const s = Math.min(D.ARTE.w / g.sw, D.ARTE.h / g.sh); a.escala = s / g.s; a.x = 0; a.y = 0; }
       else if (k === 'girar') a.rot = (((a.rot || 0) + 90 + 180) % 360) - 180;
