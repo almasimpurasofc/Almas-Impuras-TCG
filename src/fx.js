@@ -1136,34 +1136,72 @@
   /* A ficha de ataque: espada e machado cruzados. O machado sozinho é a ficha extra (Luxan). */
   const BLADE = '<g transform="rotate(45 16 16)"><path d="M16 2l3 4v14h-6V6z"/><rect x="9.5" y="20" width="13" height="2.6" rx="1"/><rect x="14.6" y="22.6" width="2.8" height="6" rx="1"/><circle cx="16" cy="30" r="1.6"/></g>';
   const AXE = r => '<g transform="rotate(' + r + ' 16 16)"><rect x="14.8" y="3" width="2.4" height="26" rx="1.2"/><path d="M17.2 5C24 4 28 8 27 14c-3-2-6-2.6-9.8-2.6z"/><path d="M14.8 7.5L10.5 8.5v4l4.3 1z"/></g>';
-  /* ficha de ataque: medalhão de ouro com esmalte carmesim e espadas cruzadas (ataque extra: uma espada) */
-  const TK_SW1 = '<path d="M2.5 2.5l4 .6 9.2 9.2-3.4 3.4-9.2-9.2z"/><path d="M12.6 17.8l5.2-5.2 1.5 1.5-5.2 5.2z"/><path d="M16.7 18.6l1.9-1.9 2.6 2.6-1.9 1.9z"/>';
-  const TK_SW2 = '<path d="M21.5 2.5l-4 .6-9.2 9.2 3.4 3.4 9.2-9.2z"/><path d="M11.4 17.8 6.2 12.6l-1.5 1.5 5.2 5.2z"/><path d="M7.3 18.6l-1.9-1.9-2.6 2.6 1.9 1.9z"/>';
-  const tokenIcon = kind => '<svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="tk-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1c4"/><stop offset=".45" stop-color="#d9a94e"/><stop offset="1" stop-color="#7a5220"/></linearGradient>'
-    + '<radialGradient id="tk-e" cx=".4" cy=".32" r=".8"><stop offset="0" stop-color="' + (kind === 'axe' ? '#3a6ad0' : '#b0182c') + '"/><stop offset="1" stop-color="' + (kind === 'axe' ? '#0e1a40' : '#3a0610') + '"/></radialGradient></defs>'
-    + '<circle cx="32" cy="32" r="29" fill="#14040a" stroke="url(#tk-g)" stroke-width="3"/>'
-    + [0, 45, 90, 135, 180, 225, 270, 315].map(a => '<path d="M32 .8 34.4 3.2 32 5.6 29.6 3.2z" fill="url(#tk-g)" transform="rotate(' + a + ' 32 32)"/>').join('')
-    + '<circle cx="32" cy="32" r="24.5" fill="url(#tk-e)"/><circle cx="32" cy="32" r="24.5" fill="none" stroke="#f0d08a" stroke-opacity=".45"/>'
-    + '<g fill="url(#tk-g)" stroke="#2a0508" stroke-width=".35" transform="translate(14 14) scale(1.5)">' + (kind === 'axe' ? TK_SW1 : TK_SW1 + TK_SW2) + '</g></svg>';
+  /* ficha de ataque (dark fantasy): medalhão de ferro enegrecido com espinhos e filigrana de ouro velho, esmalte carmesim
+     e duas espadas serrilhadas cruzadas, guarda em chifres e rubi. Ataque extra (Luxan): esmalte azul e uma espada só. */
+  const TK_ESPADA = k => '<g>'
+    + '<path d="M32 8.5 33.7 12.4 32.9 14.4 34.3 17.2 33.3 19.4 34.7 22.2 33.7 24.4 35 27.4 34.6 36.4H29.4L29 27.4 30.3 24.4 29.3 22.2 30.7 19.4 29.7 17.2 31.1 14.4 30.3 12.4Z" fill="url(#tk-l' + k + ')" stroke="#120306" stroke-width=".7" stroke-linejoin="round"/>'
+    + '<path d="M32 12.5V35.2" stroke="#2a2c34" stroke-width="1" stroke-linecap="round"/><path d="M31.1 13.6 30.4 33" stroke="#ffffff" stroke-opacity=".35" stroke-width=".5"/>'
+    + '<path d="M19.5 31.6 24.6 36.6 32 37.8 39.4 36.6 44.5 31.6 43 37.9 35 40.6H29L21 37.9Z" fill="url(#tk-g' + k + ')" stroke="#120306" stroke-width=".7" stroke-linejoin="round"/>'
+    + '<path d="M19.5 31.6 17.6 29.2 21.4 31.4M44.5 31.6 46.4 29.2 42.6 31.4" fill="none" stroke="url(#tk-g' + k + ')" stroke-width="1.2" stroke-linecap="round"/>'
+    + '<rect x="30.7" y="40.4" width="2.6" height="7.6" rx=".8" fill="#2a120a" stroke="#120306" stroke-width=".6"/><path d="M30.7 42.2 33.3 41.4M30.7 44.2 33.3 43.4M30.7 46.2 33.3 45.4" stroke="url(#tk-g' + k + ')" stroke-width=".7"/>'
+    + '<path d="M32 47.6 34.6 50.4 32 55.4 29.4 50.4Z" fill="url(#tk-g' + k + ')" stroke="#120306" stroke-width=".7"/>'
+    + '<circle cx="32" cy="39" r="1.9" fill="url(#tk-r' + k + ')" stroke="#120306" stroke-width=".5"/><circle cx="31.4" cy="38.4" r=".55" fill="#fff" fill-opacity=".8"/></g>';
+  const tokenIcon = kind => {
+    const k = kind === 'axe' ? 'a' : 'b', azul = k === 'a';
+    return '<svg viewBox="0 0 64 64" aria-hidden="true"><defs>'
+    + '<linearGradient id="tk-g' + k + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbe7ad"/><stop offset=".45" stop-color="#b8863a"/><stop offset="1" stop-color="#4a2a0e"/></linearGradient>'
+    + '<linearGradient id="tk-l' + k + '" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5a5c66"/><stop offset=".42" stop-color="#eceae4"/><stop offset=".55" stop-color="#9a9ca6"/><stop offset="1" stop-color="#2e3038"/></linearGradient>'
+    + '<radialGradient id="tk-e' + k + '" cx=".5" cy=".42" r=".62"><stop offset="0" stop-color="' + (azul ? '#3a6ad0' : '#b3182e') + '"/><stop offset=".55" stop-color="' + (azul ? '#13265e' : '#5a0714') + '"/><stop offset="1" stop-color="' + (azul ? '#050a1c' : '#160206') + '"/></radialGradient>'
+    + '<radialGradient id="tk-f' + k + '" cx=".38" cy=".3" r=".75"><stop offset="0" stop-color="#4a3c30"/><stop offset=".6" stop-color="#1c130e"/><stop offset="1" stop-color="#080404"/></radialGradient>'
+    + '<radialGradient id="tk-r' + k + '" cx=".35" cy=".35" r=".7"><stop offset="0" stop-color="' + (azul ? '#9fd0ff' : '#ff7a7a') + '"/><stop offset="1" stop-color="' + (azul ? '#0a2a7a' : '#5a0010') + '"/></radialGradient></defs>'
+    /* espinhos */
+    + Array.from({ length: 12 }, (_, i) => '<path d="M32 .6 34.3 6 29.7 6Z" fill="url(#tk-g' + k + ')" stroke="#120306" stroke-width=".5" transform="rotate(' + (i * 30 + 15) + ' 32 32)"/>').join('')
+    /* aro de ferro com filigrana e cravos */
+    + '<circle cx="32" cy="32" r="27.4" fill="url(#tk-f' + k + ')" stroke="url(#tk-g' + k + ')" stroke-width="1.6"/>'
+    + Array.from({ length: 8 }, (_, i) => '<g transform="rotate(' + i * 45 + ' 32 32)"><path d="M32 5.6 33.6 7.2 32 8.8 30.4 7.2Z" fill="url(#tk-g' + k + ')"/><path d="M34.6 6.9C37.5 6.8 39.4 7.6 40.9 9.3M29.4 6.9C26.5 6.8 24.6 7.6 23.1 9.3" fill="none" stroke="#b8863a" stroke-width=".55" stroke-linecap="round"/></g>').join('')
+    + '<circle cx="32" cy="32" r="22.6" fill="url(#tk-e' + k + ')" stroke="url(#tk-g' + k + ')" stroke-width="1.3"/>'
+    + '<circle cx="32" cy="32" r="20.6" fill="none" stroke="#f0d08a" stroke-opacity=".28" stroke-width=".5" stroke-dasharray="1.2 1.6"/>'
+    + (azul ? '<g transform="translate(32 32) scale(.92) translate(-32 -32)">' + TK_ESPADA(k) + '</g>'
+      : '<g transform="translate(0 4.5)"><g transform="rotate(-36 32 23) translate(32 23) scale(.9) translate(-32 -23)">' + TK_ESPADA(k) + '</g><g transform="rotate(36 32 23) translate(32 23) scale(.9) translate(-32 -23)">' + TK_ESPADA(k) + '</g></g>')
+    + '<ellipse cx="25" cy="20" rx="9" ry="4.5" fill="#fff" fill-opacity=".08" transform="rotate(-30 25 20)"/></svg>';
+  };
   const SWORD = tokenIcon('both');
-  /* a ficha vira de lado como uma moeda: sobe girando, passa por cima do botão e cai no outro lado */
-  function flyToken(a, b, wait, rally, target, tries) {
+  /* moeda 3D: duas faces e a borda em camadas (espessura de verdade quando gira) */
+  function moeda(rally, tam) {
+    const ic = rally ? tokenIcon('axe') : SWORD, el = make('fx-token');
+    el.style.setProperty('--tam', tam + 'px');
+    el.innerHTML = '<i class="tk-sombra"></i><div class="tk3">' + [-3, -2, -1, 0, 1, 2, 3].map(z => '<i class="tk-borda" style="transform:translateZ(' + z * 0.9 + 'px)"></i>').join('')
+      + '<div class="tk-face">' + ic + '</div><div class="tk-face tk-verso">' + ic + '</div></div>';
+    return el;
+  }
+  /* a ficha vira de lado como uma moeda: fica parada no lugar antigo enquanto espera a vez (não some), sobe girando em 3D,
+     passa por cima do botão e cai no outro lado, quica e acende */
+  function flyToken(a, b, wait, rally, target, tries, el) {
+    const tam = (() => { const t = document.querySelector('.tokenslot .token svg, .token svg'); const r = t && t.getBoundingClientRect(); return r && r.width > 10 ? r.width : 40; })();
+    const at = p => 'translate(' + p.x + 'px,' + p.y + 'px)';
+    if (!el) { el = moeda(rally, tam); put(el, null, 60000); el.style.transform = at(a); }
+    if (target !== undefined && target !== null) document.body.classList.add('ficha-voa-' + target);
     /* espera as cenas do centro (magias, subida de nível) acabarem para a moeda não passar por baixo delas */
-    if ((showing || waiting.length) && (tries || 0) < 60) { if (target !== undefined && target !== null) document.body.classList.add('ficha-voa-' + target); setTimeout(() => flyToken(a, b, Math.min(wait, 150), rally, target, (tries || 0) + 1), 200); return; }
-    const el = make('fx-token', rally ? tokenIcon('axe') : SWORD);
-    const at = (p, k) => 'translate(' + p.x + 'px,' + p.y + 'px)';
-    const mid = { x: (a.x + b.x) / 2 + 26, y: (a.y + b.y) / 2 }, T = 1250;
-    put(el, null, T + wait + 100);
-    /* a ficha de verdade só aparece no destino quando a moeda pousa */
-    /* (a tela pode ser redesenhada no meio do voo: a regra fica no body) */
-    if (target !== undefined && target !== null) { document.body.classList.add('ficha-voa-' + target); setTimeout(() => document.body.classList.remove('ficha-voa-' + target), wait + T - 40); }
+    if ((showing || waiting.length) && (tries || 0) < 60) { setTimeout(() => flyToken(a, b, Math.min(wait, 150), rally, target, (tries || 0) + 1, el), 200); return; }
+    const mid = { x: (a.x + b.x) / 2 + Math.max(30, tam), y: (a.y + b.y) / 2 }, T = calm() ? 500 : 1500;
+    setTimeout(() => el.remove(), wait + T + 700);
+    if (target !== undefined && target !== null) setTimeout(() => document.body.classList.remove('ficha-voa-' + target), wait + T - 20);
+    const tk = el.querySelector('.tk3'), sb = el.querySelector('.tk-sombra'), ez = { duration: T, delay: wait, easing: 'cubic-bezier(.33,.08,.3,1)', fill: 'both' };
     el.animate([
-      { transform: at(a) + ' perspective(400px) rotateX(0) scale(1)', opacity: 0 },
-      { transform: at(a) + ' perspective(400px) rotateX(90deg) scale(1.15)', opacity: 1, offset: 0.08 },
-      { transform: at(mid) + ' perspective(400px) rotateX(900deg) scale(1.9)', offset: 0.5 },
-      { transform: at(b) + ' perspective(400px) rotateX(1710deg) scale(1.1)', offset: 0.88 },
-      { transform: at(b) + ' perspective(400px) rotateX(1800deg) scale(1)', opacity: 1 }
-    ], { duration: T, delay: wait, easing: 'cubic-bezier(.35,.1,.35,1)', fill: 'both' });
+      { transform: at(a) }, { transform: at(a), offset: 0.06 }, { transform: at(mid), offset: 0.5 }, { transform: at(b), offset: 0.86 }, { transform: at(b) }
+    ], ez);
+    tk.animate([
+      { transform: 'perspective(500px) translateZ(0) rotateX(0) rotateY(0) rotateZ(0)' },
+      { transform: 'perspective(500px) translateZ(14px) rotateX(-25deg) rotateY(10deg) rotateZ(-8deg)', offset: 0.06 },
+      { transform: 'perspective(500px) translateZ(120px) rotateX(720deg) rotateY(200deg) rotateZ(12deg)', offset: 0.5 },
+      { transform: 'perspective(500px) translateZ(6px) rotateX(1440deg) rotateY(352deg) rotateZ(0)', offset: 0.86 },
+      { transform: 'perspective(500px) translateZ(10px) rotateX(1452deg) rotateY(360deg)', offset: 0.93 },
+      { transform: 'perspective(500px) translateZ(0) rotateX(1440deg) rotateY(360deg) rotateZ(0)' }
+    ], ez);
+    sb.animate([{ transform: 'translate(-50%,-50%) scale(1)', opacity: 0.7 }, { transform: 'translate(-50%,-50%) scale(1.6)', opacity: 0.18, offset: 0.5 }, { transform: 'translate(-50%,-50%) scale(1)', opacity: 0.7, offset: 0.86 }, { transform: 'translate(-50%,-50%) scale(1)', opacity: 0 }], ez);
+    /* brilho ao pousar */
+    const anel = make('fx-token-anel'); anel.style.setProperty('--tam', tam + 'px'); anel.style.transform = at(b);
+    setTimeout(() => { put(anel, null, 800); anel.animate([{ transform: at(b) + ' scale(.6)', opacity: 0.9 }, { transform: at(b) + ' scale(2.2)', opacity: 0 }], { duration: 650, easing: 'ease-out', fill: 'both' }); }, wait + T * 0.86);
     setTimeout(() => play('turn'), wait);
   }
 
@@ -2277,7 +2315,7 @@
   function endHTML(mood, title, body, anim) {
     const bits = Array.from({ length: 22 }, () => '<i style="--x:' + rnd(20, 80).toFixed(1) + '%;--d:' + rnd(0, 4).toFixed(2) + 's;--t:' + rnd(3, 6).toFixed(2) + 's;--s:' + rnd(3, 7).toFixed(1) + 'px"></i>').join('');
     const sub = mood === 'derrota' ? 'As trevas tomaram a sua Alma.' : mood === 'empate' ? 'Nenhuma Alma prevaleceu.' : 'A luz prevalece sobre as trevas.';
-    return '<div class="fim ' + mood + (anim ? ' anim' : '') + (body ? ' com-info' : '') + '"><div class="fim-veu"></div>'
+    return '<div class="fim ' + mood + (anim ? ' anim' : '') + (body ? ' com-info' : '') + (body && body.includes('ganho-maestria') ? ' com-ganho' : '') + '"><div class="fim-veu"></div>'
       + '<div class="fim-centro"><div class="estandarte"><div class="fim-part">' + bits + '</div>' + estandarte(mood) + '<div class="est-texto"><b class="titulo"></b><small>' + sub + '</small></div></div>' + (body || '') + '</div></div>';
   }
 
@@ -2624,7 +2662,8 @@
       const slot = p => { const el = app.querySelector('[data-slot="' + p + '"]'); return el && center(el.getBoundingClientRect()); };
       /* se há carta comprada sendo mostrada no centro, a ficha espera a vez dela */
       const wait = state.players[viewer].deck.length < old.decks[viewer] ? 1750 : 250;
-      if (state.attackToken !== old.token && slot(old.token) && slot(state.attackToken)) flyToken(slot(old.token), slot(state.attackToken), wait, false, state.attackToken);
+      const tokPos = p => { const t = app.querySelector('[data-slot="' + p + '"] .token svg'); const r = t && t.getBoundingClientRect(); return r && r.width ? center(r) : slot(p); };
+      if (state.attackToken !== old.token && slot(old.token) && slot(state.attackToken)) flyToken(slot(old.token), tokPos(state.attackToken), wait, false, state.attackToken);
       state.players.forEach((p, i) => { if (p.rally && !old.rally[i] && slot(i)) flyToken({ x: root.innerWidth / 2, y: root.innerHeight / 2 }, slot(i), 500, true); });
       if (state.combat && !old.combat) {
         banner('Ataque!');

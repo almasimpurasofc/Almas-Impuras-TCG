@@ -32,132 +32,143 @@ window.CENTRAL = {
  ],
  "notas": [
   {
-  "versao": "Alpha 0.2.2",
-  "numero": "0.2.2",
-  "titulo": "Laços de Alma",
-  "data": "2026-12-13",
-  "arte": "rudiguer",
-  "intro": "Todas as cartas ganharam a moldura nova do Almas Impuras. E agora dá para conversar com os amigos, receber avisos de mensagens e pedidos de amizade, rever as suas últimas partidas e mandar o replay para um amigo assistir. E os campeões passam a chamar você de volta para a batalha.",
-  "cartas": [],
-  "balanceamento": [
-   {
-    "id": "frederick",
-    "antes": "Frederick Conrad com 1 de poder e 4 de vida",
-    "depois": "Frederick Conrad com 1 de poder e 5 de vida",
-    "porque": "Frederick existe para proteger os aliados (ele pode receber o dano no lugar deles). Com mais vida, ele aguenta cumprir esse papel por mais tempo."
-   }
-  ],
-  "melhorias": [
-   [
-    "Cartas com a moldura nova",
+   "versao": "Alpha 0.2.2",
+   "numero": "0.2.2",
+   "titulo": "Laços de Alma",
+   "data": "2026-12-13",
+   "arte": "rudiguer",
+   "intro": "Todas as cartas ganharam a moldura nova do Almas Impuras. E agora dá para conversar com os amigos, receber avisos de mensagens e pedidos de amizade, rever as suas últimas partidas e mandar o replay para um amigo assistir. E os campeões passam a chamar você de volta para a batalha.",
+   "cartas": [],
+   "balanceamento": [
+    {
+     "id": "frederick",
+     "antes": "Frederick Conrad com 1 de poder e 4 de vida",
+     "depois": "Frederick Conrad com 1 de poder e 5 de vida",
+     "porque": "Frederick existe para proteger os aliados (ele pode receber o dano no lugar deles). Com mais vida, ele aguenta cumprir esse papel por mais tempo."
+    }
+   ],
+   "melhorias": [
     [
-     "Todas as cartas foram refeitas na moldura nova do Almas Impuras: caixa de texto maior (mais fácil de ler no celular), números na espada e no escudo e rostos sempre à vista.",
-     "As magias de campeão ganharam uma moldura dourada própria, com a coroa do campeão."
+     "Cartas com a moldura nova",
+     [
+      "Todas as cartas foram refeitas na moldura nova do Almas Impuras: caixa de texto maior (mais fácil de ler no celular), números na espada e no escudo e rostos sempre à vista.",
+      "As magias de campeão ganharam uma moldura dourada própria, com a coroa do campeão."
+     ]
+    ],
+    [
+     "Mensagens entre amigos",
+     [
+      "Na lista de Amigos, o botão de mensagem abre uma conversa com cada amigo.",
+      "Com o amigo offline, a mensagem fica guardada e chega quando ele abrir o jogo.",
+      "Também dá para mandar um replay direto pela conversa."
+     ]
+    ],
+    [
+     "Avisos",
+     [
+      "Chegam avisos de mensagem nova, de replay recebido, de pedido de amizade e de pedido aceito; tocar no aviso abre a conversa ou a lista de amigos.",
+      "O ícone de Amigos mostra quantas mensagens e pedidos estão esperando.",
+      "Com o jogo em segundo plano, os avisos também aparecem no sistema (é só permitir em Amigos)."
+     ]
+    ],
+    [
+     "Replays",
+     [
+      "Nova aba Replays no perfil: as suas 5 partidas mais recentes, prontas para assistir de novo.",
+      "Envie qualquer uma delas a um amigo; os replays que você recebe ficam guardados em \"Recebidos de amigos\".",
+      "Os replays das 5 partidas mais recentes também ficam na sua conta."
+     ]
+    ],
+    [
+     "Lembretes dos campeões",
+     [
+      "A cada 8 horas, um campeão manda uma frase chamando você de volta para a batalha.",
+      "No aplicativo de Android, chegam mesmo com o jogo fechado; no PC e no navegador, enquanto o jogo estiver aberto.",
+      "Dá para desligar em Configurações › Lembretes."
+     ]
+    ],
+    [
+     "Correções (revisão 1)",
+     [
+      "Carta ampliada: toque em qualquer lugar fora da carta para fechar, como no LoR (as relacionadas ao lado não seguram mais o toque). Tocar numa relacionada traz ela para a frente.",
+      "Montagem de deck: saíram os botões Adicionar e Tirar uma da carta ampliada; é só arrastar a carta para o deck ou para fora dele.",
+      "Maya: ao ampliar a carta (em campo ou na mão), aparece quantas cartas você já comprou para ela subir de nível.",
+      "Ficha de ataque nova: medalhão sombrio com espinhos, filigrana e espadas serrilhadas. Ela não some mais antes de virar: espera no lugar e gira como uma moeda de verdade, com espessura, sombra e brilho ao pousar.",
+      "Desempenho no celular: as janelas não desfocam mais o fundo (era o que mais pesava), a mesa para as animações enquanto uma janela está aberta e o modo desempenho automático liga sozinho se o aparelho estiver ficando lento.",
+      "Ícones da tela inicial levemente animados."
+     ]
     ]
    ],
-   [
-    "Mensagens entre amigos",
-    [
-     "Na lista de Amigos, o botão de mensagem abre uma conversa com cada amigo.",
-     "Com o amigo offline, a mensagem fica guardada e chega quando ele abrir o jogo.",
-     "Também dá para mandar um replay direto pela conversa."
-    ]
-   ],
-   [
-    "Avisos",
-    [
-     "Chegam avisos de mensagem nova, de replay recebido, de pedido de amizade e de pedido aceito; tocar no aviso abre a conversa ou a lista de amigos.",
-     "O ícone de Amigos mostra quantas mensagens e pedidos estão esperando.",
-     "Com o jogo em segundo plano, os avisos também aparecem no sistema (é só permitir em Amigos)."
-    ]
-   ],
-   [
-    "Replays",
-    [
-     "Nova aba Replays no perfil: as suas 5 partidas mais recentes, prontas para assistir de novo.",
-     "Envie qualquer uma delas a um amigo; os replays que você recebe ficam guardados em \"Recebidos de amigos\".",
-     "Os replays das 5 partidas mais recentes também ficam na sua conta."
-    ]
-   ],
-   [
-    "Lembretes dos campeões",
-    [
-     "A cada 8 horas, um campeão manda uma frase chamando você de volta para a batalha.",
-     "No aplicativo de Android, chegam mesmo com o jogo fechado; no PC e no navegador, enquanto o jogo estiver aberto.",
-     "Dá para desligar em Configurações › Lembretes."
-    ]
-   ]
-  ],
-  "animacoes": [],
-  "correcoes": []
- },
+   "animacoes": [],
+   "correcoes": []
+  },
   {
-  "versao": "Alpha 0.2.1",
-  "numero": "0.2.1",
-  "titulo": "Cristal e Metal",
-  "data": "2026-12-12",
-  "arte": "maya_up",
-  "intro": "O botão de ação virou um artefato de metal trabalhado, com runas de mana gravadas que se apagam e reacendem, a reserva em um espaço próprio e a ficha de ataque num encaixe fixo. As Almas ganharam um visual novo e uma quebra em etapas, e a Maya ganhou fios que acompanham as cartas e uma evolução nova.",
-  "cartas": [],
-  "balanceamento": [
-   {
-    "id": "maya",
-    "antes": "Maya Lazaya (nível 1) com 3 de poder e 3 de vida, iguais aos da forma evoluída",
-    "depois": "Maya Lazaya (nível 1) com 2 de poder e 2 de vida; a Imperatriz de Kurogane continua 3/3",
-    "porque": "Correção da carta: no nível 1 ela é 2/2, e a imagem da carta também foi corrigida."
-   }
-  ],
-  "melhorias": [
-   [
-    "Artefato do botão de ação",
+   "versao": "Alpha 0.2.1",
+   "numero": "0.2.1",
+   "titulo": "Cristal e Metal",
+   "data": "2026-12-12",
+   "arte": "maya_up",
+   "intro": "O botão de ação virou um artefato de metal trabalhado, com runas de mana gravadas que se apagam e reacendem, a reserva em um espaço próprio e a ficha de ataque num encaixe fixo. As Almas ganharam um visual novo e uma quebra em etapas, e a Maya ganhou fios que acompanham as cartas e uma evolução nova.",
+   "cartas": [],
+   "balanceamento": [
+    {
+     "id": "maya",
+     "antes": "Maya Lazaya (nível 1) com 3 de poder e 3 de vida, iguais aos da forma evoluída",
+     "depois": "Maya Lazaya (nível 1) com 2 de poder e 2 de vida; a Imperatriz de Kurogane continua 3/3",
+     "porque": "Correção da carta: no nível 1 ela é 2/2, e a imagem da carta também foi corrigida."
+    }
+   ],
+   "melhorias": [
     [
-     "O botão de ação agora fica num anel de metal ornamentado, preso a uma coluna de bronze.",
-     "As runas de mana parecem gravadas no metal: brilham quando estão disponíveis, se esvaziam quando são gastas, ficam apagadas quando vazias e reacendem devagar quando voltam.",
-     "A reserva de mana tem um espaço próprio, com runas diferentes e um selo violeta.",
-     "A ficha de ataque tem um encaixe fixo: quando passa de um lado para o outro, nada na tela se mexe.",
-     "Ajustado para PC e celular. As regras de mana não mudaram."
+     "Artefato do botão de ação",
+     [
+      "O botão de ação agora fica num anel de metal ornamentado, preso a uma coluna de bronze.",
+      "As runas de mana parecem gravadas no metal: brilham quando estão disponíveis, se esvaziam quando são gastas, ficam apagadas quando vazias e reacendem devagar quando voltam.",
+      "A reserva de mana tem um espaço próprio, com runas diferentes e um selo violeta.",
+      "A ficha de ataque tem um encaixe fixo: quando passa de um lado para o outro, nada na tela se mexe.",
+      "Ajustado para PC e celular. As regras de mana não mudaram."
+     ]
+    ],
+    [
+     "Almas",
+     [
+      "As Almas viraram esferas de uma cor só (ouro para você, violeta para o oponente), com brilho e sombra que dão profundidade e um núcleo que pulsa devagar.",
+      "As rachaduras agora brilham."
+     ]
     ]
    ],
-   [
-    "Almas",
+   "animacoes": [
     [
-     "As Almas viraram esferas de uma cor só (ouro para você, violeta para o oponente), com brilho e sombra que dão profundidade e um núcleo que pulsa devagar.",
-     "As rachaduras agora brilham."
-    ]
-   ]
-  ],
-  "animacoes": [
-   [
-    "Quebra das Almas",
+     "Quebra das Almas",
+     [
+      "Dano na Alma: o cristal encolhe com o impacto, a rachadura nova acende, lascas saltam e fios de energia sobem, com um som de cristal trincando e de espírito escapando.",
+      "A última Alma se quebra em quatro tempos: impacto, fratura luminosa, ruptura em pedaços irregulares que liberam energia e dissipação em partículas e rastros. Sem clarões nem tremor exagerado."
+     ]
+    ],
     [
-     "Dano na Alma: o cristal encolhe com o impacto, a rachadura nova acende, lascas saltam e fios de energia sobem, com um som de cristal trincando e de espírito escapando.",
-     "A última Alma se quebra em quatro tempos: impacto, fratura luminosa, ruptura em pedaços irregulares que liberam energia e dissipação em partículas e rastros. Sem clarões nem tremor exagerado."
+     "Maya Lazaya",
+     [
+      "O fio dourado acompanha a carta: preso nela durante a compra, preso nela na volta para o baralho, enquanto o baralho embaralha no canto da mesa e quando se rompe (as pontas soltas caem e balançam).",
+      "Percepção Divina: a carta escolhida sobe da mão do oponente presa ao fio, volta ao baralho dele, que embaralha no canto, e o fio puxa a sua carta nova.",
+      "Evolução nova: sons japoneses da corte (koto, shakuhachi, shō e a tigela de templo), uma rajada de folhas de outono atravessa a carta e, quando as folhas passam, ela já é a Imperatriz."
+     ]
     ]
    ],
-   [
-    "Maya Lazaya",
+   "correcoes": [
     [
-     "O fio dourado acompanha a carta: preso nela durante a compra, preso nela na volta para o baralho, enquanto o baralho embaralha no canto da mesa e quando se rompe (as pontas soltas caem e balançam).",
-     "Percepção Divina: a carta escolhida sobe da mão do oponente presa ao fio, volta ao baralho dele, que embaralha no canto, e o fio puxa a sua carta nova.",
-     "Evolução nova: sons japoneses da corte (koto, shakuhachi, shō e a tigela de templo), uma rajada de folhas de outono atravessa a carta e, quando as folhas passam, ela já é a Imperatriz."
-    ]
-   ]
-  ],
-  "correcoes": [
-   [
-    "Correções",
-    [
-     "Ao tocar nos botões das notas de atualização, um ornamento piscava no meio da tela: corrigido.",
-     "Ao trocar de aba na tela inicial, o fundo sumia e reaparecia: agora só o conteúdo da aba faz a transição.",
+     "Correções",
+     [
+      "Ao tocar nos botões das notas de atualização, um ornamento piscava no meio da tela: corrigido.",
+      "Ao trocar de aba na tela inicial, o fundo sumia e reaparecia: agora só o conteúdo da aba faz a transição.",
       "Revisão 1: na troca da Maya, a carta nova aparecia sendo puxada duas vezes, como se ela comprasse duas cartas: agora é uma só.",
       "Revisão 1: a cena de vitória ou derrota não começa mais por cima de uma evolução de campeão; ela espera a cena terminar.",
       "Revisão 2: o fim da partida podia travar mostrando só o fundo da mesa; agora, mesmo se algo falhar, a mesa e os botões Jogar de novo/Início aparecem.",
       "Revisão 2: a carta ampliada de campeões (Rüdiguer, Maya…) abria sozinha logo depois de arrastar a carta para atacar.",
       "Revisão 2: o brilho da ficha de ataque voltou a ficar em volta dela."
+     ]
     ]
    ]
-  ]
- },
+  },
   {
    "versao": "Alpha 0.2.0",
    "numero": "0.2.0",
@@ -883,7 +894,16 @@ window.CENTRAL = {
   }
  ],
  "novidades": [
-  {"titulo": "Forja de Cartas: crie as suas cartas", "data": "2026-12-13", "arte": "maya_up", "texto": "Existe uma Forja de Cartas do Almas Impuras: um editor com as molduras do jogo, onde você escolhe o tipo, o elemento e a região, coloca a arte e o texto, e exporta a carta pronta. Campeões com a forma evoluída, magias de campeão, palavras-chave e importação de cartas do Card Conjurer. Entre com a mesma conta do jogo para guardar as cartas na nuvem e não perder nada.", "link": ["Abrir a Forja de Cartas", "https://almasimpurasofc.github.io/Almas-Impuras-TCG/criador/"]},
+  {
+   "titulo": "Forja de Cartas: crie as suas cartas",
+   "data": "2026-12-13",
+   "arte": "maya_up",
+   "texto": "Existe uma Forja de Cartas do Almas Impuras: um editor com as molduras do jogo, onde você escolhe o tipo, o elemento e a região, coloca a arte e o texto, e exporta a carta pronta. Campeões com a forma evoluída, magias de campeão, palavras-chave e importação de cartas do Card Conjurer. Entre com a mesma conta do jogo para guardar as cartas na nuvem e não perder nada.",
+   "link": [
+    "Abrir a Forja de Cartas",
+    "https://almasimpurasofc.github.io/Almas-Impuras-TCG/criador/"
+   ]
+  },
   {
    "titulo": "A ficha do RPG ganhou um aplicativo",
    "data": "2026-12-12",

@@ -15,6 +15,22 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
+## 2026-12-13 · Claude (conta Pro) · direto no `main` · Alpha 0.2.2 revisão 1
+- **Carta ampliada** (`src/ui.js`, clique em `.overlay.zoomtela`): fecha ao tocar em qualquer lugar fora da carta da frente, inclusive na
+  área do carrossel das relacionadas; tocar numa relacionada a traz para a frente (`slideTo`). Saíram os botões Adicionar/Tirar uma do zoom
+  na montagem (arrastar já faz isso).
+- **Maya**: o zoom (campo e mão) mostra "Cartas compradas: x/10".
+- **Ficha de ataque** (`src/fx.js`): desenho dark fantasy novo em `tokenIcon` (espinhos, filigrana, espadas serrilhadas; ids dos gradientes
+  por tipo, antes repetidos). `flyToken` cria a moeda 3D (`moeda`: duas faces + 7 camadas de borda, sombra, anel ao pousar) já parada no
+  lugar antigo enquanto espera as cenas do centro; antes ela ficava invisível (opacidade 0) e a ficha "sumia". Pousa no centro do ícone real.
+- **Desempenho no celular** (medido com CPU 4× mais lenta: o recálculo de estilos era a maior parte do tempo):
+  sem `backdrop-filter` em lugar nenhum (fundo sólido no lugar); `body.janela` pausa as animações sem fim da mesa com uma janela aberta;
+  os 7 seletores `:has()` viraram classes montadas no HTML (`tem-on`, `com-plano`, `com-ganho`, `html.jogo`, `:focus-within`);
+  `orb` sem `filter`; modo desempenho automático mede os quadros na partida e liga sozinho se o aparelho ficar lento
+  (`store leveMedido`). Não voltar a usar `backdrop-filter` nem `:has()` na mesa.
+- **Ícones do início** com animações leves (só transform), valem também no modo desempenho.
+- `node test.js` ok (95 + 2000). Notas: "Correções (revisão 1)" na 0.2.2. `REVISAO=1`.
+
 ## 2026-12-13 · Claude (conta Pro) · direto no `main` · Alpha 0.2.2 "Laços de Alma"
 - Todas as cartas do jogo trocadas pelas da moldura nova (pacote da Forja), incluindo Frederick **1/5** (balanceamento publicado).
   `assets.py` e `termos.py` adaptados à moldura nova (recorte da arte e caixa/OCR do texto escuro); `termos.js` regerado (141 marcações).

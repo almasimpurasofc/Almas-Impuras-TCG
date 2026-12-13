@@ -1276,7 +1276,7 @@
   }
 
   /* pontos de mana em forma de gemas */
-  const gems = (n, max, cls) => `<span class="gems ${cls} ${max > 5 ? 'duas' : ''}" aria-hidden="true"><b class="gn">${n}</b>${Array.from({ length: max }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span>`;
+  const gems = (n, max, cls) => `<span class="gems ${cls} ${max > 5 ? 'duas' : ''}${n > 0 ? ' tem-on' : ''}" aria-hidden="true"><b class="gn">${n}</b>${Array.from({ length: max }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span>`;
 
   /* A Alma de quem vê é de luz; a do oponente, de trevas. O baralho fica no canto. */
   const CRACKS = '<svg class="rachas" data-n="0" viewBox="0 0 100 100">' + ['M52 4 46 22 56 34 48 50', 'M48 50 30 58 22 76', 'M48 50 66 56 74 72 70 90', 'M56 34 78 28 92 38', 'M46 22 28 16 14 26', 'M30 58 18 52 6 58'].map(d => '<path d="' + d + '"/>').join('') + '</svg>';
@@ -1296,7 +1296,7 @@
   /* mana, reserva e ficha de ataque de cada jogador, junto do botão (como no LoR) */
   /* runas gravadas no metal: as 9 de mana e as 3 da reserva estão sempre lá (nada muda de tamanho nem de lugar).
      acesa = mana disponível; vazia = gasta (drenada); selada = ainda não alcançada (mana máxima da partida) */
-  const runas = (n, max, total, cls) => `<span class="gems runas ${cls}" aria-hidden="true"><b class="gn">${n}</b>${Array.from({ length: total }, (_, i) => `<i class="${i < n ? 'on' : i < max ? 'vazia' : 'selada'}"></i>`).join('')}</span>`;
+  const runas = (n, max, total, cls) => `<span class="gems runas ${cls}${n > 0 ? ' tem-on' : ''}" aria-hidden="true"><b class="gn">${n}</b>${Array.from({ length: total }, (_, i) => `<i class="${i < n ? 'on' : i < max ? 'vazia' : 'selada'}"></i>`).join('')}</span>`;
   /* mana, reserva e ficha de ataque de cada jogador: placas de metal presas ao engaste do botão (como no LoR).
      A ficha tem um encaixe próprio em cada placa, sempre presente: trocar de dono não mexe em nada. */
   function recursos(p) {
@@ -1630,7 +1630,7 @@
   function board() {
     const me = ui.viewer, foe = 1 - me;
     const unread = ui.net ? window.Chat.unread() : 0;
-    return `<div class="mesa ${state.phase === 'mulligan' ? 'mulling' : ''}"><div class="top"><img src="${IMG_ICON}" alt="" width="30" height="30"><h2>Rodada ${state.round} · vez de ${esc(state.players[ui.net ? E.whoActs(state) : me].name)}</h2>${clockBar()}
+    return `<div class="mesa ${state.phase === 'mulligan' ? 'mulling' : ''}${planejada() || foePreview().spell ? ' com-plano' : ''}"><div class="top"><img src="${IMG_ICON}" alt="" width="30" height="30"><h2>Rodada ${state.round} · vez de ${esc(state.players[ui.net ? E.whoActs(state) : me].name)}</h2>${clockBar()}
       ${ui.net && !ui.net.espectador ? btn('chat', `${icon('chat')}<span class="badge" ${unread ? '' : 'hidden'}>${unread}</span>`, 'class="icobtn chatbtn" aria-label="Conversa"') : ''}${window.Fx.playlist().length ? btn('musica', icon('note'), 'class="icobtn" aria-label="Músicas"') : ''}${btn('hist', icon('hist'), `class="icobtn ${ui.histOpen ? 'on' : ''}" aria-label="Cartas jogadas" aria-pressed="${!!ui.histOpen}"`)}${btn('settings', icon('gear'), 'class="icobtn" aria-label="Configurações"')}</div>
       ${ui.net && ui.net.espectador ? `<div class="selo-assistir" role="status">${icon('olho')} Assistindo · ${esc(state.players[0].name)} × ${esc(state.players[1].name)}</div>` : plateia() ? `<div class="selo-assistir" role="status" aria-label="${plateia()} assistindo">${icon('olho')} ${plateia()}</div>` : ''}${ui.histOpen ? histPanel() : ''}${foeFan(foe)}${hud(foe)}${bench(foe)}${arena()}${bench(me)}${hud(me)}${hand()}<div class="lado-acao">${recursos(foe)}${actions()}${recursos(me)}</div></div>`;
   }
@@ -1986,7 +1986,7 @@
       if (z.from === 'board' && u) {
         id = u.id;
         if (skinOf(u) !== id) skin = skinOf(u);
-        extra = `<p>Agora: ataque <b>${E.power(u)}</b>, vida <b>${E.health(u)}</b>${u.barrier ? `, Barreira <b>${u.barrier}</b>` : ''}${u.lock ? `. Incapacitado: paga ${u.lock.n || u.lock.next} de mana para atacar` : ''}${u.id === 'baldric' ? `. Viu ${u.seen}/3 criaturas caírem` : ''}${u.stun ? '. Paralisado' : ''}${(u.extra || []).includes('ataque_duplo') ? '. Tem Ataque Duplo' : ''}${(u.equip || []).length ? '. Equipado: ' + u.equip.map(e => esc(C[e].short)).join(' e ') : ''}${u.honor ? ` (+${u.honor}/+${u.honor} da Espada)` : ''}.</p>`;
+        extra = `<p>Agora: ataque <b>${E.power(u)}</b>, vida <b>${E.health(u)}</b>${u.barrier ? `, Barreira <b>${u.barrier}</b>` : ''}${u.lock ? `. Incapacitado: paga ${u.lock.n || u.lock.next} de mana para atacar` : ''}${u.id === 'baldric' ? `. Viu ${u.seen}/3 criaturas caírem` : ''}${u.id === 'maya' ? `. Cartas compradas: <b>${Math.min(E.MAYA_COMPRAS, state.players[u.owner].drawn || 0)}/${E.MAYA_COMPRAS}</b> para subir de nível` : ''}${u.stun ? '. Paralisado' : ''}${(u.extra || []).includes('ataque_duplo') ? '. Tem Ataque Duplo' : ''}${(u.equip || []).length ? '. Equipado: ' + u.equip.map(e => esc(C[e].short)).join(' e ') : ''}${u.honor ? ` (+${u.honor}/+${u.honor} da Espada)` : ''}.</p>`;
         /* legenda dos ícones que aparecem na carta em campo */
         const kws = keywordsOf(u);
         if (kws.length) extra += `<div class="legend row center">${kws.map(k => `<span>${keywordIcon(k, u)} ${KEYWORDS[k][0]}</span>`).join('')}</div>`;
@@ -1996,6 +1996,7 @@
           id = card.id;
           const check = E.canPlay(state, ui.viewer, card.uid);
           extra = check.ok ? `<p>Custo agora: <b>${E.costOf(card)}</b></p>` : `<p class="muted">${esc(check.reason)}</p>`;
+          if (id === 'maya') extra += `<p>Cartas compradas: <b>${Math.min(E.MAYA_COMPRAS, state.players[ui.viewer].drawn || 0)}/${E.MAYA_COMPRAS}</b> (sobe de nível com ${E.MAYA_COMPRAS} em campo)</p>`;
           extra += '<p class="muted dica-zoom">Arraste a carta da mão para o campo para jogar.</p>';
         }
       }
@@ -2003,7 +2004,7 @@
     if (ui.screen === 'deck' && z.uid === undefined) {
       const n = ui.draft[id] || 0, no = whyNot(id);
       extra = `<p>No baralho: <b>${n}</b> de 3${no && n < 3 ? `. <span class="muted">${esc(no)}</span>` : ''}</p>`;
-      action = btn('pick', 'Adicionar', `class="main" data-id="${id}" ${no ? 'disabled' : ''}`) + btn('less', 'Tirar uma', `data-id="${id}" ${n ? '' : 'disabled'}`);
+
     }
     const mz = ui.screen === 'deck' && z.uid === undefined ? maestriaCarta(id) : '';
     const arte = arteDe(skin || id);
@@ -2716,6 +2717,9 @@
     transicoes();
     guiaAnima();
     document.body.classList.toggle('jogo', !!app.querySelector('.mesa'));
+    document.documentElement.classList.toggle('jogo', document.body.classList.contains('jogo'));
+    /* janela aberta por cima da mesa: as animações sem fim da mesa param (ninguém vê e o celular agradece) */
+    document.body.classList.toggle('janela', !!app.querySelector('.mesa') && !!app.querySelector('.overlay.tela'));
     fugazes(fz);
     paintTapete();
     if (!ui.net) window.Chat.reset();
@@ -3387,8 +3391,16 @@
   app.addEventListener('click', ev => {
     if (ui.arteTela && ev.target.closest('.arte-tela')) { ui.arteTela = null; render(); return; }
     /* carta ampliada: tocar em área vazia fecha */
-    if (ui.zoom && ev.target.closest('.overlay.zoomtela') && !ev.target.closest('button,a,input,.bigcard,.carrossel,.slide')) {
+    /* carta ampliada (como no LoR): tocar em qualquer lugar fora da carta da frente fecha; tocar numa relacionada traz ela para a frente */
+    if (ui.zoom && ev.target.closest('.overlay.zoomtela') && !ev.target.closest('button,a,input,.aviso-livre,.maestria')) {
       if (Date.now() - dropped < 250) return;
+      const sl = ev.target.closest('.carrossel .slide'), naCarta = ev.target.closest('img.bigcard');
+      if (sl && naCarta) {
+        const j = +sl.dataset.i, i = ui.zoom.i || 0;
+        if (j !== i) slideTo(j - i);
+        return;
+      }
+      if (naCarta) return;
       ui.zoom = null; ui.handOpen = false; render(); return;
     }
     /* o toque que sobra depois de soltar não conta */
@@ -3461,8 +3473,25 @@
   /* tamanho da área da mesa: a janela inteira ou uma caixa 16:9 / 16:10 centralizada */
   /* modo Desempenho: tira desfoques, brilhos animados e partículas (celulares mais fracos).
      Automático liga sozinho em aparelhos com pouca memória ou poucos núcleos. */
-  const fraco = () => (navigator.deviceMemory || 8) <= 3 || (navigator.hardwareConcurrency || 8) <= 4;
+  const fraco = () => (navigator.deviceMemory || 8) <= 3 || (navigator.hardwareConcurrency || 8) <= 4 || store.get('leveMedido', false);
   const leveOn = () => ui.leve === 'on' || (ui.leve === 'auto' && fraco());
+  /* automático que aprende: na partida, mede os quadros com a mesa parada (sem cena no centro); se o aparelho passa
+     duas medições seguidas abaixo de ~40 quadros por segundo, liga o modo desempenho e lembra disso neste aparelho */
+  (() => {
+    let ult = 0, n = 0, lentos = 0, ruins = 0, ini = 0;
+    const quadro = t => {
+      requestAnimationFrame(quadro);
+      if (ui.leve !== 'auto' || fraco() || ui.screen !== 'game' || document.visibilityState !== 'visible' || ui.playing || ui.zoom || (window.Fx.emCena && window.Fx.emCena())) { ult = 0; return; }
+      if (ult) { n++; if (t - ult > 25) lentos++; }
+      ult = t;
+      if (!ini) ini = t;
+      if (t - ini < 4000) return;
+      const ruim = n > 30 && lentos / n > 0.5;
+      ruins = ruim ? ruins + 1 : 0; n = lentos = 0; ini = t;
+      if (ruins >= 2) { store.set('leveMedido', true); applyLeve(); notificar('Modo desempenho ligado sozinho para o jogo ficar mais leve neste aparelho (dá para mudar nas Configurações).', 'info'); }
+    };
+    requestAnimationFrame(quadro);
+  })();
   function applyLeve() { document.body.classList.toggle('leve', leveOn()); }
   applyLeve();
 

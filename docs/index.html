@@ -381,7 +381,7 @@ body.jogo{background:
 .orb{display:block;width:34px;height:34px;border-radius:50%;animation:orb 3.2s ease-in-out infinite}
 .alma.luz .orb{background:radial-gradient(circle at 36% 32%,#fff 0,#fffdf0 30%,#f3e6b8 62%,#cdb375);box-shadow:0 0 12px 4px #fff6cfb0,0 0 28px 8px #ffe99b55,inset 0 0 8px #fff}
 .alma.trevas .orb{background:radial-gradient(circle at 36% 32%,#6a5a7c 0,#1c1226 30%,#050208 68%,#000);box-shadow:0 0 0 1px #7a4fb0aa,0 0 14px 5px #3a146bcc,inset 0 0 10px #000}
-@keyframes orb{50%{translate:0 -3px;filter:brightness(1.18)}}
+@keyframes orb{50%{translate:0 -3px}}
 button.alma.target{box-shadow:0 0 0 3px var(--gold),0 0 14px var(--gold)}
 @media (prefers-reduced-motion:reduce){.orb{animation:none}}
 
@@ -788,7 +788,7 @@ input[type=email],input[type=password]{width:100%;font:600 15px var(--body);back
   .mesa .hcard{flex:0 0 var(--hc);width:var(--hc);margin-left:calc(var(--hc) * -.26);transition:transform .15s;transform-origin:50% 100%}
   .mesa .hcard:first-child{margin-left:0}
   .mesa .hcard img{width:100%;border-radius:calc(var(--hc) * .06)}
-  html.rato .mesa .hcard.on:hover,.mesa .hcard.erguida,.mesa .hcard:has(:focus-visible){transform:translateY(calc(var(--hc) * -.62)) scale(1.06);z-index:5}
+  html.rato .mesa .hcard.on:hover,.mesa .hcard.erguida,.mesa .hcard:focus-within{transform:translateY(calc(var(--hc) * -.62)) scale(1.06);z-index:5}
   html.rato .mesa .hcard.off:hover{transform:translateY(calc(var(--hc) * -.4));z-index:5}
   .mesa .cost{width:calc(var(--hc) * .3);height:calc(var(--hc) * .3);font-size:calc(var(--hc) * .17);line-height:calc(var(--hc) * .3)}
   /* painel de cada jogador */
@@ -1033,7 +1033,7 @@ input[type=email],input[type=password]{width:100%;font:600 15px var(--body);back
   .mesa .hcard{position:absolute;left:calc(var(--i) * var(--step));bottom:calc(var(--hc) * -.8);width:var(--hc);margin:0;
     transform-origin:50% 130%;transform:rotate(calc((var(--i) - (var(--n) - 1) / 2) * 4deg));transition:transform .18s,bottom .18s}
   .mesa .hcard:first-child{margin:0}
-  html.rato .mesa .hcard.on:hover,html.rato .mesa .hcard.off:hover,.mesa .hcard.erguida,.mesa .hcard:has(:focus-visible){bottom:calc(var(--hc) * .05);transform:rotate(0) scale(1.25);transform-origin:50% 100%;z-index:9}
+  html.rato .mesa .hcard.on:hover,html.rato .mesa .hcard.off:hover,.mesa .hcard.erguida,.mesa .hcard:focus-within{bottom:calc(var(--hc) * .05);transform:rotate(0) scale(1.25);transform-origin:50% 100%;z-index:9}
   .mesa>.hand>.muted{position:absolute;right:0;bottom:8px;white-space:nowrap}
   .mesa>.bench.mine{margin-right:calc(var(--hc) * 1.1)}
   /* mão do oponente: costas no alto, sobre o painel dele */
@@ -1078,7 +1078,7 @@ input[type=email],input[type=password]{width:100%;font:600 15px var(--body);back
 /* celular deitado: mão menor */
 @media (orientation:landscape) and (min-width:600px) and (max-height:520px){
   .mesa{--hc:clamp(64px,calc(var(--uh) * .8),120px)}
-  html.rato .mesa .hcard.on:hover,html.rato .mesa .hcard.off:hover,.mesa .hcard.erguida,.mesa .hcard:has(:focus-visible){transform:rotate(0) scale(1.35)}
+  html.rato .mesa .hcard.on:hover,html.rato .mesa .hcard.off:hover,.mesa .hcard.erguida,.mesa .hcard:focus-within{transform:rotate(0) scale(1.35)}
 }
 .lado .faixa{max-width:min(420px,40vw);width:min(86%,420px)}
 .lado .faixa .champs{width:100%;flex-wrap:nowrap}
@@ -1781,7 +1781,7 @@ button.okbtn,button.okbtn.main{background:radial-gradient(circle at 40% 30%,#6ea
 .recursos .gems.duas .gn{grid-row:span 2}
 .gems.azul i.on{background:linear-gradient(180deg,#f2f9ff,#8cc6ff 45%,#3a7bff)}
 .gems.roxa i.on{background:linear-gradient(180deg,#fbf6ff,#cfb0ff 45%,#8a52e0)}
-.gems.azul:has(i.on){filter:drop-shadow(0 0 3px #4a90ffaa)}.gems.roxa:has(i.on){filter:drop-shadow(0 0 3px #a070ffaa)}
+.gems.azul.tem-on{filter:drop-shadow(0 0 3px #4a90ffaa)}.gems.roxa.tem-on{filter:drop-shadow(0 0 3px #a070ffaa)}
 .recursos .gems .gn{font:400 max(15px,calc(var(--uh) * .2))/1 var(--display);margin-right:5px}
 .simbolo .gems i{width:14px;height:14px}
 
@@ -2409,7 +2409,7 @@ body.com-tapete .mesa .bench{background:rgba(10,4,8,.3);border-radius:12px;box-s
 html.tremendo,html.tremendo body{overflow:hidden!important}
 /* na mesa: a página nunca rola e #app (do tamanho da tela) fica numa camada própria, para o tremor da Alma
    só mover a camada (antes ligava/desligava overflow no html e repintava a mesa inteira duas vezes) */
-html:has(>body.jogo),body.jogo{overflow:hidden}
+html.jogo,body.jogo{overflow:hidden}
 body.jogo #app{will-change:transform}
 
 /* Marko: correntes que enrolam a carta e quebram (subida de nível) */
@@ -2657,7 +2657,7 @@ body.leve .est-chamas .chama,body.leve .fim-part{animation:none}body.leve .fim-p
   .mesa .actions .secs{flex-wrap:nowrap}
   .mesa .actions .secs button{min-width:0;padding:3px 6px;font-size:10px;white-space:nowrap}
   .dica-acao,.aviso-acao{font-size:10px;padding:2px 6px;line-height:1.25}
-  .mesa:has(.feitico.planejada) .dica-acao{display:none} /* a frase vai na legenda da magia, no centro */
+  .mesa.com-plano .dica-acao{display:none} /* a frase vai na legenda da magia, no centro */
 }
 /* a mesa recorta sem virar área de rolagem: com "hidden", abrir a mão (foco no botão) rolava a mesa
    ~45 px para cima no celular deitado e a coluna da direita subia sobre a barra do alto */
@@ -2670,7 +2670,7 @@ body.leve .est-chamas .chama,body.leve .fim-part{animation:none}body.leve .fim-p
 .fim-centro{justify-content:safe center;touch-action:pan-y;overscroll-behavior:contain}
 @media (max-height:500px){
   .fim.com-info .estandarte{width:min(70vw,500px,calc(var(--bh,100vh) * .62))}
-  .fim.com-info:has(.ganho-maestria) .estandarte{width:min(60vw,420px,calc(var(--bh,100vh) * .5))}
+  .fim.com-info.com-ganho .estandarte{width:min(60vw,420px,calc(var(--bh,100vh) * .5))}
   .fim-info{gap:6px}
   .ganho-maestria{gap:6px;margin:0}
   .ganho-maestria span{gap:6px;padding:2px 10px 2px 2px;font-size:12px}
@@ -3263,12 +3263,50 @@ body.leve .orb .essencia{animation:none}
 .rp-cartao small{text-align:center}
 .rp-cartao .row{gap:6px;flex-wrap:wrap}
 .preps .pc-sec{margin-top:4px}
+/* ---- ficha de ataque 0.2.3: moeda 3D com espessura (faces + borda em camadas), sombra e anel ao pousar ---- */
+.fx-token{width:var(--tam,40px);height:var(--tam,40px);margin:calc(var(--tam,40px) / -2);filter:none;transform-style:preserve-3d;pointer-events:none}
+.fx-token .tk3{position:absolute;inset:0;transform-style:preserve-3d;will-change:transform}
+.fx-token .tk-face{position:absolute;inset:0;transform:translateZ(3.2px);backface-visibility:hidden;-webkit-backface-visibility:hidden;filter:drop-shadow(0 0 8px #ff6a4a66)}
+.fx-token .tk-verso{transform:rotateY(180deg) translateZ(3.2px)}
+.fx-token .tk-face svg{width:100%;height:100%;display:block}
+.fx-token .tk-borda{position:absolute;inset:4%;border-radius:50%;background:radial-gradient(circle,#2a1a0e 60%,#8a5e24 62%,#3a240c 100%)}
+.fx-token .tk-sombra{position:absolute;left:50%;top:65%;width:90%;height:40%;border-radius:50%;background:radial-gradient(#000c,transparent 70%);transform:translate(-50%,-50%)}
+.fx-token-anel{position:absolute;left:0;top:0;width:var(--tam,40px);height:var(--tam,40px);margin:calc(var(--tam,40px) / -2);border-radius:50%;
+  box-shadow:0 0 0 2px #f0d08a,0 0 16px 4px #ff5a3a99,inset 0 0 10px #ffcf6b;pointer-events:none}
+
+/* ---- desempenho 0.2.3: desfoque de fundo em tela cheia por cima da mesa animada custava um quadro inteiro no celular
+   (o navegador refaz o desfoque a cada quadro). Fundo escuro sólido no lugar; a mesa atrás de uma janela fica parada. ---- */
+*,*::before,*::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.overlay.tela{background:#070205d0}
+.overlay.mulligano{background:rgba(6,2,4,.72)}
+.painel.decks{background:linear-gradient(90deg,rgba(10,4,7,.78),rgba(10,4,7,.93))}
+.detalhe{background:rgba(14,6,9,.96)}
+.dado{background:rgba(6,2,5,.62)}
+.painel.sala-tela,.painel.salas-tela{background:linear-gradient(90deg,rgba(20,4,9,.8),rgba(20,4,9,.94))}
+body.janela .mesa *,body.janela .mesa *::before,body.janela .mesa *::after{animation-play-state:paused!important}
+/* ---- ícones do início levemente animados (0.2.3): só transform/opacity, cada um no seu ritmo ---- */
+@media (prefers-reduced-motion:no-preference){
+  main.lor .nav .ico,main.lor .topo .icobtn .ico{will-change:transform}
+  main.lor .nav[data-v=inicio] .ico{transform-origin:50% 90%;animation:ic-respira 4.2s ease-in-out infinite}
+  main.lor .nav[data-v=decks] .ico{transform-origin:50% 85%;animation:ic-balanca 5s ease-in-out infinite .6s}
+  main.lor .nav[data-v=jogar] .ico{animation:ic-golpe 4.6s cubic-bezier(.3,.7,.3,1) infinite 1.2s}
+  main.lor .topo .amigosbtn .ico{transform-origin:50% 100%;animation:ic-pula 5.4s ease-in-out infinite .3s}
+  main.lor .topo [data-act=musica] .ico{transform-origin:40% 80%;animation:ic-balanca 3.6s ease-in-out infinite 1s}
+  main.lor .topo [data-act=settings] .ico{animation:ic-gira 14s linear infinite}
+  main.lor .topo .conta .ico{transform-origin:50% 100%;animation:ic-respira 5s ease-in-out infinite 2s}
+  main.lor .nav:hover .ico,main.lor .icobtn:hover .ico{animation-play-state:paused}
+}
+@keyframes ic-respira{0%,100%{transform:scale(1)}50%{transform:scale(1.07) translateY(-1px)}}
+@keyframes ic-balanca{0%,100%{transform:rotate(0)}25%{transform:rotate(-6deg)}60%{transform:rotate(5deg)}}
+@keyframes ic-golpe{0%,70%,100%{transform:none}76%{transform:scale(1.12) rotate(-8deg)}82%{transform:scale(.96) rotate(4deg)}88%{transform:scale(1.03)}}
+@keyframes ic-pula{0%,80%,100%{transform:none}86%{transform:translateY(-3px)}92%{transform:translateY(0) scaleY(.94)}96%{transform:none}}
+@keyframes ic-gira{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
 <div id="app"></div>
 <script>
-const BUILD='3ab96f01';
+const BUILD='28a69e49';
 const VERSAO={"numero": "0.2.2", "fase": "Alpha", "nome": "Alpha 0.2.2"};
 </script>
 <script>
@@ -7381,34 +7419,72 @@ window.ARTES=["alfred", "amalia", "amalia_up", "amanda", "arthon", "ava", "baldr
   /* A ficha de ataque: espada e machado cruzados. O machado sozinho é a ficha extra (Luxan). */
   const BLADE = '<g transform="rotate(45 16 16)"><path d="M16 2l3 4v14h-6V6z"/><rect x="9.5" y="20" width="13" height="2.6" rx="1"/><rect x="14.6" y="22.6" width="2.8" height="6" rx="1"/><circle cx="16" cy="30" r="1.6"/></g>';
   const AXE = r => '<g transform="rotate(' + r + ' 16 16)"><rect x="14.8" y="3" width="2.4" height="26" rx="1.2"/><path d="M17.2 5C24 4 28 8 27 14c-3-2-6-2.6-9.8-2.6z"/><path d="M14.8 7.5L10.5 8.5v4l4.3 1z"/></g>';
-  /* ficha de ataque: medalhão de ouro com esmalte carmesim e espadas cruzadas (ataque extra: uma espada) */
-  const TK_SW1 = '<path d="M2.5 2.5l4 .6 9.2 9.2-3.4 3.4-9.2-9.2z"/><path d="M12.6 17.8l5.2-5.2 1.5 1.5-5.2 5.2z"/><path d="M16.7 18.6l1.9-1.9 2.6 2.6-1.9 1.9z"/>';
-  const TK_SW2 = '<path d="M21.5 2.5l-4 .6-9.2 9.2 3.4 3.4 9.2-9.2z"/><path d="M11.4 17.8 6.2 12.6l-1.5 1.5 5.2 5.2z"/><path d="M7.3 18.6l-1.9-1.9-2.6 2.6 1.9 1.9z"/>';
-  const tokenIcon = kind => '<svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="tk-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1c4"/><stop offset=".45" stop-color="#d9a94e"/><stop offset="1" stop-color="#7a5220"/></linearGradient>'
-    + '<radialGradient id="tk-e" cx=".4" cy=".32" r=".8"><stop offset="0" stop-color="' + (kind === 'axe' ? '#3a6ad0' : '#b0182c') + '"/><stop offset="1" stop-color="' + (kind === 'axe' ? '#0e1a40' : '#3a0610') + '"/></radialGradient></defs>'
-    + '<circle cx="32" cy="32" r="29" fill="#14040a" stroke="url(#tk-g)" stroke-width="3"/>'
-    + [0, 45, 90, 135, 180, 225, 270, 315].map(a => '<path d="M32 .8 34.4 3.2 32 5.6 29.6 3.2z" fill="url(#tk-g)" transform="rotate(' + a + ' 32 32)"/>').join('')
-    + '<circle cx="32" cy="32" r="24.5" fill="url(#tk-e)"/><circle cx="32" cy="32" r="24.5" fill="none" stroke="#f0d08a" stroke-opacity=".45"/>'
-    + '<g fill="url(#tk-g)" stroke="#2a0508" stroke-width=".35" transform="translate(14 14) scale(1.5)">' + (kind === 'axe' ? TK_SW1 : TK_SW1 + TK_SW2) + '</g></svg>';
+  /* ficha de ataque (dark fantasy): medalhão de ferro enegrecido com espinhos e filigrana de ouro velho, esmalte carmesim
+     e duas espadas serrilhadas cruzadas, guarda em chifres e rubi. Ataque extra (Luxan): esmalte azul e uma espada só. */
+  const TK_ESPADA = k => '<g>'
+    + '<path d="M32 8.5 33.7 12.4 32.9 14.4 34.3 17.2 33.3 19.4 34.7 22.2 33.7 24.4 35 27.4 34.6 36.4H29.4L29 27.4 30.3 24.4 29.3 22.2 30.7 19.4 29.7 17.2 31.1 14.4 30.3 12.4Z" fill="url(#tk-l' + k + ')" stroke="#120306" stroke-width=".7" stroke-linejoin="round"/>'
+    + '<path d="M32 12.5V35.2" stroke="#2a2c34" stroke-width="1" stroke-linecap="round"/><path d="M31.1 13.6 30.4 33" stroke="#ffffff" stroke-opacity=".35" stroke-width=".5"/>'
+    + '<path d="M19.5 31.6 24.6 36.6 32 37.8 39.4 36.6 44.5 31.6 43 37.9 35 40.6H29L21 37.9Z" fill="url(#tk-g' + k + ')" stroke="#120306" stroke-width=".7" stroke-linejoin="round"/>'
+    + '<path d="M19.5 31.6 17.6 29.2 21.4 31.4M44.5 31.6 46.4 29.2 42.6 31.4" fill="none" stroke="url(#tk-g' + k + ')" stroke-width="1.2" stroke-linecap="round"/>'
+    + '<rect x="30.7" y="40.4" width="2.6" height="7.6" rx=".8" fill="#2a120a" stroke="#120306" stroke-width=".6"/><path d="M30.7 42.2 33.3 41.4M30.7 44.2 33.3 43.4M30.7 46.2 33.3 45.4" stroke="url(#tk-g' + k + ')" stroke-width=".7"/>'
+    + '<path d="M32 47.6 34.6 50.4 32 55.4 29.4 50.4Z" fill="url(#tk-g' + k + ')" stroke="#120306" stroke-width=".7"/>'
+    + '<circle cx="32" cy="39" r="1.9" fill="url(#tk-r' + k + ')" stroke="#120306" stroke-width=".5"/><circle cx="31.4" cy="38.4" r=".55" fill="#fff" fill-opacity=".8"/></g>';
+  const tokenIcon = kind => {
+    const k = kind === 'axe' ? 'a' : 'b', azul = k === 'a';
+    return '<svg viewBox="0 0 64 64" aria-hidden="true"><defs>'
+    + '<linearGradient id="tk-g' + k + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbe7ad"/><stop offset=".45" stop-color="#b8863a"/><stop offset="1" stop-color="#4a2a0e"/></linearGradient>'
+    + '<linearGradient id="tk-l' + k + '" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5a5c66"/><stop offset=".42" stop-color="#eceae4"/><stop offset=".55" stop-color="#9a9ca6"/><stop offset="1" stop-color="#2e3038"/></linearGradient>'
+    + '<radialGradient id="tk-e' + k + '" cx=".5" cy=".42" r=".62"><stop offset="0" stop-color="' + (azul ? '#3a6ad0' : '#b3182e') + '"/><stop offset=".55" stop-color="' + (azul ? '#13265e' : '#5a0714') + '"/><stop offset="1" stop-color="' + (azul ? '#050a1c' : '#160206') + '"/></radialGradient>'
+    + '<radialGradient id="tk-f' + k + '" cx=".38" cy=".3" r=".75"><stop offset="0" stop-color="#4a3c30"/><stop offset=".6" stop-color="#1c130e"/><stop offset="1" stop-color="#080404"/></radialGradient>'
+    + '<radialGradient id="tk-r' + k + '" cx=".35" cy=".35" r=".7"><stop offset="0" stop-color="' + (azul ? '#9fd0ff' : '#ff7a7a') + '"/><stop offset="1" stop-color="' + (azul ? '#0a2a7a' : '#5a0010') + '"/></radialGradient></defs>'
+    /* espinhos */
+    + Array.from({ length: 12 }, (_, i) => '<path d="M32 .6 34.3 6 29.7 6Z" fill="url(#tk-g' + k + ')" stroke="#120306" stroke-width=".5" transform="rotate(' + (i * 30 + 15) + ' 32 32)"/>').join('')
+    /* aro de ferro com filigrana e cravos */
+    + '<circle cx="32" cy="32" r="27.4" fill="url(#tk-f' + k + ')" stroke="url(#tk-g' + k + ')" stroke-width="1.6"/>'
+    + Array.from({ length: 8 }, (_, i) => '<g transform="rotate(' + i * 45 + ' 32 32)"><path d="M32 5.6 33.6 7.2 32 8.8 30.4 7.2Z" fill="url(#tk-g' + k + ')"/><path d="M34.6 6.9C37.5 6.8 39.4 7.6 40.9 9.3M29.4 6.9C26.5 6.8 24.6 7.6 23.1 9.3" fill="none" stroke="#b8863a" stroke-width=".55" stroke-linecap="round"/></g>').join('')
+    + '<circle cx="32" cy="32" r="22.6" fill="url(#tk-e' + k + ')" stroke="url(#tk-g' + k + ')" stroke-width="1.3"/>'
+    + '<circle cx="32" cy="32" r="20.6" fill="none" stroke="#f0d08a" stroke-opacity=".28" stroke-width=".5" stroke-dasharray="1.2 1.6"/>'
+    + (azul ? '<g transform="translate(32 32) scale(.92) translate(-32 -32)">' + TK_ESPADA(k) + '</g>'
+      : '<g transform="translate(0 4.5)"><g transform="rotate(-36 32 23) translate(32 23) scale(.9) translate(-32 -23)">' + TK_ESPADA(k) + '</g><g transform="rotate(36 32 23) translate(32 23) scale(.9) translate(-32 -23)">' + TK_ESPADA(k) + '</g></g>')
+    + '<ellipse cx="25" cy="20" rx="9" ry="4.5" fill="#fff" fill-opacity=".08" transform="rotate(-30 25 20)"/></svg>';
+  };
   const SWORD = tokenIcon('both');
-  /* a ficha vira de lado como uma moeda: sobe girando, passa por cima do botão e cai no outro lado */
-  function flyToken(a, b, wait, rally, target, tries) {
+  /* moeda 3D: duas faces e a borda em camadas (espessura de verdade quando gira) */
+  function moeda(rally, tam) {
+    const ic = rally ? tokenIcon('axe') : SWORD, el = make('fx-token');
+    el.style.setProperty('--tam', tam + 'px');
+    el.innerHTML = '<i class="tk-sombra"></i><div class="tk3">' + [-3, -2, -1, 0, 1, 2, 3].map(z => '<i class="tk-borda" style="transform:translateZ(' + z * 0.9 + 'px)"></i>').join('')
+      + '<div class="tk-face">' + ic + '</div><div class="tk-face tk-verso">' + ic + '</div></div>';
+    return el;
+  }
+  /* a ficha vira de lado como uma moeda: fica parada no lugar antigo enquanto espera a vez (não some), sobe girando em 3D,
+     passa por cima do botão e cai no outro lado, quica e acende */
+  function flyToken(a, b, wait, rally, target, tries, el) {
+    const tam = (() => { const t = document.querySelector('.tokenslot .token svg, .token svg'); const r = t && t.getBoundingClientRect(); return r && r.width > 10 ? r.width : 40; })();
+    const at = p => 'translate(' + p.x + 'px,' + p.y + 'px)';
+    if (!el) { el = moeda(rally, tam); put(el, null, 60000); el.style.transform = at(a); }
+    if (target !== undefined && target !== null) document.body.classList.add('ficha-voa-' + target);
     /* espera as cenas do centro (magias, subida de nível) acabarem para a moeda não passar por baixo delas */
-    if ((showing || waiting.length) && (tries || 0) < 60) { if (target !== undefined && target !== null) document.body.classList.add('ficha-voa-' + target); setTimeout(() => flyToken(a, b, Math.min(wait, 150), rally, target, (tries || 0) + 1), 200); return; }
-    const el = make('fx-token', rally ? tokenIcon('axe') : SWORD);
-    const at = (p, k) => 'translate(' + p.x + 'px,' + p.y + 'px)';
-    const mid = { x: (a.x + b.x) / 2 + 26, y: (a.y + b.y) / 2 }, T = 1250;
-    put(el, null, T + wait + 100);
-    /* a ficha de verdade só aparece no destino quando a moeda pousa */
-    /* (a tela pode ser redesenhada no meio do voo: a regra fica no body) */
-    if (target !== undefined && target !== null) { document.body.classList.add('ficha-voa-' + target); setTimeout(() => document.body.classList.remove('ficha-voa-' + target), wait + T - 40); }
+    if ((showing || waiting.length) && (tries || 0) < 60) { setTimeout(() => flyToken(a, b, Math.min(wait, 150), rally, target, (tries || 0) + 1, el), 200); return; }
+    const mid = { x: (a.x + b.x) / 2 + Math.max(30, tam), y: (a.y + b.y) / 2 }, T = calm() ? 500 : 1500;
+    setTimeout(() => el.remove(), wait + T + 700);
+    if (target !== undefined && target !== null) setTimeout(() => document.body.classList.remove('ficha-voa-' + target), wait + T - 20);
+    const tk = el.querySelector('.tk3'), sb = el.querySelector('.tk-sombra'), ez = { duration: T, delay: wait, easing: 'cubic-bezier(.33,.08,.3,1)', fill: 'both' };
     el.animate([
-      { transform: at(a) + ' perspective(400px) rotateX(0) scale(1)', opacity: 0 },
-      { transform: at(a) + ' perspective(400px) rotateX(90deg) scale(1.15)', opacity: 1, offset: 0.08 },
-      { transform: at(mid) + ' perspective(400px) rotateX(900deg) scale(1.9)', offset: 0.5 },
-      { transform: at(b) + ' perspective(400px) rotateX(1710deg) scale(1.1)', offset: 0.88 },
-      { transform: at(b) + ' perspective(400px) rotateX(1800deg) scale(1)', opacity: 1 }
-    ], { duration: T, delay: wait, easing: 'cubic-bezier(.35,.1,.35,1)', fill: 'both' });
+      { transform: at(a) }, { transform: at(a), offset: 0.06 }, { transform: at(mid), offset: 0.5 }, { transform: at(b), offset: 0.86 }, { transform: at(b) }
+    ], ez);
+    tk.animate([
+      { transform: 'perspective(500px) translateZ(0) rotateX(0) rotateY(0) rotateZ(0)' },
+      { transform: 'perspective(500px) translateZ(14px) rotateX(-25deg) rotateY(10deg) rotateZ(-8deg)', offset: 0.06 },
+      { transform: 'perspective(500px) translateZ(120px) rotateX(720deg) rotateY(200deg) rotateZ(12deg)', offset: 0.5 },
+      { transform: 'perspective(500px) translateZ(6px) rotateX(1440deg) rotateY(352deg) rotateZ(0)', offset: 0.86 },
+      { transform: 'perspective(500px) translateZ(10px) rotateX(1452deg) rotateY(360deg)', offset: 0.93 },
+      { transform: 'perspective(500px) translateZ(0) rotateX(1440deg) rotateY(360deg) rotateZ(0)' }
+    ], ez);
+    sb.animate([{ transform: 'translate(-50%,-50%) scale(1)', opacity: 0.7 }, { transform: 'translate(-50%,-50%) scale(1.6)', opacity: 0.18, offset: 0.5 }, { transform: 'translate(-50%,-50%) scale(1)', opacity: 0.7, offset: 0.86 }, { transform: 'translate(-50%,-50%) scale(1)', opacity: 0 }], ez);
+    /* brilho ao pousar */
+    const anel = make('fx-token-anel'); anel.style.setProperty('--tam', tam + 'px'); anel.style.transform = at(b);
+    setTimeout(() => { put(anel, null, 800); anel.animate([{ transform: at(b) + ' scale(.6)', opacity: 0.9 }, { transform: at(b) + ' scale(2.2)', opacity: 0 }], { duration: 650, easing: 'ease-out', fill: 'both' }); }, wait + T * 0.86);
     setTimeout(() => play('turn'), wait);
   }
 
@@ -8522,7 +8598,7 @@ window.ARTES=["alfred", "amalia", "amalia_up", "amanda", "arthon", "ava", "baldr
   function endHTML(mood, title, body, anim) {
     const bits = Array.from({ length: 22 }, () => '<i style="--x:' + rnd(20, 80).toFixed(1) + '%;--d:' + rnd(0, 4).toFixed(2) + 's;--t:' + rnd(3, 6).toFixed(2) + 's;--s:' + rnd(3, 7).toFixed(1) + 'px"></i>').join('');
     const sub = mood === 'derrota' ? 'As trevas tomaram a sua Alma.' : mood === 'empate' ? 'Nenhuma Alma prevaleceu.' : 'A luz prevalece sobre as trevas.';
-    return '<div class="fim ' + mood + (anim ? ' anim' : '') + (body ? ' com-info' : '') + '"><div class="fim-veu"></div>'
+    return '<div class="fim ' + mood + (anim ? ' anim' : '') + (body ? ' com-info' : '') + (body && body.includes('ganho-maestria') ? ' com-ganho' : '') + '"><div class="fim-veu"></div>'
       + '<div class="fim-centro"><div class="estandarte"><div class="fim-part">' + bits + '</div>' + estandarte(mood) + '<div class="est-texto"><b class="titulo"></b><small>' + sub + '</small></div></div>' + (body || '') + '</div></div>';
   }
 
@@ -8869,7 +8945,8 @@ window.ARTES=["alfred", "amalia", "amalia_up", "amanda", "arthon", "ava", "baldr
       const slot = p => { const el = app.querySelector('[data-slot="' + p + '"]'); return el && center(el.getBoundingClientRect()); };
       /* se há carta comprada sendo mostrada no centro, a ficha espera a vez dela */
       const wait = state.players[viewer].deck.length < old.decks[viewer] ? 1750 : 250;
-      if (state.attackToken !== old.token && slot(old.token) && slot(state.attackToken)) flyToken(slot(old.token), slot(state.attackToken), wait, false, state.attackToken);
+      const tokPos = p => { const t = app.querySelector('[data-slot="' + p + '"] .token svg'); const r = t && t.getBoundingClientRect(); return r && r.width ? center(r) : slot(p); };
+      if (state.attackToken !== old.token && slot(old.token) && slot(state.attackToken)) flyToken(slot(old.token), tokPos(state.attackToken), wait, false, state.attackToken);
       state.players.forEach((p, i) => { if (p.rally && !old.rally[i] && slot(i)) flyToken({ x: root.innerWidth / 2, y: root.innerHeight / 2 }, slot(i), 500, true); });
       if (state.combat && !old.combat) {
         banner('Ataque!');
@@ -9757,132 +9834,143 @@ window.CENTRAL = {
  ],
  "notas": [
   {
-  "versao": "Alpha 0.2.2",
-  "numero": "0.2.2",
-  "titulo": "Laços de Alma",
-  "data": "2026-12-13",
-  "arte": "rudiguer",
-  "intro": "Todas as cartas ganharam a moldura nova do Almas Impuras. E agora dá para conversar com os amigos, receber avisos de mensagens e pedidos de amizade, rever as suas últimas partidas e mandar o replay para um amigo assistir. E os campeões passam a chamar você de volta para a batalha.",
-  "cartas": [],
-  "balanceamento": [
-   {
-    "id": "frederick",
-    "antes": "Frederick Conrad com 1 de poder e 4 de vida",
-    "depois": "Frederick Conrad com 1 de poder e 5 de vida",
-    "porque": "Frederick existe para proteger os aliados (ele pode receber o dano no lugar deles). Com mais vida, ele aguenta cumprir esse papel por mais tempo."
-   }
-  ],
-  "melhorias": [
-   [
-    "Cartas com a moldura nova",
+   "versao": "Alpha 0.2.2",
+   "numero": "0.2.2",
+   "titulo": "Laços de Alma",
+   "data": "2026-12-13",
+   "arte": "rudiguer",
+   "intro": "Todas as cartas ganharam a moldura nova do Almas Impuras. E agora dá para conversar com os amigos, receber avisos de mensagens e pedidos de amizade, rever as suas últimas partidas e mandar o replay para um amigo assistir. E os campeões passam a chamar você de volta para a batalha.",
+   "cartas": [],
+   "balanceamento": [
+    {
+     "id": "frederick",
+     "antes": "Frederick Conrad com 1 de poder e 4 de vida",
+     "depois": "Frederick Conrad com 1 de poder e 5 de vida",
+     "porque": "Frederick existe para proteger os aliados (ele pode receber o dano no lugar deles). Com mais vida, ele aguenta cumprir esse papel por mais tempo."
+    }
+   ],
+   "melhorias": [
     [
-     "Todas as cartas foram refeitas na moldura nova do Almas Impuras: caixa de texto maior (mais fácil de ler no celular), números na espada e no escudo e rostos sempre à vista.",
-     "As magias de campeão ganharam uma moldura dourada própria, com a coroa do campeão."
+     "Cartas com a moldura nova",
+     [
+      "Todas as cartas foram refeitas na moldura nova do Almas Impuras: caixa de texto maior (mais fácil de ler no celular), números na espada e no escudo e rostos sempre à vista.",
+      "As magias de campeão ganharam uma moldura dourada própria, com a coroa do campeão."
+     ]
+    ],
+    [
+     "Mensagens entre amigos",
+     [
+      "Na lista de Amigos, o botão de mensagem abre uma conversa com cada amigo.",
+      "Com o amigo offline, a mensagem fica guardada e chega quando ele abrir o jogo.",
+      "Também dá para mandar um replay direto pela conversa."
+     ]
+    ],
+    [
+     "Avisos",
+     [
+      "Chegam avisos de mensagem nova, de replay recebido, de pedido de amizade e de pedido aceito; tocar no aviso abre a conversa ou a lista de amigos.",
+      "O ícone de Amigos mostra quantas mensagens e pedidos estão esperando.",
+      "Com o jogo em segundo plano, os avisos também aparecem no sistema (é só permitir em Amigos)."
+     ]
+    ],
+    [
+     "Replays",
+     [
+      "Nova aba Replays no perfil: as suas 5 partidas mais recentes, prontas para assistir de novo.",
+      "Envie qualquer uma delas a um amigo; os replays que você recebe ficam guardados em \"Recebidos de amigos\".",
+      "Os replays das 5 partidas mais recentes também ficam na sua conta."
+     ]
+    ],
+    [
+     "Lembretes dos campeões",
+     [
+      "A cada 8 horas, um campeão manda uma frase chamando você de volta para a batalha.",
+      "No aplicativo de Android, chegam mesmo com o jogo fechado; no PC e no navegador, enquanto o jogo estiver aberto.",
+      "Dá para desligar em Configurações › Lembretes."
+     ]
+    ],
+    [
+     "Correções (revisão 1)",
+     [
+      "Carta ampliada: toque em qualquer lugar fora da carta para fechar, como no LoR (as relacionadas ao lado não seguram mais o toque). Tocar numa relacionada traz ela para a frente.",
+      "Montagem de deck: saíram os botões Adicionar e Tirar uma da carta ampliada; é só arrastar a carta para o deck ou para fora dele.",
+      "Maya: ao ampliar a carta (em campo ou na mão), aparece quantas cartas você já comprou para ela subir de nível.",
+      "Ficha de ataque nova: medalhão sombrio com espinhos, filigrana e espadas serrilhadas. Ela não some mais antes de virar: espera no lugar e gira como uma moeda de verdade, com espessura, sombra e brilho ao pousar.",
+      "Desempenho no celular: as janelas não desfocam mais o fundo (era o que mais pesava), a mesa para as animações enquanto uma janela está aberta e o modo desempenho automático liga sozinho se o aparelho estiver ficando lento.",
+      "Ícones da tela inicial levemente animados."
+     ]
     ]
    ],
-   [
-    "Mensagens entre amigos",
-    [
-     "Na lista de Amigos, o botão de mensagem abre uma conversa com cada amigo.",
-     "Com o amigo offline, a mensagem fica guardada e chega quando ele abrir o jogo.",
-     "Também dá para mandar um replay direto pela conversa."
-    ]
-   ],
-   [
-    "Avisos",
-    [
-     "Chegam avisos de mensagem nova, de replay recebido, de pedido de amizade e de pedido aceito; tocar no aviso abre a conversa ou a lista de amigos.",
-     "O ícone de Amigos mostra quantas mensagens e pedidos estão esperando.",
-     "Com o jogo em segundo plano, os avisos também aparecem no sistema (é só permitir em Amigos)."
-    ]
-   ],
-   [
-    "Replays",
-    [
-     "Nova aba Replays no perfil: as suas 5 partidas mais recentes, prontas para assistir de novo.",
-     "Envie qualquer uma delas a um amigo; os replays que você recebe ficam guardados em \"Recebidos de amigos\".",
-     "Os replays das 5 partidas mais recentes também ficam na sua conta."
-    ]
-   ],
-   [
-    "Lembretes dos campeões",
-    [
-     "A cada 8 horas, um campeão manda uma frase chamando você de volta para a batalha.",
-     "No aplicativo de Android, chegam mesmo com o jogo fechado; no PC e no navegador, enquanto o jogo estiver aberto.",
-     "Dá para desligar em Configurações › Lembretes."
-    ]
-   ]
-  ],
-  "animacoes": [],
-  "correcoes": []
- },
+   "animacoes": [],
+   "correcoes": []
+  },
   {
-  "versao": "Alpha 0.2.1",
-  "numero": "0.2.1",
-  "titulo": "Cristal e Metal",
-  "data": "2026-12-12",
-  "arte": "maya_up",
-  "intro": "O botão de ação virou um artefato de metal trabalhado, com runas de mana gravadas que se apagam e reacendem, a reserva em um espaço próprio e a ficha de ataque num encaixe fixo. As Almas ganharam um visual novo e uma quebra em etapas, e a Maya ganhou fios que acompanham as cartas e uma evolução nova.",
-  "cartas": [],
-  "balanceamento": [
-   {
-    "id": "maya",
-    "antes": "Maya Lazaya (nível 1) com 3 de poder e 3 de vida, iguais aos da forma evoluída",
-    "depois": "Maya Lazaya (nível 1) com 2 de poder e 2 de vida; a Imperatriz de Kurogane continua 3/3",
-    "porque": "Correção da carta: no nível 1 ela é 2/2, e a imagem da carta também foi corrigida."
-   }
-  ],
-  "melhorias": [
-   [
-    "Artefato do botão de ação",
+   "versao": "Alpha 0.2.1",
+   "numero": "0.2.1",
+   "titulo": "Cristal e Metal",
+   "data": "2026-12-12",
+   "arte": "maya_up",
+   "intro": "O botão de ação virou um artefato de metal trabalhado, com runas de mana gravadas que se apagam e reacendem, a reserva em um espaço próprio e a ficha de ataque num encaixe fixo. As Almas ganharam um visual novo e uma quebra em etapas, e a Maya ganhou fios que acompanham as cartas e uma evolução nova.",
+   "cartas": [],
+   "balanceamento": [
+    {
+     "id": "maya",
+     "antes": "Maya Lazaya (nível 1) com 3 de poder e 3 de vida, iguais aos da forma evoluída",
+     "depois": "Maya Lazaya (nível 1) com 2 de poder e 2 de vida; a Imperatriz de Kurogane continua 3/3",
+     "porque": "Correção da carta: no nível 1 ela é 2/2, e a imagem da carta também foi corrigida."
+    }
+   ],
+   "melhorias": [
     [
-     "O botão de ação agora fica num anel de metal ornamentado, preso a uma coluna de bronze.",
-     "As runas de mana parecem gravadas no metal: brilham quando estão disponíveis, se esvaziam quando são gastas, ficam apagadas quando vazias e reacendem devagar quando voltam.",
-     "A reserva de mana tem um espaço próprio, com runas diferentes e um selo violeta.",
-     "A ficha de ataque tem um encaixe fixo: quando passa de um lado para o outro, nada na tela se mexe.",
-     "Ajustado para PC e celular. As regras de mana não mudaram."
+     "Artefato do botão de ação",
+     [
+      "O botão de ação agora fica num anel de metal ornamentado, preso a uma coluna de bronze.",
+      "As runas de mana parecem gravadas no metal: brilham quando estão disponíveis, se esvaziam quando são gastas, ficam apagadas quando vazias e reacendem devagar quando voltam.",
+      "A reserva de mana tem um espaço próprio, com runas diferentes e um selo violeta.",
+      "A ficha de ataque tem um encaixe fixo: quando passa de um lado para o outro, nada na tela se mexe.",
+      "Ajustado para PC e celular. As regras de mana não mudaram."
+     ]
+    ],
+    [
+     "Almas",
+     [
+      "As Almas viraram esferas de uma cor só (ouro para você, violeta para o oponente), com brilho e sombra que dão profundidade e um núcleo que pulsa devagar.",
+      "As rachaduras agora brilham."
+     ]
     ]
    ],
-   [
-    "Almas",
+   "animacoes": [
     [
-     "As Almas viraram esferas de uma cor só (ouro para você, violeta para o oponente), com brilho e sombra que dão profundidade e um núcleo que pulsa devagar.",
-     "As rachaduras agora brilham."
-    ]
-   ]
-  ],
-  "animacoes": [
-   [
-    "Quebra das Almas",
+     "Quebra das Almas",
+     [
+      "Dano na Alma: o cristal encolhe com o impacto, a rachadura nova acende, lascas saltam e fios de energia sobem, com um som de cristal trincando e de espírito escapando.",
+      "A última Alma se quebra em quatro tempos: impacto, fratura luminosa, ruptura em pedaços irregulares que liberam energia e dissipação em partículas e rastros. Sem clarões nem tremor exagerado."
+     ]
+    ],
     [
-     "Dano na Alma: o cristal encolhe com o impacto, a rachadura nova acende, lascas saltam e fios de energia sobem, com um som de cristal trincando e de espírito escapando.",
-     "A última Alma se quebra em quatro tempos: impacto, fratura luminosa, ruptura em pedaços irregulares que liberam energia e dissipação em partículas e rastros. Sem clarões nem tremor exagerado."
+     "Maya Lazaya",
+     [
+      "O fio dourado acompanha a carta: preso nela durante a compra, preso nela na volta para o baralho, enquanto o baralho embaralha no canto da mesa e quando se rompe (as pontas soltas caem e balançam).",
+      "Percepção Divina: a carta escolhida sobe da mão do oponente presa ao fio, volta ao baralho dele, que embaralha no canto, e o fio puxa a sua carta nova.",
+      "Evolução nova: sons japoneses da corte (koto, shakuhachi, shō e a tigela de templo), uma rajada de folhas de outono atravessa a carta e, quando as folhas passam, ela já é a Imperatriz."
+     ]
     ]
    ],
-   [
-    "Maya Lazaya",
+   "correcoes": [
     [
-     "O fio dourado acompanha a carta: preso nela durante a compra, preso nela na volta para o baralho, enquanto o baralho embaralha no canto da mesa e quando se rompe (as pontas soltas caem e balançam).",
-     "Percepção Divina: a carta escolhida sobe da mão do oponente presa ao fio, volta ao baralho dele, que embaralha no canto, e o fio puxa a sua carta nova.",
-     "Evolução nova: sons japoneses da corte (koto, shakuhachi, shō e a tigela de templo), uma rajada de folhas de outono atravessa a carta e, quando as folhas passam, ela já é a Imperatriz."
-    ]
-   ]
-  ],
-  "correcoes": [
-   [
-    "Correções",
-    [
-     "Ao tocar nos botões das notas de atualização, um ornamento piscava no meio da tela: corrigido.",
-     "Ao trocar de aba na tela inicial, o fundo sumia e reaparecia: agora só o conteúdo da aba faz a transição.",
+     "Correções",
+     [
+      "Ao tocar nos botões das notas de atualização, um ornamento piscava no meio da tela: corrigido.",
+      "Ao trocar de aba na tela inicial, o fundo sumia e reaparecia: agora só o conteúdo da aba faz a transição.",
       "Revisão 1: na troca da Maya, a carta nova aparecia sendo puxada duas vezes, como se ela comprasse duas cartas: agora é uma só.",
       "Revisão 1: a cena de vitória ou derrota não começa mais por cima de uma evolução de campeão; ela espera a cena terminar.",
       "Revisão 2: o fim da partida podia travar mostrando só o fundo da mesa; agora, mesmo se algo falhar, a mesa e os botões Jogar de novo/Início aparecem.",
       "Revisão 2: a carta ampliada de campeões (Rüdiguer, Maya…) abria sozinha logo depois de arrastar a carta para atacar.",
       "Revisão 2: o brilho da ficha de ataque voltou a ficar em volta dela."
+     ]
     ]
    ]
-  ]
- },
+  },
   {
    "versao": "Alpha 0.2.0",
    "numero": "0.2.0",
@@ -10608,7 +10696,16 @@ window.CENTRAL = {
   }
  ],
  "novidades": [
-  {"titulo": "Forja de Cartas: crie as suas cartas", "data": "2026-12-13", "arte": "maya_up", "texto": "Existe uma Forja de Cartas do Almas Impuras: um editor com as molduras do jogo, onde você escolhe o tipo, o elemento e a região, coloca a arte e o texto, e exporta a carta pronta. Campeões com a forma evoluída, magias de campeão, palavras-chave e importação de cartas do Card Conjurer. Entre com a mesma conta do jogo para guardar as cartas na nuvem e não perder nada.", "link": ["Abrir a Forja de Cartas", "https://almasimpurasofc.github.io/Almas-Impuras-TCG/criador/"]},
+  {
+   "titulo": "Forja de Cartas: crie as suas cartas",
+   "data": "2026-12-13",
+   "arte": "maya_up",
+   "texto": "Existe uma Forja de Cartas do Almas Impuras: um editor com as molduras do jogo, onde você escolhe o tipo, o elemento e a região, coloca a arte e o texto, e exporta a carta pronta. Campeões com a forma evoluída, magias de campeão, palavras-chave e importação de cartas do Card Conjurer. Entre com a mesma conta do jogo para guardar as cartas na nuvem e não perder nada.",
+   "link": [
+    "Abrir a Forja de Cartas",
+    "https://almasimpurasofc.github.io/Almas-Impuras-TCG/criador/"
+   ]
+  },
   {
    "titulo": "A ficha do RPG ganhou um aplicativo",
    "data": "2026-12-12",
@@ -11992,7 +12089,7 @@ window.CENTRAL = {
   }
 
   /* pontos de mana em forma de gemas */
-  const gems = (n, max, cls) => `<span class="gems ${cls} ${max > 5 ? 'duas' : ''}" aria-hidden="true"><b class="gn">${n}</b>${Array.from({ length: max }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span>`;
+  const gems = (n, max, cls) => `<span class="gems ${cls} ${max > 5 ? 'duas' : ''}${n > 0 ? ' tem-on' : ''}" aria-hidden="true"><b class="gn">${n}</b>${Array.from({ length: max }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span>`;
 
   /* A Alma de quem vê é de luz; a do oponente, de trevas. O baralho fica no canto. */
   const CRACKS = '<svg class="rachas" data-n="0" viewBox="0 0 100 100">' + ['M52 4 46 22 56 34 48 50', 'M48 50 30 58 22 76', 'M48 50 66 56 74 72 70 90', 'M56 34 78 28 92 38', 'M46 22 28 16 14 26', 'M30 58 18 52 6 58'].map(d => '<path d="' + d + '"/>').join('') + '</svg>';
@@ -12012,7 +12109,7 @@ window.CENTRAL = {
   /* mana, reserva e ficha de ataque de cada jogador, junto do botão (como no LoR) */
   /* runas gravadas no metal: as 9 de mana e as 3 da reserva estão sempre lá (nada muda de tamanho nem de lugar).
      acesa = mana disponível; vazia = gasta (drenada); selada = ainda não alcançada (mana máxima da partida) */
-  const runas = (n, max, total, cls) => `<span class="gems runas ${cls}" aria-hidden="true"><b class="gn">${n}</b>${Array.from({ length: total }, (_, i) => `<i class="${i < n ? 'on' : i < max ? 'vazia' : 'selada'}"></i>`).join('')}</span>`;
+  const runas = (n, max, total, cls) => `<span class="gems runas ${cls}${n > 0 ? ' tem-on' : ''}" aria-hidden="true"><b class="gn">${n}</b>${Array.from({ length: total }, (_, i) => `<i class="${i < n ? 'on' : i < max ? 'vazia' : 'selada'}"></i>`).join('')}</span>`;
   /* mana, reserva e ficha de ataque de cada jogador: placas de metal presas ao engaste do botão (como no LoR).
      A ficha tem um encaixe próprio em cada placa, sempre presente: trocar de dono não mexe em nada. */
   function recursos(p) {
@@ -12346,7 +12443,7 @@ window.CENTRAL = {
   function board() {
     const me = ui.viewer, foe = 1 - me;
     const unread = ui.net ? window.Chat.unread() : 0;
-    return `<div class="mesa ${state.phase === 'mulligan' ? 'mulling' : ''}"><div class="top"><img src="${IMG_ICON}" alt="" width="30" height="30"><h2>Rodada ${state.round} · vez de ${esc(state.players[ui.net ? E.whoActs(state) : me].name)}</h2>${clockBar()}
+    return `<div class="mesa ${state.phase === 'mulligan' ? 'mulling' : ''}${planejada() || foePreview().spell ? ' com-plano' : ''}"><div class="top"><img src="${IMG_ICON}" alt="" width="30" height="30"><h2>Rodada ${state.round} · vez de ${esc(state.players[ui.net ? E.whoActs(state) : me].name)}</h2>${clockBar()}
       ${ui.net && !ui.net.espectador ? btn('chat', `${icon('chat')}<span class="badge" ${unread ? '' : 'hidden'}>${unread}</span>`, 'class="icobtn chatbtn" aria-label="Conversa"') : ''}${window.Fx.playlist().length ? btn('musica', icon('note'), 'class="icobtn" aria-label="Músicas"') : ''}${btn('hist', icon('hist'), `class="icobtn ${ui.histOpen ? 'on' : ''}" aria-label="Cartas jogadas" aria-pressed="${!!ui.histOpen}"`)}${btn('settings', icon('gear'), 'class="icobtn" aria-label="Configurações"')}</div>
       ${ui.net && ui.net.espectador ? `<div class="selo-assistir" role="status">${icon('olho')} Assistindo · ${esc(state.players[0].name)} × ${esc(state.players[1].name)}</div>` : plateia() ? `<div class="selo-assistir" role="status" aria-label="${plateia()} assistindo">${icon('olho')} ${plateia()}</div>` : ''}${ui.histOpen ? histPanel() : ''}${foeFan(foe)}${hud(foe)}${bench(foe)}${arena()}${bench(me)}${hud(me)}${hand()}<div class="lado-acao">${recursos(foe)}${actions()}${recursos(me)}</div></div>`;
   }
@@ -12702,7 +12799,7 @@ window.CENTRAL = {
       if (z.from === 'board' && u) {
         id = u.id;
         if (skinOf(u) !== id) skin = skinOf(u);
-        extra = `<p>Agora: ataque <b>${E.power(u)}</b>, vida <b>${E.health(u)}</b>${u.barrier ? `, Barreira <b>${u.barrier}</b>` : ''}${u.lock ? `. Incapacitado: paga ${u.lock.n || u.lock.next} de mana para atacar` : ''}${u.id === 'baldric' ? `. Viu ${u.seen}/3 criaturas caírem` : ''}${u.stun ? '. Paralisado' : ''}${(u.extra || []).includes('ataque_duplo') ? '. Tem Ataque Duplo' : ''}${(u.equip || []).length ? '. Equipado: ' + u.equip.map(e => esc(C[e].short)).join(' e ') : ''}${u.honor ? ` (+${u.honor}/+${u.honor} da Espada)` : ''}.</p>`;
+        extra = `<p>Agora: ataque <b>${E.power(u)}</b>, vida <b>${E.health(u)}</b>${u.barrier ? `, Barreira <b>${u.barrier}</b>` : ''}${u.lock ? `. Incapacitado: paga ${u.lock.n || u.lock.next} de mana para atacar` : ''}${u.id === 'baldric' ? `. Viu ${u.seen}/3 criaturas caírem` : ''}${u.id === 'maya' ? `. Cartas compradas: <b>${Math.min(E.MAYA_COMPRAS, state.players[u.owner].drawn || 0)}/${E.MAYA_COMPRAS}</b> para subir de nível` : ''}${u.stun ? '. Paralisado' : ''}${(u.extra || []).includes('ataque_duplo') ? '. Tem Ataque Duplo' : ''}${(u.equip || []).length ? '. Equipado: ' + u.equip.map(e => esc(C[e].short)).join(' e ') : ''}${u.honor ? ` (+${u.honor}/+${u.honor} da Espada)` : ''}.</p>`;
         /* legenda dos ícones que aparecem na carta em campo */
         const kws = keywordsOf(u);
         if (kws.length) extra += `<div class="legend row center">${kws.map(k => `<span>${keywordIcon(k, u)} ${KEYWORDS[k][0]}</span>`).join('')}</div>`;
@@ -12712,6 +12809,7 @@ window.CENTRAL = {
           id = card.id;
           const check = E.canPlay(state, ui.viewer, card.uid);
           extra = check.ok ? `<p>Custo agora: <b>${E.costOf(card)}</b></p>` : `<p class="muted">${esc(check.reason)}</p>`;
+          if (id === 'maya') extra += `<p>Cartas compradas: <b>${Math.min(E.MAYA_COMPRAS, state.players[ui.viewer].drawn || 0)}/${E.MAYA_COMPRAS}</b> (sobe de nível com ${E.MAYA_COMPRAS} em campo)</p>`;
           extra += '<p class="muted dica-zoom">Arraste a carta da mão para o campo para jogar.</p>';
         }
       }
@@ -12719,7 +12817,7 @@ window.CENTRAL = {
     if (ui.screen === 'deck' && z.uid === undefined) {
       const n = ui.draft[id] || 0, no = whyNot(id);
       extra = `<p>No baralho: <b>${n}</b> de 3${no && n < 3 ? `. <span class="muted">${esc(no)}</span>` : ''}</p>`;
-      action = btn('pick', 'Adicionar', `class="main" data-id="${id}" ${no ? 'disabled' : ''}`) + btn('less', 'Tirar uma', `data-id="${id}" ${n ? '' : 'disabled'}`);
+
     }
     const mz = ui.screen === 'deck' && z.uid === undefined ? maestriaCarta(id) : '';
     const arte = arteDe(skin || id);
@@ -13432,6 +13530,9 @@ window.CENTRAL = {
     transicoes();
     guiaAnima();
     document.body.classList.toggle('jogo', !!app.querySelector('.mesa'));
+    document.documentElement.classList.toggle('jogo', document.body.classList.contains('jogo'));
+    /* janela aberta por cima da mesa: as animações sem fim da mesa param (ninguém vê e o celular agradece) */
+    document.body.classList.toggle('janela', !!app.querySelector('.mesa') && !!app.querySelector('.overlay.tela'));
     fugazes(fz);
     paintTapete();
     if (!ui.net) window.Chat.reset();
@@ -14103,8 +14204,16 @@ window.CENTRAL = {
   app.addEventListener('click', ev => {
     if (ui.arteTela && ev.target.closest('.arte-tela')) { ui.arteTela = null; render(); return; }
     /* carta ampliada: tocar em área vazia fecha */
-    if (ui.zoom && ev.target.closest('.overlay.zoomtela') && !ev.target.closest('button,a,input,.bigcard,.carrossel,.slide')) {
+    /* carta ampliada (como no LoR): tocar em qualquer lugar fora da carta da frente fecha; tocar numa relacionada traz ela para a frente */
+    if (ui.zoom && ev.target.closest('.overlay.zoomtela') && !ev.target.closest('button,a,input,.aviso-livre,.maestria')) {
       if (Date.now() - dropped < 250) return;
+      const sl = ev.target.closest('.carrossel .slide'), naCarta = ev.target.closest('img.bigcard');
+      if (sl && naCarta) {
+        const j = +sl.dataset.i, i = ui.zoom.i || 0;
+        if (j !== i) slideTo(j - i);
+        return;
+      }
+      if (naCarta) return;
       ui.zoom = null; ui.handOpen = false; render(); return;
     }
     /* o toque que sobra depois de soltar não conta */
@@ -14177,8 +14286,25 @@ window.CENTRAL = {
   /* tamanho da área da mesa: a janela inteira ou uma caixa 16:9 / 16:10 centralizada */
   /* modo Desempenho: tira desfoques, brilhos animados e partículas (celulares mais fracos).
      Automático liga sozinho em aparelhos com pouca memória ou poucos núcleos. */
-  const fraco = () => (navigator.deviceMemory || 8) <= 3 || (navigator.hardwareConcurrency || 8) <= 4;
+  const fraco = () => (navigator.deviceMemory || 8) <= 3 || (navigator.hardwareConcurrency || 8) <= 4 || store.get('leveMedido', false);
   const leveOn = () => ui.leve === 'on' || (ui.leve === 'auto' && fraco());
+  /* automático que aprende: na partida, mede os quadros com a mesa parada (sem cena no centro); se o aparelho passa
+     duas medições seguidas abaixo de ~40 quadros por segundo, liga o modo desempenho e lembra disso neste aparelho */
+  (() => {
+    let ult = 0, n = 0, lentos = 0, ruins = 0, ini = 0;
+    const quadro = t => {
+      requestAnimationFrame(quadro);
+      if (ui.leve !== 'auto' || fraco() || ui.screen !== 'game' || document.visibilityState !== 'visible' || ui.playing || ui.zoom || (window.Fx.emCena && window.Fx.emCena())) { ult = 0; return; }
+      if (ult) { n++; if (t - ult > 25) lentos++; }
+      ult = t;
+      if (!ini) ini = t;
+      if (t - ini < 4000) return;
+      const ruim = n > 30 && lentos / n > 0.5;
+      ruins = ruim ? ruins + 1 : 0; n = lentos = 0; ini = t;
+      if (ruins >= 2) { store.set('leveMedido', true); applyLeve(); notificar('Modo desempenho ligado sozinho para o jogo ficar mais leve neste aparelho (dá para mudar nas Configurações).', 'info'); }
+    };
+    requestAnimationFrame(quadro);
+  })();
   function applyLeve() { document.body.classList.toggle('leve', leveOn()); }
   applyLeve();
 
