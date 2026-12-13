@@ -15,6 +15,14 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
+## 2026-12-13 · Claude (conta Pro) · direto no `main` · TCG 0.2.2 revisão 4 + Forja 1.0.3
+- **Logo do TCG**: as duas cartas em leque atrás do olho mostram o verso real das cartas (imagem do dono, `assets/marca/verso-carta.png`,
+  sem a borda preta). Desenho atualizado em `assets/marca/icone-tcg-desenho.js`; ícones regerados. `REVISAO=4`.
+- **Forja: carta impressa em 3D** (`docs/criador/js/visao3d.js`, botão "3D" ao lado do PNG, estilos `.v3d-*` em `forja.css`): frente desenhada
+  (cantos arredondados, 900×1260), verso real (`docs/criador/verso.webp`), espessura de papelão em camadas, brilho de laminação que acompanha
+  o ângulo, sombra; arrastar gira com inércia, toque duplo/"Virar" vira, balança sozinha; campeões trocam Base/Evoluída. rAF só com a janela aberta.
+- `FORJA = '1.0.3'`. Novidade da Forja na central do jogo menciona o 3D.
+
 ## 2026-12-13 · Claude (conta Pro) · direto no `main` · Forja de Cartas 1.0.2: abertura e logo inspirada na original
 - **"Procurando atualizações..."** (`docs/criador/js/abertura.js`, `#abertura` no `index.html`, estilos `.ab-*` no fim de `forja.css`):
   logotipo, anel girando e o status. Aplicativos: versão maior no site → "Baixar atualização" (.apk/.exe) ou "Continuar". Site: se o

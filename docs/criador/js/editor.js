@@ -828,6 +828,17 @@
     salvar: () => salvar().then(() => toast('Carta salva na biblioteca.')),
     zoomMenos: () => zoomPor(1 / 1.15), zoomMais: () => zoomPor(1.15), zoomAjustar: () => { E.ajustado = true; aplicarZoom(); },
     telaCheia: () => { palco.classList.toggle('cheio'); E.ajustado = true; setTimeout(aplicarZoom, 30); },
+    /* a carta impressa em 3D: frente desenhada com cantos arredondados, verso real; campeões trocam entre base e evoluída */
+    ver3d: async () => {
+      const c = E.carta; await prontoParaExportar(c);
+      const abre = async k => {
+        const b = await imagemDa(c, k, 0.6, 'image/png', 1, true);
+        const formas = c.dados.tipo === 'campeao' && c.formas.evoluida ? [['base', 'Base', k === 'base'], ['evoluida', 'Evoluída', k === 'evoluida']] : [];
+        root.ForjaVisao.abrir(URL.createObjectURL(b), formas);
+      };
+      root.ForjaVisao.formas = abre;
+      await abre(fk());
+    },
     comparar: async () => {
       const c = E.carta; if (!c.formas.evoluida) { toast('Crie a forma evoluída primeiro.'); return; }
       await prontoParaExportar(c);

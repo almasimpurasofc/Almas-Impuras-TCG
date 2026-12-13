@@ -113,6 +113,12 @@ window.CENTRAL = {
      [
       "Ícone novo do jogo: o olho de dragão agora numa carta, com duas cartas em leque e a faixa TCG, para não se confundir com o ícone da Ficha."
      ]
+    ],
+    [
+     "Correções (revisão 4)",
+     [
+      "As cartas atrás do ícone agora mostram o verso de verdade das cartas do Almas Impuras."
+     ]
     ]
    ],
    "animacoes": [],
@@ -914,7 +920,7 @@ window.CENTRAL = {
    "titulo": "Forja de Cartas: crie as suas cartas",
    "data": "2026-12-13",
    "arte": "maya_up",
-   "texto": "Existe uma Forja de Cartas do Almas Impuras: um editor com as molduras do jogo, onde você escolhe o tipo, o elemento e a região, coloca a arte e o texto, e exporta a carta pronta. Campeões com a forma evoluída, magias de campeão, palavras-chave e importação de cartas do Card Conjurer. Entre com a mesma conta do jogo para guardar as cartas na nuvem e não perder nada. Agora a Forja também é aplicativo: Android (.apk) e Windows (.exe), na página de downloads do jogo no GitHub (versão forja-v1.0.0).",
+   "texto": "Existe uma Forja de Cartas do Almas Impuras: um editor com as molduras do jogo, onde você escolhe o tipo, o elemento e a região, coloca a arte e o texto, e exporta a carta pronta. Campeões com a forma evoluída, magias de campeão, palavras-chave e importação de cartas do Card Conjurer. Entre com a mesma conta do jogo para guardar as cartas na nuvem e não perder nada. Agora a Forja também é aplicativo: Android (.apk) e Windows (.exe), na página de downloads do jogo no GitHub (versão forja-v1.0.0). Novo: o botão 3D mostra a sua carta como ficaria impressa, com o verso de verdade, para girar e virar.",
    "link": [
     "Abrir a Forja de Cartas",
     "https://almasimpurasofc.github.io/Almas-Impuras-TCG/criador/"

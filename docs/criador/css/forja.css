@@ -234,3 +234,26 @@ input[type=range] { width: 100%; accent-color: var(--ouro); }
 @keyframes ab-gira{to{transform:rotate(360deg)}}
 @keyframes ab-ponto{0%,100%{opacity:.2}50%{opacity:1}}
 @media (prefers-reduced-motion:reduce){.ab-in img,.ab-anel i,.ab-status i{animation:none}}
+
+/* ---- carta impressa em 3D (js/visao3d.js) ---- */
+.ic3d{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+.v3d-janela{width:min(760px,96vw);max-height:96vh;padding:16px 18px;overflow:hidden}
+.v3d-topo{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}.v3d-topo h2{margin:0}.v3d-topo small{color:var(--tinta2)}
+.v3d-palco{--cw:min(calc(min(70vh,620px) * .714),78vw);position:relative;height:calc(var(--cw) * 1.4 + 70px);display:grid;place-items:center;perspective:1400px;cursor:grab;touch-action:none;user-select:none;
+  background:radial-gradient(60% 50% at 50% 55%,#3a1006aa,transparent 70%)}
+.v3d-palco.arrastando{cursor:grabbing}
+.v3d-carta{position:relative;width:var(--cw);height:calc(var(--cw) * 1.4);transform-style:preserve-3d;will-change:transform}
+.v3d-face,.v3d-borda{position:absolute;inset:0;border-radius:calc(var(--cw) * .045)}
+.v3d-face{backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden}
+.v3d-face img{width:100%;height:100%;display:block;object-fit:cover;pointer-events:none;-webkit-user-drag:none}
+.v3d-frente{transform:translateZ(calc(var(--cw) * .0062))}
+.v3d-verso{transform:rotateY(180deg) translateZ(calc(var(--cw) * .0062))}
+/* papelão: camadas brancas por dentro e o filete escuro da impressão por fora */
+.v3d-borda{transform:translateZ(calc(var(--z) * var(--cw) * .0013));background:#e9e1d0;box-shadow:inset 0 0 0 1px #0006}
+/* brilho de impressão (laminado): uma faixa de luz que corre com o ângulo */
+.v3d-brilho{position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;
+  background:linear-gradient(115deg,transparent calc(var(--luz,50%) - 22%),#ffffff26 calc(var(--luz,50%) - 6%),#ffffff59 var(--luz,50%),#ffffff26 calc(var(--luz,50%) + 6%),transparent calc(var(--luz,50%) + 22%)),
+    radial-gradient(120% 80% at var(--luz,50%) var(--luzy,50%),#ffffff14,transparent 60%)}
+.v3d-sombra{position:absolute;left:50%;bottom:14px;width:calc(var(--cw) * 1.1);height:34px;margin-left:calc(var(--cw) * -.55);border-radius:50%;background:radial-gradient(closest-side,#000c,transparent);will-change:transform}
+.v3d-acoes{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:6px}.v3d-formas{display:flex;gap:8px}
+@media (prefers-reduced-motion:reduce){.v3d-carta{will-change:auto}}
