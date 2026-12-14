@@ -3545,12 +3545,23 @@ body.animando :is(.orbe-luz,.mesa .recursos .gems.runas,.orb .essencia,.hcard .f
 .tut-fala{flex:1;min-width:0}.tut-caixa .tut-tit{align-items:baseline}
 .tut-caixa.fim{flex-direction:column;align-items:center}.tut-caixa.fim .tut-rosto{width:110px;height:110px}
 @media (max-height:520px){.tut-rosto{width:58px;height:58px}}
+
+/* 0.2.3 rev2: a fala do campeão no canto superior esquerdo, translúcida e borrada (no meio escondia a mesa); tocar no rosto recolhe */
+.tut-caixa{left:calc(8px + env(safe-area-inset-left));top:calc(8px + env(safe-area-inset-top));transform:none;width:min(400px,38vw);max-height:44vh;
+  background:linear-gradient(180deg,#2a0d1299,#14060a8c);-webkit-backdrop-filter:blur(7px) saturate(1.1);backdrop-filter:blur(7px) saturate(1.1);border-color:#c0903ecc;box-shadow:0 6px 20px #0009}
+.tut-caixa p{text-shadow:0 1px 2px #000}
+.tut-caixa .tut-rosto{width:58px;height:58px}
+.tut-rostobt{flex:none;padding:0;border:0;background:none;border-radius:50%;cursor:pointer;pointer-events:auto}
+.tut-caixa.min{width:auto;padding:5px;border-radius:99px}.tut-caixa.min .tut-fala{display:none}
+.tut-caixa.min .tut-rostobt::after{content:"!";position:absolute;margin:-12px 0 0 -14px;width:18px;height:18px;border-radius:50%;background:#ffd27a;color:#2a1404;font:700 12px/18px var(--body);text-align:center}
+.tut-caixa.fim{left:50%;top:50%;transform:translate(-50%,-50%);width:min(460px,80vw)}
+@media (orientation:portrait){.tut-caixa{width:min(420px,88vw)}}
 </style>
 </head>
 <body>
 <div id="app"></div>
 <script>
-const BUILD='892a9841';
+const BUILD='3a174e3f';
 const VERSAO={"numero": "0.2.3", "fase": "Alpha", "nome": "Alpha 0.2.3"};
 </script>
 <script>
@@ -10150,6 +10161,12 @@ window.CENTRAL = {
      [
       "Ao entrar com conta, o jogo ficava preso em \"Fazendo login...\" quando as novidades da 0.2.3 abriam. Corrigido."
      ]
+    ],
+    [
+     "Correções (revisão 2)",
+     [
+      "Tutoriais: a fala do campeão saiu do meio da mesa e foi para o canto superior esquerdo, com fundo translúcido; tocar no rosto dele esconde ou mostra a fala."
+     ]
     ]
    ]
   },
@@ -14319,15 +14336,15 @@ window.CENTRAL = {
   }
   function tutDepois(a) {
     const t = ui.tut, p = tutPasso(); if (!t || !p) return;
-    if (p.espera && a.player === 0 && t.cumpriu) { t.passo++; t.cumpriu = false; }
+    if (p.espera && a.player === 0 && t.cumpriu) { t.passo++; t.cumpriu = false; t.min = false; }
     tutAvanca();
   }
   function tutCaixa() {
     const t = ui.tut; tutAvanca();
-    const cid = t.fim && C[t.L.campeao + '_up'] ? t.L.campeao + '_up' : t.L.campeao, rosto = `<img class="tut-rosto" src="${IMG_ART[cid] || IMG_ART[t.L.campeao]}" alt="">`, quem = esc(C[t.L.campeao].short);
+    const cid = t.fim && C[t.L.campeao + '_up'] ? t.L.campeao + '_up' : t.L.campeao, rosto = btn('tutmin', `<img class="tut-rosto" src="${IMG_ART[cid] || IMG_ART[t.L.campeao]}" alt="">`, `class="tut-rostobt" aria-label="${t.min ? 'Mostrar' : 'Esconder'} a fala"`), quem = esc(C[t.L.campeao].short);
     if (t.fim) return `<div class="tut-caixa fim" role="dialog" aria-label="Tutorial">${rosto}<div class="tut-fala"><b class="tut-tit">${quem}<small>Tutorial concluído</small></b><p>${t.L.fim}</p><div class="tut-bts">${btn('tutcont', 'Continuar jogando', 'class="main"')}${btn('tutsair', 'Sair')}</div></div></div>`;
     const p = tutPasso(), n = t.L.passos.length;
-    return `<div class="tut-caixa" role="status" aria-live="polite">${rosto}<div class="tut-fala"><b class="tut-tit">${quem}<small>Tutorial ${t.passo + 1}/${n}</small></b><p>${p.txt}</p>${t.aviso ? `<p class="tut-aviso" data-n="${t.avisoN}">${esc(t.aviso)}</p>` : ''}
+    return `<div class="tut-caixa${t.min ? ' min' : ''}" role="status" aria-live="polite">${rosto}<div class="tut-fala"><b class="tut-tit">${quem}<small>Tutorial ${t.passo + 1}/${n}</small></b><p>${p.txt}</p>${t.aviso ? `<p class="tut-aviso" data-n="${t.avisoN}">${esc(t.aviso)}</p>` : ''}
       <div class="tut-bts">${!p.espera && !p.ate ? btn('tutnext', 'Continuar', 'class="main"') : ''}${btn('tutpula', 'Pular tutorial')}</div></div></div>`;
   }
   /* destaca a carta/unidade do passo atual */
@@ -14351,6 +14368,7 @@ window.CENTRAL = {
   const handlers = {
     tutorial: d => tutComeca(d.v),
     tutvisto: () => { store.set('tutvisto', true); },
+    tutmin: () => { if (ui.tut && !ui.tut.fim) ui.tut.min = !ui.tut.min; },
     tutnext: () => { if (ui.tut && tutPasso() && !tutPasso().espera && !tutPasso().ate) { ui.tut.passo++; tutAvanca(); } },
     tutpula: () => { ui.tut = null; ui.bot = null; clearTimeout(ui.botT); state = null; ui.screen = 'home'; ui.tab = 'jogar'; ui.mode = 'bot'; },
     tutsair: () => { ui.tut = null; ui.bot = null; clearTimeout(ui.botT); state = null; ui.screen = 'home'; ui.tab = 'jogar'; ui.mode = 'bot'; },

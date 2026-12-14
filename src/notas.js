@@ -63,6 +63,12 @@ window.CENTRAL = {
      [
       "Ao entrar com conta, o jogo ficava preso em \"Fazendo login...\" quando as novidades da 0.2.3 abriam. Corrigido."
      ]
+    ],
+    [
+     "Correções (revisão 2)",
+     [
+      "Tutoriais: a fala do campeão saiu do meio da mesa e foi para o canto superior esquerdo, com fundo translúcido; tocar no rosto dele esconde ou mostra a fala."
+     ]
     ]
    ]
   },

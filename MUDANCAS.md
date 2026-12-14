@@ -18,6 +18,10 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
+## 2026-12-14 · Claude (conta Pro) · direto no `main` · Alpha 0.2.3 revisão 2
+- **Tutorial** (pedido do dono: a fala no meio escondia o jogo): `.tut-caixa` no canto superior esquerdo, translúcida com `backdrop-filter: blur`,
+  toques passam por ela; tocar no rosto (`tutmin`) recolhe/mostra a fala (passo novo reabre). Fim da lição continua no centro. `REVISAO=2`.
+
 ## 2026-12-14 · Claude (conta Pro) · direto no `main` · Alpha 0.2.3 revisão 1
 - **Login infinito** (relatado pelo dono): a nota da 0.2.3 não tinha `cartas`/`balanceamento`/`animacoes`/`correcoes`; ao abrir as novidades
   sozinhas depois do login, `notaHTML` quebrava (`n.cartas.length`) e a tela ficava em "Fazendo login...". Reproduzido com Firebase falso

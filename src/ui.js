@@ -2970,15 +2970,15 @@
   }
   function tutDepois(a) {
     const t = ui.tut, p = tutPasso(); if (!t || !p) return;
-    if (p.espera && a.player === 0 && t.cumpriu) { t.passo++; t.cumpriu = false; }
+    if (p.espera && a.player === 0 && t.cumpriu) { t.passo++; t.cumpriu = false; t.min = false; }
     tutAvanca();
   }
   function tutCaixa() {
     const t = ui.tut; tutAvanca();
-    const cid = t.fim && C[t.L.campeao + '_up'] ? t.L.campeao + '_up' : t.L.campeao, rosto = `<img class="tut-rosto" src="${IMG_ART[cid] || IMG_ART[t.L.campeao]}" alt="">`, quem = esc(C[t.L.campeao].short);
+    const cid = t.fim && C[t.L.campeao + '_up'] ? t.L.campeao + '_up' : t.L.campeao, rosto = btn('tutmin', `<img class="tut-rosto" src="${IMG_ART[cid] || IMG_ART[t.L.campeao]}" alt="">`, `class="tut-rostobt" aria-label="${t.min ? 'Mostrar' : 'Esconder'} a fala"`), quem = esc(C[t.L.campeao].short);
     if (t.fim) return `<div class="tut-caixa fim" role="dialog" aria-label="Tutorial">${rosto}<div class="tut-fala"><b class="tut-tit">${quem}<small>Tutorial concluído</small></b><p>${t.L.fim}</p><div class="tut-bts">${btn('tutcont', 'Continuar jogando', 'class="main"')}${btn('tutsair', 'Sair')}</div></div></div>`;
     const p = tutPasso(), n = t.L.passos.length;
-    return `<div class="tut-caixa" role="status" aria-live="polite">${rosto}<div class="tut-fala"><b class="tut-tit">${quem}<small>Tutorial ${t.passo + 1}/${n}</small></b><p>${p.txt}</p>${t.aviso ? `<p class="tut-aviso" data-n="${t.avisoN}">${esc(t.aviso)}</p>` : ''}
+    return `<div class="tut-caixa${t.min ? ' min' : ''}" role="status" aria-live="polite">${rosto}<div class="tut-fala"><b class="tut-tit">${quem}<small>Tutorial ${t.passo + 1}/${n}</small></b><p>${p.txt}</p>${t.aviso ? `<p class="tut-aviso" data-n="${t.avisoN}">${esc(t.aviso)}</p>` : ''}
       <div class="tut-bts">${!p.espera && !p.ate ? btn('tutnext', 'Continuar', 'class="main"') : ''}${btn('tutpula', 'Pular tutorial')}</div></div></div>`;
   }
   /* destaca a carta/unidade do passo atual */
@@ -3002,6 +3002,7 @@
   const handlers = {
     tutorial: d => tutComeca(d.v),
     tutvisto: () => { store.set('tutvisto', true); },
+    tutmin: () => { if (ui.tut && !ui.tut.fim) ui.tut.min = !ui.tut.min; },
     tutnext: () => { if (ui.tut && tutPasso() && !tutPasso().espera && !tutPasso().ate) { ui.tut.passo++; tutAvanca(); } },
     tutpula: () => { ui.tut = null; ui.bot = null; clearTimeout(ui.botT); state = null; ui.screen = 'home'; ui.tab = 'jogar'; ui.mode = 'bot'; },
     tutsair: () => { ui.tut = null; ui.bot = null; clearTimeout(ui.botT); state = null; ui.screen = 'home'; ui.tab = 'jogar'; ui.mode = 'bot'; },
