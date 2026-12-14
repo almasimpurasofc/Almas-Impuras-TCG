@@ -957,6 +957,8 @@
   }
   const listas = secs => secs.map(([t, itens]) => `<h4 class="pn-sub">${esc(t)}</h4><ul class="pergaminho">${itens.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`).join('');
   function notaHTML(n) {
+    /* seção que falta na nota vira lista vazia (a nota da 0.2.3 sem "cartas" travava o login ao abrir as novidades) */
+    n = Object.assign({ cartas: [], balanceamento: [], melhorias: [], animacoes: [], correcoes: [] }, n);
     const secs = [
       ['cartas', 'Novas cartas', n.cartas.length && `<div class="pn-cartas">${n.cartas.map(cartaNova).join('')}</div>`],
       ['balanceamento', 'Alterações de balanceamento', n.balanceamento.length && n.balanceamento.map(ajuste).join('')],

@@ -18,6 +18,12 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
+## 2026-12-14 · Claude (conta Pro) · direto no `main` · Alpha 0.2.3 revisão 1
+- **Login infinito** (relatado pelo dono): a nota da 0.2.3 não tinha `cartas`/`balanceamento`/`animacoes`/`correcoes`; ao abrir as novidades
+  sozinhas depois do login, `notaHTML` quebrava (`n.cartas.length`) e a tela ficava em "Fazendo login...". Reproduzido com Firebase falso
+  (notas não vistas). `notaHTML` agora completa seções que faltam; a nota tem todas. Ao criar nota nova: incluir as 5 listas.
+- `REVISAO=1`.
+
 ## 2026-12-13 · Claude (conta Pro) · direto no `main` · Alpha 0.2.3 "Lições de Campeão"
 - **Tutoriais** (pedido do dono): `src/tutorial.js` (também roda no Node) tem as 7 lições (`LICOES`: monta + passos info/espera/ate + fim),
   cada uma numa situação montada (`monta`: mão, campo, mana; o Instrutor com baralho de Gorrions e mana 0, `jogadaInstrutor` bloqueia quando

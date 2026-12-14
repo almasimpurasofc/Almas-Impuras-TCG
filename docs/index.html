@@ -3550,7 +3550,7 @@ body.animando :is(.orbe-luz,.mesa .recursos .gems.runas,.orb .essencia,.hcard .f
 <body>
 <div id="app"></div>
 <script>
-const BUILD='c43ccc70';
+const BUILD='892a9841';
 const VERSAO={"numero": "0.2.3", "fase": "Alpha", "nome": "Alpha 0.2.3"};
 </script>
 <script>
@@ -10118,30 +10118,41 @@ window.CENTRAL = {
   ]
  ],
  "notas": [
-{
-  "versao": "Alpha 0.2.3",
-  "numero": "0.2.3",
-  "titulo": "Lições de Campeão",
-  "data": "2026-12-13",
-  "arte": "baldric",
-  "intro": "Cada campeão agora ensina pessoalmente: tutoriais curtos contra o Instrutor, em situações montadas, em que o próprio campeão conversa com você e mostra como ele joga. E cada deck passa a contar as suas vitórias.",
-  "melhorias": [
-   [
-    "Tutoriais",
+  {
+   "versao": "Alpha 0.2.3",
+   "numero": "0.2.3",
+   "titulo": "Lições de Campeão",
+   "data": "2026-12-13",
+   "arte": "baldric",
+   "intro": "Cada campeão agora ensina pessoalmente: tutoriais curtos contra o Instrutor, em situações montadas, em que o próprio campeão conversa com você e mostra como ele joga. E cada deck passa a contar as suas vitórias.",
+   "cartas": [],
+   "balanceamento": [],
+   "melhorias": [
     [
-     "Na primeira visita a Jogar, o jogo oferece os tutoriais. Dá para pular, e para refazer quando quiser em Jogar › Contra o bot.",
-     "Um tutorial para cada campeão: Baldric (munições e abates), Amalia (ataque ao ser invocada e Atropelar), Timur (equipamentos), Marko (magias para se libertar), Rüdiguer (troca de posição e mana máxima), Cleiton (Disparos de Magma) e Maya (compras). Em todos você chega a subir o campeão de nível.",
-     "O campeão fala com você num balão, com o retrato dele, e destaca a carta da vez. No fim, dá para continuar a partida contra o bot ou sair. O ✓ marca os tutoriais já feitos."
+     "Tutoriais",
+     [
+      "Na primeira visita a Jogar, o jogo oferece os tutoriais. Dá para pular, e para refazer quando quiser em Jogar › Contra o bot.",
+      "Um tutorial para cada campeão: Baldric (munições e abates), Amalia (ataque ao ser invocada e Atropelar), Timur (equipamentos), Marko (magias para se libertar), Rüdiguer (troca de posição e mana máxima), Cleiton (Disparos de Magma) e Maya (compras). Em todos você chega a subir o campeão de nível.",
+      "O campeão fala com você num balão, com o retrato dele, e destaca a carta da vez. No fim, dá para continuar a partida contra o bot ou sair. O ✓ marca os tutoriais já feitos."
+     ]
+    ],
+    [
+     "Estatísticas por deck",
+     [
+      "Cada deck conta as partidas, vitórias e derrotas (aparece na capa do deck, em Decks) e, na montagem, quais cartas você mais jogou com ele."
+     ]
     ]
    ],
-   [
-    "Estatísticas por deck",
+   "animacoes": [],
+   "correcoes": [
     [
-     "Cada deck conta as partidas, vitórias e derrotas (aparece na capa do deck, em Decks) e, na montagem, quais cartas você mais jogou com ele."
+     "Correções (revisão 1)",
+     [
+      "Ao entrar com conta, o jogo ficava preso em \"Fazendo login...\" quando as novidades da 0.2.3 abriam. Corrigido."
+     ]
     ]
    ]
-  ]
- },
+  },
   {
    "versao": "Alpha 0.2.2",
    "numero": "0.2.2",
@@ -12295,6 +12306,8 @@ window.CENTRAL = {
   }
   const listas = secs => secs.map(([t, itens]) => `<h4 class="pn-sub">${esc(t)}</h4><ul class="pergaminho">${itens.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`).join('');
   function notaHTML(n) {
+    /* seção que falta na nota vira lista vazia (a nota da 0.2.3 sem "cartas" travava o login ao abrir as novidades) */
+    n = Object.assign({ cartas: [], balanceamento: [], melhorias: [], animacoes: [], correcoes: [] }, n);
     const secs = [
       ['cartas', 'Novas cartas', n.cartas.length && `<div class="pn-cartas">${n.cartas.map(cartaNova).join('')}</div>`],
       ['balanceamento', 'Alterações de balanceamento', n.balanceamento.length && n.balanceamento.map(ajuste).join('')],
