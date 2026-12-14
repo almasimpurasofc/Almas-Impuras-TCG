@@ -21,6 +21,8 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 ## 2026-12-14 · Claude (conta Pro) · direto no `main` · Alpha 0.2.3 revisão 2
 - **Tutorial** (pedido do dono: a fala no meio escondia o jogo): `.tut-caixa` no canto superior esquerdo, translúcida com `backdrop-filter: blur`,
   toques passam por ela; tocar no rosto (`tutmin`) recolhe/mostra a fala (passo novo reabre). Fim da lição continua no centro. `REVISAO=2`.
+- **Instrutor** (pedido do dono: tutorial demorado, bot parado): Alma 8 (`c.alma`; Rüdiguer 14, senão o ataque com Fúria acabava a partida antes
+  da subida), baralho de cartas baratas; o roteiro do Instrutor (`jogadaInstrutor`) só vale na rodada 1 da lição; depois (e após o fim) joga o bot Comum.
 
 ## 2026-12-14 · Claude (conta Pro) · direto no `main` · Alpha 0.2.3 revisão 1
 - **Login infinito** (relatado pelo dono): a nota da 0.2.3 não tinha `cartas`/`balanceamento`/`animacoes`/`correcoes`; ao abrir as novidades

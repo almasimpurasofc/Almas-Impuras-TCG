@@ -2529,7 +2529,7 @@
   function botWatch() {
     clearTimeout(ui.botT);
     if (!ui.bot || ui.screen !== 'game' || !state || state.phase === 'over' || ui.playing || E.whoActs(state) !== 1) return;
-    if (ui.tut && window.Tutoriais) { const seq0 = state.seq; ui.botT = setTimeout(() => { if (ui.tut && state && state.seq === seq0 && E.whoActs(state) === 1 && !ui.playing) { send(window.Tutoriais.jogadaInstrutor(E, state, ui.tut.L)); clearTimeout(ui.botT); ui.botT = setTimeout(botWatch, 80); } }, 550); return; }
+    if (ui.tut && !ui.tut.fim && state.round < 2 && window.Tutoriais) { const seq0 = state.seq; ui.botT = setTimeout(() => { if (ui.tut && state && state.seq === seq0 && E.whoActs(state) === 1 && !ui.playing) { send(window.Tutoriais.jogadaInstrutor(E, state, ui.tut.L)); clearTimeout(ui.botT); ui.botT = setTimeout(botWatch, 80); } }, 550); return; }
     const seq = state.seq, lv = window.Bot.LEVELS[window.Bot.levelKey(ui.bot.level)], t0 = Date.now();
     const tries = ui.botTries[seq] = (ui.botTries[seq] || 0) + 1;
     const alive = () => state && ui.bot && state.seq === seq && ui.screen === 'game' && !ui.playing;

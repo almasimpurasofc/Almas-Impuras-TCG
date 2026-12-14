@@ -67,7 +67,8 @@ window.CENTRAL = {
     [
      "Correções (revisão 2)",
      [
-      "Tutoriais: a fala do campeão saiu do meio da mesa e foi para o canto superior esquerdo, com fundo translúcido; tocar no rosto dele esconde ou mostra a fala."
+      "Tutoriais: a fala do campeão saiu do meio da mesa e foi para o canto superior esquerdo, com fundo translúcido; tocar no rosto dele esconde ou mostra a fala.",
+      "Tutoriais mais rápidos: a Alma do Instrutor começa com 8. Depois da primeira rodada (e ao continuar depois da lição), ele passa a jogar de verdade, com cartas baratas."
      ]
     ]
    ]

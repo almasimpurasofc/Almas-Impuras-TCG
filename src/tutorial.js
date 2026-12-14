@@ -1,7 +1,8 @@
 /* Tutoriais (0.2.3): uma partida guiada contra o "Instrutor" para cada campeão, em situações montadas de propósito.
    Cada lição: monta(E) cria o estado; passos = info (botão Continuar), espera (uma jogada sua que combina) ou ate (até o estado mudar).
    Enquanto um passo "espera", outras jogadas suas são barradas com uma dica (respostas, confirmar magia e combate seguem livres).
-   O Instrutor não joga cartas (baralho só de cartas caras, mana zero); bloqueia quando a lição pede. O jogador pode pular a qualquer
+   O Instrutor não joga cartas na primeira rodada (as situações montadas); bloqueia quando a lição pede. Da segunda rodada em diante,
+   e ao continuar depois da lição, quem joga é o bot normal (Alma 8 e baralho de cartas baratas, para a partida acabar rápido). O jogador pode pular a qualquer
    momento e refazer em Jogar › Contra o bot. Também roda no Node (test.js confere que cada lição chega ao fim). */
 (function (root) {
   'use strict';
@@ -19,7 +20,10 @@
     p0.mana = p0.maxMana = c.mana; p0.deck = (c.deck || Array(12).fill('sold_valandur')).map(id => makeCard(s, id));
     if (c.prep) c.prep(s, E);
     p1.hand = []; p1.board = (c.inimigos || []).map(id => { const u = makeUnit(s, id, 1); u.summonSick = false; return u; });
-    p1.mana = p1.maxMana = 0; p1.deck = Array.from({ length: 12 }, () => makeCard(s, 'gorrion'));
+    /* 0.2.3 rev2: Alma 8 (a partida acaba rápido) e baralho de verdade, com cartas baratas: depois da primeira rodada o bot normal joga */
+    p1.alma = c.alma || 8; p1.mana = p1.maxMana = 0;
+    const cartas = ['sold_valandur', 'sold_crimson', 'alfred', 'arthon', 'ava', 'helena', 'amanda', 'isabel', 'sold_valandur', 'sold_crimson', 'alfred', 'arthon', 'ava', 'amanda', 'helena', 'gorrion'];
+    p1.deck = cartas.map(id => makeCard(s, id));
     s.tutorial = true;
     return s;
   }
@@ -72,7 +76,7 @@
       ],
       fim: 'LIVRE! Na partida, ataque comigo e arraste um inimigo para a minha frente: o Desafiador o obriga a me bloquear.' },
     { id: 'rudiguer', campeao: 'rudiguer', titulo: 'Rüdiguer · troca de posição e mana máxima',
-      monta: E => monta(E, { mao: [], campo: ['rudiguer', 'sold_valandur'], mana: 8, inimigos: ['amanda'] }),
+      monta: E => monta(E, { mao: [], campo: ['rudiguer', 'sold_valandur'], mana: 8, inimigos: ['amanda'], alma: 14 }),
       passos: [
         { txt: 'Eu sou <b>Rüdiguer Beenfrost</b>. Tenho <b>Fúria</b>: ganho +1/+1 enquanto ataco. Antes de um ataque se resolver, posso trocar de lugar com um aliado. E quando a sua mana chega ao máximo, 9, eu subo de nível.' },
         { txt: 'Vamos juntos: arraste eu e o <b>Soldado</b> para o campo de combate e toque em Atacar.', alvo: 'campo:rudiguer', espera: (a, s) => a.type === 'attack' && (a.units || []).includes((unidade(s, 'rudiguer') || {}).uid) },
