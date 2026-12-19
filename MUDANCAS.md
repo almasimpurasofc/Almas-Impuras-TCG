@@ -18,6 +18,26 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
+## 2026-12-19 · Claude (Opus, sessão claude.ai/code) · direto no `main` · Alpha 0.2.3 revisão 3
+- **Tela de derrota travada (relatado pelo dono):**
+  - **Causa:** em `endScene` (`src/ui.js`), o "tocar para pular" (escuta de `pointerdown`/`keydown` em captura, com `preventDefault`) entrava 0,6 s depois de a cena começar.
+  - Quando a cena acabava ou falhava antes disso, a escuta entrava depois do `finish` e nunca saía. Ela engolia todos os toques, e "Jogar de novo"/"Início" não respondiam.
+  - **Reproduzido:** com Playwright, uma partida salva à beira da derrota e `Fx.victory` falhando na hora.
+  - **Correção:**
+    - a escuta só entra se a cena ainda estiver tocando;
+    - a espera pelas outras cenas caiu de 15 s para 4 s;
+    - há um prazo geral de 12 s para o resultado aparecer;
+    - a falha da animação vai para `almas:ultimoErro`.
+  - **Conferido:** a derrota normal e a derrota com a animação falhando levam a "Início".
+- **Amigo offline sumindo da lista (relatado pelo dono):**
+  - **Lista:** o painel mostra amigos offline ("Offline"; conferido com uma lista salva). O amigo sumia porque era apagado.
+  - **Sondagem:** antes, quando o aparelho do amigo respondia "não conheço você", o amigo era apagado e marcado como removido em `amigosfora`, inclusive na conta. Isso acontece com jogo reinstalado, outro aparelho ou código trocado ao entrar na conta. Agora o amigo fica, passa a "Pedido enviado" e recebe um pedido novo. A remoção de propósito (`removido`) continua apagando.
+  - **Remoções antigas:** cada amigo leva `at` (quando entrou ou mudou). Em `mesclaAmigos`, uma remoção antiga (`amigosfora`) só vale se for mais nova que o `at` do amigo. Antes, uma remoção velha num aparelho escondia para sempre um amigo adicionado de novo em outro.
+- `REVISAO=3`; `node test.js` passou.
+- **Pendente:** conferir no aparelho do dono que o amigo volta a aparecer. Quem já foi apagado precisa ser adicionado de novo uma vez, pelo código.
+
+---
+
 ## 2026-12-14 · Claude (conta Pro) · direto no `main` · Alpha 0.2.3 revisão 2
 - **Tutorial** (pedido do dono: a fala no meio escondia o jogo): `.tut-caixa` no canto superior esquerdo, translúcida com `backdrop-filter: blur`,
   toques passam por ela; tocar no rosto (`tutmin`) recolhe/mostra a fala (passo novo reabre). Fim da lição continua no centro. `REVISAO=2`.

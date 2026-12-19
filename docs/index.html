@@ -3561,7 +3561,7 @@ body.animando :is(.orbe-luz,.mesa .recursos .gems.runas,.orb .essencia,.hcard .f
 <body>
 <div id="app"></div>
 <script>
-const BUILD='3a174e3f';
+const BUILD='e51fe029';
 const VERSAO={"numero": "0.2.3", "fase": "Alpha", "nome": "Alpha 0.2.3"};
 </script>
 <script>
@@ -13951,13 +13951,17 @@ window.CENTRAL = {
       const c = document.querySelector('.fx-fim'); if (c) c.remove(); finish();
     };
     /* a cena final espera as cenas da fila (evolução de campeão, etc.): antes ela começava por cima delas */
+    /* 0.2.3 rev3: o "tocar para pular" só entra se a cena ainda estiver tocando. Antes, quando a cena acabava (ou falhava)
+       em menos de 0,6 s, ele entrava depois do fim e nunca saía: engolia todos os toques e a tela de derrota travava. */
+    setTimeout(() => { if (ended) return; document.addEventListener('pointerdown', pula, true); document.addEventListener('keydown', pula, true); }, 600);
+    /* se a animação falhar ou travar, o resultado aparece do mesmo jeito (no máximo 12 s, contando a espera das outras cenas) */
+    setTimeout(finish, 12000);
     const comeca = () => {
-      setTimeout(() => { document.addEventListener('pointerdown', pula, true); document.addEventListener('keydown', pula, true); }, 600);
-      /* se a animação falhar ou travar, o resultado aparece do mesmo jeito */
+      if (ended) return;
       setTimeout(finish, 7000);
-      try { window.Fx.victory(app, text, loser, ui.viewer, mood).then(finish, finish); } catch (e) { finish(); }
+      try { window.Fx.victory(app, text, loser, ui.viewer, mood).then(finish, finish); } catch (e) { erroGuardado('victory', e); finish(); }
     };
-    const t0 = Date.now(), espera = () => { if (ended) return; if (window.Fx.emCena && window.Fx.emCena() && Date.now() - t0 < 15000) setTimeout(espera, 150); else comeca(); };
+    const t0 = Date.now(), espera = () => { if (ended) return; if (window.Fx.emCena && window.Fx.emCena() && Date.now() - t0 < 4000) setTimeout(espera, 150); else comeca(); };
     espera();
   }
 
@@ -15450,7 +15454,8 @@ window.CENTRAL = {
   let meuCod = (() => { let c = store.get('amigocod', null); if (!c && AMG) { c = AMG.codAmigo(); store.set('amigocod', c); } return c; })();
   Object.assign(ui, { amigos: (store.get('amigos', []) || []).filter(a => a && /^[A-Z0-9]{6}$/.test(a.cod)), amigosFora: store.get('amigosfora', {}) || {}, amigoOn: {}, amigosOpen: false, desafioIn: null, amigoAviso: '', amigoErr: '', codAmigo: '', amigoDel: null, redeAmigosEstado: '' });
   /* amigosFora: quem foi removido (código → data), para a remoção valer nos outros aparelhos da conta */
-  const salvaAmigos = () => { for (const a of ui.amigos) delete ui.amigosFora[a.cod]; store.set('amigosfora', ui.amigosFora); store.set('amigos', ui.amigos); };
+  /* 0.2.3 rev3: cada amigo leva a data (at) de quando entrou ou mudou; uma remoção antiga não apaga quem foi adicionado depois */
+  const salvaAmigos = () => { for (const a of ui.amigos) { if (!a.at) a.at = Date.now(); delete ui.amigosFora[a.cod]; } store.set('amigosfora', ui.amigosFora); store.set('amigos', ui.amigos); };
   const amigoDe = cod => ui.amigos.find(a => a.cod === cod);
   const tiraAmigo = cod => { ui.amigos = ui.amigos.filter(a => a.cod !== cod); delete ui.amigoOn[cod]; ui.amigosFora[cod] = Date.now(); salvaAmigos(); };
   const PESO_AMIGO = { amigo: 3, enviado: 2, recebido: 1 };
@@ -15461,11 +15466,11 @@ window.CENTRAL = {
     const por = new Map(ui.amigos.map(a => [a.cod, a]));
     for (const a of Array.isArray(d.amigos) ? d.amigos : []) {
       if (!a || !/^[A-Z0-9]{6}$/.test(a.cod) || !PESO_AMIGO[a.estado] || a.cod === meuCod || a.cod === d.amigocod) continue;
-      const b = por.get(a.cod);
-      if (!b && fora[a.cod]) continue;
-      if (!b || PESO_AMIGO[a.estado] > PESO_AMIGO[b.estado]) por.set(a.cod, { cod: a.cod, nome: String(a.nome || 'Jogador').slice(0, 18), estado: a.estado });
+      const b = por.get(a.cod), at = +a.at || 0;
+      if (!b && fora[a.cod] && fora[a.cod] >= at) continue;   // removido depois de ser adicionado
+      if (!b || PESO_AMIGO[a.estado] > PESO_AMIGO[b.estado]) por.set(a.cod, { cod: a.cod, nome: String(a.nome || 'Jogador').slice(0, 18), estado: a.estado, at: Math.max(at, b ? +b.at || 0 : 0) || Date.now() });
     }
-    ui.amigos = [...por.values()].filter(a => !(fora[a.cod] && !ui.amigos.some(x => x.cod === a.cod)));
+    ui.amigos = [...por.values()].filter(a => !(fora[a.cod] && fora[a.cod] >= (+a.at || 0) && !ui.amigos.some(x => x.cod === a.cod)));
     ui.amigosFora = fora;
     salvaAmigos();
     if (typeof d.amigoemail === 'string' && emailOk(d.amigoemail) && !ui.meuEmail) { ui.meuEmail = d.amigoemail.toLowerCase(); ui.emailCampo = ui.meuEmail; store.set('amigoemail', ui.meuEmail); ligaEmail(); }
@@ -15506,7 +15511,7 @@ window.CENTRAL = {
       if (a && a.estado === 'enviado' && m.estado === 'amigo') { a.estado = 'amigo'; salvaAmigos(); }
       r = { t: 'oi', estado: a ? a.estado : null };
     } else if (m.t === 'pedido') {
-      if (!a) { ui.amigos.push({ cod: de, nome: String(m.nome || 'Jogador').slice(0, 18), estado: 'recebido' }); salvaAmigos(); vivo(de, m); avisa(`${String(m.nome || 'Um jogador').slice(0, 18)} quer ser seu amigo.`, () => { ui.amigosOpen = true; ui.chatCom = null; render(); }, 'Pedido de amizade'); }
+      if (!a) { ui.amigos.push({ cod: de, nome: String(m.nome || 'Jogador').slice(0, 18), estado: 'recebido', at: Date.now() }); salvaAmigos(); vivo(de, m); avisa(`${String(m.nome || 'Um jogador').slice(0, 18)} quer ser seu amigo.`, () => { ui.amigosOpen = true; ui.chatCom = null; render(); }, 'Pedido de amizade'); }
       else if (a.estado === 'enviado') { a.estado = 'amigo'; salvaAmigos(); }
       r = { t: 'pedido', estado: amigoDe(de).estado === 'amigo' ? 'aceito' : 'recebido' };
     } else if (m.t === 'aceito') {
@@ -15577,7 +15582,10 @@ window.CENTRAL = {
           nomeDe(a, r.nome);
           if (a.estado === 'enviado' && r.estado === 'aceito') { a.estado = 'amigo'; salvaAmigos(); }
           if (a.estado === 'amigo' && r.v === BUILD && r.estado !== null) esvaziaSaida(a.cod);
-          if (a.estado === 'amigo' && r.t === 'oi' && r.estado === null) tiraAmigo(a.cod); /* ele me removeu */
+          /* 0.2.3 rev3: o aparelho dele não me conhece (jogo reinstalado, outro aparelho, código trocado ao entrar na conta):
+             antes o amigo era apagado daqui e sumia da lista. Agora ele continua na lista e recebe um pedido de novo.
+             Quem remove de propósito manda 'removido', e esse caminho continua apagando. */
+          if (a.estado === 'amigo' && r.t === 'oi' && r.estado === null) { a.estado = 'enviado'; a.at = Date.now(); salvaAmigos(); envia(a.cod, { t: 'pedido' }); }
           else if (a.estado === 'recebido' && r.t === 'oi' && r.estado === null) tiraAmigo(a.cod); /* ele desistiu do pedido */
         }
         redraw();
@@ -15843,7 +15851,7 @@ window.CENTRAL = {
       const a = amigoDe(cod);
       if (a && a.estado === 'recebido') { handlers.amigosim({ cod }); ui.codAmigo = ''; return; }
       if (a) { ui.amigoErr = `${a.nome} já está na sua lista.`; return; }
-      const novo = { cod, nome: 'Jogador ' + cod, estado: 'enviado' };
+      const novo = { cod, nome: 'Jogador ' + cod, estado: 'enviado', at: Date.now() };
       ui.amigos.push(novo); salvaAmigos(); ui.codAmigo = '';
       envia(cod, { t: 'pedido' }, r => {
         if (!amigoDe(cod)) return;
